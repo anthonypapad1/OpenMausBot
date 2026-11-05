@@ -21,6 +21,7 @@ import { SoulField } from "../SoulField";
 import { BotApiCard } from "../bot-settings/BotApiCard";
 import { PackageProvenance } from "../bot-settings/PackageProvenance";
 import { REPLY_STYLE_LABELS } from "../bot-settings/ReplyStyleField";
+import { TelegramCard } from "../bot-settings/TelegramCard";
 import { useChoosesVisibility, visibilityLabel } from "../bot-settings/VisibilitySection";
 import { useBotApps } from "../bot-settings/useBotApps";
 import { useSlackManagementUrl } from "../bot-settings/useSlackManagement";
@@ -279,6 +280,7 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
       <AdvancedSettingsRow />
 
       <BotApiCard bot={bot} webhooksLink className="mt-3.5" />
+      <TelegramCard bot={bot} className="mt-3.5" />
 
       <DefaultBotHideRow bot={bot} />
       {approval.dialogs}
