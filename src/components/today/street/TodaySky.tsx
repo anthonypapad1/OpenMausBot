@@ -76,7 +76,7 @@ export function TodaySky({ bots, waitingIds, onOpenBot, children }: { bots: read
         });
         scene?.frame(now / 1000, skyHour(), moving, state, houseMood({}, hourNow()) === "awake");
         const at = over && scene?.anchors().find((anchor) => anchor.id === over);
-        if (at && bubble.current) bubble.current.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px)`;
+        if (at && bubble.current) bubble.current.style.transform = `translate(${Math.round(Math.min(box.clientWidth - 110, Math.max(110, at.x)))}px, ${box.clientHeight - 34}px)`;
       }
       if (moving && visible && !document.hidden) raf = requestAnimationFrame(draw);
     };
@@ -150,9 +150,8 @@ export function TodaySky({ bots, waitingIds, onOpenBot, children }: { bots: read
       <div className={cn("pointer-events-none relative mx-auto w-full max-w-[1120px] px-4 pt-16 sm:px-8 md:pt-11 lg:px-14", street ? "pb-[190px]" : "pb-10")}>{children}</div>
       <div ref={bubble} aria-hidden="true" className="pointer-events-none absolute left-0 top-0">
         {name && (
-          <div className="-translate-x-1/2 -translate-y-[108%] whitespace-nowrap rounded-lg bg-[#fffdf6] px-3 py-1.5 text-center text-[13px] leading-[18px] text-[#1f1e1c] shadow-[0_10px_30px_-10px_rgb(17_19_42/0.4)]">
-            <span className="block font-medium">{name.name}</span>
-            <span className="block text-[#4a4e54]">{word(moods[shown.indexOf(name)]!)}</span>
+          <div className="-translate-x-1/2 whitespace-nowrap rounded-lg bg-[#fffdf6] px-3 py-1 text-center text-[13px] leading-[18px] text-[#1f1e1c] shadow-[0_10px_30px_-10px_rgb(17_19_42/0.4)]">
+            <span className="font-medium">{name.name}</span> <span className="text-[#4a4e54]">{word(moods[shown.indexOf(name)]!)}</span>
           </div>
         )}
       </div>
