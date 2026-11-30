@@ -3,6 +3,7 @@ import { z } from "zod";
 import { claudeUserMcpEnabled, DATA_DIR, type AppConfig } from "../config.ts";
 import { lookForGrokBot, removeOldCursorSignIn } from "../grok-local.ts";
 import { createGrokMove, type GrokMove } from "../grok-move-tunnel.ts";
+import { SETUP_SOURCES, type SetupSource } from "../../shared/setup-import.ts";
 import { applySetupImport, detectSetup, thisMachine, type SetupHost, type SetupMachine } from "../setup-import.ts";
 import type { BusyFlag } from "./config.ts";
 import { PASS, type RouteHandler } from "./table.ts";
@@ -18,6 +19,8 @@ export interface SetupImportRouteDeps {
   persistMcpServers(next: Record<string, unknown>): void;
   /** The computer whose files are read; tests point it at a fixture home. */
   machine?: () => SetupMachine;
+  /** The bot that keeps notes brought in; null while there is none. */
+  notesBot?: () => string | null;
   dataDir?: string;
   grokMove?: GrokMove;
 }
@@ -25,8 +28,11 @@ export interface SetupImportRouteDeps {
 export const SETUP_IMPORT_PATH = "/api/setup-import";
 export const GROK_LOOK_PATH = "/api/setup-import/grok";
 export const GROK_CONNECTOR_PATH = "/api/setup-import/grok/connector";
-const LOCAL_ONLY = "Only the desktop app on the computer running Corso can bring in that computer's skills and tools.";
-const requestSchema = z.object({ skills: z.boolean().optional(), tools: z.boolean().optional() }).strict();
+const LOCAL_ONLY = "Only the desktop app on the computer running Corso can bring in that computer's skills, tools and notes.";
+const requestSchema = z.object({
+  skills: z.boolean().optional(), tools: z.boolean().optional(), notes: z.boolean().optional(),
+  sources: z.array(z.enum(SETUP_SOURCES as [SetupSource, ...SetupSource[]])).min(1).max(SETUP_SOURCES.length).optional(),
+}).strict();
 
 /** GET finds what is new here; POST brings in the chosen kinds. The Grok Bot connector: POST opens the link (a quick
  * tunnel to a listener that serves only the move MCP), GET reads what arrived, DELETE ends it. Only the owner's own
@@ -41,6 +47,7 @@ export function createSetupImportRoutes(deps: SetupImportRouteDeps): RouteHandle
     persistMcpServers: deps.persistMcpServers,
     mcpConfigBusy: deps.mcpConfigBusy,
     claudeUserMcp: () => claudeUserMcpEnabled(deps.cfg),
+    notesBot: deps.notesBot,
   };
   return async ({ req, res, url, path, method, auth, json, readBody }) => {
     if (path === GROK_LOOK_PATH) {
@@ -74,8 +81,8 @@ export function createSetupImportRoutes(deps: SetupImportRouteDeps): RouteHandle
       return json(res, 415, { error: "content-type must be application/json" });
     }
     const parsed = requestSchema.safeParse(await readBody(req, 4_096));
-    if (!parsed.success || (!parsed.data.skills && !parsed.data.tools)) {
-      return json(res, 400, { error: "Choose skills, tools or both." });
+    if (!parsed.success || (!parsed.data.skills && !parsed.data.tools && !parsed.data.notes)) {
+      return json(res, 400, { error: "Choose skills, tools or notes." });
     }
     return json(res, 200, applySetupImport(machine(), host, parsed.data));
   };
