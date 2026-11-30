@@ -1,37 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent as ReactClipboardEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { setEmailGateDone, track } from "@/lib/analytics";
-import { looksLikeNotes } from "@/lib/assistant-notes";
 import { cn } from "@/lib/cn";
 import { EMPTY_INTAKE, intakeAnswered, mergeAboutMe, type FirstJobId, type IntakeAnswers } from "@/lib/corso-intake";
 import { firstRunMakesDesks, pathDesks } from "@/lib/desks/path-desks";
 import { createFirstRunDesks } from "@/lib/first-run-desks";
 import { chiefStepFits, holdBotCount, myDefaultBot, setChiefStepOpen, useViewerEmail } from "@/lib/default-bot";
 import { appendComposerDraft } from "@/lib/drafts";
-import { bringChosen, localFinds, useBringRun, type LocalFind } from "@/lib/first-run-import";
 import { t } from "@/lib/i18n";
 import { beatsFor, completionPatch, firstRunPatch, markWelcomeFinished, resumeBeat, showWelcome, type BeatId } from "@/lib/onboarding";
-import { macPermissionsBridge, permissionsMissing, type MacPermissionStatus } from "@/lib/mac-permissions";
-import { detectSetupWithin, localSetupImport, setupImportApi } from "@/lib/setup-import";
 import { clearWelcomeDraft, readWelcomeDraft, saveWelcomeDraft } from "@/lib/welcome-draft";
 import { api, useStore } from "@/state/store";
-import type { SetupDetection } from "../../../shared/setup-import";
-import { useNotesIntake } from "../NotesWaiting";
-import { AiStep } from "./AiStep";
-import { BringStatus, BringStep } from "./BringStep";
 import { ChiefIntro } from "./ChiefIntro";
-import { FunnelBar, WelcomeStep } from "./FunnelSteps";
 import { FIRST_JOB_KEYS, IntakeSteps, isIntakeBeat, withoutStep } from "./IntakeSteps";
-import { PermissionsStep } from "./PermissionsStep";
-import { useWelcomeAi } from "./welcome-ai";
+import { MeetScreen } from "./MeetScreen";
 import { localDesktopPage } from "./WelcomeGate";
 
 const LEAVE_MS = 100;
 
 const FADE_MS = 150;
-
-/** How long the first run looks for other AI apps here before it settles on what it has: the steps before the bring
- * step take longer than this, so it is never waited on. */
-export const FIRST_RUN_LOOK_MS = 30_000;
 
 type Config = ReturnType<typeof useStore>["state"]["config"];
 
@@ -67,10 +53,9 @@ function trapTab(event: ReactKeyboardEvent<HTMLElement>, root: HTMLElement | nul
   }
 }
 
-/** The first run, one calm screen at a time: the hello, an AI, what other AI apps here hold and the prompt for AIs
- * online, Corso's questions about the person's business (IntakeSteps), then the Chief of Staff over the app itself. Its
- * end is the chat with the bot chosen there (`onDone`), with the first job picked in the questions waiting in its
- * message box. */
+/** The first run, then the chat. Meeting the app (with an AI to connect when none works), Corso's questions about the
+ * person's business (IntakeSteps), then the Chief of Staff over the app itself. Its end is the chat with the bot chosen
+ * there (`onDone`), with the first job picked in the questions waiting in its message box. */
 export function WelcomeFlow({
   onDone,
   replay = false,
@@ -89,21 +74,7 @@ export function WelcomeFlow({
   // A first run keeps its screen in this browser, so a reload resumes it; a replay starts over. A hosted place's
   // browser may hold another person's draft.
   const keepsDraft = !replay && !embedded && !hosted;
-  // what other AI apps left on this computer, looked for from the hello on in the background so the bring step is ready
-  // by the time it shows; the step's prompt for AIs online is there either way
-  // by the time it shows; the step's prompt for AIs online is there either way. A gallery opened on the step looks too.
-  const offersBring = (!replay && !embedded && !hosted && localSetupImport(state.config?.cloudHome === true)) || initialBeat === "bring";
-  // this Mac's permissions: read once, so the step stays put while the person grants them; offered until that read says
-  // nothing is missing, which lets a run reopened on this step (Screen Recording needs that) land back on it
-  const macAccess = useMemo(() => (!embedded || initialBeat === "permissions" ? macPermissionsBridge() : null), [embedded, initialBeat]);
-  const [firstAccess, setFirstAccess] = useState<MacPermissionStatus | null | undefined>(macAccess ? undefined : null);
-  useEffect(() => {
-    if (!macAccess) return;
-    void macAccess.status().then((found) => setFirstAccess((known) => (known === undefined ? found : known)),
-      () => setFirstAccess((known) => (known === undefined ? null : known)));
-  }, [macAccess]);
-  const permissions = !hosted && Boolean(macAccess) && (firstAccess === undefined || permissionsMissing(firstAccess) || initialBeat === "permissions");
-  const beats = beatsFor({ hosted, bring: offersBring, permissions });
+  const beats = beatsFor({ hosted });
   const [beat, setBeat] = useState<BeatId>(() => resumeBeat(beats, initialBeat ?? (keepsDraft ? readWelcomeDraft()?.beat : undefined)));
   const root = useRef<HTMLDivElement>(null);
   const finishing = useRef(false);
@@ -130,20 +101,6 @@ export function WelcomeFlow({
     desksCounted.current = release;
     return release;
   }, [firstRun]);
-  // An AI counts once it answered a test message (or cannot be sent one); the free backup only once picked here.
-  const [chosen, setChosen] = useState<string | null>(null);
-  const tested = useWelcomeAi(state.instances, !hosted, chosen, "meet");
-
-  const [detection, setDetection] = useState<SetupDetection | null | undefined>(offersBring ? undefined : null);
-  useEffect(() => {
-    if (!offersBring) return;
-    const look = detectSetupWithin(setupImportApi, FIRST_RUN_LOOK_MS);
-    void look.found.then(setDetection);
-    return look.cancel;
-  }, [offersBring]);
-  const finds = useMemo(() => (detection === undefined ? null : localFinds(detection)), [detection]);
-  const bringRun = useBringRun();
-  const [notesLine, setNotesLine] = useState<string | null>(null);
 
   useEffect(() => {
     track("onboarding_step", { step: beat, replay });
@@ -179,11 +136,10 @@ export function WelcomeFlow({
       } catch {
       }
     },
-    [beat, dispatch, onDone, replay, embedded, hosted, keepsDraft, maus],
+    [beat, dispatch, onDone, replay, embedded, keepsDraft, hosted, maus],
   );
 
-  // The answers join the person's About me once the questions are behind them, replacing a Brokerage or Market line the
-  // bring step brought in; a failed save leaves the run going.
+  // The answers join the person's About me once the questions are behind them; a failed save leaves the run going.
   const saveIntake = useCallback(async () => {
     if (!intakeAnswered(answers)) return;
     const aboutMe = mergeAboutMe(state.config?.profile?.aboutMe ?? "", answers);
@@ -233,33 +189,18 @@ export function WelcomeFlow({
     root.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, fill: "forwards" });
   }, []);
 
-  // each step's title takes focus, so a screen reader hears where it is; a step with a field of its own keeps it
   useEffect(() => {
-    if (chief) return;
-    const title = root.current?.querySelector<HTMLElement>("#welcome-title");
-    if (title && !root.current?.querySelector("[autofocus]") && !root.current?.contains(document.activeElement)) title.focus({ preventScroll: true });
-    else if (!title) root.current?.focus({ preventScroll: true });
-  }, [beat, chief]);
+    if (beat === "meet" || beat === "voice" || beat === "firstJob") root.current?.focus({ preventScroll: true });
+  }, [beat]);
 
-  const bring = (find: LocalFind) => void bringChosen([find], { firstBotId: maus?.id ?? null });
-  // notes from another AI pasted on any step come in from here too (the bring step takes them itself, and says so there)
-  const takeNotes = useNotesIntake();
-  const onPaste = (event: ReactClipboardEvent<HTMLDivElement>) => {
-    const pasted = event.clipboardData.getData("text/plain");
-    if (!looksLikeNotes(pasted)) return;
-    event.preventDefault();
-    takeNotes(pasted, setNotesLine);
-  };
-
-  // Escape is "not now": past an optional step, never past the hello. Enter on the screen itself presses its way on.
+  // Escape moves on as Later does; Enter on the screen itself presses Next while it can be pressed.
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (!chief && beat !== "welcome" && event.key === "Escape") {
-      if (event.defaultPrevented) return;
+    if ((beat === "meet" || isIntakeBeat(beat)) && event.key === "Escape") {
       event.preventDefault();
       next();
       return;
     }
-    if (!chief && event.key === "Enter" && event.target === root.current) {
+    if ((beat === "meet" || isIntakeBeat(beat)) && event.key === "Enter" && event.target === root.current) {
       event.preventDefault();
       root.current.querySelector<HTMLButtonElement>("[data-primary]:not([disabled])")?.click();
       return;
@@ -267,26 +208,6 @@ export function WelcomeFlow({
     trapTab(event, root.current);
   };
 
-  let body: ReactNode;
-  if (chief) body = <ChiefIntro replay={replay} onLeave={fadeScrim} onDone={(botId) => void finish("completed", botId)} />;
-  else if (isIntakeBeat(beat)) {
-    body = (
-      <IntakeSteps beat={beat} answers={answers} setAnswers={answer} job={job} setJob={setJob}
-        onNext={next}
-        onSkip={() => { answer(withoutStep(answers, beat)); if (beat === "firstJob") setJob(null); next(); }} />
-    );
-  } else if (beat === "ai") body = <AiStep tested={tested} hosted={hosted} onChoose={setChosen} onNext={next} />;
-  else if (beat === "bring") body = <BringStep finds={finds} run={bringRun} onBring={bring} onNext={next} />;
-  else if (beat === "permissions" && macAccess) {
-    const relaunch = window.ogb?.relaunch;
-    body = <PermissionsStep bridge={macAccess} relaunch={relaunch ? () => void relaunch().catch(() => {}) : null} onNext={next} />;
-  }
-  else body = <WelcomeStep onStart={next} />;
-
-  // the Chief is the app itself under a scrim, not a step of the run
-  const steps: BeatId[] = beats.filter((one) => one !== "chief");
-  const index = steps.indexOf(beat);
-  const previous = index > 0 ? back : null;
   return (
     <div
       ref={root}
@@ -295,7 +216,6 @@ export function WelcomeFlow({
       aria-labelledby={chief ? undefined : "welcome-title"}
       tabIndex={-1}
       onKeyDown={onKeyDown}
-      onPaste={onPaste}
       data-welcome={beat}
       className={cn(
         "welcome-screen flex outline-none",
@@ -303,10 +223,15 @@ export function WelcomeFlow({
         chief ? "ui-scrim items-center justify-center p-4" : "overflow-y-auto bg-app",
       )}
     >
-      {!chief && beat !== "welcome" && steps.length > 1 && <FunnelBar at={index} count={steps.length} onBack={previous} />}
-      {chief ? body : <div key={beat} className="relative flex min-h-full w-full flex-col">{body}</div>}
-      {/* the bring step says how its own bringing in went; every later step keeps the line at its foot */}
-      {!chief && <BringStatus working={beat !== "bring" && bringRun.kind === "working"} line={notesLine ?? (beat !== "bring" && bringRun.kind === "done" ? bringRun.line : null)} />}
+      {chief ? (
+        <ChiefIntro replay={replay} onLeave={fadeScrim} onDone={(botId) => void finish("completed", botId)} />
+      ) : isIntakeBeat(beat) ? (
+        <IntakeSteps beat={beat} answers={answers} setAnswers={answer} job={job} setJob={setJob}
+          onNext={next} onBack={back}
+          onSkip={() => { answer(withoutStep(answers, beat)); if (beat === "firstJob") setJob(null); next(); }} />
+      ) : (
+        <MeetScreen hosted={hosted} onNext={next} />
+      )}
     </div>
   );
 }

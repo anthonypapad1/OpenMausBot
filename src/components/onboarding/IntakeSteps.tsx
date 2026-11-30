@@ -1,8 +1,8 @@
-// Corso's three first-run questions (about, voice, first job), shown by WelcomeFlow between the bring step and the
+// Corso's three first-run questions (about, voice, first job), shown by WelcomeFlow between MeetScreen and the
 // Chief of Staff. The about step opens with the kind of work the person does, which picks the questions under it and the
 // first jobs offered. The answers are plain state here; WelcomeFlow saves them into About me (corso-intake.ts).
 import type { ChangeEvent, ReactNode } from "react";
-import { Building2, Check, ListChecks, MessageSquareText, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
   choosePath,
@@ -23,7 +23,6 @@ import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { INTAKE_BEATS, type BeatId } from "@/lib/onboarding";
 import { inputClass } from "./beats/shared";
-import { PRIMARY, QUIET, STEP_ICON, StepFrame, StepIcon, TILE } from "./FunnelSteps";
 
 export type IntakeBeat = "about" | "voice" | "firstJob";
 
@@ -66,40 +65,40 @@ const ABOUT_KEYS: Record<WorkPath, { title: LocaleKey; lede: LocaleKey }> = {
 /** A follow-up question's words: its label, a typed one's placeholder, a choice's own name. */
 export const detailKey = (id: DetailId, part: string): LocaleKey => `onboarding.intake.detail.${id}.${part}` as LocaleKey;
 
-const ART: Record<IntakeBeat, ReactNode> = {
-  about: <Building2 size={STEP_ICON} aria-hidden="true" />,
-  voice: <MessageSquareText size={STEP_ICON} aria-hidden="true" />,
-  firstJob: <ListChecks size={STEP_ICON} aria-hidden="true" />,
-};
+const CHOICE =
+  "flex items-center gap-2 rounded-xl border px-4 py-3 text-left text-[14px] leading-5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const CHOICE_OFF = "border-hairline/60 bg-card text-ink hover:bg-raised";
+const CHOICE_ON = "border-accent bg-card text-ink ring-1 ring-accent";
 
 function Choice({ on, onClick, children, className }: { on: boolean; onClick: () => void; children: ReactNode; className?: string }) {
   return (
-    <button type="button" role="radio" aria-checked={on} onClick={onClick}
-      className={cn(TILE, "flex items-center gap-2 px-4 py-3 text-start text-[13px] leading-[18px] text-ink", on && "bg-ink/[0.08] hover:bg-ink/[0.08]", className)}>
-      <span className="min-w-0 flex-1">{children}</span>
-      {on && <Check size={14} aria-hidden="true" className="shrink-0 text-ink" />}
+    <button type="button" role="radio" aria-checked={on} onClick={onClick} className={cn(CHOICE, on ? CHOICE_ON : CHOICE_OFF, className)}>
+      {children}
     </button>
   );
 }
 
-function Frame({ beat, title, lede, canContinue, onNext, onSkip, children }: {
+function Frame({ beat, title, lede, onNext, onBack, onSkip, children }: {
   beat: IntakeBeat;
   title: string;
   lede: string;
-  canContinue: boolean;
   onNext: () => void;
+  onBack: () => void;
   onSkip: () => void;
   children: ReactNode;
 }) {
   return (
-    <div data-intake={beat} className="flex min-h-full w-full flex-col">
-      <StepFrame art={<StepIcon>{ART[beat]}</StepIcon>} title={title} sub={lede}
-        footer={<>
-          <button type="button" data-primary="" disabled={!canContinue} onClick={onNext} className={PRIMARY}>{t("onboarding.intake.continue")}</button>
-          <button type="button" onClick={onSkip} className={QUIET}>{t("onboarding.intake.skip")}</button>
-        </>}>
-        <div className="w-full">{children}</div>
-      </StepFrame>
+    <div data-intake={beat} className="m-auto w-full max-w-[520px] px-4 py-10">
+      <h1 id="welcome-title" className="text-[24px] font-semibold text-ink">{title}</h1>
+      <p className="mb-6 mt-2 text-[15px] text-ink-secondary">{lede}</p>
+      {children}
+      <div className="mt-6 flex justify-between gap-2">
+        <button type="button" onClick={onBack} className="ui-button">{t("onboarding.intake.back")}</button>
+        <span className="flex gap-2">
+          <button type="button" onClick={onSkip} className="ui-button">{t("onboarding.intake.skip")}</button>
+          <button type="button" data-primary="" onClick={onNext} className="ui-button ui-button-primary">{t("onboarding.intake.continue")}</button>
+        </span>
+      </div>
     </div>
   );
 }
@@ -165,7 +164,7 @@ function Checklist({ answers, setAnswers }: StepProps) {
         onChange={(event) => setAnswers({ ...answers, checklist: event.target.value })} />
       <span className="flex items-center justify-between gap-2 text-[12px] text-ink-tertiary">
         {t("onboarding.intake.checklist.hint")}
-        <label className={cn(TILE, "flex shrink-0 cursor-pointer items-center gap-1.5 px-3 py-1.5 text-ink")}>
+        <label className={"ui-button shrink-0 cursor-pointer"}>
           <Upload size={13} aria-hidden="true" />
           {t("onboarding.intake.checklist.upload")}
           <input type="file" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv" className="sr-only" onChange={read} />
@@ -197,11 +196,10 @@ function VoiceStep({ answers, setAnswers }: StepProps) {
   return (
     <div role="radiogroup" aria-label={t("onboarding.intake.voice.title")} className="flex flex-col gap-2">
       {VOICE_IDS.map((id) => (
-        <Choice key={id} on={answers.voice === id} onClick={() => setAnswers({ ...answers, voice: id })}>
-          <span className="flex flex-col gap-1">
-            <span className="text-[12px] font-medium leading-4 text-ink-secondary">{t(VOICE_KEYS[id].name)}</span>
-            <span>{t(VOICE_KEYS[id].sample)}</span>
-          </span>
+        <Choice key={id} on={answers.voice === id} className="flex-col items-start gap-1"
+          onClick={() => setAnswers({ ...answers, voice: id })}>
+          <span className="text-[12px] font-medium uppercase tracking-[0.04em] text-ink-secondary">{t(VOICE_KEYS[id].name)}</span>
+          <span>{t(VOICE_KEYS[id].sample)}</span>
         </Choice>
       ))}
     </div>
@@ -232,16 +230,16 @@ interface StepProps {
   setAnswers: (answers: IntakeAnswers) => void;
 }
 
-/** One of Corso's questions, in the first run's own step frame (Back and the step indicator are the run's). Continue is
- * always open: every answer is optional, and Skip moves on without it. */
-export function IntakeSteps({ beat, answers, setAnswers, job, setJob, onNext, onSkip }: StepProps & {
+/** One of Corso's questions. Every answer is optional: Continue is always open, and Skip moves on without it. */
+export function IntakeSteps({ beat, answers, setAnswers, job, setJob, onNext, onBack, onSkip }: StepProps & {
   beat: IntakeBeat;
   job: FirstJobId | null;
   setJob: (job: FirstJobId | null) => void;
   onNext: () => void;
+  onBack: () => void;
   onSkip: () => void;
 }) {
-  const frame = { beat, onNext, onSkip, canContinue: true };
+  const frame = { beat, onNext, onBack, onSkip };
   const path = pathOf(answers);
   if (beat === "about") {
     return (
