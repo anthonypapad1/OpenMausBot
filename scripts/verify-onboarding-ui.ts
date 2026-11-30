@@ -65,19 +65,43 @@ await evaluate("fetch('/api/config', {method:'PUT', headers:{'Content-Type':'app
 await evaluate("fetch('/api/bots').then(r => r.json()).then(data => Promise.all(data.bots.filter(bot => bot.defaultBot).map(bot => fetch('/api/bots/' + bot.id, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({welcomed:false})}).then(r => r.ok)))).then(oks => oks.length > 0 && oks.every(Boolean))");
 // A new install opens in Simple mode; this page's own writes after the clear would otherwise read as an earlier run.
 await evaluate("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('omb-advanced-mode', '0'); setTimeout(() => { location.search = '?onboarding=1'; }, 0); true");
-await textVisible("Meet Corso");
+await textVisible("Welcome to Corso");
 await evaluate("document.documentElement.dataset.reducedMotion = 'true'; true");
 await screenshot("welcome");
-// Two screens, no form: the first asks nothing and shows no steps, Back or Skip.
+// One thing on each screen; the first asks nothing and has nothing to go back to or skip.
 assert.equal(await evaluate("document.querySelectorAll('[data-welcome] input').length"), 0, "no field on the first screen");
-for (const gone of ["Step 1", "Back", "Skip", "Your name"]) assert.equal((await snapshot()).includes(gone), false, gone);
-await click("Next");
-await textVisible("Introducing your Chief of Staff");
-// A reload on the second screen comes back to it.
+for (const gone of ["Back", "Skip for now", "Your name"]) assert.equal((await snapshot()).includes(gone), false, gone);
+const heading = (text: string) => poll(() => evaluate("document.querySelector('[data-step-heading]')?.textContent"), text, text);
+const onward = async (name: string) => { await click(name); await delay(200); };
+const questions = async () => {
+  for (const title of ["Tell us about your business", "How should your team talk?", "What should your team do first?"]) {
+    await heading(title);
+    await onward("Skip for now");
+  }
+};
+/** The whole welcome again, nothing answered. */
+const throughWelcome = async (beforeEnd?: () => Promise<unknown>) => {
+  await heading("Welcome to Corso");
+  await onward("Get started");
+  await poll(() => evaluate("Boolean(document.querySelector('[data-ai-connected]'))"), true, "the fixture AI answers");
+  await onward("Continue");
+  await questions();
+  await heading("Your team has moved in");
+  await beforeEnd?.();
+  await onward("Open Today");
+};
+await onward("Get started");
+await heading("Connect your AI");
+await poll(() => evaluate("Boolean(document.querySelector('[data-ai-connected]'))"), true, "the fixture AI answers");
+// A reload comes back to the screen it was on.
 await evaluate("setTimeout(() => location.reload(), 0); true");
-await textVisible("Introducing your Chief of Staff");
-await screenshot("chief");
-console.log("PASS the first run is two screens, and a reload keeps the second");
+await heading("Connect your AI");
+await poll(() => evaluate("Boolean(document.querySelector('[data-ai-connected]'))"), true, "the fixture AI answers");
+await onward("Continue");
+await questions();
+await heading("Your team has moved in");
+await screenshot("done");
+console.log("PASS one thing on each screen, and a reload keeps its place");
 
 // The completion write failing never keeps the person out of the chat.
 await evaluate(`(() => {
@@ -91,14 +115,24 @@ await evaluate(`(() => {
   };
   return true;
 })()`);
-await click("Create Chief of Staff");
-await poll(() => evaluate("document.querySelectorAll('[data-welcome]').length"), 0, "Create lands in the chat");
+await click("Open Today");
+// Past the fade and the Chief step's input guard.
+await delay(800);
+// The fixture's starter bot leaves another bot to choose, so the Chief step asks.
+if (await evaluate("Boolean(document.querySelector('[data-chief-intro]'))")) await click("Create Chief of Staff");
+await poll(() => evaluate("document.querySelectorAll('[data-welcome]').length"), 0, "the end closes the welcome");
+await poll(() => evaluate("Boolean(document.querySelector('[data-today-view]'))"), true, "and opens Today");
 // The welcome lands in the chat with the Chief (the server's first bot): its first messages, no AI asked.
 const first = await evaluate("fetch('/api/bots').then(r => r.json()).then(data => data.bots.find(bot => bot.chiefOfStaff && !bot.hidden))");
 assert.ok(first?.name, "the Chief");
 assert.equal(first.welcomed, true, "Corso is introduced, so its old first-launch card never comes");
 const composer = `Message ${first.name}`;
-await textVisible(composer);
+/** Today is what a load opens; the Chief's chat is one click away in the sidebar. */
+const openChief = async () => {
+  await poll(() => evaluate(`(() => { if (document.querySelector('[aria-label="${composer}"]')) return true; [...document.querySelectorAll('[data-sidebar-bot-row], [data-sidebar-chief], aside button, nav button')].find(node => node.textContent.includes(${JSON.stringify(first.name)}))?.click(); return false; })()`), true, "the Chief's chat opens");
+  await textVisible(composer);
+};
+await openChief();
 await textVisible(`Hey! I'm ${first.name}. I'm new here.`);
 await textVisible("I looked around");
 const followups = await evaluate(`fetch('/api/threads/${first.threadId}/messages?limit=20').then(r => r.json()).then(data => data.messages.filter(message => message.helperFollowup).length)`);
@@ -115,18 +149,17 @@ assert.notEqual(selected?.snapshot.authenticated, false, "starter uses a connect
 assert.equal(starter.modelSelection.model, selected.models.default);
 // The failed save left the server's record empty: a browser without this one's local mark shows the welcome again,
 // and this time it is saved.
-// Corso has met the person by now, so the Chief step is not shown again: Next lands in the Chief's chat.
+// Corso has met the person by now, so the Chief step is not shown again.
 await evaluate("localStorage.removeItem('omb-email-gate'); setTimeout(() => location.reload(), 0); true");
-await textVisible("Meet Corso");
-await click("Next");
-await poll(() => evaluate("document.querySelectorAll('[data-welcome]').length"), 0, "Next lands in the chat");
-await textVisible(composer);
+await throughWelcome();
+await poll(() => evaluate("document.querySelectorAll('[data-welcome]').length"), 0, "the end closes the welcome");
+await openChief();
 await poll(async () => Boolean((await config()).onboarding.completedAt), true, "welcome completion saved");
 assert.ok((await config()).onboarding.hintsSeen.includes("met-chief-v1"), "the first chat is marked to stay quiet");
 await delay(1500);
 assert.equal(await evaluate("document.querySelectorAll('[data-welcome], [data-tour-card]').length"), 0, "no app tour after the welcome");
 await evaluate("setTimeout(() => location.reload(), 0); true");
-await textVisible(composer);
+await openChief();
 await delay(1500);
 assert.equal(await evaluate("document.querySelectorAll('[data-welcome], [data-tour-card]').length"), 0, "no app tour after a reload");
 assert.equal((await config()).onboarding.hintsSeen.filter((id: string) => id.startsWith("tour.")).length, 0, "no tour step was shown");
@@ -151,7 +184,7 @@ for (const step of TOUR_STEPS) {
 }
 await poll(() => evaluate("document.querySelectorAll('[data-tour-card]').length"), 0, "tour closed");
 await evaluate("setTimeout(() => location.reload(), 0); true");
-await textVisible(composer);
+await openChief();
 assert.equal(await evaluate("document.querySelectorAll('[data-welcome], [data-tour-card]').length"), 0);
 console.log("PASS full app tour from Settings, saved progress, reload stays dismissed");
 
@@ -169,9 +202,7 @@ console.log("PASS Settings replay and Skip queued behind slow Next");
 
 await openSettings();
 await click("Replay welcome tour");
-await textVisible("Meet Corso");
-await holdConfigWrite();
-await click("Next");
+await throughWelcome(holdConfigWrite);
 await poll(() => evaluate("document.querySelectorAll('[data-welcome]').length"), 0, "slow completion cannot trap welcome");
 await evaluate("window.releaseWrite(); true");
 console.log("PASS welcome replay can close while persistence is pending");
@@ -181,7 +212,7 @@ await poll(async () => Boolean((await config()).onboarding.completedAt), true, "
 // works without a new welcome completion, and failures keep Settings open.
 await evaluate("fetch('/api/config', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({onboarding:{completedAt:'', version:0}})}).then(r=>r.ok)");
 await evaluate("setTimeout(() => location.reload(), 0); true");
-await textVisible(composer);
+await openChief();
 await openSettings();
 await evaluate(`(() => {
   const original = window.fetch.bind(window);
