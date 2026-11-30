@@ -1,4 +1,5 @@
-import type { DealActivityItem, DealComingUp, DealTimeline, DealTimelineStop, DealToday, DealTodayDeal, DealTodayView } from "../../shared/deals";
+import type { DealActivityItem, DealComingUp, DealTimelineStop, DealToday, DealTodayDeal, DealTodayView } from "../../shared/deals";
+import type { NeedsYouItem, TodayLine, TodayReport } from "../../shared/today";
 import type { LocaleKey } from "@/locales";
 
 export const DESKS = ["Deal Desk", "Listing Desk", "Inbox Desk", "Compliance Desk", "Marketing Desk"] as const;
@@ -136,29 +137,6 @@ export const activityBot = (item: DealActivityItem): string => item.activity.bot
 /** The views the app opens on: Today, and a bot's chat. First-run screens show over either. */
 export const isHomeView = (view: string): boolean => view === "today" || view === "chat";
 
-export interface TodayDeal {
-  dealId: string;
-  address: string;
-  timeline: DealTimeline | null;
-  cards: TodayCard[];
-}
-
-/** The deals the page shows: those with something for the person first, in their cards' order, then the rest of those
- * under contract, soonest closing first. A deal keeps its cards in order too. */
-export function todayDeals(view: Pick<DealTodayView, "needsYou" | "timelines">, locale: string): TodayDeal[] {
-  const timelines = view.timelines ?? [];
-  const deals = new Map<string, TodayDeal>();
-  for (const card of todayCards(view, locale)) {
-    const deal = deals.get(card.dealId) ?? { dealId: card.dealId, address: card.address, timeline: timelines.find((line) => line.dealId === card.dealId) ?? null, cards: [] };
-    deal.cards.push(card);
-    deals.set(card.dealId, deal);
-  }
-  for (const timeline of timelines) {
-    if (!deals.has(timeline.dealId)) deals.set(timeline.dealId, { dealId: timeline.dealId, address: timeline.address, timeline, cards: [] });
-  }
-  return [...deals.values()];
-}
-
 const LINE_STOPS = 6;
 
 /** The stops a line has room for: both ends, and the run of dates around where the deal stands now. */
@@ -175,4 +153,72 @@ export function lineStops(stops: readonly DealTimelineStop[], room = LINE_STOPS)
 /** "Nov 22", as a stop on a deal's line says its day. */
 export function monthDay(day: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(dayInstant(day));
+}
+
+export type TeamNeed = Exclude<NeedsYouItem, { kind: "message" }>;
+
+export const needBot = (item: TeamNeed): string => ("botId" in item ? item.botId : item.botIds[0] ?? "");
+
+/** What the bots need from the person beyond their deals. A teammate's message is the Inbox's to show. */
+export const teamNeeds = (report: Pick<TodayReport, "needsYou"> | null, bots: readonly { id: string }[]): TeamNeed[] =>
+  (report?.needsYou ?? []).filter((item): item is TeamNeed => item.kind !== "message" && bots.some((bot) => bot.id === needBot(item)));
+
+/** The Today row's count and the page's headline: deadlines and documents, and what the bots need. */
+export const todayCount = (deals: Pick<DealTodayView, "needsYou"> | null, report: Pick<TodayReport, "needsYou"> | null, bots: readonly { id: string }[]): number =>
+  (deals?.needsYou.length ?? 0) + teamNeeds(report, bots).length;
+
+/** A finished piece of work, not a reply in a chat: a routine, work nobody typed for, or work that left something made. */
+const isWork = (line: TodayLine): boolean =>
+  line.ok && Boolean(line.title) && (Boolean(line.routineId) || Object.keys(line.outcomes).length > 0 || (line.startedBy !== undefined && line.startedBy !== "person"));
+
+export interface TeamRow<B> {
+  bot: B;
+  state: "waiting" | "working" | "idle";
+  last: DoneItem | null;
+  next: { name: string; at: number } | null;
+}
+
+interface TeamBot { id: string; name: string; hidden?: boolean; busy?: boolean; activity?: string }
+interface TeamRoutine { botId?: string; name: string; enabled: boolean; nextRunAt?: number | null }
+
+/** Every bot on the person's team in their own order: what it is doing, the last work it finished (`done`, newest first)
+ * and its next routine. */
+export function teamRows<B extends TeamBot>(bots: readonly B[], report: TodayReport | null, done: readonly DoneItem[], routines: readonly TeamRoutine[], now: number): TeamRow<B>[] {
+  const asking = new Set(teamNeeds(report, bots).map(needBot));
+  return bots.filter((bot) => !bot.hidden).map((bot) => {
+    const next = routines
+      .filter((routine) => routine.botId === bot.id && routine.enabled && (routine.nextRunAt ?? 0) > now)
+      .sort((a, b) => a.nextRunAt! - b.nextRunAt!)[0];
+    return {
+      bot,
+      state: asking.has(bot.id) || bot.activity === "waiting-on-you" ? "waiting" : bot.busy || bot.activity === "working" ? "working" : "idle",
+      last: done.find((item) => item.botId === bot.id || item.botName.trim().toLowerCase() === bot.name.trim().toLowerCase()) ?? null,
+      next: next ? { name: next.name, at: next.nextRunAt! } : null,
+    };
+  });
+}
+
+export interface DoneItem { id: string; at: number; botId: string; botName: string; text: string; place: string }
+
+/** A deal note is written during the turn that did the work, so that turn's own line says the same thing. */
+const SAME_WORK_MS = 5 * 60_000;
+
+/** What the bots finished, newest first: notes on deals, and every other piece of work from the team's report. */
+export function doneItems(activity: readonly DealActivityItem[], report: TodayReport | null, nameOf: (botId: string) => string | undefined): DoneItem[] {
+  const notes = activity.map((item): DoneItem => ({ id: item.activity.id, at: item.activity.at, botId: item.activity.botId, botName: activityBot(item), text: item.activity.summary, place: streetOf(item.address) }));
+  const work = (report?.lines ?? []).flatMap((line): DoneItem[] => {
+    const botName = nameOf(line.botId);
+    const noted = notes.some((note) => note.botId === line.botId && note.at <= line.at && line.at - note.at <= SAME_WORK_MS);
+    return botName && isWork(line) && !noted ? [{ id: line.id, at: line.at, botId: line.botId, botName, text: line.title, place: "" }] : [];
+  });
+  return [...notes, ...work].sort((a, b) => b.at - a.at);
+}
+
+/** When a routine runs next: the time today, the weekday and time within a week, else the date. */
+export function nextWhen(at: number, now: number, locale: string): string {
+  const then = new Date(at), today = new Date(now);
+  const time = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(then);
+  if (then.toDateString() === today.toDateString()) return time;
+  if (at - now < 6 * 24 * 60 * 60_000) return `${new Intl.DateTimeFormat(locale, { weekday: "short" }).format(then)} ${time}`;
+  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(then);
 }

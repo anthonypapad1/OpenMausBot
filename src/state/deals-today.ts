@@ -1,53 +1,77 @@
-// The Today page's one copy of GET /api/deals/today, shared by the page and the sidebar's Today row, so the row's count is
-// always the page's. The server pushes no event when a deal changes, so it is read again every minute, when the window
-// comes back, each time the Today page is opened, and whenever a bot's turn ends, since a turn is how deals change.
-// Turn ends arrive through noteDealsTurnEvent, subscribed below to every live runtime frame (src/lib/runtime-event-listeners.ts).
+// What the Today page shows, read from the server: GET /api/deals/today, shared by the page and the sidebar's Today row so
+// the row's count is always the page's, and GET /api/today, what every bot finished and needs. The server pushes no event
+// when a deal changes, so both are read again every minute, when the window comes back, each time the Today page is
+// opened, and whenever a bot's turn ends, since a turn is how deals and work change. Turn ends arrive through
+// noteDealsTurnEvent, subscribed below to every live runtime frame (src/lib/runtime-event-listeners.ts).
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { DealTodayView } from "../../shared/deals";
 import type { RuntimeEvent } from "../../shared/runtime-events";
+import type { TodayReport } from "../../shared/today";
 import { api } from "./api";
 import { onRuntimeEvent } from "@/lib/runtime-event-listeners";
 
 export const DEALS_TODAY_POLL_MS = 60_000;
 
-export interface DealsToday {
-  view: DealTodayView | null;
+export interface TodayRead<T> {
+  view: T | null;
   /** The last read failed; `view` is still the last one that arrived. */
   failed: boolean;
 }
 
-const EMPTY: DealsToday = { view: null, failed: false };
-let value = EMPTY;
-const listeners = new Set<() => void>();
-const set = (next: DealsToday) => { value = next; for (const listener of listeners) listener(); };
-const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
-const get = () => value;
+export type DealsToday = TodayRead<DealTodayView>;
 
-export const currentDealsToday = get;
-export const useDealsToday = (): DealsToday => useSyncExternalStore(subscribe, get, get);
+function createRead<T extends { needsYou: unknown[] }>(path: () => string) {
+  let value: TodayRead<T> = { view: null, failed: false };
+  const listeners = new Set<() => void>();
+  const set = (next: TodayRead<T>) => { value = next; for (const listener of listeners) listener(); };
+  const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+  const get = () => value;
+  // Each read takes the next number; an answer lands only if no later one has, so a slow read never shows an older day.
+  let sent = 0, shown = 0;
+  let reading: Promise<void> | null = null;
+  let queued: Promise<void> | null = null;
+  /** Reads now; a read already on its way is shared rather than sent twice. `fresh` is for a moment something may just
+   * have changed: a read sent before it can't show the change, so one more goes out after it, shared by every fresh ask. */
+  function refresh({ fresh = false }: { fresh?: boolean } = {}): Promise<void> {
+    if (reading && fresh) return (queued ??= reading.then(() => { queued = null; return refresh(); }));
+    if (reading) return reading;
+    const seq = ++sent;
+    reading = api<T>(path(), { background: true })
+      .then((view) => {
+        if (seq < shown || !Array.isArray(view?.needsYou)) return;
+        shown = seq;
+        set({ view, failed: false });
+      })
+      .catch(() => { if (seq >= shown) set({ ...value, failed: true }); })
+      .finally(() => { reading = null; });
+    return reading;
+  }
+  return { get, set, refresh, use: () => useSyncExternalStore(subscribe, get, get) };
+}
+
+const deals = createRead<DealTodayView>(() => "/api/deals/today");
+
+/** The start of yesterday on this computer's clock: an agent opening Today in the morning sees last evening's work too. */
+export function teamSince(now: number): number {
+  const date = new Date(now);
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1).getTime();
+}
+
+const team = createRead<TodayReport>(() => `/api/today?since=${teamSince(Date.now())}`);
+
+export const currentDealsToday = deals.get;
+export const useDealsToday = deals.use;
+export const refreshDealsToday = deals.refresh;
 /** Tests and previews show a day of their own. */
-export const setDealsToday = (view: DealTodayView | null, failed = false): void => set({ view, failed });
+export const setDealsToday = (view: DealTodayView | null, failed = false): void => deals.set({ view, failed });
 
-// Each read takes the next number; an answer lands only if no later one has, so a slow read never shows an older day.
-let sent = 0, shown = 0;
-let reading: Promise<void> | null = null;
-let queued: Promise<void> | null = null;
+export const useTeamToday = team.use;
+export const refreshTeamToday = team.refresh;
+export const setTeamToday = (view: TodayReport | null, failed = false): void => team.set({ view, failed });
 
-/** Reads the day now; a read already on its way is shared rather than sent twice. `fresh` is for a moment a deal may just
- * have changed: a read sent before it can't show the change, so one more goes out after it, shared by every fresh ask. */
-export function refreshDealsToday({ fresh = false }: { fresh?: boolean } = {}): Promise<void> {
-  if (reading && fresh) return (queued ??= reading.then(() => { queued = null; return refreshDealsToday(); }));
-  if (reading) return reading;
-  const seq = ++sent;
-  reading = api<DealTodayView>("/api/deals/today", { background: true })
-    .then((view) => {
-      if (seq < shown || !Array.isArray(view?.needsYou)) return;
-      shown = seq;
-      set({ view, failed: false });
-    })
-    .catch(() => { if (seq >= shown) set({ ...value, failed: true }); })
-    .finally(() => { reading = null; });
-  return reading;
+function refreshBoth(options?: { fresh?: boolean }): void {
+  void deals.refresh(options);
+  void team.refresh(options);
 }
 
 // Loaders keeping the day current; a turn's end reads the day only while one is.
@@ -56,7 +80,7 @@ let loaders = 0;
 /** A live runtime frame from any thread. A bot's turn that has ended may have saved deals, so the day is read again. */
 export function noteDealsTurnEvent(event: Pick<RuntimeEvent, "type">): void {
   if (loaders === 0) return;
-  if (event.type === "turn.completed" || event.type === "cap.exhausted" || event.type === "session.exited") void refreshDealsToday({ fresh: true });
+  if (event.type === "turn.completed" || event.type === "cap.exhausted" || event.type === "session.exited") refreshBoth({ fresh: true });
 }
 
 onRuntimeEvent(noteDealsTurnEvent);
@@ -67,9 +91,9 @@ export function useDealsTodayLoader(enabled: boolean, todayShown: boolean): void
   useEffect(() => {
     if (!enabled) return;
     loaders++;
-    void refreshDealsToday();
-    const timer = setInterval(() => void refreshDealsToday(), DEALS_TODAY_POLL_MS);
-    const again = () => void refreshDealsToday();
+    refreshBoth();
+    const timer = setInterval(() => refreshBoth(), DEALS_TODAY_POLL_MS);
+    const again = () => refreshBoth();
     window.addEventListener("focus", again);
     return () => {
       loaders--;
@@ -82,6 +106,6 @@ export function useDealsTodayLoader(enabled: boolean, todayShown: boolean): void
   useEffect(() => {
     const opened = todayShown && !wasShown.current;
     wasShown.current = todayShown;
-    if (enabled && opened) void refreshDealsToday({ fresh: true });
+    if (enabled && opened) refreshBoth({ fresh: true });
   }, [enabled, todayShown]);
 }

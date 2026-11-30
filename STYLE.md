@@ -6,8 +6,11 @@ look like.
 
 ## The idea
 
-A deal is a line from contract to closing. Deadlines are the stops on it. The
-line is the one signature: it is on Today, on a deal, and on the website.
+A real estate business, fully staffed. The signature is the timetable: who on
+the team is doing what, when it runs next, and what needs the person. It is the
+hero of the website and the heart of Today. Transactions are one Desk among
+many, so nothing leads with deals alone. Inside the Deals section, a deal is a
+line from contract to closing with its deadlines as stops.
 
 ## Three references
 

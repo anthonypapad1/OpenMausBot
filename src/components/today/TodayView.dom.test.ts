@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setLocale } from "@/lib/i18n";
 import type { Bot } from "@/state/store";
 import type { DealTodayView } from "../../../shared/deals";
+import type { TodayReport } from "../../../shared/today";
 import { TodayPage, type TodayPageProps } from "./TodayView";
 
 const MORNING = Date.UTC(2026, 10, 20, 15, 0);
@@ -44,7 +45,7 @@ afterEach(async () => {
 
 async function draw(props: Partial<TodayPageProps>) {
   root ??= createRoot(host);
-  const all: TodayPageProps = { view: busy, failed: false, bots: [dealDesk], now: MORNING, onOpenBot: vi.fn(), onRetry: vi.fn(), ...props };
+  const all: TodayPageProps = { view: busy, report: null, failed: false, bots: [dealDesk], routines: [], now: MORNING, onOpenBot: vi.fn(), onOpenNeed: vi.fn(), onRetry: vi.fn(), ...props };
   await act(async () => root!.render(createElement(TodayPage, all)));
   return all;
 }
@@ -65,8 +66,9 @@ it("says the person is all caught up when nothing needs them, with no Needs you 
   await draw({ view: calm });
   expect(text("h1")).toBe("You're all caught up.");
   expect(host.querySelector("#today-needs-you")).toBeNull();
-  expect(text("#today-coming-up + p")).toBe("Nothing is due in the next 7 days.");
-  expect(host.querySelector("[aria-labelledby='today-team']")?.textContent).toContain("What your bots do on your deals shows up here.");
+  expect(host.querySelector("#today-deals"), "an agent with no deals sees no deal sections").toBeNull();
+  expect(host.querySelector("#today-coming-up")).toBeNull();
+  expect(host.querySelector("[aria-labelledby='today-team']")?.textContent).toContain("What your Desks finish shows up here.");
 });
 
 it("puts the overdue deadline first, on the urgent tint, and opens Deal Desk's chat from its button", async () => {
@@ -115,17 +117,34 @@ it("holds the greeting while the first read is on its way, and offers a retry wh
   expect(host.querySelectorAll("[data-today-card]")).toHaveLength(2);
 });
 
-it("draws a deal under contract as a line of stops, above what it needs, and the deals that need nothing under On track", async () => {
+it("draws each deal under contract as a line of stops in its own section", async () => {
   const stop = (id: string, label: string, kind: "contract" | "closing" | "deadline", date: string, state: "done" | "overdue" | "today" | "ahead") => ({ id, label, kind, date, state });
   await draw({ view: { ...busy, timelines: [
     { dealId: "d1", address: LARKSPUR, stops: [stop("c", "", "contract", "2026-11-08", "done"), stop("k1", "Inspection objection", "deadline", "2026-11-19", "overdue"), stop("z", "", "closing", "2026-12-18", "ahead")] },
-    { dealId: "d9", address: RIDGE, stops: [stop("c9", "", "contract", "2026-11-10", "done"), stop("z9", "", "closing", "2026-12-06", "ahead")] },
   ] } });
-  const stops = [...host.querySelectorAll("[data-deal-line='d1'] [data-stop]")];
+  const stops = [...host.querySelectorAll("[aria-labelledby='today-deals'] [data-deal-line='d1'] [data-stop]")];
   expect(stops.map((node) => [node.getAttribute("data-stop"), node.querySelector("time")?.textContent, node.getAttribute("title")])).toEqual([
     ["done", "Nov 8", "Contract"], ["overdue", "Nov 19", "Inspection objection"], ["ahead", "Dec 18", "Closing"],
   ]);
   expect(stops[1]!.textContent).toContain("Overdue");
-  expect(host.querySelector("[data-today-deal='d1'] [data-today-card]")).not.toBeNull();
-  expect(host.querySelector("[aria-labelledby='today-on-track'] [data-today-deal='d9'] [data-deal-line]")).not.toBeNull();
+});
+
+it("leads with the whole team: a Desk's question beside the deadlines, then what each bot is doing", async () => {
+  const marketing = { id: "mkt", name: "Marketing Desk", color: "pink", threadId: "mt" } as unknown as Bot;
+  const report: TodayReport = { since: 0, until: MORNING, tiles: [], minutesSaved: 0, routines: { ok: 1, failed: 0 }, moreLines: 0, routineCount: 1,
+    needsYou: [{ kind: "question", id: "q", at: MORNING, botId: "mkt", threadId: "mt", text: "Use the twilight photo?" }],
+    lines: [{ id: "run", at: MORNING - 3_600_000, botId: "mkt", routineId: "r", title: "Weekend open house posts", ok: true, outcomes: {} }] };
+  const props = await draw({ report, bots: [dealDesk, marketing] });
+  expect(text("h1")).toBe("3 things need you today.");
+  const need = host.querySelector("[data-today-need='question']")!;
+  expect(need.textContent).toContain("Marketing Desk has a question");
+  expect(need.textContent).toContain("Use the twilight photo?");
+  await act(async () => need.querySelector("button")!.click());
+  expect(props.onOpenNeed).toHaveBeenCalledWith(report.needsYou[0]);
+  expect([...host.querySelectorAll("[data-today-bot]")].map((row) => [row.getAttribute("data-today-bot"), row.textContent])).toEqual([
+    ["idle", "Deal DeskRead the contract and added its deadlines."], ["waiting", "Marketing DeskWeekend open house postsWaiting on you"],
+  ]);
+  await act(async () => host.querySelector<HTMLButtonElement>("[data-today-bot='waiting'] button")!.click());
+  expect(props.onOpenBot).toHaveBeenCalledWith(marketing);
+  expect(host.querySelector("[data-today-activity='run']")?.textContent).toContain("Weekend open house posts");
 });
