@@ -376,6 +376,8 @@ const bridge = {
   permStatus: () => ipcRenderer.invoke("perm:status"),
   permRequestMic: () => ipcRenderer.invoke("perm:request-mic"),
   permOpenSettings: (pane) => ipcRenderer.invoke("perm:open-settings", pane),
+  permComputer: () => ipcRenderer.invoke("perm:computer"),
+  permComputerRequest: (pane) => ipcRenderer.invoke("perm:computer-request", pane),
   relaunch: () => ipcRenderer.invoke("desktop:relaunch"),
 
   openInstallTerminal: (command) => ipcRenderer.invoke("engine:open-terminal", command),

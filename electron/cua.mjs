@@ -501,6 +501,11 @@ function restartCua() {
   return macRetry;
 }
 
+export function computerControlRunning() {
+  const mode = connectionStore.get()?.mode;
+  return mode === "embedded" || mode === "standalone";
+}
+
 /** The person asked for computer control: started again on macOS and Windows (the Retry button's path), turned on on
  * Linux (its Enable button's). */
 export async function requestComputerUse() {

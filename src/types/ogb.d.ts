@@ -124,6 +124,11 @@ const __APP_VERSION__: string;
     deviceId?: string;
   }
 
+  interface MacPermissions {
+    accessibility: "on" | "off";
+    screen: "on" | "off" | "restart";
+  }
+
   interface Window {
     ogb?: {
       platform: NodeJS.Platform;
@@ -377,6 +382,11 @@ const __APP_VERSION__: string;
       permRequestMic(): Promise<boolean>;
       /** Opens System Settings on a privacy pane: mic|screen|speech|accessibility. */
       permOpenSettings(pane: "mic" | "screen" | "speech" | "accessibility"): Promise<void>;
+      /** The two permissions using apps on this Mac takes; null where there are none to give. `restart`: the person has
+       * been to the Screen Recording pane, and macOS may only show a grant once the app restarts. */
+      permComputer?(): Promise<MacPermissions | null>;
+      /** Asks macOS for one, which lists the app in its pane, and opens that pane. */
+      permComputerRequest?(pane: "accessibility" | "screen"): Promise<MacPermissions | null>;
       /** Relaunch the local desktop app through its normal shutdown cleanup. */
       relaunch?(): Promise<boolean>;
       /** Copies an engine install command and opens a blank terminal. False
