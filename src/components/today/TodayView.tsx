@@ -129,7 +129,7 @@ function TeamNeedRow({ item, bot, onOpen }: { item: TeamNeed; bot: Bot; onOpen: 
         <span className="flex w-14 shrink-0 items-center"><DeskAvatar name={bot.name} bot={bot} size={36} /></span>
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-medium leading-5 text-ink">{t(asks ? "today.need.question" : "today.need.stopped", { bot: bot.name })}</p>
-          <p dir="auto" title={words} className="truncate text-[17px] font-medium leading-6 text-ink">{words}</p>
+          <p dir="auto" title={words} className="line-clamp-3 text-[17px] font-medium leading-6 text-ink">{words}</p>
         </div>
       </div>
       <button type="button" onClick={onOpen} className="ui-button ui-button-lg ui-button-pill ui-button-primary shrink-0 self-start ms-[76px] sm:ms-0 sm:self-auto">
