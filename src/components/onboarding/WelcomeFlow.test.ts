@@ -130,7 +130,7 @@ describe("a new install's first run", () => {
   it("with an AI already working: the hello, the AI marked connected, the questions, then Create, and it lands in the Chief's chat", async () => {
     await show();
     expect(title()).toBe("Meet Corso");
-    expect(text()).toContain("Your transaction team. Bots that do the real work on your deals.");
+    expect(text()).toContain("A team of AI assistants, called Desks, to run your real estate operations.");
     for (const gone of ["Back", "Skip", "Your name", "Set up later"]) expect(text()).not.toContain(gone);
 
     await press("Get started");

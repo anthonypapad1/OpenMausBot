@@ -1,0 +1,105 @@
+/* The Today page's sky keeps its own ink, whatever the skin: its colours are the hour's. */
+.today-sky {
+  color: #1f1e1c;
+}
+.today-sky[data-sky="dark"] {
+  color: #fbfaf6;
+}
+
+/* A bot's house (src/components/HouseAvatar.tsx). Only transforms and opacity move. */
+.house-avatar .house-shape {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.house-room {
+  fill: color-mix(in srgb, var(--house) 32%, #fff);
+}
+.house-light {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.house-look {
+  transform: translate(var(--look-x, 0), var(--look-y, 0));
+  transition: transform 0.12s ease-out;
+}
+.house-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+}
+[data-house="working"] .house-light,
+[data-house="waiting"] .house-light {
+  opacity: 1;
+}
+[data-house="asleep"] .house-room {
+  fill: color-mix(in srgb, var(--house) 70%, #14152a);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .house-avatar:not([data-still]) .house-eyes {
+    animation: house-blink 5.2s var(--blink, 0s) infinite;
+  }
+  .house-avatar:not([data-still])[data-house="working"] .house-shape {
+    animation: house-busy 0.62s ease-in-out infinite;
+  }
+  .house-avatar:not([data-still])[data-house="working"] .house-light {
+    animation: house-glow 2s ease-in-out infinite;
+  }
+  .house-avatar:not([data-still])[data-house="working"] .house-look {
+    animation: house-read 2.4s ease-in-out infinite;
+  }
+  .house-avatar:not([data-still])[data-house="waiting"] .house-look {
+    transform: translate(var(--look-x, 0), -7px);
+    transition: transform 0.4s cubic-bezier(0.34, 1.8, 0.64, 1);
+  }
+  .house-avatar:not([data-still])[data-house="waiting"] .house-shape {
+    animation: house-hello 2.8s ease-in-out infinite;
+  }
+  .house-avatar:not([data-still])[data-house="asleep"] .house-shape {
+    animation: house-breathe 4s ease-in-out infinite;
+  }
+  .house-avatar.house-cheer {
+    animation: house-cheer 0.9s cubic-bezier(0.3, 0.9, 0.4, 1);
+  }
+  :is(button, [role="button"]):hover .house-avatar:not([data-still])[data-house="awake"] .house-shape {
+    animation: house-hop 0.55s ease-out;
+  }
+}
+@keyframes house-blink {
+  0%, 95%, 100% { transform: scaleY(1); }
+  97.5% { transform: scaleY(0.08); }
+}
+@keyframes house-busy {
+  0%, 100% { transform: scale(1.025, 0.97); }
+  50% { transform: translateY(-2.4px) scale(0.985, 1.025); }
+}
+@keyframes house-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.82; }
+}
+@keyframes house-read {
+  0%, 100% { transform: translate(-3px, 1.5px); }
+  45% { transform: translate(3px, 1.5px); }
+  60% { transform: translate(-3px, 1.5px); }
+}
+@keyframes house-hello {
+  0%, 66%, 100% { transform: none; }
+  72% { transform: scale(1.06, 0.9); }
+  80% { transform: translateY(-11px) scale(0.96, 1.07) rotate(-3deg); }
+  88% { transform: scale(1.05, 0.93); }
+  94% { transform: translateY(-3px); }
+}
+@keyframes house-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.012, 0.982); }
+}
+@keyframes house-hop {
+  0% { transform: scale(1.06, 0.9); }
+  40% { transform: translateY(-9px) scale(0.96, 1.07); }
+  75% { transform: scale(1.04, 0.95); }
+  100% { transform: none; }
+}
+@keyframes house-cheer {
+  0% { transform: scale(1.1, 0.84); }
+  45% { transform: translateY(-38%) rotate(200deg) scale(1.08); }
+  78% { transform: rotate(360deg) scale(1.08, 0.88); }
+  100% { transform: rotate(360deg); }
+}

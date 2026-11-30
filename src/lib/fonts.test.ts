@@ -43,11 +43,11 @@ describe("fonts", () => {
       const first = stack.split(",")[0].trim();
       if (["atelier", "lagoon", "linen"].includes(skin)) expect(first, skin).toBe("system-ui");
       else if (skin === "pop") expect(first, skin).toBe('"Plus Jakarta Sans"');
-      else if (["corso", "corso-night"].includes(skin)) expect(first, skin).toBe('"Figtree Variable"');
+      else if (["corso", "corso-night"].includes(skin)) expect(first, skin).toBe('"Instrument Sans Variable"');
       else expect(first, skin).toBe('"Geist Variable"');
     }
     expect(css).toMatch(/@import "@fontsource-variable\/geist";/);
-    expect(css).toMatch(/@import "@fontsource-variable\/figtree";/);
+    expect(css).toMatch(/@import "@fontsource-variable\/instrument-sans";/);
     expect(css).toMatch(/--font-mono:\s*"Geist Mono Variable"/);
   });
 

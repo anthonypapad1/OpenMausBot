@@ -16,7 +16,8 @@ import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, 
 import { MASCOT_BODIES, botMascotBody } from "../../shared/mascot-bodies";
 import { isCarvedBody, type BotBodyId } from "../../shared/bot-body";
 import { t } from "@/lib/i18n";
-import { botInitials, botInitialsColor } from "@/lib/bot-initials";
+import { houseColor, houseMood } from "@/lib/desk-marks";
+import { HouseAvatar, type HouseMood } from "./HouseAvatar";
 import { CarvedAvatar } from "./CarvedAvatar";
 import { steelBodyImage } from "@/lib/steel-body";
 
@@ -233,6 +234,8 @@ export type BotAvatarProps = Omit<MausAvatarProps, "color" | "gradient"> & {
     avatarFocusY?: number;
     mascotBody?: BotBodyId | null;
     mascotFaceColor?: MascotFaceColor | null;
+    busy?: boolean;
+    activity?: string;
   };
 };
 
@@ -263,7 +266,7 @@ export function BotAvatar({ bot, size = 44, label }: BotAvatarProps) {
     imageFailed,
   });
 
-  if (outcome !== "flatImage") return <BotInitialsAvatar name={bot.name} color={bot.color} size={size} label={label} />;
+  if (outcome !== "flatImage") return <BotHouseAvatar bot={bot} size={size} label={label} />;
 
   const radius = avatarCropRadius(profile.avatarCrop);
   const zoom = clampAvatarZoom(bot.avatarZoom ?? 1);
@@ -296,16 +299,10 @@ export function BotAvatar({ bot, size = 44, label }: BotAvatarProps) {
   );
 }
 
-/** A bot without a picture of its own: its initials on a soft tint of its colour. The initials are drawn from the
- * attribute, so they never join the text of the row or button the avatar sits in; the label names the bot. */
-export function BotInitialsAvatar({ name, color, size, label }: { name?: string; color: MausColor; size: number; label?: string }) {
-  const tint = `var(--identity-${botInitialsColor(name, color)})`;
-  const initials = botInitials(name);
-  return (
-    <span {...avatarMarks("bot", "initials")} role="img" aria-label={label ?? name ?? t("avatar.altFallback")} data-bot-initials={initials}
-      className="flex shrink-0 select-none items-center justify-center rounded-full font-semibold leading-none after:content-[attr(data-bot-initials)]"
-      style={{ width: size, height: size, fontSize: Math.max(8, Math.round(size * 0.36)), color: tint, background: `color-mix(in srgb, ${tint} 16%, transparent)` }} />
-  );
+/** A bot without a picture of its own: its house. `mood` is given where the bot's work isn't known. */
+export function BotHouseAvatar({ bot, size, label, mood, still }: { bot: { name?: string; color: MausColor; busy?: boolean; activity?: string }; size: number; label?: string; mood?: HouseMood; still?: boolean }) {
+  return <HouseAvatar {...avatarMarks("bot", "initials")} color={houseColor(bot.name, bot.color)} size={size} mood={mood ?? houseMood(bot)} still={still}
+    label={label ?? bot.name ?? t("avatar.altFallback")} />;
 }
 
 export function InitialsAvatar({

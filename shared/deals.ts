@@ -126,6 +126,25 @@ export interface DealActivityItem {
   activity: DealActivity;
 }
 
+/** Where a stop on a deal's line stands on the view's day. */
+export type DealStopState = "done" | "overdue" | "today" | "ahead";
+
+export interface DealTimelineStop {
+  id: string;
+  /** Empty for the contract and closing dates a deal carries itself: the page names those. */
+  label: string;
+  kind: "contract" | "closing" | "deadline";
+  date: string;
+  state: DealStopState;
+}
+
+/** One deal under contract, from its contract date to closing, stops soonest first. */
+export interface DealTimeline {
+  dealId: string;
+  address: string;
+  stops: DealTimelineStop[];
+}
+
 /** GET /api/deals/today. Only open deals (pre_contract, under_contract) appear in needsYou and comingUp. */
 export interface DealTodayView {
   /** The day this was worked out for, in `timeZone`. */
@@ -137,4 +156,6 @@ export interface DealTodayView {
   comingUp: DealComingUp[];
   /** The latest activity across every deal, newest first. */
   recentActivity: DealActivityItem[];
+  /** Deals under contract with at least two dates, soonest closing first. Optional: an older server leaves it out. */
+  timelines?: DealTimeline[];
 }

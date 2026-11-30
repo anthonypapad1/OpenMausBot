@@ -2,7 +2,8 @@
 import { Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
-import { useDealsToday } from "@/state/deals-today";
+import { todayCount } from "@/lib/today";
+import { useDealsToday, useTeamToday } from "@/state/deals-today";
 import { useStore } from "@/state/store";
 
 export function SidebarTodayRow({ icons, large, onOpened }: {
@@ -12,7 +13,7 @@ export function SidebarTodayRow({ icons, large, onOpened }: {
   onOpened?: () => void;
 }) {
   const { state, dispatch } = useStore();
-  const count = useDealsToday().view?.needsYou.length ?? 0;
+  const count = todayCount(useDealsToday().view, useTeamToday().view, state.bots);
   const active = state.activeView === "today";
   const shown = count > 9 ? "9+" : String(count);
   const label = count > 0 ? t("today.row.count", { count }) : t("today.title");
