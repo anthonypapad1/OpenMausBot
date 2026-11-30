@@ -63,6 +63,30 @@
     animation: house-hop 0.55s ease-out;
   }
 }
+/* The first run's street (src/components/onboarding/StreetProgress.tsx): lots still empty, and a house moving in. */
+.street-plot {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-ink) 34%, transparent);
+  stroke-width: 3;
+  stroke-dasharray: 5 7;
+  stroke-linecap: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .house-moves-in {
+    animation: house-moves-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: 50% 100%;
+  }
+}
+@media (max-height: 620px) {
+  .street > * {
+    display: none;
+  }
+}
+@keyframes house-moves-in {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.96, 1.06); }
+  60% { opacity: 1; transform: translateY(0) scale(1.05, 0.93); }
+  100% { opacity: 1; transform: none; }
+}
 @keyframes house-blink {
   0%, 95%, 100% { transform: scaleY(1); }
   97.5% { transform: scaleY(0.08); }

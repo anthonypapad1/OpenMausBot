@@ -3,6 +3,7 @@
 import { Component, StrictMode, useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { DesktopCapabilitiesProvider } from "@/components/DesktopCapabilities";
+import { stepName } from "@/components/onboarding/StreetProgress";
 import { WelcomeFlow } from "@/components/onboarding/WelcomeFlow";
 import { Select } from "@/components/Select";
 import { BEAT_ORDER, EMPTY_ONBOARDING, type BeatId } from "@/lib/onboarding";
@@ -10,7 +11,7 @@ import { SKINS, type SkinId } from "@/lib/skins";
 import { StoreProvider } from "@/state/store";
 import "./styles.css";
 
-/** ?screen=about|voice|firstJob|chief&ai=0&bots=3&skin=daylight&reduced=1 opens any state directly; ?w=1338&h=870 sizes the stage. */
+/** ?screen=ai|here|away|access|about|voice|firstJob|done|chief&ai=0&asked=1&bots=3&skin=daylight&reduced=1 opens any state directly; ?w=1338&h=870 sizes the stage. */
 function fromUrl() {
   const params = new URLSearchParams(location.search);
   const skin = params.get("skin") as SkinId | null;
@@ -52,6 +53,10 @@ function fixture(url: string, ai: boolean, bots: number): unknown {
       snapshot: { state: "unavailable", authenticated: false }, models: { default: "m", options: [] },
     }] };
   }
+  if (path === "/api/setup-import") return { skills: [{ name: "listing-copy", source: "claudeCode" }, { name: "cma", source: "claudeCode" }], tools: [{ name: "notion", source: "cursor" }],
+    notes: [{ source: "claudeCode", standing: 1, memories: 14 }, { source: "codex", standing: 1, memories: 0 }] };
+  if (path === "/api/setup-import/answer/watch") return { watching: true, until: Date.now() + 60_000, found: [] };
+  if (path === "/api/setup-import/answer") return { saved: { about: 2, notes: 1, templates: 1, deals: 1, routines: 1 }, already: 0, failed: [] };
   if (path === "/api/config") return { onboarding: EMPTY_ONBOARDING, profile: { name: "", email: "", aboutMe: "" } };
   if (path === "/api/auth/session") return { kind: "local" };
   if (path.startsWith("/api/routines?since=")) return { routines: [], runs: [] };
@@ -88,11 +93,7 @@ function Preview() {
         <h1 className="mr-2 text-[18px] font-semibold text-ink">First run</h1>
         <label className="flex items-center gap-1.5">Screen
           <Select size="sm" value={screen} onChange={(e) => { setScreen(e.target.value as BeatId); setRun((r) => r + 1); }}>
-            <option value="meet">Meet</option>
-            <option value="about">About your business</option>
-            <option value="voice">Voice</option>
-            <option value="firstJob">First job</option>
-            <option value="chief">Chief of Staff</option>
+            {BEAT_ORDER.map((beat) => <option key={beat} value={beat}>{beat === "chief" ? "Chief of Staff" : stepName(beat)}</option>)}
           </Select>
         </label>
         <label className="flex items-center gap-1.5">Skin
@@ -120,7 +121,25 @@ class Crash extends Component<{ children: ReactNode }, { error: Error | null }> 
   }
 }
 
+/** The desktop app's own window on its own Mac, where every screen is offered. */
+function asDesktop() {
+  const at: MacPermissions = { accessibility: "off", screen: "off" };
+  const bridge = {
+    platform: "darwin",
+    remoteClient: { active: false },
+    permComputer: async () => ({ ...at }),
+    permComputerRequest: async (pane: "accessibility" | "screen") => {
+      if (pane === "accessibility") at.accessibility = "on";
+      else at.screen = "restart";
+      return { ...at };
+    },
+    relaunch: async () => true,
+  };
+  Object.assign(window, { ogb: bridge });
+}
+
 const { ai, bots } = fromUrl();
+asDesktop();
 answerFromFixture(ai, bots);
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

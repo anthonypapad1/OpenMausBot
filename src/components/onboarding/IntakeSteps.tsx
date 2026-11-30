@@ -1,5 +1,4 @@
-// Corso's three first-run questions (about, voice, first job), shown by WelcomeFlow between MeetScreen and the
-// Chief of Staff. The about step opens with the kind of work the person does, which picks the questions under it and the
+// Corso's three first-run questions (about, voice, first job), shown by WelcomeFlow. The about step opens with the kind of work the person does, which picks the questions under it and the
 // first jobs offered. The answers are plain state here; WelcomeFlow saves them into About me (corso-intake.ts).
 import type { ChangeEvent, ReactNode } from "react";
 import { Upload } from "lucide-react";
@@ -23,6 +22,7 @@ import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { INTAKE_BEATS, type BeatId } from "@/lib/onboarding";
 import { inputClass } from "./beats/shared";
+import { StepFrame } from "./StepFrame";
 
 export type IntakeBeat = "about" | "voice" | "firstJob";
 
@@ -78,7 +78,8 @@ function Choice({ on, onClick, children, className }: { on: boolean; onClick: ()
   );
 }
 
-function Frame({ beat, title, lede, onNext, onBack, onSkip, children }: {
+function Frame({ beats, beat, title, lede, onNext, onBack, onSkip, children }: {
+  beats: readonly BeatId[];
   beat: IntakeBeat;
   title: string;
   lede: string;
@@ -88,28 +89,20 @@ function Frame({ beat, title, lede, onNext, onBack, onSkip, children }: {
   children: ReactNode;
 }) {
   return (
-    <div data-intake={beat} className="m-auto w-full max-w-[520px] px-4 py-10">
-      <h1 id="welcome-title" className="text-[24px] font-semibold text-ink">{title}</h1>
-      <p className="mb-6 mt-2 text-[15px] text-ink-secondary">{lede}</p>
-      {children}
-      <div className="mt-6 flex justify-between gap-2">
-        <button type="button" onClick={onBack} className="ui-button">{t("onboarding.intake.back")}</button>
-        <span className="flex gap-2">
-          <button type="button" onClick={onSkip} className="ui-button">{t("onboarding.intake.skip")}</button>
-          <button type="button" data-primary="" onClick={onNext} className="ui-button ui-button-primary">{t("onboarding.intake.continue")}</button>
-        </span>
-      </div>
-    </div>
+    <StepFrame beat={beat} beats={beats} title={title} lede={lede} onBack={onBack} onSkip={onSkip}
+      primary={{ label: t("onboarding.intake.continue"), onClick: onNext }}>
+      <div data-intake={beat}>{children}</div>
+    </StepFrame>
   );
 }
 
-function Field({ label, value, placeholder, autoFocus, onChange }: {
-  label: string; value: string; placeholder: string; autoFocus?: boolean; onChange: (value: string) => void;
+function Field({ label, value, placeholder, onChange }: {
+  label: string; value: string; placeholder: string; onChange: (value: string) => void;
 }) {
   return (
     <label className="flex flex-col gap-1.5 text-[13px] text-ink-secondary">
       {label}
-      <input className={inputClass} value={value} autoFocus={autoFocus} placeholder={placeholder}
+      <input className={inputClass} value={value} placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)} />
     </label>
   );
@@ -121,7 +114,7 @@ function Choices<Id extends string>({ label, ids, on, name, onPick, columns }: {
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-col gap-1.5 text-[13px] text-ink-secondary">
       {label}
-      <div className={cn("grid gap-2", columns === 4 ? "grid-cols-4" : "grid-cols-2")}>
+      <div className={cn("grid gap-2", columns === 4 ? "grid-cols-4 max-sm:grid-cols-2" : "grid-cols-2 max-sm:grid-cols-1")}>
         {ids.map((id) => (
           <Choice key={id} on={on === id} className={columns === 4 ? "justify-center text-center" : undefined}
             onClick={() => onPick(on === id ? null : id)}>
@@ -180,9 +173,9 @@ function AboutStep({ answers, setAnswers }: StepProps) {
     <div className="flex flex-col gap-4 text-left">
       <Choices label={t("onboarding.intake.path.label")} ids={WORK_PATHS} on={answers.path}
         name={(path) => t(`onboarding.intake.path.${path}` as LocaleKey)} onPick={(path) => setAnswers(choosePath(answers, path))} />
-      {asks.brokerage && <Field label={t("onboarding.intake.about.brokerage")} value={answers.brokerage} autoFocus
+      {asks.brokerage && <Field label={t("onboarding.intake.about.brokerage")} value={answers.brokerage}
         placeholder={t("onboarding.intake.about.brokeragePlaceholder")} onChange={(brokerage) => setAnswers({ ...answers, brokerage })} />}
-      {asks.market && <Field label={t("onboarding.intake.about.market")} value={answers.market} autoFocus={!asks.brokerage}
+      {asks.market && <Field label={t("onboarding.intake.about.market")} value={answers.market}
         placeholder={t("onboarding.intake.about.marketPlaceholder")} onChange={(market) => setAnswers({ ...answers, market })} />}
       {asks.volume && <Choices label={t("onboarding.intake.about.volume")} ids={DEAL_VOLUMES} on={answers.volume} columns={4}
         name={(volume) => volume} onPick={(volume) => setAnswers({ ...answers, volume })} />}
@@ -198,7 +191,7 @@ function VoiceStep({ answers, setAnswers }: StepProps) {
       {VOICE_IDS.map((id) => (
         <Choice key={id} on={answers.voice === id} className="flex-col items-start gap-1"
           onClick={() => setAnswers({ ...answers, voice: id })}>
-          <span className="text-[12px] font-medium uppercase tracking-[0.04em] text-ink-secondary">{t(VOICE_KEYS[id].name)}</span>
+          <span className="text-[13px] font-medium leading-[18px] text-ink-secondary">{t(VOICE_KEYS[id].name)}</span>
           <span>{t(VOICE_KEYS[id].sample)}</span>
         </Choice>
       ))}
@@ -231,7 +224,8 @@ interface StepProps {
 }
 
 /** One of Corso's questions. Every answer is optional: Continue is always open, and Skip moves on without it. */
-export function IntakeSteps({ beat, answers, setAnswers, job, setJob, onNext, onBack, onSkip }: StepProps & {
+export function IntakeSteps({ beats, beat, answers, setAnswers, job, setJob, onNext, onBack, onSkip }: StepProps & {
+  beats: readonly BeatId[];
   beat: IntakeBeat;
   job: FirstJobId | null;
   setJob: (job: FirstJobId | null) => void;
@@ -239,7 +233,7 @@ export function IntakeSteps({ beat, answers, setAnswers, job, setJob, onNext, on
   onBack: () => void;
   onSkip: () => void;
 }) {
-  const frame = { beat, onNext, onBack, onSkip };
+  const frame = { beats, beat, onNext, onBack, onSkip };
   const path = pathOf(answers);
   if (beat === "about") {
     return (

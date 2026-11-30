@@ -1,18 +1,28 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { setEmailGateDone, track } from "@/lib/analytics";
+import { productName } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { EMPTY_INTAKE, intakeAnswered, mergeAboutMe, type FirstJobId, type IntakeAnswers } from "@/lib/corso-intake";
 import { firstRunMakesDesks, pathDesks } from "@/lib/desks/path-desks";
 import { createFirstRunDesks } from "@/lib/first-run-desks";
-import { chiefStepFits, holdBotCount, myDefaultBot, setChiefStepOpen, useViewerEmail } from "@/lib/default-bot";
+import { chiefChoices, chiefFor, chiefStepFits, createChiefPatch, holdBotCount, myDefaultBot, setChiefStepOpen, stageIntro, useViewerEmail } from "@/lib/default-bot";
 import { appendComposerDraft } from "@/lib/drafts";
 import { t } from "@/lib/i18n";
-import { beatsFor, completionPatch, firstRunPatch, markWelcomeFinished, resumeBeat, showWelcome, type BeatId } from "@/lib/onboarding";
+import { beatsFor, completionPatch, firstRunPatch, markWelcomeFinished, resumeBeat, showWelcome, SKIPPABLE_BEATS, type BeatId } from "@/lib/onboarding";
+import { setupAnswerApi } from "@/lib/setup-answer";
+import { localSetupImport, setupImportApi } from "@/lib/setup-import";
+import { clearSetupImport } from "@/lib/setup-import-run";
 import { clearWelcomeDraft, readWelcomeDraft, saveWelcomeDraft } from "@/lib/welcome-draft";
 import { api, useStore } from "@/state/store";
+import { AccessStep } from "./AccessStep";
+import { AwayStep } from "./AwayStep";
 import { ChiefIntro } from "./ChiefIntro";
+import { ConnectStep } from "./ConnectStep";
+import { DoneStep } from "./DoneStep";
+import { HereStep } from "./HereStep";
 import { FIRST_JOB_KEYS, IntakeSteps, isIntakeBeat, withoutStep } from "./IntakeSteps";
-import { MeetScreen } from "./MeetScreen";
+import { WelcomeStep } from "./WelcomeStep";
+import { aiRuns } from "./welcome-ai";
 import { localDesktopPage } from "./WelcomeGate";
 
 const LEAVE_MS = 100;
@@ -53,9 +63,9 @@ function trapTab(event: ReactKeyboardEvent<HTMLElement>, root: HTMLElement | nul
   }
 }
 
-/** The first run, then the chat. Meeting the app (with an AI to connect when none works), Corso's questions about the
- * person's business (IntakeSteps), then the Chief of Staff over the app itself. Its end is the chat with the bot chosen
- * there (`onDone`), with the first job picked in the questions waiting in its message box. */
+/** The first run, one thing on each screen, then Today: the welcome, connecting an AI, what the person's other AIs know,
+ * the Mac's permissions, Corso's questions about the business, and the end. Corso leads the team unless there is another
+ * bot to choose, when the Chief of Staff step asks over the app. The first job picked waits in the lead's message box. */
 export function WelcomeFlow({
   onDone,
   replay = false,
@@ -70,20 +80,24 @@ export function WelcomeFlow({
   hosted?: boolean;
 }) {
   const { state, dispatch } = useStore();
-  const maus = myDefaultBot(state.bots, useViewerEmail());
+  const viewer = useViewerEmail();
+  const maus = myDefaultBot(state.bots, viewer);
   // A first run keeps its screen in this browser, so a reload resumes it; a replay starts over. A hosted place's
   // browser may hold another person's draft.
   const keepsDraft = !replay && !embedded && !hosted;
-  const beats = beatsFor({ hosted });
-  const [beat, setBeat] = useState<BeatId>(() => resumeBeat(beats, initialBeat ?? (keepsDraft ? readWelcomeDraft()?.beat : undefined)));
+  const local = localSetupImport(hosted || state.config?.cloudHome === true);
+  const mac = local && window.ogb?.platform === "darwin" && window.ogb.permComputer !== undefined;
+  const beats = useMemo(() => beatsFor({ hosted, local, mac }), [hosted, local, mac]);
+  const [saved] = useState(() => (keepsDraft ? readWelcomeDraft() : null));
+  const [beat, setBeat] = useState<BeatId>(() => resumeBeat(beats, initialBeat ?? saved?.beat));
   const root = useRef<HTMLDivElement>(null);
   const finishing = useRef(false);
   const record = useRef(state.config?.onboarding);
   record.current = state.config?.onboarding;
-  const [answers, setAnswers] = useState<IntakeAnswers>(EMPTY_INTAKE);
+  const [answers, setAnswers] = useState<IntakeAnswers>(saved?.answers ?? EMPTY_INTAKE);
   const intake = useRef(answers);
   intake.current = answers;
-  const [job, setJob] = useState<FirstJobId | null>(null);
+  const [job, setJob] = useState<FirstJobId | null>(saved?.job ?? null);
   // a first job belongs to its path: picking another path drops it
   const answer = useCallback((next: IntakeAnswers) => {
     if ((next.path ?? null) !== (intake.current.path ?? null)) setJob(null);
@@ -104,8 +118,12 @@ export function WelcomeFlow({
 
   useEffect(() => {
     track("onboarding_step", { step: beat, replay });
-    if (keepsDraft && !finishing.current) saveWelcomeDraft({ beat });
-  }, [beat, replay, keepsDraft]);
+  }, [beat, replay]);
+  useEffect(() => {
+    if (!keepsDraft || finishing.current) return;
+    const answered = intakeAnswered(answers) || Boolean(answers.checklist?.trim());
+    saveWelcomeDraft({ beat, ...(answered ? { answers } : {}), ...(job ? { job } : {}) });
+  }, [beat, answers, job, keepsDraft]);
 
   // A Cloud sheet opened over the welcome never switches the window away from it (CloudAddDialog).
   useEffect(() => (embedded ? undefined : showWelcome()), [embedded]);
@@ -122,6 +140,7 @@ export function WelcomeFlow({
       setEmailGateDone("submitted");
       if (!replay && !embedded) markWelcomeFinished();
       if (keepsDraft) clearWelcomeDraft();
+      clearSetupImport();
       onDone(botId);
       // The first job waits in the chosen bot's message box, for the person to send (Composer's draft id).
       const lead = bots.current.find((bot) => bot.id === botId) ?? maus;
@@ -150,9 +169,17 @@ export function WelcomeFlow({
     }
   }, [answers, state.config?.profile?.aboutMe, dispatch]);
 
-  // Each screen fades away before the next comes up; a timer moves on, since a hidden window runs no animation to its
-  // end. The Chief step comes only when it fits; without it the questions end the run.
-  const toChief = beats.includes("chief") && chiefStepFits(state.bots, maus);
+  // The Chief step asks only where it fits and there is another bot to choose; a new install's Corso leads without asking.
+  const leads = !hosted && chiefStepFits(state.bots, maus);
+  const toChief = leads && chiefChoices(state.bots, maus, viewer).length > 0;
+  const leadWithCorso = useCallback((): string | null => {
+    if (!leads || !maus) return null;
+    if (!replay) stageIntro(maus.id);
+    dispatch({ type: "updateBot", botId: maus.id, patch: createChiefPatch(maus, chiefFor(state.bots, maus)) });
+    return maus.id;
+  }, [leads, maus, replay, dispatch, state.bots]);
+
+  // Each screen fades away before the next comes up; a timer moves on, since a hidden window runs no animation to its end.
   const leaving = useRef(false);
   const go = useCallback((to: BeatId) => {
     leaving.current = true;
@@ -167,9 +194,9 @@ export function WelcomeFlow({
     if (finishing.current || leaving.current) return;
     if (beat === "firstJob") void saveIntake();
     const to = beats[beats.indexOf(beat) + 1];
-    if (!to || (to === "chief" && !toChief)) return void finish("completed", null);
+    if (!to || (to === "chief" && !toChief)) return void finish("completed", leadWithCorso());
     go(to);
-  }, [beat, beats, toChief, finish, go, saveIntake]);
+  }, [beat, beats, toChief, finish, go, saveIntake, leadWithCorso]);
   const back = useCallback(() => {
     if (finishing.current || leaving.current) return;
     const to = beats[beats.indexOf(beat) - 1];
@@ -189,24 +216,32 @@ export function WelcomeFlow({
     root.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, fill: "forwards" });
   }, []);
 
-  useEffect(() => {
-    if (beat === "meet" || beat === "voice" || beat === "firstJob") root.current?.focus({ preventScroll: true });
-  }, [beat]);
+  const skip = useCallback(() => {
+    if (isIntakeBeat(beat)) answer(withoutStep(answers, beat));
+    if (beat === "firstJob") setJob(null);
+    next();
+  }, [beat, answers, answer, next]);
+  const restart = useCallback(() => void window.ogb?.relaunch?.().catch(() => {}), []);
 
-  // Escape moves on as Later does; Enter on the screen itself presses Next while it can be pressed.
+  // Escape passes a screen that may be skipped; Enter on the screen or its heading presses the way on while it is open.
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if ((beat === "meet" || isIntakeBeat(beat)) && event.key === "Escape") {
+    if (event.defaultPrevented) return;
+    if (event.key === "Escape" && SKIPPABLE_BEATS.includes(beat)) {
       event.preventDefault();
       next();
       return;
     }
-    if ((beat === "meet" || isIntakeBeat(beat)) && event.key === "Enter" && event.target === root.current) {
+    const atTop = event.target === root.current || (event.target instanceof HTMLElement && event.target.dataset.stepHeading !== undefined);
+    if (!chief && event.key === "Enter" && atTop) {
       event.preventDefault();
-      root.current.querySelector<HTMLButtonElement>("[data-primary]:not([disabled])")?.click();
+      root.current?.querySelector<HTMLButtonElement>("[data-primary]:not([disabled])")?.click();
       return;
     }
     trapTab(event, root.current);
   };
+  const nav = { beat, beats, onNext: next, onBack: back, onSkip: skip };
+  const leader = chiefFor(state.bots, maus) ?? maus;
+  const lead = { name: leader?.name ?? productName(), color: leader?.color ?? "purple" as const };
 
   return (
     <div
@@ -224,13 +259,22 @@ export function WelcomeFlow({
       )}
     >
       {chief ? (
-        <ChiefIntro replay={replay} onLeave={fadeScrim} onDone={(botId) => void finish("completed", botId)} />
+        <ChiefIntro replay={replay} onLeave={fadeScrim} onBack={back} onDone={(botId) => void finish("completed", botId)} />
       ) : isIntakeBeat(beat) ? (
-        <IntakeSteps beat={beat} answers={answers} setAnswers={answer} job={job} setJob={setJob}
-          onNext={next} onBack={back}
-          onSkip={() => { answer(withoutStep(answers, beat)); if (beat === "firstJob") setJob(null); next(); }} />
+        <IntakeSteps {...nav} beat={beat} answers={answers} setAnswers={answer} job={job} setJob={setJob} />
+      ) : beat === "ai" ? (
+        <ConnectStep {...nav} />
+      ) : beat === "here" ? (
+        <HereStep {...nav} client={setupImportApi} />
+      ) : beat === "away" ? (
+        <AwayStep {...nav} client={setupAnswerApi} />
+      ) : beat === "access" ? (
+        <AccessStep {...nav} onRestart={restart} />
+      ) : beat === "done" ? (
+        <DoneStep {...nav} lead={lead} desks={firstRunMakesDesks(answers) ? pathDesks(answers).map((desk) => desk.name) : []}
+          firstJob={job !== null} hasAi={state.instances.some(aiRuns)} />
       ) : (
-        <MeetScreen hosted={hosted} onNext={next} />
+        <WelcomeStep {...nav} hosted={hosted} />
       )}
     </div>
   );
