@@ -6848,7 +6848,6 @@
   "settings.threadCleanup.retention.short": "Usuwa dzienniki zdarzeń wątków zakończonych dawniej niż to. Wątki zostają.",
   "settings.threadCleanup.cap.title": "Ogranicz każdy dziennik zdarzeń",
   "settings.threadCleanup.cap.short": "Utrzymuje dziennik zdarzeń każdego wątku w tym rozmiarze lub mniejszym. Wątki zostają.",
-  "settings.import.appsShort": "Umiejętności i narzędzia z innych aplikacji AI na tym komputerze. Narzędzia przychodzą wyłączone.",
   "settings.import.moveAction": "Zacznij",
   "settings.profiles.add": "Dodaj",
   "settings.desktops.kinds": "Pulpity",

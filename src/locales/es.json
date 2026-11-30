@@ -6148,7 +6148,6 @@
   "settings.threadCleanup.retention.short": "Quita los registros de eventos de hilos terminados hace más de este tiempo. Los hilos se quedan.",
   "settings.threadCleanup.cap.title": "Limitar cada registro de eventos",
   "settings.threadCleanup.cap.short": "Mantiene el registro de eventos de cada hilo en este tamaño o menos. Los hilos se quedan.",
-  "settings.import.appsShort": "Habilidades y herramientas de otras apps de IA de este ordenador. Las herramientas llegan desactivadas.",
   "settings.import.moveAction": "Empezar",
   "settings.profiles.add": "Añadir",
   "settings.desktops.kinds": "Escritorios",

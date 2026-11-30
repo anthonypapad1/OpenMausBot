@@ -1,31 +1,25 @@
 // Settings → Import: everything that brings work in from elsewhere, in one place. "From your AI apps" brings the skills
 // and MCP servers another AI tool keeps on this computer.
-import { BookOpen, Check, ChevronDown, Info, Loader2, Plug } from "lucide-react";
+import { BookOpen, Check, ChevronDown, Info, Loader2, NotebookPen, Plug } from "lucide-react";
 import { useContext, useEffect, useState, type ReactNode } from "react";
 import { SettingRow, SettingsLook, SettingsMark, SettingsRows, Switch } from "./SettingsPrimitives";
 
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
-import { importOutcome, localSetupImport, setupImportApi, skillsSummary, toolsSummary, type SetupImportClient } from "@/lib/setup-import";
+import { importOutcome, localSetupImport, setupImportApi, skillsSummary, sourceNames, toolsSummary, type SetupImportClient } from "@/lib/setup-import";
 import { useStore } from "@/state/store";
 import { detectionCount, detectionSources, type SetupDetection, type SetupImportResult, type SetupSource } from "../../shared/setup-import";
+import { OnlineAiSection } from "./setup-answer/OnlineAiSection";
 import { GrokBotMark } from "./GrokBotMark";
 import { GrokMoveDialog } from "./lazy-screens";
-import { ClaudeMark, CodexMark, CursorMark, PresetProviderMark } from "./ProviderIcons";
+import { SourceMark } from "./SourceMark";
 
 function SourceMarks({ sources }: { sources: readonly SetupSource[] }) {
   const marks = [...new Set(sources.map((source) => (source === "claudeDesktop" ? "claudeCode" : source)))];
   return (
     <span className="mr-1.5 inline-flex items-center gap-1 align-[-1px]" aria-hidden="true">
-      {marks.map((source) => {
-        switch (source) {
-          case "codex": return <CodexMark key={source} size={12} />;
-          case "cursor": return <CursorMark key={source} size={12} />;
-          case "gemini": return <PresetProviderMark key={source} preset="google" size={12} />;
-          default: return <ClaudeMark key={source} size={12} />;
-        }
-      })}
+      {marks.map((source) => <SourceMark key={source} source={source} size={12} />)}
     </span>
   );
 }
@@ -76,14 +70,16 @@ export function ImportRow({ icon, label, summary, hint, sources, checked, disabl
 
 const BUTTON = "inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-[13px] font-medium text-accent-ink disabled:opacity-40";
 
+type ImportChoice = { skills: boolean; tools: boolean; notes: boolean };
+
 export interface AiAppsImportViewProps {
   local: boolean;
   /** undefined while looking; null when the look failed. */
   detection: SetupDetection | null | undefined;
-  chosen: { skills: boolean; tools: boolean };
+  chosen: ImportChoice;
   status: "idle" | "working" | "failed";
   result: SetupImportResult | null;
-  onChoose: (chosen: { skills: boolean; tools: boolean }) => void;
+  onChoose: (chosen: ImportChoice) => void;
   onBring: () => void;
   /** Settings' error line: Try again (look or bring again) and Skip (put the failure away) */
   onRetry?: () => void;
@@ -130,6 +126,11 @@ export function AiAppsImportView({ local, detection, chosen, status, result, onC
     body = (
       <>
         <div className={settings ? "flex flex-col" : "divide-y divide-hairline/40 overflow-hidden rounded-xl border border-hairline/40"}>
+          {detection.notes.length > 0 && (
+            <ImportRow icon={<NotebookPen size={15} />} label={t("moveIn.settings.notes")} summary={t("moveIn.settings.notesFrom", { sources: sourceNames(detectionSources(detection.notes)) })}
+              hint={t("moveIn.settings.notesHint")} sources={detectionSources(detection.notes)} checked={chosen.notes}
+              disabled={working} onChange={(notes) => onChoose({ ...chosen, notes })} />
+          )}
           {detection.skills.length > 0 && (
             <ImportRow icon={<BookOpen size={15} />} label={t("onboarding.import.skills")} summary={skillsSummary(detection)}
               hint={t("onboarding.import.skillsHint")} sources={detectionSources(detection.skills)} checked={chosen.skills}
@@ -142,7 +143,7 @@ export function AiAppsImportView({ local, detection, chosen, status, result, onC
           )}
         </div>
         {status === "failed" && <p role="alert" className="mt-3 text-[13px] text-danger">{t("onboarding.import.error")}</p>}
-        <button onClick={onBring} disabled={working || !(chosen.skills || chosen.tools)} className={cn(buttonClass, !settings && "mt-3")}>
+        <button onClick={onBring} disabled={working || !(chosen.skills || chosen.tools || chosen.notes)} className={cn(buttonClass, !settings && "mt-3")}>
           {working && <Loader2 size={14} className="animate-spin" />}
           {working ? t("onboarding.import.bringing") : t("onboarding.import.bring")}
         </button>
@@ -182,7 +183,7 @@ export function AiAppsImportView({ local, detection, chosen, status, result, onC
 /** The welcome step's importer, outside the tour: look, tick, bring in. */
 function AiAppsImport({ client, local }: { client: SetupImportClient; local: boolean }) {
   const [detection, setDetection] = useState<SetupDetection | null | undefined>(undefined);
-  const [chosen, setChosen] = useState({ skills: true, tools: true });
+  const [chosen, setChosen] = useState({ skills: true, tools: true, notes: true });
   const [status, setStatus] = useState<"idle" | "working" | "failed">("idle");
   const [result, setResult] = useState<SetupImportResult | null>(null);
   const [look, setLook] = useState(0);
@@ -197,8 +198,8 @@ function AiAppsImport({ client, local }: { client: SetupImportClient; local: boo
 
   const bring = async () => {
     if (!detection || status === "working") return;
-    const request = { ...(chosen.skills && detection.skills.length ? { skills: true } : {}), ...(chosen.tools && detection.tools.length ? { tools: true } : {}) };
-    if (!request.skills && !request.tools) return;
+    const request = { ...(chosen.skills && detection.skills.length ? { skills: true } : {}), ...(chosen.tools && detection.tools.length ? { tools: true } : {}), ...(chosen.notes && detection.notes.length ? { notes: true } : {}) };
+    if (!request.skills && !request.tools && !request.notes) return;
     setStatus("working");
     try {
       const brought = await client.apply(request);
@@ -212,7 +213,7 @@ function AiAppsImport({ client, local }: { client: SetupImportClient; local: boo
 
   return <AiAppsImportView local={local} detection={detection} chosen={chosen} status={status} result={result} onChoose={setChosen} onBring={() => void bring()}
     onRetry={() => (status === "failed" ? void bring() : setLook((count) => count + 1))}
-    onSkip={() => (status === "failed" ? setStatus("idle") : setDetection({ skills: [], tools: [] }))} />;
+    onSkip={() => (status === "failed" ? setStatus("idle") : setDetection({ skills: [], tools: [], notes: [] }))} />;
 }
 
 export function GrokImportSection() {
@@ -243,11 +244,13 @@ export function GrokImportSection() {
 
 export function ImportSettings({ client = setupImportApi, children }: { client?: SetupImportClient; children?: ReactNode }) {
   const { state } = useStore();
+  const local = localSetupImport(state.config?.cloudHome === true);
   if (useContext(SettingsLook)) {
     return (
       <SettingsRows>
         <GrokImportSection />
-        <AiAppsImport client={client} local={localSetupImport(state.config?.cloudHome === true)} />
+        <AiAppsImport client={client} local={local} />
+        <OnlineAiSection local={local} />
         {children}
       </SettingsRows>
     );
@@ -255,7 +258,8 @@ export function ImportSettings({ client = setupImportApi, children }: { client?:
   return (
     <div className="flex flex-col gap-4">
       <GrokImportSection />
-      <AiAppsImport client={client} local={localSetupImport(state.config?.cloudHome === true)} />
+      <AiAppsImport client={client} local={local} />
+      <OnlineAiSection local={local} />
       {children}
     </div>
   );

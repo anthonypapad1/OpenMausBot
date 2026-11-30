@@ -1,7 +1,7 @@
 // The Today page: what needs the person, what each bot on their team is doing, their deals and what got done. It reads the
 // shared deal list and the report of every bot's work. People who aren't technical land here every morning, so it reads
 // larger than the rest of the app.
-import { useCallback } from "react";
+import { useCallback, type ReactNode } from "react";
 import { activeLocale, intlLocale, t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { localizedRelativeTime } from "@/lib/relative-time";
@@ -13,6 +13,7 @@ import { openBot, openThread, useStore, type Bot } from "@/state/store";
 import type { DealComingUp, DealTimeline, DealTodayView } from "../../../shared/deals";
 import type { TodayReport } from "../../../shared/today";
 import { WindowDragStrip } from "../DesktopCapabilities";
+import { AnswerReminder } from "../setup-answer/AnswerReminder";
 import { DealLine } from "./DealLine";
 import { DeskAvatar } from "./DeskAvatar";
 import { TodaySky } from "./street/TodaySky";
@@ -32,6 +33,7 @@ export interface TodayPageProps {
   onOpenBot: (bot: Bot) => void;
   onOpenNeed: (item: TeamNeed) => void;
   onRetry: () => void;
+  reminder?: ReactNode;
 }
 
 export function TodayView() {
@@ -45,11 +47,11 @@ export function TodayView() {
     if (item.threadId) openThread(dispatch, { botId: needBot(item), threadId: item.threadId }, state, showThreads);
     else if (bot) onOpenBot(bot);
   };
-  return <TodayPage view={view} report={report} failed={failed} bots={state.bots} routines={state.routines} now={Date.now()} onOpenBot={onOpenBot} onOpenNeed={onOpenNeed}
+  return <TodayPage view={view} report={report} failed={failed} bots={state.bots} routines={state.routines} now={Date.now()} onOpenBot={onOpenBot} onOpenNeed={onOpenNeed} reminder={<AnswerReminder />}
     onRetry={() => { void refreshDealsToday(); void refreshTeamToday(); }} />;
 }
 
-export function TodayPage({ view, report, failed, bots, routines, now, onOpenBot, onOpenNeed, onRetry }: TodayPageProps) {
+export function TodayPage({ view, report, failed, bots, routines, now, onOpenBot, onOpenNeed, onRetry, reminder }: TodayPageProps) {
   const locale = intlLocale();
   const cards = view ? todayCards(view, locale) : [];
   const needs = teamNeeds(report, bots);
@@ -72,6 +74,7 @@ export function TodayPage({ view, report, failed, bots, routines, now, onOpenBot
         </TodaySky>
         <div className="mx-auto w-full max-w-[1120px] px-4 pb-16 sm:px-8 lg:px-14">
           {failed && <LoadProblem shown={view !== null} onRetry={onRetry} />}
+          {reminder}
           {view && (
             <div className="mt-8 flex flex-col gap-12 xl:flex-row xl:items-start xl:gap-14">
               <div className="flex min-w-0 flex-1 flex-col gap-12">

@@ -10,9 +10,10 @@ const text = (markup: string) => markup.replace(/<[^>]+>/g, " ").replace(/&#x27;
 const FOUND: SetupDetection = {
   skills: [{ name: "pdf", source: "claudeCode" }, { name: "review", source: "codex" }],
   tools: [{ name: "notion", source: "cursor" }],
+  notes: [{ source: "claudeCode", standing: 1, memories: 3 }],
 };
 const apps = (overrides: Partial<AiAppsImportViewProps> = {}) => text(renderToStaticMarkup(createElement(AiAppsImportView, {
-  local: true, detection: FOUND, chosen: { skills: true, tools: true }, status: "idle", result: null, onChoose: vi.fn(), onBring: vi.fn(), ...overrides,
+  local: true, detection: FOUND, chosen: { skills: true, tools: true, notes: true }, status: "idle", result: null, onChoose: vi.fn(), onBring: vi.fn(), ...overrides,
 })));
 
 describe("Settings → Import", () => {
@@ -37,13 +38,14 @@ describe("Settings → Import", () => {
     const shown = apps();
     expect(shown).toContain("2 from Claude Code and Codex");
     expect(shown).toContain("1 MCP server from Cursor");
+    expect(shown).toContain("Notes From Claude Code");
     expect(shown).toContain("Added switched off.");
     expect(shown).toContain("Bring them in");
   });
 
   it("says what happened: looking, nothing new, not this computer, or the result", () => {
     expect(apps({ detection: undefined })).toContain("Looking on this computer…");
-    expect(apps({ detection: { skills: [], tools: [] } })).toContain("Nothing new to bring in from your AI apps.");
+    expect(apps({ detection: { skills: [], tools: [], notes: [] } })).toContain("Nothing new to bring in from your AI apps.");
     expect(apps({ local: false })).toContain("Only the desktop app on the computer running Corso");
     expect(apps({ result: { skills: { added: ["pdf"], present: [], skipped: [], filesLeftOut: 0, review: [] } } })).toContain("Added 1 skill.");
   });

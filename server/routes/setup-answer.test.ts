@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
+import type { AnswerWatch } from "../../shared/setup-answer.ts";
 import { json, readBody } from "../harness/http.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { thisMachine } from "../setup-import.ts";
@@ -64,11 +65,11 @@ describe("the setup answer routes", () => {
   it("looks in Downloads between POST and DELETE, and saves what was ticked", async () => {
     const { call, home, about } = await serve();
     writeFileSync(join(home, "Downloads", "corso-answer.md"), TEXT);
-    expect((await (await call("GET", ANSWER_WATCH_PATH)).json()).found).toEqual([]);
-    expect((await (await call("POST", ANSWER_WATCH_PATH, {})).json()).watching).toBe(true);
+    expect((await (await call("GET", ANSWER_WATCH_PATH)).json() as AnswerWatch).found).toEqual([]);
+    expect((await (await call("POST", ANSWER_WATCH_PATH, {})).json() as AnswerWatch).watching).toBe(true);
     const found = await call("GET", ANSWER_WATCH_PATH);
     expect(found.headers.get("cache-control")).toBe("no-store");
-    expect((await found.json()).found).toEqual([expect.objectContaining({ name: "corso-answer.md", text: TEXT })]);
+    expect((await found.json() as AnswerWatch).found).toEqual([expect.objectContaining({ name: "corso-answer.md", text: TEXT })]);
     expect((await (await call("DELETE", ANSWER_WATCH_PATH)).json())).toEqual({ watching: false, until: 0, found: [] });
 
     for (const body of [{ text: TEXT }, { text: "", keep: ["about-0"] }, { text: TEXT, keep: [] }, { text: TEXT, keep: ["about-0"], aboutMe: "x" }]) expect((await call("POST", ANSWER_PATH, body)).status).toBe(400);

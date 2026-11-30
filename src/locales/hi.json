@@ -3349,7 +3349,6 @@
   "settings.threadCleanup.retention.short": "इससे पहले खत्म हुए थ्रेड के इवेंट लॉग हटाता है। थ्रेड बने रहते हैं।",
   "settings.threadCleanup.cap.title": "हर इवेंट लॉग सीमित करें",
   "settings.threadCleanup.cap.short": "हर थ्रेड का इवेंट लॉग इस साइज़ या उससे कम रखता है। थ्रेड बने रहते हैं।",
-  "settings.import.appsShort": "इस कंप्यूटर के दूसरे AI ऐप से स्किल और टूल। टूल बंद हालत में आते हैं।",
   "settings.import.moveAction": "शुरू करें",
   "settings.profiles.add": "जोड़ें",
   "settings.desktops.kinds": "डेस्कटॉप",

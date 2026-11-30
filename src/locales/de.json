@@ -3711,7 +3711,6 @@
   "settings.threadCleanup.retention.short": "Entfernt die Ereignisprotokolle von Threads, die länger als das beendet sind. Threads bleiben.",
   "settings.threadCleanup.cap.title": "Jedes Ereignisprotokoll begrenzen",
   "settings.threadCleanup.cap.short": "Hält das Ereignisprotokoll jedes Threads bei oder unter dieser Größe. Threads bleiben.",
-  "settings.import.appsShort": "Skills und Tools aus anderen KI-Apps auf diesem Computer. Tools kommen ausgeschaltet an.",
   "settings.import.moveAction": "Starten",
   "settings.profiles.add": "Hinzufügen",
   "settings.desktops.kinds": "Desktops",
