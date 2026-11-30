@@ -15,13 +15,13 @@ export interface StepNav {
 }
 
 /** A screen's heading takes the focus as it appears, so a keyboard or a screen reader starts at its top. */
-export function StepHeading({ title, lede, shown }: { title: string; lede?: ReactNode; shown: string }) {
+export function StepHeading({ title, lede, shown, onSky = false }: { title: string; lede?: ReactNode; shown: string; onSky?: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, [shown]);
   return (
     <>
-      <h1 ref={heading} id="welcome-title" tabIndex={-1} data-step-heading="" className="scroll-mt-16 text-balance text-[32px] font-normal leading-[38px] tracking-[-0.025em] text-ink focus-visible:outline-none!">{title}</h1>
-      {lede && <p className="mt-3 max-w-[54ch] text-[15px] leading-[22px] text-ink-secondary">{lede}</p>}
+      <h1 ref={heading} id="welcome-title" tabIndex={-1} data-step-heading="" className={`scroll-mt-16 ${onSky ? "text-[44px] leading-[48px] tracking-[-0.03em]" : "text-[32px] leading-[38px] tracking-[-0.025em] text-ink"} text-balance font-normal focus-visible:outline-none!`}>{title}</h1>
+      {lede && <p className={`mt-3 max-w-[54ch] text-[15px] leading-[22px] ${onSky ? "" : "text-ink-secondary"}`}>{lede}</p>}
     </>
   );
 }
@@ -40,7 +40,7 @@ function ImportStatus() {
 
 /** One screen of the first run: its heading, what it asks, and at its foot the street, where it is in words, and the way
  * on, back or past. */
-export function StepFrame({ beat, beats, title, lede, children, onBack, onSkip, skipLabel, aside, primary, part = "" }: {
+export function StepFrame({ beat, beats, title, lede, children, onBack, onSkip, skipLabel, aside, primary, part = "", sky }: {
   beat: BeatId;
   beats: readonly BeatId[];
   title: string;
@@ -52,20 +52,24 @@ export function StepFrame({ beat, beats, title, lede, children, onBack, onSkip, 
   aside?: ReactNode;
   /** A screen that changes in place names its part, so the heading takes the focus again; new words alone don't. */
   part?: string;
+  /** Draws the heading over a sky of its own, the width of the screen, in place of the plain one. */
+  sky?: (heading: ReactNode) => ReactNode;
   primary?: { label: string; onClick: () => void; disabled?: boolean } | null;
 }) {
   const counted = progressBeats(beats);
   return (
     <div data-step={beat} className="flex min-h-full w-full flex-col">
-      <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col px-6 pb-8 pt-12 max-sm:px-4">
-        <div className="animate-rise my-auto motion-reduce:animate-none">
-          <StepHeading title={title} lede={lede} shown={`${beat} ${part}`} />
-          {children && <div className="mt-7">{children}</div>}
+      {sky ? sky(<StepHeading title={title} lede={lede} shown={`${beat} ${part}`} onSky />) : (
+        <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col px-6 pb-8 pt-12 max-sm:px-4">
+          <div className="animate-rise my-auto motion-reduce:animate-none">
+            <StepHeading title={title} lede={lede} shown={`${beat} ${part}`} />
+            {children && <div className="mt-7">{children}</div>}
+          </div>
         </div>
-      </div>
+      )}
       <footer className="sticky bottom-0 z-10 bg-app">
         <div className="mx-auto w-full max-w-[640px] px-6 pb-5 max-sm:px-4">
-          {beat === "meet" ? <div className="border-b border-ink" /> : <StreetProgress beats={counted} beat={beat} />}
+          {beat === "meet" ? <div className={sky ? "" : "border-b border-ink"} /> : <StreetProgress beats={counted} beat={beat} />}
           <div className="mt-2 flex min-h-[18px] flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <p data-step-count="" className="text-[13px] leading-[18px] text-ink-secondary">
               {t("moveIn.progress", { step: counted.indexOf(beat) + 1, total: counted.length, name: stepName(beat) })}
