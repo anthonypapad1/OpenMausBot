@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { createMacPermissions } from "./mac-permissions.mjs";
+import { createMacPermissions, installMacPermissions } from "./mac-permissions.mjs";
 
 function fixture(platform = "darwin") {
   const f = { accessibility: false, screen: "denied", ready: false, prompts: [], opened: [], starts: 0, fail: false };
@@ -65,9 +65,20 @@ test("only a Mac has them", () => {
   assert.equal(f.permissions.request("screen"), null);
 });
 
-test("the app answers only its own page", () => {
+test("the app answers only its own page", async () => {
+  const handlers = new Map();
+  const localOnly = (_channel, handler) => (event, ...args) => { if (!event.local) throw new Error("local only"); return handler(event, ...args); };
+  installMacPermissions({ handle: (channel, handler) => handlers.set(channel, handler) }, localOnly, {
+    platform: "darwin", systemPreferences: { isTrustedAccessibilityClient: () => true, getMediaAccessStatus: () => "granted" },
+    controlReady: () => true, requestControl: async () => {}, openSettings: () => {},
+  });
+  assert.deepEqual([...handlers.keys()], ["perm:computer", "perm:computer-request"]);
+  for (const handler of handlers.values()) {
+    assert.throws(() => handler({ local: false }, "screen"), /local only/);
+    assert.deepEqual(handler({ local: true }, "screen"), { accessibility: "on", screen: "on" });
+  }
   const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8");
-  for (const channel of ["perm:computer", "perm:computer-request"]) assert.match(main, new RegExp(`ipcMain\\.handle\\("${channel}", localOnly\\("${channel}"`));
+  assert.match(main, /installMacPermissions\(ipcMain, localOnly, /);
   const preload = readFileSync(new URL("./preload.cjs", import.meta.url), "utf8");
   const [, remoteSafe] = /REMOTE_SAFE = new Set\(\[([^\]]*)\]/.exec(preload);
   assert.doesNotMatch(remoteSafe, /permComputer/);

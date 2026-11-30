@@ -60,3 +60,10 @@ export function createMacPermissions({ platform, systemPreferences, controlReady
 
   return { status, request };
 }
+
+/** The page's two channels, answered only to this app's own page. */
+export function installMacPermissions(ipcMain, localOnly, deps) {
+  const permissions = createMacPermissions(deps);
+  ipcMain.handle("perm:computer", localOnly("perm:computer", () => permissions.status()));
+  ipcMain.handle("perm:computer-request", localOnly("perm:computer-request", (_event, pane) => permissions.request(pane)));
+}
