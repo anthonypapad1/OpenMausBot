@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/instrument-sans";
+@import "./house.css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
@@ -1247,7 +1248,7 @@
   --desk-coral: #f08369;
   --desk-graphite: #dad6cd;
   --desk-stone: #a39d90;
-  --desk-glyph: #1f1e1c;
+  --desk-plum: #a98bdc;
 }
 [data-skin]:is([data-skin="corso"], [data-skin="atelier"], [data-skin="lagoon"], [data-skin="linen"], [data-skin="daylight"], [data-skin="meadow"], [data-skin="pop"]) {
   --mark-overdue: #c13b3a;
@@ -1258,7 +1259,7 @@
   --desk-coral: #e2664c;
   --desk-graphite: #1f1e1c;
   --desk-stone: #7b766b;
-  --desk-glyph: #ffffff;
+  --desk-plum: #6a4c9c;
 }
 
 /* Every popover and menu in the menu tone, flat in Midnight and on a soft lift in Daylight. A popover's rim is its
@@ -1344,9 +1345,6 @@
   }
   .ui-button:not(.ui-button-primary):not(.bot-button):enabled:active {
     background-color: color-mix(in srgb, var(--color-ink) 9%, transparent);
-  }
-  [data-bot-initials] {
-    border-radius: 22%;
   }
   :is([data-sidebar-today], [data-sidebar-inbox]) > span:first-child {
     background-color: transparent;

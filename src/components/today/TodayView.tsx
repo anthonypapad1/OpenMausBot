@@ -15,6 +15,7 @@ import type { TodayReport } from "../../../shared/today";
 import { WindowDragStrip } from "../DesktopCapabilities";
 import { DealLine } from "./DealLine";
 import { DeskAvatar } from "./DeskAvatar";
+import { TodaySky } from "./street/TodaySky";
 
 const DONE_SHOWN = 8;
 const SECTION = "border-t border-ink pt-3";
@@ -53,6 +54,7 @@ export function TodayPage({ view, report, failed, bots, routines, now, onOpenBot
   const cards = view ? todayCards(view, locale) : [];
   const needs = teamNeeds(report, bots);
   const count = cards.length + needs.length;
+  const waiting = new Set(needs.map(needBot));
   const timelines = view?.timelines ?? [];
   const today = view?.today ?? localDay(now);
   const greeting = t(greetingFor(hourIn(view?.timeZone, now)));
@@ -62,14 +64,16 @@ export function TodayPage({ view, report, failed, bots, routines, now, onOpenBot
     <main aria-label={t("today.title")} data-today-view={view ? count : "loading"} className="relative flex h-full min-w-0 flex-1 flex-col bg-app text-ink">
       <WindowDragStrip />
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[1120px] px-4 pb-16 pt-16 sm:px-8 md:pt-11 lg:px-14">
+        <TodaySky bots={bots} waitingIds={waiting} onOpenBot={onOpenBot}>
           <header>
-            <p className="text-[15px] leading-[22px] text-ink-secondary">{view ? `${greeting} ${longDate(today, locale)}` : longDate(today, locale)}</p>
-            <h1 className="mt-1 text-balance text-[44px] font-normal leading-[48px] tracking-[-0.03em] text-ink [word-spacing:0.06em]">{view ? t(headlineKey(count), { count }) : greeting}</h1>
+            <p className="text-[15px] leading-[22px]">{view ? `${greeting} ${longDate(today, locale)}` : longDate(today, locale)}</p>
+            <h1 className="mt-1 text-balance text-[44px] font-normal leading-[48px] tracking-[-0.03em] [word-spacing:0.06em]">{view ? t(headlineKey(count), { count }) : greeting}</h1>
           </header>
+        </TodaySky>
+        <div className="mx-auto w-full max-w-[1120px] px-4 pb-16 sm:px-8 lg:px-14">
           {failed && <LoadProblem shown={view !== null} onRetry={onRetry} />}
           {view && (
-            <div className="mt-10 flex flex-col gap-12 xl:flex-row xl:items-start xl:gap-14">
+            <div className="mt-8 flex flex-col gap-12 xl:flex-row xl:items-start xl:gap-14">
               <div className="flex min-w-0 flex-1 flex-col gap-12">
                 {count > 0 && <NeedsYou cards={cards} needs={needs} locale={locale} bots={bots} onOpenBot={onOpenBot} onOpenNeed={onOpenNeed} />}
                 {team.length > 0 && <YourTeam rows={team} now={now} locale={locale} onOpenBot={onOpenBot} />}

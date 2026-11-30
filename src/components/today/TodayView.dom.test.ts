@@ -87,7 +87,7 @@ it("puts the overdue deadline first, on the urgent tint, and opens Deal Desk's c
 it("shows no button on a card whose desk isn't one of the person's bots", async () => {
   await draw({});
   expect(host.querySelector("[data-today-card='document:doc'] button")).toBeNull();
-  expect(host.querySelector("[data-today-card='document:doc'] [data-desk-tile]")?.getAttribute("aria-label")).toBe("Compliance Desk");
+  expect(host.querySelector("[data-today-card='document:doc'] [data-house]")?.getAttribute("aria-label")).toBe("Compliance Desk");
 });
 
 it("lists the week's deadlines with their day and time, and what the team did with who did it and when", async () => {
@@ -96,10 +96,10 @@ it("lists the week's deadlines with their day and time, and what the team did wi
   expect(row.querySelector("time")?.textContent).toBe("Mon23");
   expect(row.textContent).toContain("Closing · 10:00 AM");
   expect(row.textContent).toContain("1847 Larkspur Ln");
-  expect(row.querySelector("[data-desk-tile]")?.getAttribute("aria-label")).toBe("Deal Desk");
-  expect(host.querySelector("[data-today-deadline='k3'] [data-desk-tile]")?.getAttribute("aria-label")).toBe("Listing Desk");
+  expect(row.querySelector("[data-house]")?.getAttribute("aria-label")).toBe("Deal Desk");
+  expect(host.querySelector("[data-today-deadline='k3'] [data-house]")?.getAttribute("aria-label")).toBe("Listing Desk");
   const activity = host.querySelector("[data-today-activity='a1']")!;
-  expect(activity.querySelector("[data-desk-avatar]")?.getAttribute("data-desk-avatar")).toBe("DD");
+  expect(activity.querySelector("[data-desk-avatar]")?.getAttribute("data-desk-avatar")).toBe("Deal Desk");
   expect(activity.textContent).toContain("Read the contract and added its deadlines.");
   expect(activity.textContent).toContain("1847 Larkspur Ln · 12 minutes ago");
 });

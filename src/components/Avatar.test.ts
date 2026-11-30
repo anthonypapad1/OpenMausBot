@@ -102,32 +102,29 @@ describe("BotAvatar's two avatar outcomes", () => {
     expect(markup).not.toContain("radialGradient");
   });
 
-  it("shows the bot's initials when the crop is mascot, image or not", () => {
+  it("shows the bot's house when the crop is mascot, image or not", () => {
     const markup = renderBot({ name: "Scout", avatarUrl: "/api/attachments/cat.webp", avatarCrop: "mascot" });
     expect(markup).not.toContain("<img");
-    expect(markup).not.toContain("<svg");
-    expect(markup).toContain('data-bot-initials="SC"');
+    expect(markup).toContain("data-house=");
   });
 
-  it("falls back to the initials when a flat crop has no valid image", () => {
+  it("falls back to the house when a flat crop has no valid image", () => {
     const markup = renderBot({ name: "Scout", avatarUrl: undefined, avatarCrop: "circle" });
     expect(markup).not.toContain("<img");
-    expect(markup).toContain('data-bot-initials="SC"');
+    expect(markup).toContain("data-house=");
   });
 
-  it("draws the initials on a soft tint of the bot's colour, named for screen readers", () => {
-    const markup = renderBot({ name: "Scout", color: "red" });
-    expect(markup).toContain("color-mix(in srgb, var(--identity-red) 16%, transparent)");
-    expect(markup).toContain('aria-label="Scout"');
-  });
-
-  it("draws a Desk as its glyph on its own colour, whatever colour the bot was given, and Corso as its mark", () => {
-    expect(renderBot({ name: "Corso" })).toContain("data-corso-mark");
+  it("draws a bot as a house in its own colour, and a Desk in its Desk's, named for screen readers", () => {
+    expect(renderBot({ name: "Scout", color: "red" })).toContain("--house:var(--identity-red)");
     const markup = renderBot({ name: "Inbox Desk", color: "red" });
-    expect(markup).toContain("background:var(--desk-graphite)");
-    expect(markup).not.toContain("data-bot-initials");
+    expect(markup).toContain("--house:var(--desk-graphite)");
     expect(markup).toContain('role="img"');
     expect(markup).toContain('aria-label="Inbox Desk"');
+  });
+
+  it("lights the house while the bot works, and has it look up when it waits on the person", () => {
+    expect(renderBot({ name: "Scout", busy: true })).toContain('data-house="working"');
+    expect(renderBot({ name: "Scout", busy: true, activity: "waiting-on-you" })).toContain('data-house="waiting"');
   });
 });
 

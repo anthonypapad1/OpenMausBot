@@ -12,6 +12,16 @@ hero of the website and the heart of Today. Transactions are one Desk among
 many, so nothing leads with deals alone. Inside the Deals section, a deal is a
 line from contract to closing with its deadlines as stops.
 
+## The mascot
+
+Every bot is a little house with someone peeking out of its window, in its own
+colour, so a bot an agent makes has one too. Light on: it is working. Looking
+up: it needs you. Eyes shut: it is night and there is nothing to do. When it
+finishes it does a happy spin. Today opens on the street they live on, under
+the sky at the person's own hour; the website's hero is the same street. The
+light only ever means working or asking, and every state is also in words.
+Reduced motion keeps the states and drops the movement.
+
 ## Three references
 
 **A Swiss railway timetable.** Space: columns that hold from top to bottom.
@@ -39,8 +49,9 @@ carry the colour, so the page can stay plain.
 | Amber | `#E0A23B` | `#E8B04F` | Due today |
 | Sage | `#6F8A6B` | `#8FB08A` | Done |
 
-Desk tiles: Deal indigo, Listing and Lease sky `#4C93C9`, Marketing and
-Maintenance coral `#E2664C`, Inbox graphite, Compliance stone `#7B766B`. A Desk
+Desk houses: Deal indigo, Listing and Lease sky `#4C93C9`, Marketing and
+Maintenance coral `#E2664C`, Inbox graphite, Compliance stone `#7B766B`,
+Corso plum `#6A4C9C`. Any other bot wears the colour it was given. A Desk
 never changes colour. Sky, coral, amber and sage are marks beside dark words,
 never text.
 
@@ -58,5 +69,5 @@ separates rows. Corners are small. Space separates before a line does.
 ## Banned
 
 Filled cards for rows. Pills everywhere. Initials in circles for a Desk.
-Crowns. Highlighter underlines. Gradients. A second typeface. A second accent.
+Crowns. Highlighter underlines. Gradients, except the sky. A second typeface. A second accent.
 Card grids. Colour as decoration.
