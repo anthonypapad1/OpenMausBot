@@ -54,7 +54,7 @@ describe("finding what other AIs keep on this computer", () => {
     expect(detectNotes(machine, BOT)).toEqual([
       { source: "claudeCode", standing: 2, memories: 2 }, { source: "codex", standing: 1, memories: 1 }, { source: "gemini", standing: 1, memories: 1 },
     ]);
-    expect(touched.every((path) => /\.md$/.test(path)), touched.join("\n")).toBe(true);
+    expect(touched.every((path) => path.endsWith(".md")), touched.join("\n")).toBe(true);
     expect(touched.some((path) => /raw_memories|session|auth|AGENTS\.md$/.test(path))).toBe(false);
 
     expect(importNotes(machine, BOT, (source) => source !== "codex")).toMatchObject({ failed: [], leftOut: 0 });
