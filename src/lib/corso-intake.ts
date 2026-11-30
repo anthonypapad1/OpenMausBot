@@ -2,7 +2,6 @@
 // reach the bots: as lines in the person's "About me" (profile.aboutMe), which every bot already reads. The about step
 // starts with the kind of work the person does (their path), which picks its follow-up questions, the first jobs offered,
 // and the Desks the first run makes for them (desks/path-desks.ts).
-import { LEARNED_PREFIX } from "../../shared/assistant-notes";
 
 export type DealVolume = "1-5" | "6-15" | "16-40" | "40+";
 export type VoiceId = "direct" | "warm" | "casual";
@@ -134,19 +133,12 @@ export function intakeLines(answers: IntakeAnswers): string[] {
   return lines;
 }
 
-/** A line's label ("Brokerage:"), also on a fact another AI's notes brought in (`- date · learned by ChatGPT · Brokerage: …`). */
-const labelOf = (line: string) => {
-  const fact = line.replace(LEARNED_PREFIX, "");
-  return fact.slice(0, fact.indexOf(":") + 1);
-};
-
-/** The person's About me with the intake's lines in it: an answered line replaces the old one with the same label, and
- * every fact brought in from another AI under it, an unanswered one leaves the old one alone, and everything else the
- * person wrote stays where it was. */
+/** The person's About me with the intake's lines in it: an answered line replaces the old one with the same label,
+ * an unanswered one leaves the old one alone, and everything else the person wrote stays where it was. */
 export function mergeAboutMe(existing: string, answers: IntakeAnswers): string {
   const fresh = intakeLines(answers);
-  const freshLabels = new Set(fresh.map(labelOf));
-  const kept = existing.split("\n").filter((line) => !freshLabels.has(labelOf(line)));
+  const freshLabels = new Set(fresh.map((line) => line.slice(0, line.indexOf(":") + 1)));
+  const kept = existing.split("\n").filter((line) => !freshLabels.has(line.slice(0, line.indexOf(":") + 1)));
   while (kept.length && !kept[kept.length - 1]!.trim()) kept.pop();
   return [...kept, ...fresh].join("\n").replace(/^\n+/, "");
 }
