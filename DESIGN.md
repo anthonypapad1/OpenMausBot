@@ -94,6 +94,9 @@ Rules:
   errors only, never as decoration.
 - **Bot colours belong to bots.** Use `identity-*` only for things owned by
   one bot: its mark, its bubble, `.bot-button`.
+- **Marks have one meaning.** `--mark-overdue`, `--mark-due` and `--mark-done`
+  colour a status dot and nothing else; each Desk keeps one `--desk-*` colour
+  on its tile. They sit beside words and are never text colours.
 - **A new token goes in every skin.** `src/lib/skins.test.ts` fails
   otherwise. Run `pnpm check:contrast`: text clears 4.5:1 on every surface it
   sits on.
@@ -121,9 +124,9 @@ and never add fonts.
 
 The Today page (`src/components/today/`) is the one exception to the table.
 It is the first screen a real estate agent sees each morning, and many aren't
-technical, so it reads larger: a 32px headline at 800, 20px section titles at
-700, 17px card titles at 700 and 15–16px body text. Nothing else borrows this
-scale.
+technical, so it reads larger: a 44px headline at 400, 38px day numbers at 400,
+17px titles at 500 and 13–15px body text. Nothing else borrows this scale.
+[`STYLE.md`](STYLE.md) says why it looks the way it does.
 
 Rules:
 

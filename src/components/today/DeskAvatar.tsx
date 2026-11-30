@@ -1,26 +1,17 @@
-import type { CSSProperties } from "react";
-import { deskInitials, deskOf, type Desk } from "@/lib/today";
+import { deskMark } from "@/lib/desk-marks";
+import { deskInitials } from "@/lib/today";
 import type { Bot } from "@/state/store";
 import { BotAvatar } from "../Avatar";
+import { DeskTile } from "../DeskTile";
 
-/** Same colours as DESK_COLORS in src/lib/bot-initials.ts (the sidebar and chat avatars): change them together. */
-const DESK_COLOR: Record<Desk, string> = {
-  "Deal Desk": "var(--identity-blue)",
-  "Listing Desk": "var(--identity-cyan)",
-  "Inbox Desk": "var(--identity-purple)",
-  "Compliance Desk": "var(--identity-orange)",
-  "Marketing Desk": "var(--identity-pink)",
-};
-
-/** A Desk's initials on a tint of its colour. Any other bot shows its own avatar, or its initials when it isn't here. */
+/** A Desk's own tile. Any other bot shows its own avatar, or its initials when it isn't here. */
 export function DeskAvatar({ name, bot, size }: { name: string; bot?: Bot; size: number }) {
-  const desk = deskOf(name);
-  if (!desk && bot) return <BotAvatar bot={bot} size={size} label={name} />;
-  const color = desk ? DESK_COLOR[desk] : "var(--color-ink-secondary)";
-  const style = { width: size, height: size, fontSize: Math.round(size * 0.36), "--desk": color } as CSSProperties;
+  const mark = deskMark(name);
+  if (mark) return <span title={name} data-desk-avatar={deskInitials(name)} className="flex shrink-0"><DeskTile mark={mark} size={size} label={name} /></span>;
+  if (bot) return <BotAvatar bot={bot} size={size} label={name} />;
   return (
-    <span role="img" aria-label={name} title={name} data-desk-avatar={deskInitials(name)} style={style}
-      className="flex shrink-0 items-center justify-center rounded-full font-semibold text-[var(--desk)] bg-[color-mix(in_srgb,var(--desk)_16%,transparent)]">
+    <span role="img" aria-label={name} title={name} data-desk-avatar={deskInitials(name)} style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }}
+      className="flex shrink-0 items-center justify-center rounded-lg bg-raised font-medium text-ink-secondary">
       <span aria-hidden="true">{deskInitials(name)}</span>
     </span>
   );

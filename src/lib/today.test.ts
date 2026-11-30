@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DealDeadline, DealToday, DealTodayDeal } from "../../shared/deals";
-import { botForDesk, clockTime, dayBlock, deskForDeadline, deskInitials, deskOf, greetingFor, headlineKey, hourIn, isHomeView, longDate, streetOf, todayCards } from "./today";
+import { botForDesk, clockTime, dayBlock, deskForDeadline, deskInitials, deskOf, greetingFor, headlineKey, hourIn, isHomeView, lineStops, longDate, streetOf, todayCards, todayDeals } from "./today";
 
 const deadline = (id: string, dueDate: string, dueTime: string | null = null): DealDeadline =>
   ({ id, dealId: "d1", label: `Deadline ${id}`, dueDate, dueTime, status: "open", kind: "other", updatedAt: 0 });
@@ -89,4 +89,23 @@ describe("dates", () => {
 
 it("opens first-run screens over Today as over a chat, and nowhere else", () => {
   expect(["today", "chat", "routines", "files"].map(isHomeView)).toEqual([true, true, false, false]);
+});
+
+describe("a deal's line", () => {
+  const stops = (states: string) => [...states].map((s, i) => ({ id: String(i), label: "", kind: "deadline" as const, date: "2026-11-20", state: ({ d: "done", o: "overdue", t: "today", a: "ahead" } as const)[s as "d" | "o" | "t" | "a"] }));
+  const shown = (states: string) => lineStops(stops(states)).map((stop) => Number(stop.id));
+
+  it("shows every stop when there is room, else both ends and the run from what is pressing or next", () => {
+    expect(shown("ddaa")).toEqual([0, 1, 2, 3]);
+    expect(shown("dddoaaaaa")).toEqual([0, 3, 4, 5, 6, 8]);
+    expect(shown("dddddddta")).toEqual([0, 4, 5, 6, 7, 8]);
+    expect(shown("ddddaaaaaa")).toEqual([0, 4, 5, 6, 7, 9]);
+  });
+
+  it("groups the cards by deal, then adds the deals under contract that need nothing", () => {
+    const line = (dealId: string) => ({ dealId, address: dealId, stops: stops("da") });
+    const deals = todayDeals({ needsYou: [unsigned("x"), due("k", "2026-11-19", true), due("k2", "2026-11-20", false)], timelines: [line("d9"), line("d1")] }, "en-US");
+    expect(deals.map((deal) => [deal.dealId, deal.cards.length, deal.timeline !== null])).toEqual([["d1", 2, true], ["d2", 1, false], ["d9", 0, true]]);
+    expect(todayDeals({ needsYou: [] }, "en-US")).toEqual([]);
+  });
 });

@@ -175,6 +175,27 @@ describe("today on the deal list", () => {
     for (const item of [...view.needsYou, ...view.comingUp]) expect(item).toMatchObject({ dealId: deal.id, address: "1847 Larkspur Ln" });
   });
 
+  it("lines up each deal under contract from its contract date to closing, leaving out waived dates", () => {
+    const store = open();
+    const deal = store.saveDeal({ address: "1847 Larkspur Ln", status: "under_contract", contract_date: "2026-02-20", closing_date: "2026-03-20" });
+    store.saveDeadline({ deal_id: deal.id, label: "Inspection", due_date: "2026-03-06" });
+    store.saveDeadline({ deal_id: deal.id, label: "Earnest money", due_date: "2026-02-22", status: "done" });
+    store.saveDeadline({ deal_id: deal.id, label: "Survey", due_date: "2026-03-01", status: "waived" });
+    store.saveDeadline({ deal_id: deal.id, label: "Title", due_date: "2026-03-08" });
+    store.saveDeal({ address: "Not under contract yet", status: "pre_contract", contract_date: "2026-03-01", closing_date: "2026-04-01" });
+    const [line, ...rest] = store.today(DENVER).timelines!;
+    expect(rest).toEqual([]);
+    expect(line!.stops.map((stop) => [stop.kind, stop.label, stop.date, stop.state])).toEqual([
+      ["contract", "", "2026-02-20", "done"],
+      ["deadline", "Earnest money", "2026-02-22", "done"],
+      ["deadline", "Inspection", "2026-03-06", "overdue"],
+      ["deadline", "Title", "2026-03-08", "today"],
+      ["closing", "", "2026-03-20", "ahead"],
+    ]);
+    store.saveDeadline({ deal_id: deal.id, label: "Closing", due_date: "2026-03-20", due_time: "10:00", kind: "closing" });
+    expect(store.today(DENVER).timelines![0]!.stops.filter((stop) => stop.kind === "closing")).toHaveLength(1);
+  });
+
   it("counts a deadline overdue once its time today has gone by, and an untimed one only from tomorrow", () => {
     const store = open();
     const deal = store.saveDeal({ address: "1248 Magnolia Blvd" });

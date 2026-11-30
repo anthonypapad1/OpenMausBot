@@ -21,6 +21,8 @@ import {
   type DealParty,
   type DealSide,
   type DealStatus,
+  type DealTimeline,
+  type DealTimelineStop,
   type DealToday,
   type DealTodayView,
 } from "../../shared/deals.ts";
@@ -419,7 +421,30 @@ export function openDealStore(dataDir: string, options: { now?: () => number } =
       "SELECT a.*, d.address FROM deal_activity a JOIN deals d ON d.id = a.deal_id ORDER BY a.at DESC, a.rowid DESC LIMIT ?",
       RECENT_ACTIVITY,
     ).map((row) => ({ dealId: str(row.deal_id), address: str(row.address), activity: activityOf(row) }));
-    return { today: day, timeZone, needsYou, comingUp, recentActivity };
+    return { today: day, timeZone, needsYou, comingUp, recentActivity, timelines: timelinesOn(day, clock) };
+  }
+
+  function timelinesOn(day: string, clock: string): DealTimeline[] {
+    const deals = all("SELECT * FROM deals WHERE status = 'under_contract' ORDER BY closing_date IS NULL, closing_date, address").map(dealOf);
+    const stateOf = (date: string, time: string | null, done: boolean): DealTimelineStop["state"] =>
+      done ? "done" : date < day || (date === day && time !== null && time <= clock) ? "overdue" : date === day ? "today" : "ahead";
+    return deals.flatMap((deal) => {
+      const deadlines = all(`SELECT dl.* FROM deal_deadlines dl WHERE dl.deal_id = ? AND dl.status != 'waived' ORDER BY ${DUE_ORDER}`, deal.id).map(deadlineOf);
+      const stops: DealTimelineStop[] = deadlines.map((deadline) => ({
+        id: deadline.id,
+        label: deadline.label,
+        kind: deadline.kind === "closing" ? "closing" : "deadline",
+        date: deadline.dueDate,
+        state: stateOf(deadline.dueDate, deadline.dueTime, deadline.status === "done"),
+      }));
+      if (deal.contractDate) stops.push({ id: `${deal.id}:contract`, label: "", kind: "contract", date: deal.contractDate, state: deal.contractDate <= day ? "done" : "ahead" });
+      if (deal.closingDate && !stops.some((stop) => stop.kind === "closing")) {
+        stops.push({ id: `${deal.id}:closing`, label: "", kind: "closing", date: deal.closingDate, state: stateOf(deal.closingDate, null, false) });
+      }
+      const place = { contract: 0, deadline: 1, closing: 2 } as const;
+      stops.sort((a, b) => a.date.localeCompare(b.date) || place[a.kind] - place[b.kind]);
+      return stops.length < 2 ? [] : [{ dealId: deal.id, address: deal.address, stops }];
+    });
   }
 
   return { list, get, saveDeal, saveDeadline, saveDocument, saveParty, addActivity, today, close: () => db.close() };

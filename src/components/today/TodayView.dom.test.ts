@@ -52,17 +52,18 @@ const text = (selector: string) => host.querySelector(selector)?.textContent ?? 
 
 it("greets the person for the time of day where their deals are and counts what needs them", async () => {
   await draw({});
-  expect(text("h1")).toBe("Good morning. 2 things need you today.");
-  expect(text("header p")).toBe("Friday, November 20");
+  expect(text("h1")).toBe("2 things need you today.");
+  expect(text("header p")).toBe("Good morning. Friday, November 20");
   await draw({ now: Date.UTC(2026, 10, 20, 21, 0) });
-  expect(text("h1")).toBe("Good afternoon. 2 things need you today.");
+  expect(text("header p")).toBe("Good afternoon. Friday, November 20");
+  expect(text("h1")).toBe("2 things need you today.");
   await draw({ view: { ...busy, needsYou: busy.needsYou.slice(1) } });
-  expect(text("h1")).toBe("Good morning. 1 thing needs you today.");
+  expect(text("h1")).toBe("1 thing needs you today.");
 });
 
 it("says the person is all caught up when nothing needs them, with no Needs you section", async () => {
   await draw({ view: calm });
-  expect(text("h1")).toBe("Good morning. You're all caught up.");
+  expect(text("h1")).toBe("You're all caught up.");
   expect(host.querySelector("#today-needs-you")).toBeNull();
   expect(text("#today-coming-up + p")).toBe("Nothing is due in the next 7 days.");
   expect(host.querySelector("[aria-labelledby='today-team']")?.textContent).toContain("What your bots do on your deals shows up here.");
@@ -84,7 +85,7 @@ it("puts the overdue deadline first, on the urgent tint, and opens Deal Desk's c
 it("shows no button on a card whose desk isn't one of the person's bots", async () => {
   await draw({});
   expect(host.querySelector("[data-today-card='document:doc'] button")).toBeNull();
-  expect(host.querySelector("[data-today-card='document:doc'] [data-desk-avatar]")?.getAttribute("aria-label")).toBe("Compliance Desk");
+  expect(host.querySelector("[data-today-card='document:doc'] [data-desk-tile]")?.getAttribute("aria-label")).toBe("Compliance Desk");
 });
 
 it("lists the week's deadlines with their day and time, and what the team did with who did it and when", async () => {
@@ -93,8 +94,8 @@ it("lists the week's deadlines with their day and time, and what the team did wi
   expect(row.querySelector("time")?.textContent).toBe("Mon23");
   expect(row.textContent).toContain("Closing · 10:00 AM");
   expect(row.textContent).toContain("1847 Larkspur Ln");
-  expect(row.querySelector("[data-desk-avatar]")?.getAttribute("aria-label")).toBe("Deal Desk");
-  expect(host.querySelector("[data-today-deadline='k3'] [data-desk-avatar]")?.getAttribute("aria-label")).toBe("Listing Desk");
+  expect(row.querySelector("[data-desk-tile]")?.getAttribute("aria-label")).toBe("Deal Desk");
+  expect(host.querySelector("[data-today-deadline='k3'] [data-desk-tile]")?.getAttribute("aria-label")).toBe("Listing Desk");
   const activity = host.querySelector("[data-today-activity='a1']")!;
   expect(activity.querySelector("[data-desk-avatar]")?.getAttribute("data-desk-avatar")).toBe("DD");
   expect(activity.textContent).toContain("Read the contract and added its deadlines.");
@@ -112,4 +113,19 @@ it("holds the greeting while the first read is on its way, and offers a retry wh
   await draw({ failed: true });
   expect(text("[role='status'] p")).toBe("Couldn't refresh today's deals. This is how they looked last time.");
   expect(host.querySelectorAll("[data-today-card]")).toHaveLength(2);
+});
+
+it("draws a deal under contract as a line of stops, above what it needs, and the deals that need nothing under On track", async () => {
+  const stop = (id: string, label: string, kind: "contract" | "closing" | "deadline", date: string, state: "done" | "overdue" | "today" | "ahead") => ({ id, label, kind, date, state });
+  await draw({ view: { ...busy, timelines: [
+    { dealId: "d1", address: LARKSPUR, stops: [stop("c", "", "contract", "2026-11-08", "done"), stop("k1", "Inspection objection", "deadline", "2026-11-19", "overdue"), stop("z", "", "closing", "2026-12-18", "ahead")] },
+    { dealId: "d9", address: RIDGE, stops: [stop("c9", "", "contract", "2026-11-10", "done"), stop("z9", "", "closing", "2026-12-06", "ahead")] },
+  ] } });
+  const stops = [...host.querySelectorAll("[data-deal-line='d1'] [data-stop]")];
+  expect(stops.map((node) => [node.getAttribute("data-stop"), node.querySelector("time")?.textContent, node.getAttribute("title")])).toEqual([
+    ["done", "Nov 8", "Contract"], ["overdue", "Nov 19", "Inspection objection"], ["ahead", "Dec 18", "Closing"],
+  ]);
+  expect(stops[1]!.textContent).toContain("Overdue");
+  expect(host.querySelector("[data-today-deal='d1'] [data-today-card]")).not.toBeNull();
+  expect(host.querySelector("[aria-labelledby='today-on-track'] [data-today-deal='d9'] [data-deal-line]")).not.toBeNull();
 });

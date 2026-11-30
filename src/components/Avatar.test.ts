@@ -103,10 +103,10 @@ describe("BotAvatar's two avatar outcomes", () => {
   });
 
   it("shows the bot's initials when the crop is mascot, image or not", () => {
-    const markup = renderBot({ name: "Deal Desk", avatarUrl: "/api/attachments/cat.webp", avatarCrop: "mascot" });
+    const markup = renderBot({ name: "Scout", avatarUrl: "/api/attachments/cat.webp", avatarCrop: "mascot" });
     expect(markup).not.toContain("<img");
     expect(markup).not.toContain("<svg");
-    expect(markup).toContain('data-bot-initials="DD"');
+    expect(markup).toContain('data-bot-initials="SC"');
   });
 
   it("falls back to the initials when a flat crop has no valid image", () => {
@@ -115,10 +115,17 @@ describe("BotAvatar's two avatar outcomes", () => {
     expect(markup).toContain('data-bot-initials="SC"');
   });
 
-  it("draws the initials on a soft tint of the Desk's colour, named for screen readers", () => {
+  it("draws the initials on a soft tint of the bot's colour, named for screen readers", () => {
+    const markup = renderBot({ name: "Scout", color: "red" });
+    expect(markup).toContain("color-mix(in srgb, var(--identity-red) 16%, transparent)");
+    expect(markup).toContain('aria-label="Scout"');
+  });
+
+  it("draws a Desk as its glyph on its own colour, whatever colour the bot was given, and Corso as its mark", () => {
+    expect(renderBot({ name: "Corso" })).toContain("data-corso-mark");
     const markup = renderBot({ name: "Inbox Desk", color: "red" });
-    expect(markup).toContain("var(--identity-purple)");
-    expect(markup).toContain("color-mix(in srgb, var(--identity-purple) 16%, transparent)");
+    expect(markup).toContain("background:var(--desk-graphite)");
+    expect(markup).not.toContain("data-bot-initials");
     expect(markup).toContain('role="img"');
     expect(markup).toContain('aria-label="Inbox Desk"');
   });

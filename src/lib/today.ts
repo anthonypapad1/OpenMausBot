@@ -1,4 +1,4 @@
-import type { DealActivityItem, DealComingUp, DealToday, DealTodayDeal, DealTodayView } from "../../shared/deals";
+import type { DealActivityItem, DealComingUp, DealTimeline, DealTimelineStop, DealToday, DealTodayDeal, DealTodayView } from "../../shared/deals";
 import type { LocaleKey } from "@/locales";
 
 export const DESKS = ["Deal Desk", "Listing Desk", "Inbox Desk", "Compliance Desk", "Marketing Desk"] as const;
@@ -62,6 +62,9 @@ export interface TodayCard {
   /** Overdue or due today: drawn on the warning tint, with the one primary button. */
   urgent: boolean;
   title: string;
+  state: "overdue" | "today" | "sign";
+  /** The day a deadline falls on; null for a document. */
+  date: string | null;
   tag: { key: LocaleKey; when: string };
 }
 
@@ -80,9 +83,9 @@ export function todayCards(view: Pick<DealTodayView, "needsYou">, locale: string
       const tag = item.overdue
         ? { key: "today.card.overdue" as const, when: [shortDate(deadline.dueDate, locale), time].filter(Boolean).join(", ") }
         : time ? { key: "today.card.dueTodayAt" as const, when: time } : { key: "today.card.dueToday" as const, when: "" };
-      return { key: `deadline:${deadline.id}`, dealId: item.dealId, address: item.address, desk: deskForDeadline(item), urgent: true, title: deadline.label, tag };
+      return { key: `deadline:${deadline.id}`, dealId: item.dealId, address: item.address, desk: deskForDeadline(item), urgent: true, state: item.overdue ? "overdue" : "today", date: deadline.dueDate, title: deadline.label, tag };
     }
-    return { key: `document:${item.document.id}`, dealId: item.dealId, address: item.address, desk: "Compliance Desk", urgent: false, title: item.document.name, tag: { key: "today.card.needsSignature", when: "" } };
+    return { key: `document:${item.document.id}`, dealId: item.dealId, address: item.address, desk: "Compliance Desk", urgent: false, state: "sign", date: null, title: item.document.name, tag: { key: "today.card.needsSignature", when: "" } };
   });
 }
 
@@ -132,3 +135,44 @@ export const activityBot = (item: DealActivityItem): string => item.activity.bot
 
 /** The views the app opens on: Today, and a bot's chat. First-run screens show over either. */
 export const isHomeView = (view: string): boolean => view === "today" || view === "chat";
+
+export interface TodayDeal {
+  dealId: string;
+  address: string;
+  timeline: DealTimeline | null;
+  cards: TodayCard[];
+}
+
+/** The deals the page shows: those with something for the person first, in their cards' order, then the rest of those
+ * under contract, soonest closing first. A deal keeps its cards in order too. */
+export function todayDeals(view: Pick<DealTodayView, "needsYou" | "timelines">, locale: string): TodayDeal[] {
+  const timelines = view.timelines ?? [];
+  const deals = new Map<string, TodayDeal>();
+  for (const card of todayCards(view, locale)) {
+    const deal = deals.get(card.dealId) ?? { dealId: card.dealId, address: card.address, timeline: timelines.find((line) => line.dealId === card.dealId) ?? null, cards: [] };
+    deal.cards.push(card);
+    deals.set(card.dealId, deal);
+  }
+  for (const timeline of timelines) {
+    if (!deals.has(timeline.dealId)) deals.set(timeline.dealId, { dealId: timeline.dealId, address: timeline.address, timeline, cards: [] });
+  }
+  return [...deals.values()];
+}
+
+const LINE_STOPS = 6;
+
+/** The stops a line has room for: both ends, and the run of dates around where the deal stands now. */
+export function lineStops(stops: readonly DealTimelineStop[], room = LINE_STOPS): DealTimelineStop[] {
+  if (stops.length <= room) return [...stops];
+  const inner = stops.slice(1, -1);
+  const pressing = inner.findIndex((stop) => stop.state === "overdue" || stop.state === "today");
+  const next = inner.findIndex((stop) => stop.state === "ahead");
+  const at = pressing >= 0 ? pressing : next >= 0 ? next : inner.length;
+  const from = Math.max(0, Math.min(at, inner.length - (room - 2)));
+  return [stops[0]!, ...inner.slice(from, from + room - 2), stops[stops.length - 1]!];
+}
+
+/** "Nov 22", as a stop on a deal's line says its day. */
+export function monthDay(day: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(dayInstant(day));
+}

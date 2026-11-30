@@ -17,6 +17,9 @@ import { MASCOT_BODIES, botMascotBody } from "../../shared/mascot-bodies";
 import { isCarvedBody, type BotBodyId } from "../../shared/bot-body";
 import { t } from "@/lib/i18n";
 import { botInitials, botInitialsColor } from "@/lib/bot-initials";
+import { deskMark } from "@/lib/desk-marks";
+import { CorsoMark } from "./CorsoMark";
+import { DeskTile } from "./DeskTile";
 import { CarvedAvatar } from "./CarvedAvatar";
 import { steelBodyImage } from "@/lib/steel-body";
 
@@ -299,7 +302,12 @@ export function BotAvatar({ bot, size = 44, label }: BotAvatarProps) {
 /** A bot without a picture of its own: its initials on a soft tint of its colour. The initials are drawn from the
  * attribute, so they never join the text of the row or button the avatar sits in; the label names the bot. */
 export function BotInitialsAvatar({ name, color, size, label }: { name?: string; color: MausColor; size: number; label?: string }) {
-  const tint = `var(--identity-${botInitialsColor(name, color)})`;
+  const mark = deskMark(name);
+  if (mark) return <DeskTile {...avatarMarks("bot", "initials")} mark={mark} size={size} label={label ?? name ?? t("avatar.altFallback")} />;
+  if (name?.trim().toLowerCase() === "corso") {
+    return <span {...avatarMarks("bot", "initials")} role="img" aria-label={label ?? name} className="flex shrink-0" style={{ width: size, height: size }}><CorsoMark size={size} /></span>;
+  }
+  const tint = `var(--identity-${botInitialsColor(color)})`;
   const initials = botInitials(name);
   return (
     <span {...avatarMarks("bot", "initials")} role="img" aria-label={label ?? name ?? t("avatar.altFallback")} data-bot-initials={initials}

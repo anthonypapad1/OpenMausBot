@@ -11420,7 +11420,6 @@
   "funnel.progress": "Progresso da configuração",
   "funnel.progressAt": "Etapa {at} de {count}",
   "funnel.welcome.start": "Começar",
-  "funnel.welcome.sub": "Sua equipe de transações. Bots que fazem o trabalho de verdade nos seus negócios.",
   "funnel.welcome.title": "Conheça o {app}",
   "connectAi.more": "Mais provedores ou usar uma chave de API",
   "funnel.ai.connectedName": "{name} está conectado.",
