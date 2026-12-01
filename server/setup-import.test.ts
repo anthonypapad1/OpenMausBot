@@ -172,7 +172,7 @@ function contentsUnder(root: string): string {
 describe("finding what another AI tool already set up on this computer", () => {
   it("finds nothing in an empty home", () => {
     const { machine } = machineFor(fixtureHome());
-    expect(detectSetup(machine, hostFor().host)).toEqual({ skills: [], tools: [] });
+    expect(detectSetup(machine, hostFor().host)).toEqual({ skills: [], tools: [], notes: [] });
   });
 
   it("lists each valid skill once by name, Claude Code first, skipping dot folders, loose files and broken SKILL.md", () => {
@@ -418,7 +418,7 @@ describe("finding what another AI tool already set up on this computer", () => {
     try {
       const { machine } = machineFor(home);
       const started = Date.now();
-      expect(detectSetup(machine, hostFor().host)).toEqual({ skills: [], tools: [{ name: "ok", source: "gemini" }] });
+      expect(detectSetup(machine, hostFor().host)).toEqual({ skills: [], tools: [{ name: "ok", source: "gemini" }], notes: [] });
       expect(Date.now() - started).toBeLessThan(800);
     } finally {
       writer.kill();

@@ -122,11 +122,14 @@ and never add fonts.
 | Meta, hints, group labels | 12 / 16px | 400 (group labels 500) | `ink-tertiary` |
 | Keycaps (`ShortcutHint`), tiny badges | 11px | 400 | `ink-secondary` or `ink-tertiary` |
 
-The Today page (`src/components/today/`) is the one exception to the table.
+The Today page (`src/components/today/`) is one of two exceptions to the table.
 It is the first screen a real estate agent sees each morning, and many aren't
 technical, so it reads larger: a 44px headline at 400, 38px day numbers at 400,
-17px titles at 500 and 13–15px body text. Nothing else borrows this scale.
+17px titles at 500 and 13–15px body text. Only the first run, below, comes near this scale.
 [`STYLE.md`](STYLE.md) says why it looks the way it does.
+
+The first run (`src/components/onboarding/`) is the other: one thing on each
+screen, under a 32px headline at 400, with 15px names and 13–15px body text.
 
 Rules:
 

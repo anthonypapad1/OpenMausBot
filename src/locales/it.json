@@ -6717,7 +6717,6 @@
   "settings.threadCleanup.retention.short": "Rimuove i registri eventi dei thread finiti da più di questo tempo. I thread restano.",
   "settings.threadCleanup.cap.title": "Limita ogni registro eventi",
   "settings.threadCleanup.cap.short": "Mantiene il registro eventi di ogni thread entro questa dimensione. I thread restano.",
-  "settings.import.appsShort": "Skill e strumenti da altre app di IA su questo computer. Gli strumenti arrivano disattivati.",
   "settings.import.moveAction": "Inizia",
   "settings.profiles.add": "Aggiungi",
   "settings.desktops.kinds": "Desktop",

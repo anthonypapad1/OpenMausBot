@@ -1,6 +1,7 @@
 // The welcome flow's "Bring what you already use": finds the skills and MCP servers of a person's other AI tools on
 // this computer and brings them in. It opens only the paths setupPaths names, plus the text files inside each skill
 // folder; credential, session and history files are never listed, opened or copied, and nothing found is uploaded.
+// Standing instructions and memory notes are read by setup-notes.ts, from the paths it names.
 // A link out of a skills folder is followed only while it stays in the home folder, out of the folders macOS guards
 // and out of the tools' own logins and history. Skills are copied once into this computer's imported skills, which every bot uses (imported-skills.ts);
 // MCP servers go through the same parser as Plugins → MCP servers → Paste config, switched off.
@@ -9,12 +10,13 @@ import { closeSync, constants, fstatSync, lstatSync, openSync, readdirSync, read
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
-import type { SetupDetection, SetupImportRequest, SetupImportResult, SetupSource, SkillSkip, SkillSource, ToolSkip } from "../shared/setup-import.ts";
+import { asksFor, type SetupDetection, type SetupImportRequest, type SetupImportResult, type SetupSource, type SkillSkip, type SkillSource, type ToolSkip } from "../shared/setup-import.ts";
 import { holdsCredential } from "../shared/redact.ts";
 import { parseSkillMd, SKILL_FILE_MAX_BYTES, type ParsedSkill } from "../shared/skill-md.ts";
 import { importedSkillIntact, readImportedSkills, storeImportedSkills, type ImportedSkillEntry, type ImportedSkillInput } from "./imported-skills.ts";
 import { scanSkillFolder } from "./skill-folder.ts";
 import { importedMcpServerName, isRemoteMcpServer, mcpSharedServerRoom, parseMcpServersImport, parseStoredMcpServer, type StoredMcpServer } from "./mcp-registry.ts";
+import { detectNotes, importNotes } from "./setup-notes.ts";
 import { parseToml } from "./toml-lite.ts";
 
 /** The file operations finding and copying use, so tests can see every path touched. Each answers null on failure. */
@@ -43,6 +45,8 @@ export interface SetupHost {
   mcpConfigBusy: { get(): boolean; set(busy: boolean): void };
   /** "Also use my Claude Code MCP servers" is on: Claude bots already run Claude Code's own, so they are not offered. */
   claudeUserMcp?(): boolean;
+  /** The bot that keeps notes brought in; null while there is none. */
+  notesBot?(): string | null;
 }
 
 const nodeFs: SetupFs = {
@@ -169,7 +173,7 @@ interface Places {
   skillRoots: string[];
 }
 
-const within = (base: string, path: string) => {
+export const within = (base: string, path: string) => {
   const rel = relative(base, path);
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
 };
@@ -201,6 +205,12 @@ function locate(machine: SetupMachine, places: Pick<Places, "homes" | "darwin">,
     current = next;
   }
   return null;
+}
+
+/** Where a path in the home folder really is; null when a link leads out of it, or into a folder macOS guards. */
+export function locateInHome(machine: SetupMachine, path: string): { path: string; info: Stats } | null {
+  const real = machine.fs.realpath(machine.home);
+  return locate(machine, { homes: [...new Set([machine.home, ...(real ? [real] : [])])], darwin: machine.platform === "darwin" }, path);
 }
 
 function placesFor(machine: SetupMachine): Places {
@@ -294,7 +304,7 @@ function textFile(name: string): boolean {
 }
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
-function utf8(bytes: Buffer): string | null {
+export function utf8(bytes: Buffer): string | null {
   try {
     const text = decoder.decode(bytes);
     return text.includes("\u0000") ? null : text;
@@ -391,13 +401,13 @@ export function claudeCodeSkillInputs(machine: SetupMachine = thisMachine()): Im
 
 /** One copy for every bot, made once however many bots there are or will be. One the scan flags comes in switched off:
  * a person switches it on for a bot after reading it, as with any other import. */
-function importSkills(machine: SetupMachine): NonNullable<SetupImportResult["skills"]> {
+function importSkills(machine: SetupMachine, wanted: (source: SetupSource) => boolean): NonNullable<SetupImportResult["skills"]> {
   const index = readImportedSkills();
   const budget = { bytes: 0 };
   const result: NonNullable<SetupImportResult["skills"]> = { added: [], present: [], skipped: [], filesLeftOut: 0, review: [] };
   const skip = (name: string, reason: SkillSkip) => result.skipped.push({ name, reason });
   const inputs: ImportedSkillInput[] = [];
-  for (const skill of findSkills(machine)) {
+  for (const skill of findSkills(machine).filter(({ source }) => wanted(source))) {
     const held = index[skill.name];
     if (alreadyHere(skill, held)) {
       result.present.push(skill.name);
@@ -654,8 +664,9 @@ function findTools(machine: SetupMachine, current: Record<string, unknown>, host
   return { fresh, present, conflicts, refused };
 }
 
-function importTools(machine: SetupMachine, host: SetupHost): NonNullable<SetupImportResult["tools"]> {
-  const skipped = (tools: FoundTool[], reason: ToolSkip) => tools.map((tool) => ({ name: tool.name, reason }));
+function importTools(machine: SetupMachine, host: SetupHost, wanted: (source: SetupSource) => boolean): NonNullable<SetupImportResult["tools"]> {
+  const only = (tools: FoundTool[]) => tools.filter(({ source }) => wanted(source));
+  const skipped = (tools: FoundTool[], reason: ToolSkip) => only(tools).map((tool) => ({ name: tool.name, reason }));
   // Single-flight with the MCP servers routes: a read of the list must not interleave with another save.
   if (host.mcpConfigBusy.get()) {
     return { added: [], present: [], skipped: skipped(findTools(machine, host.mcpServers(), host).fresh, "busy") };
@@ -663,7 +674,8 @@ function importTools(machine: SetupMachine, host: SetupHost): NonNullable<SetupI
   host.mcpConfigBusy.set(true);
   try {
     const current = host.mcpServers();
-    const { fresh, present, conflicts, refused } = findTools(machine, current, host);
+    const found = findTools(machine, current, host);
+    const { present, conflicts, refused } = found, fresh = only(found.fresh);
     const room = mcpSharedServerRoom(current);
     const adding = fresh.slice(0, room);
     let saved = true;
@@ -676,7 +688,7 @@ function importTools(machine: SetupMachine, host: SetupHost): NonNullable<SetupI
     }
     return {
       added: saved ? adding.map((tool) => tool.name) : [],
-      present: present.map((tool) => tool.name),
+      present: only(present).map((tool) => tool.name),
       skipped: [
         ...(saved ? [] : skipped(adding, "failed")), ...skipped(fresh.slice(room), "limit"), ...skipped(conflicts, "conflict"),
         ...skipped(refused, "policy"),
@@ -695,7 +707,8 @@ export function detectSetup(machine: SetupMachine, host: SetupHost): SetupDetect
   const tools = mcpSharedServerRoom(current) > 0
     ? findTools(machine, current, host).fresh.map(({ name, source }) => ({ name, source }))
     : [];
-  return { skills, tools };
+  const bot = host.notesBot?.() ?? null;
+  return { skills, tools, notes: bot ? detectNotes(machine, bot) : [] };
 }
 
 /** Each kind on its own: one that fails reports what it was bringing in as failed, and the other still comes in. */
@@ -707,22 +720,25 @@ export function applySetupImport(machine: SetupMachine, host: SetupHost, request
       return [];
     }
   };
+  const wanted = (source: SetupSource) => asksFor(request, source);
   const skills = (): NonNullable<SetupImportResult["skills"]> => {
     try {
-      return importSkills(machine);
+      return importSkills(machine, wanted);
     } catch {
-      return { added: [], present: [], skipped: failed(() => findSkills(machine).map((skill) => skill.name), "failed"), filesLeftOut: 0, review: [] };
+      return { added: [], present: [], skipped: failed(() => findSkills(machine).filter(({ source }) => wanted(source)).map((skill) => skill.name), "failed"), filesLeftOut: 0, review: [] };
     }
   };
   const tools = (): NonNullable<SetupImportResult["tools"]> => {
     try {
-      return importTools(machine, host);
+      return importTools(machine, host, wanted);
     } catch {
-      return { added: [], present: [], skipped: failed(() => findTools(machine, host.mcpServers(), host).fresh.map((tool) => tool.name), "failed") };
+      return { added: [], present: [], skipped: failed(() => findTools(machine, host.mcpServers(), host).fresh.filter(({ source }) => wanted(source)).map((tool) => tool.name), "failed") };
     }
   };
+  const bot = request.notes ? host.notesBot?.() ?? null : null;
   return {
     ...(request.skills ? { skills: skills() } : {}),
     ...(request.tools ? { tools: tools() } : {}),
+    ...(bot ? { notes: importNotes(machine, bot, wanted) } : {}),
   };
 }

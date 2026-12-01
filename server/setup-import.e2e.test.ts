@@ -87,6 +87,7 @@ describe("bringing in another AI tool's setup through the desktop app's own serv
     expect(JSON.parse(found.text)).toEqual({
       skills: [{ name: "release-notes", source: "claudeCode" }, { name: "review-pr", source: "codex" }],
       tools: [{ name: "github", source: "claudeCode" }],
+      notes: [],
     });
 
     const brought = await api("POST", "/api/setup-import", { skills: true, tools: true });
@@ -125,7 +126,7 @@ describe("bringing in another AI tool's setup through the desktop app's own serv
       expect.objectContaining({ name: "github", command: "npx", envKeys: ["GITHUB_TOKEN"], enabled: false }),
     ]);
 
-    expect(JSON.parse((await api("GET", "/api/setup-import")).text)).toEqual({ skills: [], tools: [] });
+    expect(JSON.parse((await api("GET", "/api/setup-import")).text)).toEqual({ skills: [], tools: [], notes: [] });
     for (const said of [found.text, brought.text, mcp.text]) {
       expect(said).not.toContain(SENTINEL);
       expect(said).not.toContain("ghp_e2e_secret");

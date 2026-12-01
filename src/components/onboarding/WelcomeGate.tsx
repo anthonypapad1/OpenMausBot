@@ -77,9 +77,11 @@ export function WelcomeGate({ viewer }: { viewer: WelcomeViewer | null }) {
       onDone={(botId) => {
         setDismissed(true);
         dispatch({ type: "toggleWelcome", open: false });
-        // A first run ends in the chat with the bot it chose, else its Chief; the app tour starts only from Settings.
+        // A first run ends on Today, with the chat of the bot it chose, else its Chief's, open behind it; the app tour
+        // starts only from Settings. A hosted place's ends in that chat.
         const target = botId ?? (replay ? null : fallback?.id);
         if (target) dispatch({ type: "select", id: target });
+        if (!viewer.hosted) dispatch({ type: "showToday" });
       }}
     />
   );

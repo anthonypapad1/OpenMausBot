@@ -5,7 +5,8 @@ import { followPointer } from "@/lib/follow-pointer";
 /** What the bot in the house is up to. */
 export type HouseMood = "asleep" | "awake" | "working" | "waiting";
 
-const BODY = "M50 4.5c2.6 0 4.6 1 6.6 2.6l31 25.4c3.4 2.8 5.4 6 5.4 10.6V80c0 6.4-4.6 11-11 11H18c-6.4 0-11-4.6-11-11V43.1c0-4.6 2-7.8 5.4-10.6l31-25.4c2-1.6 4-2.6 6.6-2.6Z";
+/** The outline of every house, for a lot with nobody in it yet. */
+export const HOUSE_BODY = "M50 4.5c2.6 0 4.6 1 6.6 2.6l31 25.4c3.4 2.8 5.4 6 5.4 10.6V80c0 6.4-4.6 11-11 11H18c-6.4 0-11-4.6-11-11V43.1c0-4.6 2-7.8 5.4-10.6l31-25.4c2-1.6 4-2.6 6.6-2.6Z";
 const WINDOW = "M27 66.5V49c0-8.6 5.4-14 14-14h18c8.6 0 14 5.4 14 14v17.5Z";
 const FRAME = "M22.5 68V48.4C22.5 37.6 29.6 30.5 40.4 30.5h19.2c10.8 0 17.9 7.1 17.9 17.9V68Z";
 /** Below this the face is too small for the eyes' movement to show. */
@@ -54,8 +55,8 @@ export function HouseAvatar({ color, size, mood, label, still = false, ...marks 
         </defs>
         <g className="house-shape">
           <path d="M24 84h16v6.5a8 8 0 0 1-16 0ZM60 84h16v6.5a8 8 0 0 1-16 0Z" fill="var(--house)" style={{ filter: "brightness(0.82)" }} />
-          <path d={BODY} fill="var(--house)" />
-          <path d={BODY} fill={`url(#${id}s)`} />
+          <path d={HOUSE_BODY} fill="var(--house)" />
+          <path d={HOUSE_BODY} fill={`url(#${id}s)`} />
           <path d={FRAME} fill="color-mix(in srgb, var(--house) 86%, #fff)" />
           <path d={WINDOW} className="house-room" />
           <path d={WINDOW} className="house-light" fill={`url(#${id}l)`} />

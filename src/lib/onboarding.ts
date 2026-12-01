@@ -96,18 +96,29 @@ export function hintSeenPatch(
 }
 
 
-export type BeatId = "meet" | "about" | "voice" | "firstJob" | "chief";
+export type BeatId = "meet" | "ai" | "here" | "away" | "access" | "about" | "voice" | "firstJob" | "done" | "chief";
 
 /** Every screen the first run can show, in the order it shows them. */
-export const BEAT_ORDER: readonly BeatId[] = ["meet", "about", "voice", "firstJob", "chief"];
+export const BEAT_ORDER: readonly BeatId[] = ["meet", "ai", "here", "away", "access", "about", "voice", "firstJob", "done", "chief"];
 
-/** Corso's questions about the person's business (corso-intake.ts), between meeting the app and its Chief of Staff. */
+/** Corso's questions about the person's business (corso-intake.ts). */
 export const INTAKE_BEATS: readonly BeatId[] = ["about", "voice", "firstJob"];
 
-/** Meeting the app (and connecting an AI when none works), Corso's questions, then the Chief of Staff. A hosted place's
- * admin only meets the app: their team's bots, Chief and answers are already set up. */
-export function beatsFor(options: { hosted?: boolean }): BeatId[] {
-  return options.hosted ? ["meet"] : [...BEAT_ORDER];
+/** Screens passed without doing anything on them. An AI is the one thing Corso can't work without. */
+export const SKIPPABLE_BEATS: readonly BeatId[] = ["here", "away", "access", ...INTAKE_BEATS];
+
+/** The welcome, connecting an AI, what the person's other AIs know (`local`: the desktop app on its own server, the only
+ * place that can read this computer), the Mac's permissions (`mac`), Corso's questions, and the end. The Chief step comes
+ * after the end only where there is a bot to choose. A hosted place's admin only meets the app: their team's bots, Chief and
+ * answers are already set up. */
+export function beatsFor(options: { hosted?: boolean; local?: boolean; mac?: boolean }): BeatId[] {
+  if (options.hosted) return ["meet"];
+  return BEAT_ORDER.filter((beat) => (beat === "here" || beat === "away" ? options.local === true : beat === "access" ? options.mac === true : true));
+}
+
+/** The screens the progress counts: the Chief step is a dialog over the app, after the last of them. */
+export function progressBeats(beats: readonly BeatId[]): BeatId[] {
+  return beats.filter((beat) => beat !== "chief");
 }
 
 /** Where a reloaded first run opens: the saved screen while it is offered, else the first. */

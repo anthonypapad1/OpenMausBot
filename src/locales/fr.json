@@ -3496,7 +3496,6 @@
   "settings.threadCleanup.retention.short": "Supprime les journaux d'événements des fils terminés depuis plus longtemps. Les fils restent.",
   "settings.threadCleanup.cap.title": "Limiter chaque journal d'événements",
   "settings.threadCleanup.cap.short": "Garde le journal d'événements de chaque fil à cette taille ou moins. Les fils restent.",
-  "settings.import.appsShort": "Compétences et outils des autres apps d'IA de cet ordinateur. Les outils arrivent désactivés.",
   "settings.import.moveAction": "Commencer",
   "settings.profiles.add": "Ajouter",
   "settings.desktops.kinds": "Bureaux",

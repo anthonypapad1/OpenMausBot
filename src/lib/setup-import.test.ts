@@ -8,6 +8,7 @@ import { detectSetupWithin, importOutcome, localSetupImport, skillsSummary, tool
 const FOUND: SetupDetection = {
   skills: [{ name: "pdf", source: "claudeCode" }, { name: "review", source: "codex" }],
   tools: [{ name: "notion", source: "cursor" }],
+  notes: [],
 };
 
 function client(detect: SetupImportClient["detect"]): SetupImportClient {
@@ -27,7 +28,7 @@ describe("looking for another AI tool's setup without holding up the welcome flo
 
   it("settles to nothing for an empty, failed or malformed answer", async () => {
     for (const answer of [
-      async () => ({ skills: [], tools: [] }),
+      async () => ({ skills: [], tools: [], notes: [] }),
       async () => { throw new Error("403"); },
       async () => ({ skills: "pdf" }) as unknown as SetupDetection,
       async () => null as unknown as SetupDetection,

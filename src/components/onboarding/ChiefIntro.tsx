@@ -30,11 +30,11 @@ function canLead(bot: Bot, instances: ReturnType<typeof useStore>["state"]["inst
   return Boolean(bot.chiefOfStaff) || instances.find((instance) => instance.instanceId === bot.modelSelection.instanceId)?.capabilities?.agentsMcp === true;
 }
 
-/** The first run's second screen, over the empty app: Corso as the person's Chief of Staff (Create), or, where they
+/** The first run's last choice, over the empty app: Corso as the person's Chief of Staff (Create), or, where they
  * already have bots, one of those (Choose, then Confirm). It shows only where no other bot is the Chief (chiefStepFits)
  * and asks for a choice, so Escape leaves only the list. Create flies Corso onto its sidebar tile; the chat comes when
  * it lands (`onDone`), and `onLeave` fades the scrim with the dialog. */
-export function ChiefIntro({ replay, onDone, onLeave }: { replay: boolean; onDone: (botId: string | null) => void; onLeave?: () => void }) {
+export function ChiefIntro({ replay, onDone, onLeave, onBack }: { replay: boolean; onDone: (botId: string | null) => void; onLeave?: () => void; onBack?: () => void }) {
   const { state, dispatch } = useStore();
   const reduced = usePrefersReducedMotion();
   const viewer = useViewerEmail();
@@ -191,6 +191,7 @@ export function ChiefIntro({ replay, onDone, onLeave }: { replay: boolean; onDon
             <button type="button" data-primary="" data-chief-create="" onClick={create} disabled={!maus} className={cn(PRIMARY, "w-full min-w-0")}>
               <span className="truncate">{t("onboarding.chief.create")}</span>
             </button>
+            {onBack && <button type="button" onClick={onBack} disabled={leaving} className={cn("rounded py-1 text-[13px] leading-[18px] text-ink-secondary hover:text-ink", choices.length > 0 ? "col-span-2" : "mt-2 w-full")}>{t("onboarding.back")}</button>}
           </div>
         </>
       )}

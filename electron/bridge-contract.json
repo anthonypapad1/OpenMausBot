@@ -191,6 +191,8 @@
   "organization.reopen",
   "organization.settingsOpened",
   "organization.state",
+  "permComputer",
+  "permComputerRequest",
   "permOpenSettings",
   "permRequestMic",
   "permStatus",

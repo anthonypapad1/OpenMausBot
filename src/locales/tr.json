@@ -5647,7 +5647,6 @@
   "settings.threadCleanup.retention.short": "Bundan daha önce biten konuların olay günlüklerini kaldırır. Konular kalır.",
   "settings.threadCleanup.cap.title": "Her olay günlüğünü sınırla",
   "settings.threadCleanup.cap.short": "Her konunun olay günlüğünü bu boyutta ya da altında tutar. Konular kalır.",
-  "settings.import.appsShort": "Bu bilgisayardaki diğer yapay zekâ uygulamalarından beceriler ve araçlar. Araçlar kapalı gelir.",
   "settings.import.moveAction": "Başla",
   "settings.profiles.add": "Ekle",
   "settings.desktops.kinds": "Masaüstleri",

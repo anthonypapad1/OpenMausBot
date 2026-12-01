@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EMPTY_INTAKE } from "./corso-intake";
 import { WELCOME_VERSION } from "./onboarding";
 import { clearWelcomeDraft, readWelcomeDraft, saveWelcomeDraft, WELCOME_DRAFT_KEY } from "./welcome-draft";
 
@@ -27,6 +28,15 @@ describe("the welcome draft", () => {
     clearWelcomeDraft();
     expect(readWelcomeDraft()).toBeNull();
     expect(local.values.has(WELCOME_DRAFT_KEY)).toBe(false);
+  });
+
+  it("keeps the answers given so far, and drops any it does not know", () => {
+    const answers = { ...EMPTY_INTAKE, brokerage: "Kentwood", path: "commercial" as const, details: { propertyTypes: "retail" } };
+    saveWelcomeDraft({ beat: "firstJob", answers, job: "dealDates" });
+    expect(readWelcomeDraft()).toEqual({ beat: "firstJob", answers, job: "dealDates" });
+    const raw = JSON.parse(local.values.get(WELCOME_DRAFT_KEY)!);
+    local.values.set(WELCOME_DRAFT_KEY, JSON.stringify({ ...raw, job: "audit", answers: { brokerage: 7, path: "pirate", volume: "9", details: { nope: "x", doors: 4 } } }));
+    expect(readWelcomeDraft()).toEqual({ beat: "firstJob", answers: EMPTY_INTAKE });
   });
 
   it("forgets a draft written by another version of the welcome", () => {

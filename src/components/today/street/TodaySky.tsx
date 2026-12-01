@@ -31,9 +31,19 @@ function word(mood: ReturnType<typeof houseMood>): string {
   return mood === "working" ? t("today.yourTeam.working") : mood === "waiting" ? t("today.yourTeam.waiting") : t("today.yourTeam.none");
 }
 
+/** What the street needs of a bot. */
+export type SkyBot = Pick<Bot, "id" | "name" | "color"> & Partial<Pick<Bot, "hidden" | "busy" | "activity">>;
+
 /** The sky at the person's hour over their street of bots, with the page's greeting on it. The street is decoration: the
  * list under it says the same and opens the same chats. Without WebGL the sky stays and the street takes no room. */
-export function TodaySky({ bots, waitingIds, onOpenBot, children }: { bots: readonly Bot[]; waitingIds: ReadonlySet<string>; onOpenBot: (bot: Bot) => void; children: ReactNode }) {
+export function TodaySky<B extends SkyBot>({ bots, waitingIds, onOpenBot, welcome = false, children }: {
+  bots: readonly B[];
+  waitingIds: ReadonlySet<string>;
+  onOpenBot: (bot: B) => void;
+  /** The first run's street: everyone is up, whatever the hour, and a house says only its name. */
+  welcome?: boolean;
+  children: ReactNode;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
@@ -74,7 +84,7 @@ export function TodaySky({ bots, waitingIds, onOpenBot, children }: { bots: read
           const waiting = live.current.waitingIds.has(bot.id) || houseMood(bot, 12) === "waiting";
           return { waiting, working: !waiting && houseMood(bot, 12) === "working" };
         });
-        scene?.frame(now / 1000, skyHour(), moving, state, houseMood({}, hourNow()) === "awake");
+        scene?.frame(now / 1000, skyHour(), moving, state, welcome || houseMood({}, hourNow()) === "awake");
         const at = over && scene?.anchors().find((anchor) => anchor.id === over);
         if (at && bubble.current) bubble.current.style.transform = `translate(${Math.round(Math.min(box.clientWidth - 110, Math.max(110, at.x)))}px, ${box.clientHeight - 34}px)`;
       }
@@ -140,7 +150,7 @@ export function TodaySky({ bots, waitingIds, onOpenBot, children }: { bots: read
       document.removeEventListener("visibilitychange", onWake);
       scene?.dispose();
     };
-  }, [ids, skin]);
+  }, [ids, skin, welcome]);
 
   const name = shown.find((bot) => bot.id === hovered);
   const street = ids !== "" && !failed;
@@ -151,7 +161,7 @@ export function TodaySky({ bots, waitingIds, onOpenBot, children }: { bots: read
       <div ref={bubble} aria-hidden="true" className="pointer-events-none absolute left-0 top-0">
         {name && (
           <div className="-translate-x-1/2 whitespace-nowrap rounded-lg bg-[#fffdf6] px-3 py-1 text-center text-[13px] leading-[18px] text-[#1f1e1c] shadow-[0_10px_30px_-10px_rgb(17_19_42/0.4)]">
-            <span className="font-medium">{name.name}</span> <span className="text-[#4a4e54]">{word(moods[shown.indexOf(name)]!)}</span>
+            <span className="font-medium">{name.name}</span>{!welcome && <span className="text-[#4a4e54]"> {word(moods[shown.indexOf(name)]!)}</span>}
           </div>
         )}
       </div>

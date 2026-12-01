@@ -5647,7 +5647,6 @@
   "settings.threadCleanup.retention.short": "Xóa nhật ký sự kiện của các luồng đã xong lâu hơn mức này. Luồng vẫn giữ.",
   "settings.threadCleanup.cap.title": "Giới hạn mỗi nhật ký sự kiện",
   "settings.threadCleanup.cap.short": "Giữ nhật ký sự kiện của mỗi luồng không quá kích thước này. Luồng vẫn giữ.",
-  "settings.import.appsShort": "Kỹ năng và công cụ từ các ứng dụng AI khác trên máy tính này. Công cụ được tắt sẵn.",
   "settings.import.moveAction": "Bắt đầu",
   "settings.profiles.add": "Thêm",
   "settings.desktops.kinds": "Màn hình máy",

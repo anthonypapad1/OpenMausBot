@@ -1,19 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440">
-  <!-- Corso install window: snow field, a quiet ridge line and an arrow from the app (180, 206) to Applications (540, 206).
-       No text: render.mjs loads no fonts, and Finder labels both icons itself. -->
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="440" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#F2F5F3"/>
-    </linearGradient>
-  </defs>
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0.25" stop-color="#E4EAF7"/><stop offset="1" stop-color="#F9DFC4"/></linearGradient></defs>
   <rect width="720" height="440" fill="url(#sky)"/>
-  <path d="M0 440 L0 372 L96 330 L150 352 L250 300 L330 346 L392 322 L470 360 L560 312 L640 344 L720 326 L720 440 Z" fill="#DDE9E2"/>
-  <path d="M250 300 L268 314 L258 313 L250 306 L242 313 L232 314 Z" fill="#FFFFFF" opacity=".9"/>
-  <path d="M560 312 L576 324 L567 323 L560 317 L553 323 L544 324 Z" fill="#FFFFFF" opacity=".9"/>
-  <path d="M0 440 L0 404 L120 384 L230 402 L340 386 L470 404 L590 388 L720 400 L720 440 Z" fill="#1E5B45" opacity=".16"/>
-  <g fill="none" stroke="#1E5B45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M272 206 H444" stroke-dasharray="2 14"/>
-    <path d="M430 190 L448 206 L430 222"/>
+  <path d="M278 206h160M418 188l22 18-22 18" fill="none" stroke="#3B4FD2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(78 354) scale(0.72)">
+    <path d="M24 84h16v6.5a8 8 0 0 1-16 0ZM60 84h16v6.5a8 8 0 0 1-16 0Z" fill="#2C3B9D"/>
+    <path d="M50 4.5c2.6 0 4.6 1 6.6 2.6l31 25.4c3.4 2.8 5.4 6 5.4 10.6V80c0 6.4-4.6 11-11 11H18c-6.4 0-11-4.6-11-11V43.1c0-4.6 2-7.8 5.4-10.6l31-25.4c2-1.6 4-2.6 6.6-2.6Z" fill="#3B4FD2"/>
+    <path d="M25 67V49.5C25 40 31 34 40.5 34h19C69 34 75 40 75 49.5V67Z" fill="#F6E3BD"/>
+    <ellipse cx="38.5" cy="57" rx="5" ry="6.8" fill="#1F1E1C"/><ellipse cx="61.5" cy="57" rx="5" ry="6.8" fill="#1F1E1C"/>
+    <circle cx="40.2" cy="54.6" r="1.7" fill="#FFFFFF"/><circle cx="63.2" cy="54.6" r="1.7" fill="#FFFFFF"/>
+    <rect x="16.5" y="67" width="67" height="8" rx="4" fill="#5E6EDA"/>
+  </g>
+  <g transform="translate(175 354) scale(0.72)">
+    <path d="M24 84h16v6.5a8 8 0 0 1-16 0ZM60 84h16v6.5a8 8 0 0 1-16 0Z" fill="#437498"/>
+    <path d="M50 4.5c2.6 0 4.6 1 6.6 2.6l31 25.4c3.4 2.8 5.4 6 5.4 10.6V80c0 6.4-4.6 11-11 11H18c-6.4 0-11-4.6-11-11V43.1c0-4.6 2-7.8 5.4-10.6l31-25.4c2-1.6 4-2.6 6.6-2.6Z" fill="#5A9BCB"/>
+    <path d="M25 67V49.5C25 40 31 34 40.5 34h19C69 34 75 40 75 49.5V67Z" fill="#F6E3BD"/>
+    <ellipse cx="38.5" cy="57" rx="5" ry="6.8" fill="#1F1E1C"/><ellipse cx="61.5" cy="57" rx="5" ry="6.8" fill="#1F1E1C"/>
+    <circle cx="40.2" cy="54.6" r="1.7" fill="#FFFFFF"/><circle cx="63.2" cy="54.6" r="1.7" fill="#FFFFFF"/>
+    <rect x="16.5" y="67" width="67" height="8" rx="4" fill="#77ADD4"/>
+  </g>
+  <g transform="translate(272 354) scale(0.72)">
+    <path d="M24 84h16v6.5a8 8 0 0 1-16 0ZM60 84h16v6.5a8 8 0 0 1-16 0Z" fill="#AB4F3B"/>
+    <path d="M50 4.5c2.6 0 4.6 1 6.6 2.6l31 25.4c3.4 2.8 5.4 6 5.4 10.6V80c0 6.4-4.6 11-11 11H18c-6.4 0-11-4.6-11-11V43.1c0-4.6 2-7.8 5.4-10.6l31-25.4c2-1.6 4-2.6 6.6-2.6Z" fill="#E56A4F"/>
+    <path d="M25 67V49.5C25 40 31 34 40.5 34h19C69 34 75 40 75 49.5V67Z" fill="#F6E3BD"/>
+    <ellipse cx="38.5" cy="57" rx="5" ry="6.8" fill="#1F1E1C"/><ellipse cx="61.5" cy="57" rx="5" ry="6.8" fill="#1F1E1C"/>
+    <circle cx="40.2" cy="54.6" r="1.7" fill="#FFFFFF"/><circle cx="63.2" cy="54.6" r="1.7" fill="#FFFFFF"/>
+    <rect x="16.5" y="67" width="67" height="8" rx="4" fill="#E9846E"/>
+  </g>
+  <g transform="translate(369 354) scale(0.72)">
+    <path d="M24 84h16v6.5a8 8 0 0 1-16 0ZM60 84h16v6.5a8 8 0 0 1-16 0Z" fill="#503772"/>
+    <path d="M50 4.5c2.6 0 4.6 1 6.6 2.6l31 25.4c3.4 2.8 5.4 6 5.4 10.6V80c0 6.4-4.6 11-11 11H18c-6.4 0-11-4.6-11-11V43.1c0-4.6 2-7.8 5.4-10.6l31-25.4c2-1.6 4-2.6 6.6-2.6Z" fill="#6B4A98"/>
+    <path d="M25 67V49.5C25 40 31 34 40.5 34h19C69 34 75 40 75 49.5V67Z" fill="#F6E3BD"/>
+    <ellipse cx="38.5" cy="57" rx="5" ry="6.8" fill="#1F1E1C"/><ellipse cx="61.5" cy="57" rx="5" ry="6.8" fill="#1F1E1C"/>
+    <circle cx="40.2" cy="54.6" r="1.7" fill="#FFFFFF"/><circle cx="63.2" cy="54.6" r="1.7" fill="#FFFFFF"/>
+    <rect x="16.5" y="67" width="67" height="8" rx="4" fill="#856AAA"/>
+  </g>
+  <g transform="translate(466 354) scale(0.72)">
+    <path d="M24 84h16v6.5a8 8 0 0 1-16 0ZM60 84h16v6.5a8 8 0 0 1-16 0Z" fill="#201F1E"/>
+    <path d="M50 4.5c2.6 0 4.6 1 6.6 2.6l31 25.4c3.4 2.8 5.4 6 5.4 10.6V80c0 6.4-4.6 11-11 11H18c-6.4 0-11-4.6-11-11V43.1c0-4.6 2-7.8 5.4-10.6l31-25.4c2-1.6 4-2.6 6.6-2.6Z" fill="#2B2A28"/>
+    <path d="M25 67V49.5C25 40 31 34 40.5 34h19C69 34 75 40 75 49.5V67Z" fill="#F6E3BD"/>
+    <ellipse cx="38.5" cy="57" rx="5" ry="6.8" fill="#1F1E1C"/><ellipse cx="61.5" cy="57" rx="5" ry="6.8" fill="#1F1E1C"/>
+    <circle cx="40.2" cy="54.6" r="1.7" fill="#FFFFFF"/><circle cx="63.2" cy="54.6" r="1.7" fill="#FFFFFF"/>
+    <rect x="16.5" y="67" width="67" height="8" rx="4" fill="#51504E"/>
+  </g>
+  <g transform="translate(563 354) scale(0.72)">
+    <path d="M24 84h16v6.5a8 8 0 0 1-16 0ZM60 84h16v6.5a8 8 0 0 1-16 0Z" fill="#635D54"/>
+    <path d="M50 4.5c2.6 0 4.6 1 6.6 2.6l31 25.4c3.4 2.8 5.4 6 5.4 10.6V80c0 6.4-4.6 11-11 11H18c-6.4 0-11-4.6-11-11V43.1c0-4.6 2-7.8 5.4-10.6l31-25.4c2-1.6 4-2.6 6.6-2.6Z" fill="#857C70"/>
+    <path d="M25 67V49.5C25 40 31 34 40.5 34h19C69 34 75 40 75 49.5V67Z" fill="#F6E3BD"/>
+    <ellipse cx="38.5" cy="57" rx="5" ry="6.8" fill="#1F1E1C"/><ellipse cx="61.5" cy="57" rx="5" ry="6.8" fill="#1F1E1C"/>
+    <circle cx="40.2" cy="54.6" r="1.7" fill="#FFFFFF"/><circle cx="63.2" cy="54.6" r="1.7" fill="#FFFFFF"/>
+    <rect x="16.5" y="67" width="67" height="8" rx="4" fill="#9A9389"/>
   </g>
 </svg>

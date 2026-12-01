@@ -1,32 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  aiChoices,
-  firstAis,
-  aiWorks,
-  beatsFor,
-  cloudSignInDue,
-  companyModelCount,
-  completionPatch,
-  EMPTY_ONBOARDING,
-  firstRunPatch,
-  hintSeen,
-  hostedMember,
-  spotlightsQuiet,
-  hintSeenPatch,
-  LOCAL_VIEWER,
-  MET_CHIEF_HINT,
-  onboardingCloudOffered,
-  ONBOARDING_CLOUD_HINT,
-  organisationSignIn,
-  resumeBeat,
-  showWelcome,
-  welcomeOnScreen,
-  welcomeAi,
-  welcomeDue,
-  welcomeViewer,
-  WELCOME_VERSION,
-  markWelcomeFinished,
-  welcomeFinishedThisLaunch,
+  aiChoices, aiWorks, BEAT_ORDER, beatsFor, cloudSignInDue, companyModelCount, completionPatch, EMPTY_ONBOARDING, firstAis, firstRunPatch, hintSeen, hintSeenPatch, hostedMember, LOCAL_VIEWER, markWelcomeFinished, MET_CHIEF_HINT, ONBOARDING_CLOUD_HINT, onboardingCloudOffered, organisationSignIn, progressBeats, resumeBeat, showWelcome, SKIPPABLE_BEATS, spotlightsQuiet, WELCOME_VERSION, welcomeAi, welcomeDue, welcomeFinishedThisLaunch, welcomeOnScreen, welcomeViewer,
 } from "./onboarding";
 
 const done = { completedAt: "2026-09-09T10:00:00.000Z", version: WELCOME_VERSION, reelSeen: false, hintsSeen: [] };
@@ -273,10 +247,17 @@ describe("persistence patches", () => {
 });
 
 describe("the first run's screens", () => {
-  it("meets the app, asks Corso's questions, then brings in the Chief of Staff, whatever this computer has", () => {
-    expect(beatsFor({})).toEqual(["meet", "about", "voice", "firstJob", "chief"]);
-    expect(beatsFor({ hosted: false })).toEqual(["meet", "about", "voice", "firstJob", "chief"]);
+  it("welcomes, connects an AI, asks Corso's questions and ends, with what only this Mac can offer in between", () => {
+    expect(beatsFor({})).toEqual(["meet", "ai", "about", "voice", "firstJob", "done", "chief"]);
+    expect(beatsFor({ hosted: false, local: true })).toEqual(["meet", "ai", "here", "away", "about", "voice", "firstJob", "done", "chief"]);
+    expect(beatsFor({ local: true, mac: true })).toEqual(["meet", "ai", "here", "away", "access", "about", "voice", "firstJob", "done", "chief"]);
+    expect(progressBeats(beatsFor({})), "the Chief step is a dialog, not a screen").not.toContain("chief");
     expect(resumeBeat(beatsFor({}), "voice")).toBe("voice");
+    expect(resumeBeat(beatsFor({}), "access"), "not offered here").toBe("meet");
+  });
+
+  it("lets every screen be skipped but the welcome, the AI and the end", () => {
+    expect(BEAT_ORDER.filter((beat) => !SKIPPABLE_BEATS.includes(beat))).toEqual(["meet", "ai", "done", "chief"]);
   });
 
   it("gives a hosted place's admin only the first: their team's bots and Chief are set up already", () => {

@@ -1,14 +1,20 @@
 # Welcome flow and guided tour
 
-The first run is two screens, then the chat (Oct 27 2026): "Meet OpenMausBot"
-(a composer typing one sentence and Next; with no AI working, the same pill
-signs one in, with "Other ways to connect · Set up later" under it), then
-"Introducing your Chief of Staff" over an empty app (Create Chief of Staff, and
-Choose an existing bot where the person has bots). The Chief step shows only
-for a MausBot not yet introduced where no other bot is the Chief. It lands in
-the Chief's chat, where MausBot's three lines, its follow-up (written once by
-the server, `POST /api/bots/:id/helper-followup`) and chips offer only what is
-still missing. The app tour starts only from Settings → Replay app tour.
+The first run is one thing on each screen, with a street of houses for its
+progress and Back on every screen but the first: the welcome, connecting an AI,
+what other AIs on this Mac know, what online AIs know, the Mac's permissions,
+the three real estate questions and the end, which opens Today. A browser is
+offered neither this Mac's screens nor the permissions. Only connecting an AI
+has no Skip; it has "Set up later". The Chief step follows the end only where
+there is another bot to choose. The app tour starts only from Settings → Replay
+app tour.
+
+To walk this Mac's screens in the fixture, launch it as the desktop app would
+(`OMB_TEST_DESKTOP_OWNER_TOKEN`), send that token as
+`x-openmausbot-desktop-owner` from the browser, and give the page a stand-in
+`window.ogb` with `platform`, `remoteClient`, `permComputer` and
+`permComputerRequest`. `/onboarding-preview.html` shows every screen without a
+server. The answer's format is in [setup-answer-format.md](../setup-answer-format.md).
 
 Launch the isolated full-app fixture following [Chat UI](chat-ui.md):
 
@@ -27,12 +33,11 @@ first-run onboarding through the fixture-only `?onboarding=1` entry. It uses
 the real renderer and fake-engine server. No provider login, real phone
 pairing, native permissions or user workspace is involved.
 
-Assertions cover the two screens: no field, step count, Back or Skip on the
-first; a reload on the second coming back to it; Create landing in the Chief's
-chat with its first messages and one saved follow-up even when the completion
-save fails, and the next browser without this one's mark seeing the welcome
-again, without the Chief step MausBot already had, and saving it (with
-`met-chief-v1`); no app tour after the welcome or a reload; automatic
+Assertions cover the screens a browser is offered: no field, Back or Skip on
+the first; a reload coming back to the screen it was on; the end landing on
+Today, with the Chief's chat and its first messages behind it, even when the
+completion save fails, and the next browser without this one's mark seeing the
+welcome again and saving it (with `met-chief-v1`); no app tour after the welcome or a reload; automatic
 starter-model selection and a successful first composer message without opening
 the model picker; every app tour step from Settings, persistence after reload,
 Settings replay, skipping while Next is saving, closing a welcome replay while

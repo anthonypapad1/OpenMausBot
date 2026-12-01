@@ -3784,7 +3784,6 @@
   "settings.threadCleanup.retention.short": "Видаляє журнали подій гілок, завершених раніше за цей час. Гілки залишаються.",
   "settings.threadCleanup.cap.title": "Обмежити кожен журнал подій",
   "settings.threadCleanup.cap.short": "Тримає журнал подій кожної гілки не більше цього розміру. Гілки залишаються.",
-  "settings.import.appsShort": "Навички та інструменти з інших застосунків ШІ на цьому комп'ютері. Інструменти приходять вимкненими.",
   "settings.import.moveAction": "Почати",
   "settings.profiles.add": "Додати",
   "settings.desktops.kinds": "Робочі столи",
