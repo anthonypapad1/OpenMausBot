@@ -1,6 +1,6 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "openmausbot-composio",
+  "name": "corso-connected-apps",
   "main": "src/index.ts",
   "compatibility_date": "2026-08-18",
   "compatibility_flags": ["nodejs_compat"],
@@ -14,15 +14,15 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "openmausbot-composio",
-      "database_id": "435bcde1-c017-416f-b041-7ffc508e9d88",
+      "database_name": "corso-connected-apps",
+      "database_id": "aca12ff0-cf51-4b02-a38e-bd8eaf7d825a",
       "migrations_dir": "migrations"
     }
   ],
   "ratelimits": [
-    { "name": "REGISTRATION_LIMITER", "namespace_id": "8261701", "simple": { "limit": 30, "period": 60 } },
-    { "name": "SESSION_LIMITER", "namespace_id": "8261702", "simple": { "limit": 120, "period": 60 } },
-    { "name": "EVENTS_LIMITER", "namespace_id": "8261703", "simple": { "limit": 60, "period": 60 } }
+    { "name": "REGISTRATION_LIMITER", "namespace_id": "4101", "simple": { "limit": 30, "period": 60 } },
+    { "name": "SESSION_LIMITER", "namespace_id": "4102", "simple": { "limit": 120, "period": 60 } },
+    { "name": "EVENTS_LIMITER", "namespace_id": "4103", "simple": { "limit": 60, "period": 60 } }
   ],
   // Hourly: expire app events older than 7 days, pause the triggers of installations idle for 14 days.
   "triggers": { "crons": ["23 * * * *"] },
