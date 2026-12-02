@@ -994,8 +994,8 @@ export async function listToolkits(cfg: AppConfig): Promise<{ cards: ToolkitCard
           domain: null,
           ...(toolkitCategories(t.meta?.categories) ? { categories: toolkitCategories(t.meta?.categories) } : {}),
         }));
-        const uniqueCards = cards.filter(
-          (card, index) => card.slug && cards.findIndex((candidate) => candidate.slug === card.slug) === index,
+        const uniqueCards = cards.filter( // skips "composio": Composio's own search plumbing, not an app to connect
+          (card, index) => card.slug && card.slug !== "composio" && cards.findIndex((candidate) => candidate.slug === card.slug) === index,
         );
         const shortOfReportedTotal = reportedTotalItems !== undefined && uniqueCards.length < reportedTotalItems;
         const pagingStoppedEarly = lastReportedPage !== undefined
