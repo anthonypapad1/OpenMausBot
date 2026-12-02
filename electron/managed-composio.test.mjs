@@ -22,10 +22,10 @@ describe("managed Composio desktop registration", () => {
     expect(managedComposioAccess("", { composioBrokerToken: TOKEN })).toBeNull();
   });
 
-  it("has no default service until Corso runs its own broker, so a shipped build only uses an explicit URL", () => {
-    expect(DEFAULT_MANAGED_COMPOSIO_BROKER_URL).toBe("");
-    expect(managedComposioBrokerUrl(undefined, true)).toBe("");
-    expect(managedComposioBrokerUrl("  ", true)).toBe("");
+  it("uses Corso's own service in a shipped build, and none in development or tests", () => {
+    expect(DEFAULT_MANAGED_COMPOSIO_BROKER_URL).toBe("https://corso-connected-apps.runcorso.workers.dev");
+    expect(managedComposioBrokerUrl(undefined, true)).toBe(DEFAULT_MANAGED_COMPOSIO_BROKER_URL);
+    expect(managedComposioBrokerUrl("  ", true)).toBe(DEFAULT_MANAGED_COMPOSIO_BROKER_URL);
     expect(managedComposioBrokerUrl(undefined, false)).toBe("");
     expect(managedComposioBrokerUrl(" http://127.0.0.1:8787/ ", false)).toBe("http://127.0.0.1:8787");
     expect(managedComposioBrokerUrl("http://broker.example", true)).toBe("");

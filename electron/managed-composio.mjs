@@ -2,11 +2,10 @@ const TOKEN = /^[0-9a-f]{64}$/;
 
 /**
  * The connected-apps service (cloudflare/composio-broker) a packaged app uses when the person has no Composio key of
- * their own. Empty: the address this fork came with is OpenMausBot's, which would hold a Corso user's app sign-ins.
- * Corso deploys its own copy of cloudflare/composio-broker before this is set; until then apps connect with the
- * person's own Composio key, or by signing in once in the bot's browser.
+ * their own: Corso's own copy, deployed from cloudflare/composio-broker/wrangler.jsonc ("corso-connected-apps") with
+ * Corso's Composio project key as its secret. The desktop never holds that key; it registers for its own token here.
  */
-export const DEFAULT_MANAGED_COMPOSIO_BROKER_URL = "";
+export const DEFAULT_MANAGED_COMPOSIO_BROKER_URL = "https://corso-connected-apps.runcorso.workers.dev";
 
 /** OMB_COMPOSIO_BROKER=off: nothing reaches the managed service, whatever else is set. */
 export function managedComposioBrokerOff(environment = process.env) {
