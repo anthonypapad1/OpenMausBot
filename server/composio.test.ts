@@ -296,7 +296,7 @@ beforeAll(async () => {
     if (req.method === "GET" && url.pathname === "/api/v3/toolkits") {
       res.writeHead(200, { "content-type": "application/json" });
       if (apiKey === "ak_catalog_a") {
-        return res.end(JSON.stringify({ items: [{ slug: "notion", name: "Catalog A", meta: { categories: [{ id: "productivity", name: "Productivity" }, { id: "documents", name: " Documents " }, { id: "productivity", name: "Productivity" }] } }] }));
+        return res.end(JSON.stringify({ items: [{ slug: "composio", name: "Composio" }, { slug: "notion", name: "Catalog A", meta: { categories: [{ id: "productivity", name: "Productivity" }, { id: "documents", name: " Documents " }, { id: "productivity", name: "Productivity" }] } }] }));
       }
       if (apiKey === "ak_catalog_b") {
         return res.end(JSON.stringify({ items: [{ slug: "linear", name: "Catalog B" }] }));
@@ -480,6 +480,7 @@ describe.sequential("Composio Sessions", () => {
     const first = await listToolkits({ composio: { apiKey: "ak_catalog_a" } });
     const second = await listToolkits({ composio: { apiKey: "ak_catalog_b" } });
 
+    // Composio's own toolkit is plumbing, not an app, so the Apps page never lists it.
     expect(first.cards).toEqual([expect.objectContaining({ slug: "notion", label: "Catalog A" })]);
     expect(first.cards[0]?.categories).toEqual(["Productivity", "Documents"]);
     expect(second.cards[0]).not.toHaveProperty("categories");
