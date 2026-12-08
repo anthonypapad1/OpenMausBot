@@ -10,6 +10,7 @@ import { t } from "@/lib/i18n";
 import { engineDisplayName } from "@/lib/engine-name";
 import { modelgoOfferable } from "@/lib/modelgo-offer";
 import { aiChoices, aiWorks, firstAis, organisationSignIn, signInFollows } from "@/lib/onboarding";
+import { askInstances } from "@/state/instance-reads";
 import { api, useStore, type InstanceInfo } from "@/state/store";
 import { freeFallback } from "../../../shared/ai-ranking";
 import { OrganisationRow } from "./beats/OrganisationRow";
@@ -60,10 +61,11 @@ export function ConnectAi({ hosted = false, tested, onChoose }: { hosted?: boole
   const refresh = useCallback(async (fresh = true) => {
     const request = ++latestRequest.current;
     setChecking(true);
+    const asked = askInstances();
     try {
       const d = await api(fresh ? "/api/instances?fresh=1" : "/api/instances", { signal: AbortSignal.timeout(10_000) });
       if (request !== latestRequest.current) return;
-      dispatch({ type: "instances", instances: d.instances ?? [] });
+      dispatch({ type: "instances", instances: d.instances ?? [], asked });
       setFailed(false);
     } catch {
       if (request === latestRequest.current) setFailed(true);
