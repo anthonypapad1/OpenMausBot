@@ -14,6 +14,7 @@ import type { DealComingUp, DealTimeline, DealTodayView } from "../../../shared/
 import type { TodayReport } from "../../../shared/today";
 import { WindowDragStrip } from "../DesktopCapabilities";
 import { AnswerReminder } from "../setup-answer/AnswerReminder";
+import { SkillUpdates } from "./SkillUpdates";
 import { DealLine } from "./DealLine";
 import { DeskAvatar } from "./DeskAvatar";
 import { TodaySky } from "./street/TodaySky";
@@ -47,7 +48,7 @@ export function TodayView() {
     if (item.threadId) openThread(dispatch, { botId: needBot(item), threadId: item.threadId }, state, showThreads);
     else if (bot) onOpenBot(bot);
   };
-  return <TodayPage view={view} report={report} failed={failed} bots={state.bots} routines={state.routines} now={Date.now()} onOpenBot={onOpenBot} onOpenNeed={onOpenNeed} reminder={<AnswerReminder />}
+  return <TodayPage view={view} report={report} failed={failed} bots={state.bots} routines={state.routines} now={Date.now()} onOpenBot={onOpenBot} onOpenNeed={onOpenNeed} reminder={<><AnswerReminder /><SkillUpdates /></>}
     onRetry={() => { void refreshDealsToday(); void refreshTeamToday(); }} />;
 }
 
