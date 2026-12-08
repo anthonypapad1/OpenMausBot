@@ -619,8 +619,10 @@ function mutatingPublicRoute(method: string, path: string): boolean {
   ) return true;
   // Hands out a desktop's VNC password and control.
   if (path.startsWith("/api/desktop-viewer/")) return true;
-  // Hand out a stored secret to a loopback reader: a webhook's address, a Local VM's viewer password.
-  if (upper === "GET" && (/^\/api\/webhooks\/[\w-]+\/address$/.test(path) || /^\/api\/(?:bots\/[\w-]+\/)?local-computer$/.test(path))) return true;
+  // Hand out a stored secret to a loopback reader: a webhook's address, a Local VM's viewer password, the keys an MCP
+  // server's URL or arguments hold.
+  if (upper === "GET" && (/^\/api\/webhooks\/[\w-]+\/address$/.test(path) || /^\/api\/(?:bots\/[\w-]+\/)?local-computer$/.test(path) ||
+    path === "/api/mcp/servers")) return true;
   // Hand out what another AI wrote about the person, from their Downloads folder, and what their AI tools keep here.
   if (upper === "GET" && ["/api/setup-import", "/api/setup-import/grok", "/api/setup-import/answer/watch"].includes(path)) return true;
   // Drives a bot's browser: a WebSocket upgrade is a GET, but what it carries is input.

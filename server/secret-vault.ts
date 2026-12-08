@@ -24,6 +24,9 @@ const REF = /secret-ref:[0-9a-f]{32}/g;
 const ID = /^[\w-]{1,128}$/;
 const HELD_LIMIT = 200;
 
+/** A held form matched literally: a password may hold any regex character. */
+const escaped = (form: string): string => form.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+
 export interface SecretOwner {
   botId: string;
   threadId: string;
@@ -270,19 +273,28 @@ export class SecretVault {
   scrub(text: string): string {
     if (!text || this.held.length === 0) return text;
     const now = this.now();
-    let out = text;
+    const forms: string[] = [];
     for (const entry of this.held) {
       if (entry.until <= now) continue;
-      for (const form of entry.forms) if (out.includes(form)) out = out.split(form).join(HELD_SECRET_MASK);
+      for (const form of entry.forms) if (text.includes(form)) forms.push(form);
     }
-    return out;
+    if (!forms.length) return text;
+    // One pass over the original text, longest form first. Masking entry by entry searched the text an earlier mask had
+    // already rewritten, so a shorter value ate the front of a longer one and that longer one's tail came back readable.
+    forms.sort((a, b) => b.length - a.length);
+    return text.replace(new RegExp(forms.map(escaped).join("|"), "gu"), HELD_SECRET_MASK);
   }
 
   private hold(value: string, until: number): void {
     const forms = secretForms(value).sort((a, b) => b.length - a.length);
     if (!forms.length) return;
     this.held.push({ forms, until });
-    if (this.held.length > HELD_LIMIT) this.held.shift();
+    // The cap bounds memory, but a secret that has not expired must stay masked: evicting the oldest regardless
+    // would unmask a live one, and that failure shows a secret rather than hiding it.
+    if (this.held.length > HELD_LIMIT) {
+      const now = this.now();
+      this.held = this.held.filter((entry) => entry.until > now);
+    }
   }
 }
 
