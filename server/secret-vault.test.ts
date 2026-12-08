@@ -186,3 +186,28 @@ posix("secret files", () => {
     expect(readFileSync(join(keep, "important"), "utf8")).toBe("x");
   });
 });
+
+describe("held-secret redaction when one live value starts like another", () => {
+  it("masks the longer value whole, whichever of the two was held first", () => {
+    const vault = new SecretVault(clock);
+    vault.saveRef(ATLAS, "card-short", "short", "secret123");
+    vault.saveRef(ATLAS, "card-long", "long", "secret123456");
+
+    // The short value must not eat the front of the longer one and leave its tail readable.
+    expect(vault.scrub("code secret123456")).toBe(`code ${HELD_SECRET_MASK}`);
+    expect(vault.scrub("code secret123456")).not.toContain("456");
+    expect(vault.scrub("code secret123")).toBe(`code ${HELD_SECRET_MASK}`);
+  });
+});
+
+describe("held-secret redaction when many secrets are live", () => {
+  it("still masks a secret that has not expired once the list is full", () => {
+    const vault = new SecretVault(clock);
+    const oldest = "FIRST-secret-value";
+    vault.saveRef(ATLAS, "card-0", "first", oldest);
+    for (let index = 1; index <= 200; index += 1) {
+      vault.saveRef(ATLAS, `card-${index}`, `later ${index}`, `VALUE-${index}-padding`);
+    }
+    expect(vault.scrub(`token ${oldest}`)).toBe(`token ${HELD_SECRET_MASK}`);
+  });
+});
