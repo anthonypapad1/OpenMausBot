@@ -15,7 +15,7 @@ import type { NotificationLogEntry } from "../../shared/notification";
 import { isNotificationFeedAction, reduceNotificationFeed, type NotificationFeedAction } from "./notification-feed";
 import { bumpThreadUpdatedAt, mergeTaskStamps, rewindThreadUpdatedAt } from "./thread-stamps";
 import { botOpensTo, closeTrayUnlessShown, closeUnpinnedTray, openBot, openThread, visibleNotificationThread, withRememberedTrayPin } from "./thread-navigation";
-import { patchGroupTask } from "./thread-edits"; import { unreadBeyondFrame, wholeBotFrame } from "./bot-thread-frame";
+import { patchGroupTask } from "./thread-edits"; import { unreadBeyondFrame, wholeBotFrame } from "./bot-thread-frame"; import { askInstances, takeInstances } from "./instance-reads";
 import type { EngineInstall } from "./engine-install";
 import { optimisticMessageId, optimisticUserMessage, sendArrived, sendReconciled } from "./optimistic-send";
 import { patchedGroups, roomAnswers, snapshotPatch } from "./room-frames";
@@ -500,7 +500,7 @@ export interface AppState {
   bots: Bot[];
   groups: Group[];
   sections?: string[];
-  instances: InstanceInfo[];
+  instances: InstanceInfo[]; instancesAsked: number;
   modelVariantSessions: Record<string, ModelVariantSession>;
   config: ConfigStatus | null;
   liveCall: LiveCallState | null;
@@ -647,7 +647,7 @@ export type Action =
   | { type: "deleteGroupTask"; groupId: string; threadId: string }
   | { type: "interruptGroup"; groupId: string; threadId?: string; onError?: () => void }
   | { type: "setGroupHold"; groupId: string; botId: string; held: boolean }
-  | { type: "instances"; instances: InstanceInfo[] }
+  | { type: "instances"; instances: InstanceInfo[]; asked?: number }
   | { type: "configStatus"; config: ConfigStatus }
   | { type: "liveCall"; call: LiveCallState | null }
   /** Applied only if no live.call frame landed and no later lookup answered while it was out. */
@@ -1014,7 +1014,7 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, groups, selectedId };
     }
     case "instances":
-      return { ...state, instances: action.instances };
+      return takeInstances(state, action.instances, action.asked);
     case "configStatus":
       return { ...state, config: action.config };
     case "liveCall":
@@ -1807,7 +1807,7 @@ export const initialState: AppState = {
   bots: [],
   groups: [],
   sections: [],
-  instances: [],
+  instances: [], instancesAsked: 0,
   config: null,
   liveCall: null,
   liveCallVersion: 0,
@@ -2885,8 +2885,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       {
         key: "instances",
         request: async () => {
-          const answer = await unlessRefused<{ instances: InstanceInfo[] } | null>("/api/instances", async () => snapshotArrays<{ instances: InstanceInfo[] }>(await api("/api/instances"), "instances"), null);
-          return () => { if (answer) rawDispatch({ type: "instances", instances: answer.instances }); };
+          const asked = askInstances(), answer = await unlessRefused<{ instances: InstanceInfo[] } | null>("/api/instances", async () => snapshotArrays<{ instances: InstanceInfo[] }>(await api("/api/instances"), "instances"), null);
+          return () => { if (answer) rawDispatch({ type: "instances", instances: answer.instances, asked }); };
         },
       },
       {
@@ -3232,20 +3232,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const instanceProbes = useRef(new Map<string, Promise<void>>());
   const refreshInstances = useCallback(async (options?: { reportErrors?: boolean; cached?: boolean }) => {
     const path = options?.cached ? "/api/instances" : "/api/instances?fresh=1", probes = instanceProbes.current;
-    const probe = probes.get(path) ?? api(path, { timeoutMs: 120_000 }).then(({ instances }) => {
+    const probe = probes.get(path) ?? ((asked: number) => api(path, { timeoutMs: 120_000 }).then(({ instances }) => {
       if (!Array.isArray(instances)) throw new Error(t("engineSetup.invalidStatus"));
-      rawDispatch({ type: "instances", instances });
-    });
+      rawDispatch({ type: "instances", instances, asked });
+    }))(askInstances());
     probes.set(path, probe);
     await probe.catch((error) => { if (options?.reportErrors) throw error; })
       .finally(() => { if (probes.get(path) === probe) probes.delete(path); });
   }, []);
 
   const refreshModels = useCallback(async (instanceId: string) => {
-    const { instances } = await api(`/api/instances/${encodeURIComponent(instanceId)}/refresh-models`, {
+    const asked = askInstances(), { instances } = await api(`/api/instances/${encodeURIComponent(instanceId)}/refresh-models`, {
       method: "POST",
     });
-    rawDispatch({ type: "instances", instances });
+    rawDispatch({ type: "instances", instances, asked });
   }, []);
 
   const lastFocusProbe = useRef(0);
