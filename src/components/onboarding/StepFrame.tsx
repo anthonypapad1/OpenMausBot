@@ -60,8 +60,8 @@ export function StepFrame({ beat, beats, title, lede, children, onBack, onSkip, 
   return (
     <div data-step={beat} className="flex min-h-full w-full flex-col">
       {sky ? sky(<StepHeading title={title} lede={lede} shown={`${beat} ${part}`} onSky />) : (
-        <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col px-6 pb-8 pt-12 max-sm:px-4">
-          <div className="animate-rise my-auto motion-reduce:animate-none">
+        <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col px-6 pb-8 pt-[clamp(40px,10vh,112px)] max-sm:px-4">
+          <div className="animate-rise motion-reduce:animate-none">
             <StepHeading title={title} lede={lede} shown={`${beat} ${part}`} />
             {children && <div className="mt-7">{children}</div>}
           </div>
