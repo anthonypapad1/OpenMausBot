@@ -133,7 +133,8 @@ async function createProjectSession(apiKey: string, userId: string, authConfigs:
   const post = (configs: AuthConfigMap) => {
     const sessionRequest: SessionCreateRequest = {
       user_id: userId,
-      manage_connections: { enable: true, enable_wait_for_connections: true, enable_connection_removal: true },
+      // Security: a bot never removes an app's connection; a person does, from Apps.
+      manage_connections: { enable: true, enable_wait_for_connections: true, enable_connection_removal: false },
       multi_account: MULTI_ACCOUNT_CONFIG,
     };
     if (Object.keys(configs).length) sessionRequest.auth_configs = configs;
