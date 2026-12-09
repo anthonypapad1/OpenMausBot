@@ -4,6 +4,7 @@ import type { SkillsLibrarySkillWire } from "../../shared/wire.ts";
 import type { AppConfig } from "../config.ts";
 import { setImportedSkillEnabled } from "../imported-skills.ts";
 import { setNativeSkillEnabled } from "../native-skill-choices.ts";
+import { corsoSkillUpdateSchema, installedCorsoSkills, replaceCorsoSkill } from "../corso-skills.ts";
 import { botSkillTemplateSchema } from "../new-bot-defaults.ts";
 import { fetchSkillFromSource } from "../skill-fetch.ts";
 import { skillImportSummary } from "../skill-folder.ts";
@@ -43,6 +44,19 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
         if ("error" in enabled) return json(res, 422, { error: enabled.error });
       }
       return json(res, 201, { installed });
+    }
+    m = path.match(/^\/api\/bots\/([\w-]+)\/corso-skills$/);
+    if (m && method === "GET") {
+      if (!store.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      return json(res, 200, { skills: installedCorsoSkills(m[1]!) });
+    }
+    m = path.match(/^\/api\/bots\/([\w-]+)\/corso-skills\/([a-z0-9-]{1,64})$/);
+    if (m && method === "POST") {
+      if (!store.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      const checked = corsoSkillUpdateSchema.safeParse(await readBody(req));
+      if (!checked.success) return json(res, 400, { error: checked.error.message });
+      const replaced = replaceCorsoSkill(m[1]!, m[2]!, checked.data.text, checked.data.from);
+      return "error" in replaced ? json(res, 409, { error: replaced.error }) : json(res, 200, { installed: replaced });
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/skills$/);
     if (m && method === "GET") {
