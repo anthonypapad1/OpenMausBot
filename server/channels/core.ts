@@ -1,4 +1,4 @@
-// A chat app as a way to talk to one MausBot bot, on the person's own account. The core is the same for every chat app:
+// A chat app as a way to talk to one Desk, on the person's own account. The core is the same for every chat app:
 // only chats the person linked with a one-time code are heard, each linked chat has one thread on the bot, and every
 // finished turn in that thread is sent back. A transport (telegram.ts) carries the messages and knows nothing else.
 // Tokens are sealed with a 0600 key file no backup carries, as webhooks.ts does for webhook secrets.
@@ -18,7 +18,7 @@ export const LINK_MAX_FAILURES = 5;
 export const MAX_MESSAGES_PER_REPLY = 5;
 const SEEN_MAX = 500;
 const LINK_COMMAND = /^\/start(?:\s+(\S{1,64}))?$/i;
-export const WAITING_NOTE = "The bot is waiting for your OK in OpenMausBot. Open the app to answer it.";
+export const WAITING_NOTE = "Your Desk is waiting for your OK in Corso. Open the app to answer it.";
 
 export interface InboundMessage {
   /** Unique per bot: the transport's own id, so a redelivery is dropped. */
@@ -282,12 +282,12 @@ export function createChannel(deps: ChannelDeps) {
       return;
     }
     if (!text.trim()) {
-      await send(botId, chatId, "I can only read text messages here for now. Send it as text, or open OpenMausBot.");
+      await send(botId, chatId, "I can only read text messages here for now. Send it as text, or open Corso.");
       return;
     }
     const threadId = threadFor(botId, chatId, false);
     if (!threadId) {
-      await send(botId, chatId, `Couldn't open a conversation with ${bot.name}. Try again in OpenMausBot.`);
+      await send(botId, chatId, `Couldn't open a conversation with ${bot.name}. Try again in Corso.`);
       return;
     }
     try {
@@ -333,7 +333,7 @@ export function createChannel(deps: ChannelDeps) {
       if (!last || (!said.length && !waiting)) return;
       let parts = chunks(redactSecretsInText(said.map((message) => message.text!.trim()).join("\n\n")), deps.transport.maxChars);
       if (waiting) parts.push(WAITING_NOTE);
-      if (parts.length > MAX_MESSAGES_PER_REPLY) parts = [...parts.slice(0, MAX_MESSAGES_PER_REPLY - 1), "…the rest is in OpenMausBot."];
+      if (parts.length > MAX_MESSAGES_PER_REPLY) parts = [...parts.slice(0, MAX_MESSAGES_PER_REPLY - 1), "…the rest is in Corso."];
       for (const part of parts) if (!(await send(botId, chatId, part))) return;
       deps.store.patchChat(botId, chatId, { lastSentMessageId: last.id });
     });

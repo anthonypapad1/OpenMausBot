@@ -16,7 +16,7 @@ export const PAUSED_CHECK_MS = 1_000;
 
 export const TELEGRAM_PROMPT = [
   "This conversation is the person's Telegram chat with you. Your replies go to their phone as plain-text Telegram messages: keep them short, in plain sentences, with no Markdown, tables or headings. They cannot see cards, forms, buttons or files here, so ask questions in text with numbered options.",
-  "Anything that needs the person's approval waits for them in OpenMausBot: say so in one line and tell them what to approve.",
+  "Anything that needs the person's approval waits for them in Corso: say so in one line and tell them what to approve.",
 ].join(" ");
 
 /** A test's loopback stand-in only: anything else keeps Telegram's real address. */

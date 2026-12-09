@@ -1,4 +1,4 @@
-# Telegram, one bot of the person's own per MausBot bot
+# Telegram, one bot of the person's own per Desk
 
 A bot's settings take a Telegram bot token from BotFather. Once Telegram
 accepts it, the server reads that bot's messages by long polling, so no public

@@ -1,4 +1,4 @@
-// One Telegram bot per MausBot bot, on the person's own BotFather token. Inside: the routes that connect a token, start a
+// One Telegram bot per Desk, on the person's own BotFather token. Inside: the routes that connect a token, start a
 // link and disconnect, open to the owner or an admin only. Outside: one long-polling reader per connected bot, which
 // stops on disconnect, on the bot's deletion, and for workspace maintenance. Off on a Team Cloud, whose
 // conversations belong to several people.
@@ -93,7 +93,7 @@ export function createTelegramHost(deps: TelegramHostDeps) {
     const match = APP_PATH.exec(path);
     if (!match) return PASS;
     const botId = match[1]!;
-    if (!ownerOrAdmin(auth as RequestAuth)) return json(res, 403, { error: "Only the owner or an admin can change a bot's Telegram." });
+    if (!ownerOrAdmin(auth as RequestAuth)) return json(res, 403, { error: "Only the owner or an admin can change a Desk's Telegram." });
     if (!deps.store.bot(botId)) return json(res, 404, { error: "no such bot" });
     if (method === "GET" && !match[2]) return json(res, 200, view(botId));
     if (deps.teamCloud) return json(res, 409, { error: TEAM_REFUSAL });

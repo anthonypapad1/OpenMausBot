@@ -189,7 +189,7 @@ describe("replies", () => {
     await channel.noteTurnCompleted("bot-a-thread-1");
     expect(sent).toHaveLength(5);
     expect(sent.every((entry) => entry.text.length <= 40)).toBe(true);
-    expect(sent.at(-1)?.text).toBe("…the rest is in OpenMausBot.");
+    expect(sent.at(-1)?.text).toBe("…the rest is in Corso.");
   });
 
   it("says when the bot waits for an approval in the app", async () => {

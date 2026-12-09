@@ -8573,7 +8573,7 @@
   "settings.threads.starter": "Starter runs one thread at a time per bot, and a bigger plan runs more. Work a bot starts for itself still runs, and each bot has its own one.",
   "botApi.title": "Bot API",
   "telegram.title": "Telegram",
-  "telegram.hint": "Message {name} from Telegram, on a bot of your own. In Telegram, open BotFather, send /newbot, and paste the token it gives you here.",
+  "telegram.hint": "Message {name} from Telegram through a Telegram bot of your own. In Telegram, open BotFather, send /newbot, and paste the token it gives you here.",
   "telegram.openBotFather": "Open BotFather",
   "telegram.token": "Bot token",
   "telegram.tokenPlaceholder": "123456789:AAE…",
