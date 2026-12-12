@@ -126,7 +126,7 @@ Composio runs app tools on its own servers, so a tool that takes a file (Google 
 - **Which files.** Only a file in the bot's working folder or Local VM folder, or one attached to this conversation (by its exact path: never the attachment store as a whole, which holds every conversation's and every team member's files). Never a file in a hidden folder (`.ssh`, `.aws`, `.config`, any dotfile) below the bot's folder or the home folder, nor in the app's own data (`DATA_DIR`, the desktop app's data folder) unless the bot's own folder is inside it, as its workspace is. Such a file is refused with the reason and the call does not go out.
 - **Anything else goes as it is.** A value that is not an existing file in those folders (a Dropbox path such as `/Apps/report.pdf`, `/images/logo.png`, text that starts with `/`, anything with a line break) is sent unchanged, with no refusal.
 - **When.** The files are read before the call's checks and listed in full (name, path, size) on a "Send on your behalf?" card, ahead of the arguments it cuts at 400 characters. They are uploaded only after the last check before sending, so a call refused there, or whose permission or turn ended meanwhile, uploads nothing.
-- **Where.** The harness asks for an upload link (`POST /v1/files/upload` on the managed service, which gives one only for a toolkit the installation has a working connection to; Composio's `POST /files/upload/request` with your own project key). It puts the bytes only to an HTTPS link on Composio's storage (`*.composio.dev` or AWS S3; with `OMB_COMPOSIO_API`, that backend's origin), never following a redirect. The call then carries `{ name, mimetype, s3key }`.
+- **Where.** The harness asks for an upload link (`POST /v1/files/upload` on the managed service, which gives one only for a toolkit the installation has a working connection to; Composio's `POST /files/upload/request` with your own project key). It puts the bytes only to an HTTPS link on Composio's storage (`*.composio.dev`, AWS S3, or Cloudflare R2; with `OMB_COMPOSIO_API`, that backend's origin), never following a redirect. The call then carries `{ name, mimetype, s3key }`.
 - **Failures.** A failed upload is refused with what failed, and nothing is written to the app. When Composio still cannot fetch a call's file (`Failed to download file with s3key …`), the bot is told to give a local path instead of an invented key. At most 10 files per call. Plain text needs no file: `GOOGLEDRIVE_CREATE_FILE_FROM_TEXT` takes the text itself.
 
 The managed service needs the updated broker as well as the updated app for this.
@@ -206,6 +206,26 @@ This operation cursor-paginates both the Session toolkit state and the user's co
 
 The existing scoped `GET /api/connectors?services=gmail,slack` operation remains available for lightweight post-OAuth polling and backward compatibility.
 
+## Running code in the apps' sandbox
+
+Composio can run code a bot writes on Composio's own servers (`COMPOSIO_REMOTE_WORKBENCH` and `COMPOSIO_REMOTE_BASH_TOOL`). That code reaches every connected app, and it can put a file in Composio's storage and get back a link that anyone can open without signing in.
+
+- **Not on the managed service.** The managed connected-apps service makes every Session without the sandbox and refuses its tools by name, called directly or inside another tool. Nothing in the app turns it on there.
+- **With your own Composio key, at Full access.** A bot set to **Full access** can call the code tools. A bot whose settings limit its connected apps (an app set to read only, or left off) never can, even at Full access.
+- **Each run asks.** Every run shows an approval card with all of the code, at Full access and under **Send without asking** too. Nothing runs until you choose Allow, and allowing one run allows only that run. Code too long to show in full (over 20,000 characters) is refused. A routine or script with nobody to answer does not run it.
+- **Only a direct call.** Code tools named inside `COMPOSIO_MULTI_EXECUTE_TOOL` are refused, because nothing could show you what would run. A batch of several requests in one message is refused whatever it holds.
+
+## File links in a tool's answer
+
+A tool that fetches a file (a download, an export, a mail attachment) is answered by Composio with a link to a copy on its storage, and that link opens for anyone who has it. So:
+
+- A tool whose name says it fetches a file (`…_DOWNLOAD_…`, `…_EXPORT_…`, `…_GET_ATTACHMENT`) shows the approval card every time, at every access level. The card asks **Get a file?** and says the bot will get such a link.
+- With nobody there to answer the card, the call is refused at once: in a routine's run and in a routine's script. The bot is told to say which file is needed, so you can ask for it in a chat.
+- In the answer to any call you did not approve on a card, a link to a copy on Composio's storage is replaced with a note. A tool that returns one without a name that says so therefore gives the bot no link.
+- A link an app gives to a file of its own (a notes app's link to an image on that app's storage) is not Composio's copy and is left as it is.
+
+Files a bot attaches to an app tool (see [Files a tool takes](#files-a-tool-takes)) are a different path: the app uploads them itself and the bot never receives a link to them.
+
 ## Per-bot tool grants
 
 The workspace-level connections above say which accounts exist. A second, per-bot layer says which of an app's **tools** each bot may actually call. Open a bot's settings on the desktop, and under **Connected apps** each service can be set to:
@@ -226,4 +246,4 @@ A bot with no grant record at all keeps the legacy behavior: every tool on every
 
 Grants are enforced on the real tool names at call time (including batches inside the MULTI_EXECUTE meta-tool), the tool list offered to the model is filtered to the granted set, and every allow/deny writes a decision-log row. Refusals do not enumerate what else is granted. Paired phones see each bot's grants read-only in its profile (What this bot does → App tools); grants are assigned on the computer, never from a phone.
 
-Connected-app sends also follow the bot's **Permissions → Sending on your behalf** setting at every access level, including Full access. **Ask every time** requires approval for each send regardless of prompt language. **Send without asking** lets sends go out on their own, with no daily limit. A Full-access bot with no setting here sends without asking. Reading and drafting are not sends; below Full access, code the app can't read always asks, even under Send without asking; at Full access it goes out without a card unless the rule is Ask every time.
+Connected-app sends also follow the bot's **Permissions → Sending on your behalf** setting at every access level, including Full access. **Ask every time** requires approval for each send regardless of prompt language. **Send without asking** lets sends go out on their own, with no daily limit. A Full-access bot with no setting here sends without asking. Reading and drafting are not sends; below Full access, a call the app can't read always asks, even under Send without asking; at Full access it goes out without a card unless the rule is Ask every time. Two kinds of call ask every time whatever the level or the rule: code run in the apps' sandbox, and a tool that fetches a file (see the next two sections).
