@@ -35,6 +35,8 @@ const deleteWindowsSystem = (name: string): FloorVerdict => deleteSystem(`a Wind
 const HOME = "\uE000";
 /** Lexed marker for anything else substituted at run time; a word holding it is unknown. */
 const DYNAMIC = "\uE001";
+/** A number as strtoimax reads it, which is how chrt does: `0`, `+0`, ' -0'. An expansion may be one. */
+const PRIORITY = new RegExp(`^[ \\t\\n\\v\\f\\r]*[-+]?[0-9${DYNAMIC}]+$`);
 const MARKERS = /[\uE000\uE001]/g;
 
 const WINDOWS_VARIABLES: Record<string, string> = {
@@ -391,8 +393,9 @@ function lex(source: string, windows: boolean): Reading {
 }
 
 /** Commands that run the command after them. `values`/`named`: options taking a value; `asks`: options that only
- * report on the command; `split`: the option whose value is more arguments (`env -S`). */
-const PREFIXES: Record<string, { values?: string; named?: string[]; operands?: number; asks?: string; asksNamed?: string[]; split?: { letter: string; named: string } }> = {
+ * report on the command; `split`: the option whose value is more arguments (`env -S`); `priority`: a number before
+ * the command is skipped, if there is one. */
+const PREFIXES: Record<string, { values?: string; named?: string[]; operands?: number; asks?: string; asksNamed?: string[]; split?: { letter: string; named: string }; priority?: boolean }> = {
   // `sudo -l rm` lists whether rm may be run; it runs nothing.
   sudo: { values: "CDghpRrtTUu", named: ["user", "group", "host", "prompt", "chdir", "chroot", "role", "type", "other-user", "close-from", "command-timeout"], asks: "l", asksNamed: ["list"] },
   doas: { values: "Cu" },
@@ -403,6 +406,15 @@ const PREFIXES: Record<string, { values?: string; named?: string[]; operands?: n
   // `command -v rm` looks a command up; it does not run it.
   command: { asks: "vV" },
   nohup: {}, time: {}, builtin: {}, busybox: {},
+  // util-linux, coreutils and macOS: the command comes after the scheduling, buffering or session options.
+  stdbuf: { values: "ioe", named: ["input", "output", "error"] },
+  setsid: {},
+  ionice: { values: "cn", named: ["class", "classdata"], asks: "pPu", asksNamed: ["pid", "pgid", "uid"] },
+  // `chrt PRIORITY CMD` and `taskset MASK CMD`; their -p works on a running process instead.
+  // util-linux 2.42 makes chrt's priority optional (`chrt -o CMD` runs at priority 0).
+  chrt: { values: "TPDUX", named: ["sched-runtime", "sched-period", "sched-deadline", "clamp-min", "clamp-max"], asks: "m", asksNamed: ["max"], priority: true },
+  taskset: { operands: 1 },
+  caffeinate: { values: "tw" },
 };
 const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*\+?=/;
 const SHELLS = new Set(["sh", "bash", "zsh", "dash", "ksh", "ash", "fish"]);
@@ -463,9 +475,9 @@ function commandIndex(words: string[], unread: () => void): number {
       let line: string | undefined;
       let spliced = 0;
       if (option.startsWith("--")) {
-        if (prefix.asksNamed?.includes(option.slice(2))) return -1;
         const equals = option.indexOf("=");
         const name = option.slice(2, equals < 0 ? undefined : equals);
+        if (prefix.asksNamed?.includes(name)) return -1;
         if (name && prefix.split?.named.startsWith(name)) {
           line = equals < 0 ? words[index] : option.slice(equals + 1);
           spliced = equals < 0 ? 2 : 1;
@@ -497,6 +509,9 @@ function commandIndex(words: string[], unread: () => void): number {
       words.splice(--index, spliced, ...parts);
     }
     index += prefix.operands ?? 0;
+    // `--` may follow the priority.
+    if (prefix.priority && (PRIORITY.test(words[index] ?? "") || words[index]?.includes(DYNAMIC))) index++;
+    if (prefix.priority && words[index] === "--") index++;
   }
   return -1;
 }
