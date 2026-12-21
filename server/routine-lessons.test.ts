@@ -55,8 +55,15 @@ describe("what the person said about earlier runs", () => {
     expect(said({ "t-a": [
       line("do this now", at, { automated: true }), line("from a teammate", at, { peerAsk: { botId: "x", name: "X" } }), line("from Slack", at, { relayed: true }),
       line("from the API", at, { via: "api" }), line("folded in", at, { aside: true }), line("👎", at, { reaction: "👎" }), line("a bot", at, { role: "bot" }),
+      line("from a page's script", at, { fromApp: {} as Message["fromApp"] }),
       line("spoken", at, { via: "call" }),
     ] }, [a])).toEqual(["spoken"]);
+  });
+
+  it("leaves out a yes to one action, but not a correction that opens with one", () => {
+    const at = 2 * HOUR;
+    expect(said({ "t-a": [line("Yes, send all three.", at), line("Go ahead", at), line("ok 👍", at), line("Yes, but keep them shorter next time", at), line("Okay, never text sellers on Sunday", at)] }, [a]))
+      .toEqual(["Yes, but keep them shorter next time", "Okay, never text sellers on Sunday"]);
   });
 
   it("stops at another routine's report, after three lines, and after half a day", () => {
