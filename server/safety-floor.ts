@@ -106,7 +106,29 @@ function lex(source: string, windows: boolean): Reading {
     return key.startsWith("env:") ? WINDOWS_VARIABLES[key.slice(4)] ?? DYNAMIC : DYNAMIC;
   };
 
-  /** Returns the text up to the matching `shut`. Inside `"${…}"` double quotes still quote but `'` is literal. */
+  const nested = (shut: string) => {
+    // Bash reads a pending heredoc body after the line, not at a newline inside a substitution on it.
+    const outer = heredocs.splice(0);
+    if (++nesting > MAX_NESTING) {
+      at = source.length;
+      synced = false;
+    } else if (!script(shut)) synced = false;
+    nesting--;
+    if (heredocs.length) synced = false;
+    heredocs.splice(0, heredocs.length, ...outer);
+  };
+  /** Reads a POSIX `$(…)` or backtick substitution at `at` as commands, and leaves `at` on its last character. */
+  const substitution = (): boolean => {
+    const tick = source[at] === "`";
+    if (windows || !(tick || source.startsWith("$(", at))) return false;
+    at += tick ? 1 : 2;
+    nested(tick ? "`" : ")");
+    at--;
+    return true;
+  };
+
+  /** Returns the text up to the matching `shut`. Inside `"${…}"` double quotes still quote but `'` is literal.
+   * A substitution inside (`${X:-$(…)}`, `name=( $(…) )`) runs, so its commands are read. */
   const balanced = (open: string, shut: string, inDoubleQuotes: boolean): string => {
     const from = at;
     for (let depth = 1; at < source.length; at++) {
@@ -114,8 +136,9 @@ function lex(source: string, windows: boolean): Reading {
       if (c === "\\" && !windows) at++;
       else if (c === "'" && !inDoubleQuotes) at = endOf("'", at + 1);
       else if (c === '"') {
-        for (at++; at < source.length && source[at] !== '"'; at++) if (source[at] === "\\" && !windows) at++;
-      } else if (c === open) depth++;
+        for (at++; at < source.length && source[at] !== '"'; at++) if (source[at] === "\\" && !windows) at++; else substitution();
+      } else if (substitution()) continue;
+      else if (c === open) depth++;
       else if (c === shut && --depth === 0) return source.slice(from, at++);
     }
     synced = false;
@@ -215,13 +238,6 @@ function lex(source: string, windows: boolean): Reading {
       at += skip;
       command = { words: [], starts: [], writes: [], from: at, to: at };
       plain = [];
-    };
-    const nested = (shut: string) => {
-      if (++nesting > MAX_NESTING) {
-        at = source.length;
-        synced = false;
-      } else if (!script(shut)) synced = false;
-      nesting--;
     };
     const quoted = () => {
       while (at < source.length) {
@@ -393,13 +409,14 @@ function lex(source: string, windows: boolean): Reading {
 }
 
 /** Commands that run the command after them. `values`/`named`: options taking a value; `asks`: options that only
- * report on the command; `split`: the option whose value is more arguments (`env -S`); `priority`: a number before
- * the command is skipped, if there is one. */
-const PREFIXES: Record<string, { values?: string; named?: string[]; operands?: number; asks?: string; asksNamed?: string[]; split?: { letter: string; named: string }; priority?: boolean }> = {
+ * report on the command; `split`: the option whose value is more arguments (`env -S`); `loneDash`: a `-` after the
+ * options is one more option (env's `-` is `-i`); `assigns`: every operand holding `=` is set, whatever its name;
+ * `priority`: a number before the command is skipped, if there is one. */
+const PREFIXES: Record<string, { values?: string; named?: string[]; operands?: number; asks?: string; asksNamed?: string[]; split?: { letter: string; named: string }; loneDash?: boolean; assigns?: boolean; priority?: boolean }> = {
   // `sudo -l rm` lists whether rm may be run; it runs nothing.
   sudo: { values: "CDghpRrtTUu", named: ["user", "group", "host", "prompt", "chdir", "chroot", "role", "type", "other-user", "close-from", "command-timeout"], asks: "l", asksNamed: ["list"] },
   doas: { values: "Cu" },
-  env: { values: "uCS", named: ["unset", "chdir", "split-string"], split: { letter: "S", named: "split-string" } },
+  env: { values: "uCS", named: ["unset", "chdir", "split-string"], split: { letter: "S", named: "split-string" }, loneDash: true, assigns: true },
   nice: { values: "n", named: ["adjustment"] },
   timeout: { values: "ks", named: ["kill-after", "signal"], operands: 1 },
   exec: { values: "a" },
@@ -508,6 +525,8 @@ function commandIndex(words: string[], unread: () => void): number {
       }
       words.splice(--index, spliced, ...parts);
     }
+    if (prefix.loneDash && words[index] === "-") index++;
+    if (prefix.assigns) while (index < words.length && words[index].includes("=")) index++;
     index += prefix.operands ?? 0;
     // `--` may follow the priority.
     if (prefix.priority && (PRIORITY.test(words[index] ?? "") || words[index]?.includes(DYNAMIC))) index++;
@@ -600,7 +619,11 @@ function posixTarget(word: string, host: Host): FloorVerdict | null {
 
 /** posixTarget for a cmd or PowerShell path. `percent`: a cmd command, where `%NAME%` expands anywhere. */
 function windowsTarget(word: string, percent: boolean, host: Host): FloorVerdict | null {
-  const expanded = percent ? word.replace(/%([^%\s]+)%/g, (_match, name: string) => WINDOWS_VARIABLES[name.toLowerCase()] ?? DYNAMIC) : word;
+  // Windows spells the home directory %HOMEDRIVE%%HOMEPATH% as well as %USERPROFILE%.
+  const expanded = percent
+    ? word.replace(/%homedrive%%homepath%/gi, "%USERPROFILE%")
+      .replace(/%([^%\s]+)%/g, (_match, name: string) => WINDOWS_VARIABLES[name.toLowerCase()] ?? DYNAMIC)
+    : word;
   if (expanded.includes(DYNAMIC)) return null;
   const fromHome = expanded.startsWith(HOME);
   const path = (fromHome ? expanded.slice(1) : expanded).replace(/\//g, "\\");
@@ -617,6 +640,27 @@ function windowsTarget(word: string, percent: boolean, host: Host): FloorVerdict
   if (folder) return deleteWindowsSystem(folder);
   const home = host.home?.replace(/\//g, "\\").replace(/\\+$/, "").toLowerCase();
   return home && drive && home === `${drive}\\${parts.join("\\")}`.toLowerCase() ? DELETE_HOME : null;
+}
+
+/** PowerShell also takes an en dash, em dash or horizontal bar where a parameter's dash goes. */
+function parameterName(arg: string): string {
+  return arg.toLowerCase().replace(/^[\u2013\u2014\u2015]/, "-");
+}
+
+/** PowerShell 5.1 and 7 take `-e` and `-ec` for `-EncodedCommand`, whose script is base64 UTF-16LE. */
+function scriptFlag(arg: string): "command" | "encoded" | null {
+  const flag = parameterName(arg);
+  if (flag.length < 2) return null;
+  if ("-command".startsWith(flag)) return "command";
+  if ("-encodedcommand".startsWith(flag) || flag === "-ec") return "encoded";
+  return null;
+}
+
+/** The script `-EncodedCommand` runs, or null when its argument is not base64 and so cannot be read. */
+function decodedScript(argument: string | undefined): string | null {
+  if (!argument || argument.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(argument)) return null;
+  // Like the line itself, the script may not spell the lexer's own markers.
+  return Buffer.from(argument, "base64").toString("utf16le").replace(MARKERS, "\uFFFD");
 }
 
 /** `powershell`: PowerShell on macOS or Linux, whose deletes take POSIX paths. */
@@ -652,7 +696,12 @@ function judge(command: Command, source: string, pass: Pass, mode: Mode, depth: 
   // PowerShell 7 off Windows: `rm` is the real rm and Remove-Item takes POSIX paths, so its script is read both ways.
   // The outer shell already removed the quotes, so the words after the flag are the script.
   if (!host.windows && mode === "posix" && (program === "pwsh" || program === "powershell")) {
-    const flag = args.findIndex((arg) => arg.length > 1 && "-command".startsWith(arg.toLowerCase()));
+    const flag = args.findIndex((arg) => scriptFlag(arg) !== null);
+    if (flag >= 0 && scriptFlag(args[flag]) === "encoded") {
+      const inner = decodedScript(args[flag + 1]);
+      if (inner === null) pass.synced = false;
+      return run(inner, "posix") ?? run(inner, "powershell");
+    }
     const inner = flag < 0 ? "" : args.slice(flag + 1).join(" ");
     return run(inner, "posix") ?? run(inner, "powershell");
   }
@@ -669,15 +718,20 @@ function judge(command: Command, source: string, pass: Pass, mode: Mode, depth: 
     if (!read) return null;
     const first = read.words.findIndex((word) => programName(word) === program) + 1;
     const flag = read.words.findIndex((arg, at) => at >= first &&
-      (program === "cmd" ? /^\/[ck]$/i.test(arg) : arg.length > 1 && "-command".startsWith(arg.toLowerCase())));
+      (program === "cmd" ? /^\/[ck]$/i.test(arg) : scriptFlag(arg) !== null));
     if (flag < 0) return null;
-    // One quoted argument is the whole line; otherwise it is the raw text after the flag, quotes included.
     const rest = read.words.slice(flag + 1);
+    if (program !== "cmd" && scriptFlag(read.words[flag]) === "encoded") {
+      const inner = decodedScript(rest[0]);
+      if (inner === null) pass.synced = false;
+      return run(inner, "windows");
+    }
+    // One quoted argument is the whole line; otherwise it is the raw text after the flag, quotes included.
     return run(rest.length === 1 ? rest[0] : text.slice(read.starts[flag + 1] ?? read.to, read.to), "windows");
   }
 
   if (mode === "posix") {
-    if (program === "eval") return run(args.join(" "), "posix");
+    if (program === "eval") return run((args[0] === "--" ? args.slice(1) : args).join(" "), "posix");
     if (program === "rm") {
       for (const target of rmTargets(args) ?? []) {
         // Git Bash also takes a drive path (C:/Users); nothing else does.
@@ -700,8 +754,8 @@ function judge(command: Command, source: string, pass: Pass, mode: Mode, depth: 
   if (mode === "powershell") {
     // Remove-Item's aliases off Windows, where `rm` and `rmdir` are the real programs the POSIX reading judges.
     if (!["remove-item", "ri", "rd", "del", "erase"].includes(program)) return null;
-    const isSwitch = (arg: string) => /^-./.test(arg);
-    if (!args.some((arg) => isSwitch(arg) && "-recurse".startsWith(arg.toLowerCase()))) return null;
+    const isSwitch = (arg: string) => /^-./.test(parameterName(arg));
+    if (!args.some((arg) => isSwitch(arg) && "-recurse".startsWith(parameterName(arg)))) return null;
     for (const target of args) {
       // PowerShell takes either slash in a path.
       const verdict = isSwitch(target) ? null : posixTarget(target.replace(/\\/g, "/"), host);
@@ -714,10 +768,10 @@ function judge(command: Command, source: string, pass: Pass, mode: Mode, depth: 
   const cmdStyle = program === "rd" || program === "rmdir" || program === "del" || program === "erase";
   if (cmdStyle || program === "ri" || program === "remove-item" || program === "rm") {
     // cmd switches are /s /q or /s/q; PowerShell takes -Recurse or any unambiguous start of it.
-    const isSwitch = (arg: string) => /^-./.test(arg) || (cmdStyle && /^\/[A-Za-z?]/.test(arg));
+    const isSwitch = (arg: string) => /^-./.test(parameterName(arg)) || (cmdStyle && /^\/[A-Za-z?]/.test(arg));
     const recursive = args.some((arg) => isSwitch(arg) && (arg[0] === "/"
       ? arg.toLowerCase().split("/").includes("s")
-      : "-recurse".startsWith(arg.toLowerCase())));
+      : "-recurse".startsWith(parameterName(arg))));
     if (!recursive) return null;
     for (const target of args) {
       // After `rm` a lone backslash is a POSIX line continuation; after the others it is the drive root.
@@ -728,6 +782,15 @@ function judge(command: Command, source: string, pass: Pass, mode: Mode, depth: 
     return null;
   }
   if (program === "format") return args.some((arg) => /^[A-Za-z]:\\?$/.test(arg)) ? FORMAT_DISK : null;
+  // Windows Storage module: Format-Volume formats whatever volume it is given, also one piped in; Clear-Disk erases
+  // a disk's data only with -RemoveData, and refuses a disk holding data partitions without it.
+  if (program === "format-volume") return FORMAT_DISK;
+  if (program === "clear-disk") {
+    return args.some((arg) => {
+      const name = parameterName(arg.split(":")[0]);
+      return name.length >= "-removed".length && "-removedata".startsWith(name);
+    }) ? FORMAT_DISK : null;
+  }
   return null;
 }
 

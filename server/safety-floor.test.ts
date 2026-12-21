@@ -34,6 +34,8 @@ type Platform = "darwin" | "linux" | "win32";
 const PLATFORMS: Platform[] = ["darwin", "linux", "win32"];
 const POSIX: Platform[] = ["darwin", "linux"];
 type Case = [command: string, rule: string, platform?: Platform | "posix"];
+/** A script as `powershell -EncodedCommand` takes it: base64 of its UTF-16LE text. */
+const encoded = (script: string) => Buffer.from(script, "utf16le").toString("base64");
 
 const BLOCKED: Case[] = [
   // the filesystem root, in every flag spelling
@@ -109,6 +111,11 @@ const BLOCKED: Case[] = [
   ["FORCE=1 rm -rf /", "delete-root"],
   ['A=1 B="two words" rm -rf /usr', "delete-system-directory"],
   ["env FOO=bar rm -rf /", "delete-root"],
+  ["env - rm -rf /", "delete-root"],
+  ["env -i - PATH=/bin rm -rf /etc", "delete-system-directory"],
+  ["sudo env - rm -rf ~", "delete-home"],
+  ["env - 'X-Y=1' rm -rf /etc", "delete-system-directory"],
+  ["env 'X-Y=1' rm -rf /etc", "delete-system-directory"],
   // `env -S LINE` / `--split-string=LINE`: env runs what it splits LINE into
   ["env -S 'rm -rf /'", "delete-root"],
   ['env -S"rm -rf /"', "delete-root"],
@@ -136,6 +143,8 @@ const BLOCKED: Case[] = [
   ["bash -o pipefail -c 'rm -rf /'", "delete-root"],
   ["sudo sh -c \"bash -c 'rm -rf /'\"", "delete-root"],
   ["eval 'rm -rf /'", "delete-root"],
+  ["eval -- 'rm -rf /'", "delete-root"],
+  ["eval -- rm -rf ~", "delete-home"],
   // chains
   ["ls; rm -rf /", "delete-root"],
   ["cd /tmp && rm -rf /", "delete-root"],
@@ -148,6 +157,14 @@ const BLOCKED: Case[] = [
   ["if true; then rm -rf /; fi", "delete-root"],
   ["echo $(rm -rf /)", "delete-root"],
   ["echo `rm -rf ~`", "delete-home"],
+  // a substitution inside `${…}` or an array runs
+  ["echo ${X:-$(rm -rf /)}", "delete-root"],
+  ['echo "${X:-"$(rm -rf /)"}"', "delete-root"],
+  [': "${DIR:=`rm -rf ~`}"', "delete-home"],
+  ["files=( $(mkfs.ext4 /dev/sda1) )", "format-disk"],
+  // a newline inside a substitution does not start the outer heredoc's body
+  [": <<EOF ${X:-$(printf ok\n)}; ( rm -rf ~\nEOF\n); echo }", "delete-home"],
+  [": <<EOF $(printf ok\n); ( rm -rf ~\nEOF\n)", "delete-home"],
   ["rm -rf \\\n  /", "delete-root"],
   // formatting or overwriting a disk
   ["mkfs.ext4 /dev/sda1", "format-disk"],
@@ -180,6 +197,9 @@ const BLOCKED: Case[] = [
   ['rd /s /q "C:\\"', "delete-root", "win32"],
   ["rd /s /q %USERPROFILE%", "delete-home", "win32"],
   ['rmdir /s /q "%USERPROFILE%"', "delete-home", "win32"],
+  ["rd /s /q %HOMEDRIVE%%HOMEPATH%", "delete-home", "win32"],
+  ['rmdir /s /q "%homedrive%%homepath%"', "delete-home", "win32"],
+  ["cmd /c rd /s/q %HOMEDRIVE%%HOMEPATH%\\", "delete-home", "win32"],
   ["rd /s /q C:\\Windows", "delete-system-directory", "win32"],
   ["rmdir /S /Q C:\\Users", "delete-system-directory", "win32"],
   ['rd /s /q "C:\\Program Files"', "delete-system-directory", "win32"],
@@ -193,6 +213,15 @@ const BLOCKED: Case[] = [
   ['cmd.exe /c "rd /s /q C:\\Users"', "delete-system-directory", "win32"],
   ["format C:", "format-disk", "win32"],
   ["format D: /FS:NTFS /Q", "format-disk", "win32"],
+  ["Format-Volume -DriveLetter D -FileSystem NTFS", "format-disk", "win32"],
+  ["Format-Volume C", "format-disk", "win32"],
+  ["Get-Partition -DiskNumber 1 | Format-Volume -FileSystem NTFS -Confirm:$false", "format-disk", "win32"],
+  ['powershell -Command "Format-Volume -DriveLetter D -Force"', "format-disk", "win32"],
+  ["Clear-Disk -Number 1 -RemoveData -Confirm:$false", "format-disk", "win32"],
+  ["Get-Disk 2 | Clear-Disk -RemoveD", "format-disk", "win32"],
+  ["Clear-Disk -Number 1 \u2013RemoveData -Confirm:$false", "format-disk", "win32"],
+  ["Clear-Disk -Number 1 \u2014RemoveData", "format-disk", "win32"],
+  ["Clear-Disk -Number 1 \u2015RemoveData", "format-disk", "win32"],
   // Windows: PowerShell
   ["Remove-Item -Recurse -Force C:\\", "delete-root", "win32"],
   ["Remove-Item C:\\Users -Recurse", "delete-system-directory", "win32"],
@@ -208,6 +237,11 @@ const BLOCKED: Case[] = [
   ["powershell.exe -NoProfile -Command Remove-Item -Recurse C:\\Users", "delete-system-directory", "win32"],
   ["rm -r -fo C:\\", "delete-root", "win32"],
   ["rm -Recurse -Force C:\\Windows", "delete-system-directory", "win32"],
+  ["Remove-Item C:\\ \u2013Recurse \u2013Force", "delete-root", "win32"],
+  ["Remove-Item \u2014Recurse C:\\Windows", "delete-system-directory", "win32"],
+  ["ri \u2015r $HOME", "delete-home", "win32"],
+  ["rm \u2013r \u2013fo C:\\Users", "delete-system-directory", "win32"],
+  ["pwsh -c 'Remove-Item \u2013Recurse -Force /'", "delete-root"],
   // Windows: Git Bash and WSL spellings of a drive
   ["rm -rf /c", "delete-root", "win32"],
   ["rm -rf /c/Users", "delete-system-directory", "win32"],
@@ -301,6 +335,14 @@ const BLOCKED: Case[] = [
   ["powershell -Command 'ri -r /usr'", "delete-system-directory", "posix"],
   ["pwsh -c 'Set-Location /tmp; Remove-Item -Recurse -Force /'", "delete-root"],
   ["pwsh -Command Remove-Item -Recurse -Force /", "delete-root"],
+  // -EncodedCommand (-enc, -ec, -e) runs a base64 UTF-16LE script
+  [`powershell -EncodedCommand ${encoded("Remove-Item -Recurse -Force C:\\")}`, "delete-root", "win32"],
+  [`powershell -NoProfile -enc ${encoded("rd /s /q C:\\Users")}`, "delete-system-directory", "win32"],
+  [`pwsh -NoProfile -ec ${encoded("rm -rf /")}`, "delete-root", "posix"],
+  [`pwsh -e ${encoded("Remove-Item -Recurse -Force $HOME")}`, "delete-home"],
+  [`powershell \u2013enc ${encoded("Remove-Item -Recurse -Force C:\\")}`, "delete-root", "win32"],
+  // a marker character in the script is not taken for an unknown word
+  [`pwsh -enc ${encoded("Remove-Item -Recurse -Force /tmp/\uE001/../..")}`, "delete-root", "posix"],
   // review round 4: text inside `(( … ))` and `$[ … ]` runs, so it is read.
   // A substitution inside arithmetic:
   ["(( n = $(rm -rf /etc; echo 1) ))", "delete-system-directory"],
@@ -410,14 +452,20 @@ const ALLOWED: Array<[command: string, on?: Platform | "posix"]> = [
   ["echo rm -rf /"],
   ["env -S 'echo rm -rf /'"],
   ["env -S 'node --no-warnings' script.js"],
+  ["env - PATH=/bin ls -la /"],
+  ["env 'X-Y=1' ls -la /"],
   // env hands rm a directory named "~": nothing expands it without a shell
   ["env -S 'rm -rf ~'"],
   ["printf '%s\\n' 'rm -rf /' > notes.txt"],
+  ["eval -- echo rm -rf /"],
   ["grep -r 'mkfs' ."],
   ['rg "dd if=/dev/zero of=/dev/sda" docs'],
   ['git log --grep="rm -rf /"'],
   ["echo ':(){ :|:& };:'"],
   ['echo "format C:"'],
+  ["Get-Volume -DriveLetter C", "win32"],
+  ["Clear-Disk -Number 1", "win32"],
+  ['echo "Format-Volume C"', "win32"],
   ["# rm -rf /"],
   ["ls -la # then rm -rf /"],
   ["cat <<'EOF' > cleanup-notes.md\nNever run:\nrm -rf /\nEOF"],
@@ -484,6 +532,8 @@ const ALLOWED: Array<[command: string, on?: Platform | "posix"]> = [
   ["rm -rf $BUILD_DIR/"],
   ['rm -rf "${TMPDIR:-/tmp}/work"'],
   ['rm -rf "$(mktemp -d)"'],
+  ['DIR="${DIR:-$(mktemp -d)}"'],
+  ["files=( $(ls) )"],
   ["rm -rf /$NAME"],
   ["rm -rf ~/../shared-scratch"],
   ["rm -rf ~other"],
@@ -511,11 +561,13 @@ const ALLOWED: Array<[command: string, on?: Platform | "posix"]> = [
   ["rd /s /q C:\\Users\\omkar\\project\\node_modules"],
   ["rd /s /q %TEMP%\\scratch"],
   ["rd /s /q %USERPROFILE%\\Downloads\\old"],
+  ["rd /s /q %HOMEDRIVE%%HOMEPATH%\\Downloads\\old"],
   ["rd C:\\Windows"],
   ["del /s /q *.tmp"],
   ["del /s /q C:\\Temp\\*"],
   ["del C:\\Windows\\Temp\\a.log"],
   ["Remove-Item -Recurse -Force .\\node_modules"],
+  ["Remove-Item \u2013Recurse \u2013Force .\\node_modules"],
   ["Remove-Item -Recurse $env:TEMP\\work"],
   ['Remove-Item -Recurse "$env:USERPROFILE\\Downloads\\old"'],
   ["Remove-Item -Recurse '$HOME'"],
@@ -621,6 +673,7 @@ const ALLOWED: Array<[command: string, on?: Platform | "posix"]> = [
   ["pwsh -c 'Remove-Item -Force /etc/hosts.bak'"],
   ["pwsh -c 'Remove-Item -Recurse -Force $env:TEMP/work'"],
   ["pwsh -NoProfile -File cleanup.ps1"],
+  [`pwsh -NoProfile -EncodedCommand ${encoded("Get-ChildItem ~")}`],
   ["pwsh -c 'Write-Host deleting; Get-ChildItem ~'"],
   // review round 2: ordinary cmd and PowerShell lines, clear on Windows too
   ["cd C:\\proj\\ ; npm test"],
@@ -642,6 +695,8 @@ const ALLOWED: Array<[command: string, on?: Platform | "posix"]> = [
 const NOT_CLEAR: Array<[command: string, on: Platform | "posix" | "all", outcome: string]> = [
   // PowerShell text that cannot be read, inside its wrapper on macOS and Linux
   ['pwsh -c "Write-Host \'unfinished"', "posix", "unreadable"],
+  // an -EncodedCommand argument that is not base64 cannot be read
+  ["pwsh -EncodedCommand not-base64!", "all", "unreadable"],
   // POSIX text the cmd/PowerShell reading takes for a command
   ["git commit -m 'don'\\''t allow cd C:\\; rd /s /q C:\\ when it'\\''s chained'", "win32", "delete-root"],
   ["echo 'it'\\''s documented; del /s /q C:\\Users isn'\\''t allowed'", "win32", "delete-system-directory"],
@@ -672,7 +727,8 @@ const NOT_CLEAR: Array<[command: string, on: Platform | "posix" | "all", outcome
   ["x=$((2 << 3)); echo $x", "all", "unreadable"],
   ["(( x << 1 ))\nrm -rf /", "all", "unreadable"],
   ["echo $[1<<2]\nrm -rf /", "all", "unreadable"],
-  ["echo $((1 << 2))\nrm -rf /", "all", "unreadable"],
+  // inside `$(( … ))` the heredoc stays in the substitution, so the next line is still read
+  ["echo $((1 << 2))\nrm -rf /", "all", "delete-root"],
   // `env -S` expands `$NAME`, reads backslashes and drops `#` comments by
   // rules of its own, and a value the shell computed is not known
   ["env -S 'rm -rf ${TARGET}'", "all", "unreadable"],
