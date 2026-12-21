@@ -3,7 +3,9 @@ import { Check, Code2, Download, ExternalLink, Eye, LoaderCircle, RotateCcw } fr
 import { requestMessageFile, useLocalFileSave, type MessageAttachmentContext } from "./AttachmentPreview";
 import { TableDialog } from "./RichTable";
 import { readTableResponse } from "./TableFilePreview";
+import { showFileBesideChat } from "@/lib/file-beside";
 import { t } from "@/lib/i18n";
+import { useOptionalStoreRef } from "@/state/store-ref";
 
 export const HTML_PREVIEW_MAX_BYTES = 2 * 1024 * 1024;
 
@@ -47,10 +49,28 @@ export function htmlBrowserBridge(): ((source: string, name: string) => Promise<
   return ogb?.remoteClient?.active ? undefined : ogb?.openHtmlInBrowser;
 }
 
-/** The preview dialog for an HTML or Markdown file in a message, opened by the eye button or by the file's name. */
+export interface FileContentProps {
+  path: string;
+  name: string;
+  message: MessageAttachmentContext;
+  /** Changes when the file may have: it is read again, and what is shown stays until then. */
+  revision?: string;
+  /** Takes the height it is given (the panel beside the chat) instead of a dialog's. */
+  fill?: boolean;
+}
+
+/** An HTML or Markdown file, drawn. */
+export function FileContent({ kind, ...file }: FileContentProps & { kind: "html" | "markdown" }) {
+  if (kind === "html") return <HtmlFileContent {...file} />;
+  return <MarkdownPreviewBoundary><Suspense fallback={<div role="status" className="flex items-center justify-center gap-2 p-12 text-sm text-ink-secondary"><LoaderCircle size={16} className="animate-spin" />{t("markdown.loading")}</div>}><MarkdownFileContent {...file} /></Suspense></MarkdownPreviewBoundary>;
+}
+
+/** The preview of an HTML or Markdown file in a message, opened by the eye button or by the file's name: beside the
+ * chat where there is room, else in a dialog. */
 export function useHtmlPreview(path: string, name: string, message?: MessageAttachmentContext) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
+  const store = useOptionalStoreRef();
   const kind = message === undefined ? null
     : isHtmlFile(name) || isHtmlFile(path) ? "html"
       : isMarkdownFile(name) || isMarkdownFile(path) ? "markdown" : null;
@@ -59,14 +79,13 @@ export function useHtmlPreview(path: string, name: string, message?: MessageAtta
     opens: kind !== null,
     label: t(kind === "markdown" ? "markdown.preview" : "html.preview", { name }),
     show: (event: { currentTarget: HTMLElement }) => {
+      if (kind && message && showFileBesideChat(store, { path, name, kind, message, opener: event.currentTarget })) return;
       opener.current = event.currentTarget;
       setOpen(true);
     },
     dialog: kind && open && message
       ? <TableDialog title={name} returnFocus={opener.current} onClose={() => setOpen(false)}>
-        {kind === "html"
-          ? <HtmlFileContent key={key} path={path} name={name} message={message} />
-          : <MarkdownPreviewBoundary><Suspense fallback={<div role="status" className="flex items-center justify-center gap-2 p-12 text-sm text-ink-secondary"><LoaderCircle size={16} className="animate-spin" />{t("markdown.loading")}</div>}><MarkdownFileContent key={key} path={path} name={name} message={message} /></Suspense></MarkdownPreviewBoundary>}
+        <FileContent key={key} kind={kind} path={path} name={name} message={message} />
       </TableDialog>
       : null,
   };
@@ -114,8 +133,9 @@ export function OpenInBrowserButton({ source, name, onError }: { source: string;
   }}><ExternalLink size={14} /></button>;
 }
 
-function HtmlFileContent({ path, name, message }: { path: string; name: string; message: MessageAttachmentContext }) {
+function HtmlFileContent({ path, name, message, revision, fill }: FileContentProps) {
   const [attempt, setAttempt] = useState(0);
+  const drawn = useRef(-1);
   const [source, setSource] = useState<string | null>(null);
   const [error, setError] = useState<"size" | "load" | { reason: string } | null>(null);
   const [showSource, setShowSource] = useState(false);
@@ -123,27 +143,28 @@ function HtmlFileContent({ path, name, message }: { path: string; name: string; 
   const save = useLocalFileSave(path, name, message);
   useEffect(() => {
     const controller = new AbortController();
-    setError(null);
-    setSource(null);
+    // Read again because the file moved on, not because the person asked: what is shown stays until the new text is here.
+    const quiet = drawn.current === attempt;
+    if (!quiet) { setError(null); setSource(null); }
     void (async () => {
       let answered = false;
       try {
         const response = await requestMessageFile(path, message, controller.signal);
         answered = true;
         const text = await readTableResponse(response, controller.signal, HTML_PREVIEW_MAX_BYTES);
-        if (!controller.signal.aborted) setSource(text);
+        if (!controller.signal.aborted) { drawn.current = attempt; setSource(text); }
       } catch (reason) {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || quiet) return;
         // A refusal from the server says why; only a request that got no answer (TypeError) is the connection.
         if (!answered && reason instanceof Error && !(reason instanceof TypeError)) setError({ reason: reason.message });
         else setError(reason instanceof Error && reason.message === "size" ? "size" : "load");
       }
     })();
     return () => controller.abort();
-  }, [path, message.threadId, message.messageId, attempt]);
+  }, [path, message.threadId, message.messageId, attempt, revision]);
   if (error) return <div className="p-8 text-center text-sm"><p role="alert" className="mb-3 text-ink-secondary">{typeof error === "object" ? t("html.refused", { reason: error.reason }) : t(error === "size" ? "html.tooLarge" : "html.loadFailed")}</p><button type="button" className="rounded-lg border border-hairline px-3 py-2 hover:bg-raised" onClick={() => setAttempt(attempt + 1)}>{t("chat.retry")}</button></div>;
   if (source === null) return <div role="status" className="flex items-center justify-center gap-2 p-12 text-sm text-ink-secondary"><LoaderCircle size={16} className="animate-spin" />{t("html.loading")}</div>;
-  return <div className="flex flex-col gap-2">
+  return <div className={fill ? "flex min-h-0 flex-1 flex-col gap-2" : "flex flex-col gap-2"}>
     <div className="flex items-center justify-end gap-1">
       <button type="button" className="table-action" aria-pressed={showSource} aria-label={t(showSource ? "html.rendered" : "html.source")} title={t(showSource ? "html.rendered" : "html.source")} onClick={() => setShowSource(!showSource)}>{showSource ? <Eye size={14} /> : <Code2 size={14} />}</button>
       <button type="button" className="table-action" aria-label={t("html.reload")} title={t("html.reload")} onClick={() => setAttempt(attempt + 1)}><RotateCcw size={14} /></button>
@@ -153,11 +174,11 @@ function HtmlFileContent({ path, name, message }: { path: string; name: string; 
     {save.state === "failed" && <p role="alert" className="text-end text-[12px] text-danger">{save.reason}</p>}
     {openFailed && <p role="alert" className="text-end text-[12px] text-danger">{openFailed}</p>}
     {showSource
-      ? <pre className="h-[72dvh] overflow-auto rounded-lg border border-hairline/40 bg-inset p-3 text-[12px] leading-5 whitespace-pre-wrap break-words text-ink">{source}</pre>
-      : <HtmlPreviewFrame source={source} name={name} />}
+      ? <pre className={`${fill ? "min-h-0 flex-1" : "h-[72dvh]"} overflow-auto rounded-lg border border-hairline/40 bg-inset p-3 text-[12px] leading-5 whitespace-pre-wrap break-words text-ink`}>{source}</pre>
+      : <HtmlPreviewFrame source={source} name={name} fill={fill} />}
   </div>;
 }
 
-export function HtmlPreviewFrame({ source, name }: { source: string; name: string }) {
-  return <iframe sandbox="" referrerPolicy="no-referrer" srcDoc={htmlPreviewDocument(source)} title={t("html.frameTitle", { name })} className="h-[72dvh] w-full rounded-lg border border-hairline/40 bg-white" />;
+export function HtmlPreviewFrame({ source, name, fill }: { source: string; name: string; fill?: boolean }) {
+  return <iframe sandbox="" referrerPolicy="no-referrer" srcDoc={htmlPreviewDocument(source)} title={t("html.frameTitle", { name })} className={`${fill ? "min-h-0 flex-1" : "h-[72dvh]"} w-full rounded-lg border border-hairline/40 bg-white`} />;
 }
