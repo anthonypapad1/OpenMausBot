@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import type { Automation } from "@/lib/automations";
 import { copyText } from "@/lib/copy-text";
+import { routineCopy } from "@/lib/duplicate-routine";
 import { t } from "@/lib/i18n";
 import type { RoutineRun } from "@/lib/routines";
 import { useShowThreads } from "@/lib/thread-preferences";
@@ -42,6 +43,16 @@ export function useAutomationActions() {
   const runNow = (automation: Automation) => attempt(`run:${automation.id}`, () => automation.kind === "schedule"
     ? new Promise<void>((resolve, reject) => dispatch({ type: "runRoutine", routineId: automation.id, onStarted: () => resolve(), onError: reject }))
     : api(`/api/webhooks/${automation.id}/test`, { method: "POST", body: JSON.stringify({ event: "openmaus.test", message: "A test run from Automations" }) }));
+
+  /** Makes a paused copy of a schedule, for the person to change before it runs. */
+  const duplicate = (automation: Automation, onMade: (id: string) => void) => attempt(`duplicate:${automation.id}`, async () => {
+    const routine = state.routines.find((candidate) => candidate.id === automation.id);
+    if (!routine) return;
+    const name = t("automations.duplicateName", { name: routine.name.slice(0, 60).trimEnd() });
+    const response = await api("/api/routines", { method: "POST", body: JSON.stringify(routineCopy(routine, name)) });
+    dispatch({ type: "routinePatched", routine: response.routine });
+    onMade(response.routine.id);
+  });
 
   /** Asks once (a person deleting their own automation), then deletes it. */
   const remove = async (automation: Automation, question: string): Promise<boolean> => {
@@ -89,5 +100,5 @@ export function useAutomationActions() {
     if (response.run) dispatch({ type: "routineRunPatched", run: response.run });
   });
 
-  return { busy, error, errorFor, setError, copied, toggle, runNow, remove, copyAddress, openRun, cancelRun };
+  return { busy, error, errorFor, setError, copied, toggle, runNow, duplicate, remove, copyAddress, openRun, cancelRun };
 }

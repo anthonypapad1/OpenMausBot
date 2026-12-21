@@ -103,7 +103,7 @@ describe("the automation panel", () => {
     const runs = Array.from({ length: 6 }, (_, index) => ({ id: `success-${index}`, routineId: webhook.id, botId: botA.id, status: "completed", createdAt: now - index * 1_000, scheduledFor: now - index * 1_000, output: "Nothing new." }));
     const failure = { id: "old-failure", routineId: webhook.id, botId: botA.id, status: "failed", createdAt: now - 60_000, scheduledFor: now - 60_000, error: "Provider disconnected." };
     const [automation] = automationsFrom({ routines: [], webhooks: [webhook] as never, runs: [...runs, failure] as never });
-    const props = { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() };
+    const props = { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated: vi.fn() };
     const container = mount(createElement(AutomationPanel, props));
     expect(container.textContent).toContain("Provider disconnected.");
     expect(container.querySelectorAll("section ul li")).toHaveLength(6);
@@ -117,7 +117,7 @@ describe("the automation panel", () => {
   it("shows the sentence, the status, an address to paste with Copy address, the recent runs and the four actions, in plain words", () => {
     fixture.state.routineRuns = [{ id: "run-1", routineId: "hook-1", botId: "bot-a", status: "completed", scheduledFor: now - 60_000, startedAt: now - 60_000, createdAt: now - 60_000, output: "Drafted a follow-up for Ada.", threadId: "exec-1" }];
     const [automation] = automationsFrom({ routines: [], webhooks: [webhook] as never, runs: fixture.state.routineRuns as never });
-    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "When your sales form sends something, Scout drafts a follow-up for the lead", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() }));
+    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "When your sales form sends something, Scout drafts a follow-up for the lead", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated: vi.fn() }));
     const text = container.textContent ?? "";
     expect(container.querySelector("h2")!.textContent).toBe("Sales form leads");
     expect(container.querySelector("h2 + p")!.textContent).toBe("When your sales form sends something, Scout drafts a follow-up for the lead");
@@ -135,7 +135,7 @@ describe("the automation panel", () => {
 
   it("runs now through the test route, and pauses through its own API", async () => {
     const [automation] = automationsFrom({ routines: [], webhooks: [webhook] as never, runs: [] });
-    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() }));
+    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated: vi.fn() }));
     flushSync(() => button(container, "Run now").click());
     await vi.waitFor(() => expect(fixture.api).toHaveBeenCalledWith("/api/webhooks/hook-1/test", expect.objectContaining({ method: "POST" })));
     expect(container.textContent).toContain("It hasn't run yet.");
@@ -148,7 +148,7 @@ describe("a routine's panel", () => {
     const routine = { id: "routine-1", name: "Daily AI News Brief", prompt, botId: "bot-a", runOn: "maus", enabled: true, createdAt: now, updatedAt: now,
       schedule: { type: "daily", time: "09:00", weekdays: [1, 2, 3, 4, 5] }, nextRunAt: now + 86_400_000, durationMinutes: 30 };
     const [automation] = automationsFrom({ routines: [routine] as never, webhooks: [], runs: [] });
-    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "Every weekday at 9 AM, Scout searches for the latest AI news from the last 24 hours (new…", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() }));
+    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "Every weekday at 9 AM, Scout searches for the latest AI news from the last 24 hours (new…", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated: vi.fn() }));
     expect(container.querySelector("h2")!.textContent).toBe("Daily AI News Brief");
     expect(container.querySelector("h2 + p")!.textContent).toBe("Every weekday at 9 AM · Scout");
     expect(container.querySelector("[data-testid=automation-instructions]")!.textContent).toBe(prompt);
@@ -158,7 +158,7 @@ describe("a routine's panel", () => {
 
   it("falls back to its sentence when it has no name", () => {
     const [automation] = automationsFrom({ routines: [], webhooks: [{ ...webhook, name: " " }] as never, runs: [] });
-    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "When another app sends something, Scout drafts a follow-up", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() }));
+    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "When another app sends something, Scout drafts a follow-up", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated: vi.fn() }));
     expect(container.querySelector("h2")!.textContent).toBe("When another app sends something, Scout drafts a follow-up");
     expect(container.querySelector("h2 + p")).toBeNull();
     expect(container.querySelector("[data-testid=automation-instructions]")).toBeNull();
@@ -170,7 +170,7 @@ describe("Copy address", () => {
   const fresh = { endpointUrl: kept.endpointUrl, url: "http://127.0.0.1:8800/hooks/wh_abc/whsec_new-fixture", secret: "whsec_new-fixture" };
   const panel = () => {
     const [automation] = automationsFrom({ routines: [], webhooks: [webhook] as never, runs: [] });
-    return mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() }));
+    return mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated: vi.fn() }));
   };
   beforeEach(() => { copied.texts = []; credentials.items.clear(); });
 
@@ -367,7 +367,7 @@ describe("More, for another app's automation", () => {
       { id: "a2", webhookId: "hook-1", receivedAt: now - 60_000, outcome: "rejected", statusCode: 401, reason: "Invalid webhook URL or secret" },
     ];
     const [automation] = automationsFrom({ routines: [], webhooks: [webhook] as never, runs: [] });
-    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() }));
+    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated: vi.fn() }));
     const more = container.querySelector("details")!;
     expect(more.textContent).toContain("Last thing it received");
     expect(more.querySelector("pre")!.textContent).toBe('{ "lead": "Ada", "email": "ada@example.com" }');
@@ -385,7 +385,7 @@ describe("More, for another app's automation", () => {
 describe("on a Cloud", () => {
   it("never asks the person to keep the app open for another app's automation", () => {
     const [automation] = automationsFrom({ routines: [], webhooks: [webhook] as never, runs: [] });
-    const props = { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() };
+    const props = { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated: vi.fn() };
     expect(mount(createElement(AutomationPanel, props)).textContent).toContain("Keep Corso open so it can receive.");
     root!.unmount();
     fixture.state.config = { cloudHome: true };
@@ -466,7 +466,7 @@ describe("the secret, under More", () => {
 
   it("is masked when More opens, copies without showing, and shows only on Show, for that panel", async () => {
     const [automation] = automationsFrom({ routines: [], webhooks: [webhook] as never, runs: [] });
-    const props = { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() };
+    const props = { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated: vi.fn() };
     let container = mount(createElement(AutomationPanel, props));
     const more = () => container.querySelector("details")!;
     expect(more().textContent).toContain("Recent calls");
@@ -493,7 +493,7 @@ describe("a run that waits on the person", () => {
   const run = (status: string) => ({ id: "run-1", routineId: "routine-1", botId: "bot-a", status, scheduledFor: now - 60_000, startedAt: now - 60_000, createdAt: now - 60_000, threadId: "exec-1" });
   const panel = (status: string) => {
     const [automation] = automationsFrom({ routines: [routine] as never, webhooks: [], runs: [run(status)] as never });
-    return mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() }));
+    return mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated: vi.fn() }));
   };
   const cancel = (container: HTMLElement) => container.querySelector<HTMLButtonElement>("[data-automation-cancel-run]");
 
@@ -511,7 +511,7 @@ describe("a run that waits on the person", () => {
   it("opens and cancels the same waiting run when a newer run was cancelled", async () => {
     const newer = { ...run("cancelled"), id: "run-2", threadId: "exec-2", scheduledFor: now - 30_000, startedAt: now - 30_000, createdAt: now - 30_000, finishedAt: now };
     const [automation] = automationsFrom({ routines: [routine] as never, webhooks: [], runs: [newer, run("waiting")] as never });
-    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() }));
+    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated: vi.fn() }));
     flushSync(() => button(container, "Answer")!.click());
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "bot-a", threadId: "exec-1" });
     expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ threadId: "exec-2" }));
@@ -524,5 +524,29 @@ describe("a run that waits on the person", () => {
     expect(cancel(panel("failed"))).toBeNull();
     root?.unmount(); root = null; document.body.innerHTML = "";
     expect(cancel(panel("completed"))).toBeNull();
+  });
+});
+
+describe("Duplicate", () => {
+  const routine = { id: "r1", name: "AI news", prompt: "Find the news", target: "bot", botId: "bot-a", runOn: "maus", enabled: true, access: "read-and-draft",
+    schedule: { type: "daily", time: "09:00", weekdays: [1, 2, 3, 4, 5] }, durationMinutes: 30, nextRunAt: now + 1_000, createdAt: 1, updatedAt: 1 };
+
+  it("makes a paused copy that keeps the original's limits, then opens it to edit", async () => {
+    fixture.state = { ...fixture.state, routines: [routine], webhooks: [] };
+    fixture.api.mockResolvedValue({ routine: { ...routine, id: "r2", enabled: false } });
+    const [automation] = automationsFrom({ routines: [routine] as never, webhooks: [], runs: [] });
+    const onDuplicated = vi.fn();
+    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated }));
+    flushSync(() => button(container, "Duplicate").click());
+    await vi.waitFor(() => expect(onDuplicated).toHaveBeenCalledWith("r2"));
+    const [path, init] = fixture.api.mock.calls[0] as [string, { method: string; body: string }];
+    expect([path, init.method]).toEqual(["/api/routines", "POST"]);
+    expect(JSON.parse(init.body)).toMatchObject({ name: "AI news (copy)", enabled: false, access: "read-and-draft", prompt: "Find the news" });
+  });
+
+  it("is only for schedules: a web address belongs to one automation", () => {
+    const [automation] = automationsFrom({ routines: [], webhooks: [webhook] as never, runs: [] });
+    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated: vi.fn() }));
+    expect(() => button(container, "Duplicate")).toThrow();
   });
 });

@@ -5868,6 +5868,8 @@
   "automations.pause": "Pause",
   "automations.resume": "Resume",
   "automations.edit": "Edit",
+  "automations.duplicate": "Duplicate",
+  "automations.duplicateName": "{name} (copy)",
   "automations.delete": "Delete",
   "automations.deleteConfirm": "Delete this automation? “{sentence}”",
   "automations.address.title": "Paste this address into the other app",
