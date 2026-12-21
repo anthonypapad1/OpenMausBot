@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, Pause, Pencil, Play, RotateCw, Trash2, X } from "lucide-react";
+import { Check, Copy, CopyPlus, Pause, Pencil, Play, RotateCw, Trash2, X } from "lucide-react";
 
 import { automationStatus, automationSubtitle, capital, lastReceived, lastWhen, runLine, STATUS_WORD, webhookCalls, type Automation } from "@/lib/automations";
 import { cn } from "@/lib/cn";
@@ -16,12 +16,13 @@ const RECENT = 5;
 const BUTTON = "flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-medium disabled:opacity-50";
 
 /** One automation, simply: its sentence, its status, the last five runs plus any failure not yet seen, and what can be done to it. */
-export function AutomationPanel({ automation, sentence, onClose, onEdit, onDeleted }: {
+export function AutomationPanel({ automation, sentence, onClose, onEdit, onDeleted, onDuplicated }: {
   automation: Automation;
   sentence: string;
   onClose: () => void;
   onEdit: () => void;
   onDeleted: () => void;
+  onDuplicated: (id: string) => void;
 }) {
   const { state, dispatch } = useStore();
   const [unseenRunIds] = useState(() => new Set(automation.runs.filter((run) => isRoutineProblemRun(run) && !run.seenAt).map((run) => run.id)));
@@ -147,6 +148,7 @@ export function AutomationPanel({ automation, sentence, onClose, onEdit, onDelet
         <button type="button" disabled={Boolean(actions.busy)} onClick={() => void actions.runNow(automation)} className={cn(BUTTON, "bg-accent text-accent-ink hover:brightness-110")}><Play size={14} />{actions.busy === `run:${automation.id}` ? t("automations.starting") : t("automations.runNow")}</button>
         {status.state !== "done" && <button type="button" disabled={Boolean(actions.busy)} onClick={() => void actions.toggle(automation)} className={cn(BUTTON, "border border-hairline/50 bg-control text-ink hover:bg-raised-hover")}>{automation.enabled ? <Pause size={14} /> : <Play size={14} />}{automation.enabled ? t("automations.pause") : t("automations.resume")}</button>}
         <button type="button" onClick={onEdit} className={cn(BUTTON, "text-ink hover:bg-raised")}><Pencil size={14} />{t("automations.edit")}</button>
+        {automation.kind === "schedule" && <button type="button" disabled={Boolean(actions.busy)} onClick={() => void actions.duplicate(automation, onDuplicated)} className={cn(BUTTON, "text-ink hover:bg-raised")}><CopyPlus size={14} />{t("automations.duplicate")}</button>}
         <button type="button" disabled={Boolean(actions.busy)} onClick={() => void actions.remove(automation, t("automations.deleteConfirm", { sentence })).then((gone) => { if (gone) onDeleted(); })} className={cn(BUTTON, "text-danger hover:bg-danger/10")}><Trash2 size={14} />{t("automations.delete")}</button>
       </div>
     </aside>

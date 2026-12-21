@@ -130,7 +130,7 @@ describe("the panel of an app-event automation", () => {
       service: { available: true, plan: "desktop", eventsPerDay: 500, eventsToday: 500 },
     });
     const [automation] = automationsFrom({ routines: [], webhooks: [], appTriggers: [{ ...acme, problem: { kind: "reconnect", at: now } }], runs: [] });
-    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "When you get an email from acme.com, Scout drafts a reply", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() }));
+    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "When you get an email from acme.com, Scout drafts a reply", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated: vi.fn() }));
     const text = container.textContent ?? "";
     expect(text).toContain("Recent events");
     expect(text).toContain("Started a run · From Ada · Order #1042");
@@ -145,7 +145,7 @@ describe("the panel of an app-event automation", () => {
   it("pauses, tests and deletes through the app-event routes", async () => {
     fixture.api.mockResolvedValue({ trigger: { ...acme, enabled: false } });
     const [automation] = automationsFrom({ routines: [], webhooks: [], appTriggers: [acme], runs: [] });
-    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn() }));
+    const container = mount(createElement(AutomationPanel, { automation: automation!, sentence: "s", onClose: vi.fn(), onEdit: vi.fn(), onDeleted: vi.fn(), onDuplicated: vi.fn() }));
     flushSync(() => button(container, "Pause").click());
     await vi.waitFor(() => expect(fixture.api).toHaveBeenCalledWith("/api/app-triggers/acme", expect.objectContaining({ method: "PATCH", body: JSON.stringify({ enabled: false }) })));
     await vi.waitFor(() => expect(button(container, "Run now").hasAttribute("disabled")).toBe(false));
