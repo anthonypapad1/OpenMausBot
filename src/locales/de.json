@@ -258,6 +258,7 @@
   "server.rooms.stillStopping": "{bot} wird noch gestoppt, diese Nachricht wurde nicht zugestellt",
   "server.rooms.someoneStillStopping": "Ein Raummitglied wird noch gestoppt, diese Nachricht wurde nicht zugestellt",
   "server.outside.confinedHere": "Arbeit von außen ist in dieses Gespräch gekommen, deshalb arbeitet dieser Bot hier ohne Shell. Starte ein neues Gespräch, um ihn voll zu nutzen.",
+  "server.outbound.getFile": "Eine Datei holen?",
   "server.outside.bulletinTitle": "Die Anweisungen dieser Gruppe ändern?",
   "server.outside.memoryTitle": "Das im Gedächtnis des Bots speichern?",
   "server.outside.memoryChangeTitle": "Das im Gedächtnis des Bots ändern oder entfernen?",
