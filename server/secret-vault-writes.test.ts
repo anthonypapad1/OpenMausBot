@@ -47,7 +47,7 @@ describe.each(["card", "vault"] as const)("%s secret files", (kind) => {
     expect(fault.closed).toBe(1);
     if (process.platform !== "win32") expect(statSync(file).mode & 0o777).toBe(0o600);
     if (kind === "card") expect(vault.savedFor("card-1")).toEqual({ file });
-    expect(vault.scrub(value, owner.botId)).toBe(HELD_SECRET_MASK);
+    expect(vault.scrub(value)).toBe(HELD_SECRET_MASK);
   });
 
   it.each([0, 1])("removes an incomplete file and allows a retry when writes stall after %s calls", (stopAfter) => {
