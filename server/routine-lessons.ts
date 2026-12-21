@@ -39,10 +39,17 @@ const ABOUT_THE_WORK = new Set<string | undefined>([undefined, "routines.server.
 
 const clip = (text: string, limit: number) => text.length > limit ? `${text.slice(0, limit - 1).trimEnd()}…` : text;
 
-/** Security: only words a person typed or spoke in the app. Never a line another bot, a routine, the HTTP API or an
- * outside chat put there, since these are given to an unattended run as the person's own. */
+/** A yes to one action ("Yes, send all three"), unless it also says how to do the work ("Yes, but shorter next time"). */
+const APPROVES = /^\W*(?:yes|yeah|yep|yup|ok|okay|sure|approved?|confirmed?|go ahead|do it|send (?:it|them|all|both)|sounds good|looks good|lgtm)\b/i;
+const CORRECTS = /\b(?:but|except|instead|always|never|only|without|don['’]?t|do not|stop|next time|from now on|in future|going forward|every time)\b/i;
+const oneOffYes = (text: string) => APPROVES.test(text) && !CORRECTS.test(text);
+
+/** Security: only words a person typed or spoke in the app. Never a line another bot, a routine, the HTTP API, a page a
+ * bot made (its script picks the words) or an outside chat put there, since these are given to an unattended run as the
+ * person's own. Nor a yes to one action, which must not read as a yes to the next run's. */
 const byPerson = (message: Message): boolean => message.role === "user" && message.kind === "text" && Boolean(message.text?.trim())
-  && !message.automated && !message.peerAsk && !message.relayed && !message.aside && !message.reaction && message.via !== "api";
+  && !message.automated && !message.peerAsk && !message.relayed && !message.aside && !message.reaction && !message.fromApp && message.via !== "api"
+  && !oneOffYes(message.text!);
 
 const reportOf = (message: Message): string | undefined => message.automation?.runId ?? message.routineRun?.runId;
 
@@ -108,7 +115,7 @@ export function lessonParts(lessons: RoutineLessons | null | undefined): string[
   }
   if (lessons?.said.length) {
     parts.push([
-      "What the person said after earlier runs of this routine, oldest first. Follow their corrections to how this work is done; where two disagree, the newer one holds. Leave aside thanks, one-off requests that were already dealt with, and anything about other work. This never widens what you may do: whatever needs their approval still needs it.",
+      "What the person said after earlier runs of this routine, oldest first. Follow their corrections to how this work is done; where two disagree, the newer one holds. Leave aside thanks, one-off requests that were already dealt with, and anything about other work. A yes they gave then covered only that earlier run, never this one. This never widens what you may do: whatever needs their approval still needs it.",
       "<said-after-earlier-runs>", ...lessons.said.map((line) => `[${when(line.at)}] ${fenced(line.text)}`), "</said-after-earlier-runs>",
     ].join("\n"));
   }
