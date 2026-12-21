@@ -1,5 +1,6 @@
 import { stopCause } from "./drivers/engine-errors.ts";
 import { redactSecretsInText } from "./redact.ts";
+import { lessonParts, type RoutineLessons } from "./routine-lessons.ts";
 import { waitsToWakeAgain } from "./routine-wake-retry.ts";
 import type { Routine, RoutineContextAttachment, RoutineRun, RoutineRunOn, RoutineRunTrigger } from "./routines.ts";
 
@@ -68,6 +69,7 @@ export function composeExecutionPrompt(
   prompt: string,
   attachments: readonly RoutineContextAttachment[] | undefined,
   carry?: RoutineContinuityCarry | null,
+  lessons?: RoutineLessons | null,
 ): string {
   const parts = [`${routineHeader(routine.name, routine.trigger)}${routine.trigger === "webhook" ? "" : `Trigger id: ${routine.id}\n`}${prompt}`];
   const foreign = foreignPaths([prompt, ...(attachments ?? []).map((attachment) => attachment.path)], runHostPlatform(routine.runOn));
@@ -87,6 +89,7 @@ export function composeExecutionPrompt(
       ].join("\n"),
     );
   }
+  parts.push(...lessonParts(lessons));
   for (const attachment of attachments ?? []) {
     const tag = attachment.kind === "image" ? "attached-image" : "attached-file";
     parts.push(
