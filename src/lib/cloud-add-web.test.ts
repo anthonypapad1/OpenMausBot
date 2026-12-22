@@ -11,10 +11,10 @@ afterEach(() => { vi.unstubAllGlobals(); vi.mocked(track).mockClear(); });
 
 describe("Add a Cloud without the desktop's own sign-in", () => {
   it("opens the plan's checkout on the Cloud website, tagged with the button that asked", () => {
-    expect(cloudWebHop({ source: "app_onboarding" }, away)).toEqual({ url: "https://runcorso.ai/account/start?plan=cloud&src=app_onboarding", via: "web", plan: "pro" });
-    expect(cloudWebHop({ source: "app_card" }, away).url).toBe("https://runcorso.ai/account/start?plan=cloud&src=app_card");
-    expect(cloudWebHop({ source: "app_whats_new_pro" }, away).url).toBe("https://runcorso.ai/account/start?plan=cloud&src=app_whats_new_pro");
-    expect(cloudWebHop({ source: "app_whats_new_team" }, away)).toEqual({ url: "https://runcorso.ai/account/start?plan=team&src=app_whats_new_team", via: "web", plan: "team" });
+    expect(cloudWebHop({ source: "app_onboarding" }, away)).toEqual({ url: "https://runcorso.ai/account/start?plan=cloud&from=app&src=app_onboarding", via: "web", plan: "pro" });
+    expect(cloudWebHop({ source: "app_card" }, away).url).toBe("https://runcorso.ai/account/start?plan=cloud&from=app&src=app_card");
+    expect(cloudWebHop({ source: "app_whats_new_pro" }, away).url).toBe("https://runcorso.ai/account/start?plan=cloud&from=app&src=app_whats_new_pro");
+    expect(cloudWebHop({ source: "app_whats_new_team" }, away)).toEqual({ url: "https://runcorso.ai/account/start?plan=team&from=app&src=app_whats_new_team", via: "web", plan: "team" });
     for (const source of CLOUD_SOURCES) expect(new URL(cloudWebHop({ source }, away).url).searchParams.get("src"), source).toBe(source);
   });
 
@@ -31,7 +31,7 @@ describe("Add a Cloud without the desktop's own sign-in", () => {
     const open = vi.fn();
     vi.stubGlobal("window", { open });
     openCloudOnWeb({ source: "app_onboarding" }, away);
-    expect(open).toHaveBeenCalledExactlyOnceWith("https://runcorso.ai/account/start?plan=cloud&src=app_onboarding", "_blank", "noopener,noreferrer");
+    expect(open).toHaveBeenCalledExactlyOnceWith("https://runcorso.ai/account/start?plan=cloud&from=app&src=app_onboarding", "_blank", "noopener,noreferrer");
     expect(track).toHaveBeenCalledExactlyOnceWith("cloud_checkout_opened", { plan: "pro", source: "app_onboarding", via: "web" });
     const openExternal = vi.fn(async () => {});
     vi.stubGlobal("window", { open, ogb: { openExternal, remoteClient: { active: true } } });

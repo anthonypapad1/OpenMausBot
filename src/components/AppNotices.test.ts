@@ -679,7 +679,7 @@ describe("What's new after the update", () => {
     fresh(); vi.mocked(window.ogb!.openExternal!).mockClear();
     await relaunch(); press("Next");
     press("Start a Team"); await flush();
-    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://runcorso.ai/account/start?plan=team&src=app_whats_new_team");
+    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://runcorso.ai/account/start?plan=team&from=app&src=app_whats_new_team");
     expect(steps().at(-1)).toEqual(step("start_team", "team"));
     await keptForGood();
   });
@@ -1859,7 +1859,7 @@ describe("the Teams What's new", () => {
     expect(steps()).toContain("seen");
     expect(vi.mocked(track)).toHaveBeenCalledWith("whats_new", { action: "seen", slide: "teams", audience: "no_team", campaign: TEAMS_NOTICE });
     press("Start a team"); await flush();
-    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://runcorso.ai/account/start?plan=team&src=app_whats_new_teams");
+    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://runcorso.ai/account/start?plan=team&from=app&src=app_whats_new_teams");
     expect(steps().at(-1)).toBe("start_team");
     expect(hints()).toContain(TEAMS_NOTICE); expect(desktopMarks()).toContain(TEAMS_NOTICE);
     expect(render(), "nothing else that launch").toBe("");

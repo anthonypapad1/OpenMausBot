@@ -10,7 +10,7 @@ export const APPROVAL_LEVELS_URL = `${SITE_URL}/docs/approvals`;
 export const FEEDBACK_URL = HELP_CENTER_URL;
 export const RELEASES_URL = `${SITE_URL}/changelog`;
 export const PRICING_URL = `${SITE_URL}/cloud`;
-export const TEAM_PLANS_URL = `${PRICING_URL}#team`;
+export const TEAM_PLANS_URL = `${PRICING_URL}#plans`;
 export const CLOUD_PLAN_URL = `${SITE_URL}/account`;
 /** The website's page for a team: people, seats and roles are managed there, never in the app. `invite` opens its
  * invite box (Owner and Admins); `seats` its seats (the Owner, whose card pays). */
@@ -20,7 +20,7 @@ export function teamPeoplePage(team: { id: string; cloudPage?: string } | null |
   return team?.cloudPage ? `${team.cloudPage}/team/${encodeURIComponent(team.id)}${TEAM_PEOPLE_PAGES[open]}` : null;
 }
 /** Where the website starts paying for a plan, after its own sign-in. */
-export const planCheckoutUrl = (team: boolean, site = SITE_URL) => `${site}/account/start?plan=${team ? "team" : "cloud"}`;
+export const planCheckoutUrl = (team: boolean, site = SITE_URL) => `${site}/account/start?plan=${team ? "team" : "cloud"}&from=app`;
 export function withSource(url: string, source: string): string {
   const target = new URL(url);
   target.searchParams.set("src", source);

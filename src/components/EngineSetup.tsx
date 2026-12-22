@@ -439,7 +439,18 @@ export function hasSavedApiKey(instance: InstanceInfo): boolean {
   return isApiKeyEngine(instance) && instance.serverKind !== "ollama" && instance.snapshot.authenticated === true;
 }
 
+/** Claude (API key) runs on the Claude app: a version means that app is there and only the key is missing. */
+function lacksOnlyKey(instance: InstanceInfo): boolean {
+  return instance.driverKind === "claudeAgent" && keyForInstance(instance.instanceId) !== undefined && needsCli(instance) && Boolean(instance.snapshot.version);
+}
+
+/** An AI whose program a Cloud can't put in place: a browser has no terminal to install it from, so it isn't offered there. */
+export function cantRunOnCloud(instance: InstanceInfo): boolean {
+  return needsCli(instance) && Boolean(installCommandFor(instance.install)) && !instance.install?.server && !lacksOnlyKey(instance) && instance.driverKind !== "grokAgent";
+}
+
 function apiKeySetup(instance: InstanceInfo): boolean {
+  if (lacksOnlyKey(instance)) return true;
   if (!(isApiKeyEngine(instance) || instance.install?.settings === "connections") || instance.snapshot.authenticationUnavailableReason || instance.serverKind === "ollama") return false;
   // A key engine with its own CLI (DeepSeek Harness) is installed first, then given the key.
   if (instance.snapshot.state !== "available") return !installCommandFor(instance.install);
@@ -574,7 +585,7 @@ export function EngineSetup({
   const signInCommand = install?.signInCommand;
   const signInOnly = intent === "cloud" && needsSignIn(instance);
   /** On a Cloud, an engine the app can't install there and that isn't installed: nothing the person can run will. */
-  const cloudCantInstall = cloudHome && !signInOnly && needsCli(instance) && !install?.server && !install?.managed;
+  const cloudCantInstall = cloudHome && !signInOnly && cantRunOnCloud(instance);
   /** A Cloud's "not installed" reason only says to install it in a terminal or use Set CLI; the card says what to do instead. */
   const cloudReasonHidden = cloudCantInstall || (cloudHome && !signInOnly && Boolean(install?.server) && instance.snapshot.notEngineCli !== true);
   const deviceSignIn = signInOnly && instance.authentication?.method === "device-code";
@@ -702,7 +713,7 @@ export function EngineSetup({
         </p>
       )}
 
-      {!signInOnly && install.needsNode && !install.server && (
+      {!signInOnly && install.needsNode && !install.server && !cloudHome && (
         <p className="mt-2 text-[11px] leading-relaxed text-ink-tertiary">
           {t("engineSetup.needsNode").split("{npm}").flatMap((part, index) =>
             index === 0
@@ -720,7 +731,7 @@ export function EngineSetup({
         </div>
       )}
 
-      {install.docsUrl && !cloudCantInstall && (
+      {install.docsUrl && !cloudHome && (
         <a
           href={install.docsUrl}
           target="_blank"

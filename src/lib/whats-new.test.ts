@@ -101,9 +101,9 @@ describe("the funnel", () => {
   it("each slide's links carry its own source tag, to the Cloud website or the staging Admin's", () => {
     expect(WHATS_NEW_SOURCES).toEqual({ pro: "app_whats_new_pro", team: "app_whats_new_team" });
     expect(newCloudUrl()).toBe("https://runcorso.ai/cloud?src=app_whats_new_pro");
-    expect(startTeamUrl()).toBe("https://runcorso.ai/account/start?plan=team&src=app_whats_new_team");
+    expect(startTeamUrl()).toBe("https://runcorso.ai/account/start?plan=team&from=app&src=app_whats_new_team");
     expect(newCloudUrl(true)).toBe("https://staging.runcorso.ai/cloud?src=app_whats_new_pro");
-    expect(startTeamUrl(true)).toBe("https://staging.runcorso.ai/account/start?plan=team&src=app_whats_new_team");
+    expect(startTeamUrl(true)).toBe("https://staging.runcorso.ai/account/start?plan=team&from=app&src=app_whats_new_team");
     for (const tag of Object.values(WHATS_NEW_SOURCES)) expect(tag, "the Admin's tag form").toMatch(/^[a-z0-9_]{1,32}$/);
   });
 

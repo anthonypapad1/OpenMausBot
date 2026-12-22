@@ -1,8 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { EngineSetup, EngineUpdateNotice, installCommandFor, needsCli, needsSignIn } from "./EngineSetup";
+import { cantRunOnCloud, EngineSetup, EngineUpdateNotice, installCommandFor, needsCli, needsSignIn } from "./EngineSetup";
 import { engineStatus } from "./ModelPickerFull";
 import { StoreProvider, type InstanceInfo } from "@/state/store";
 
@@ -129,6 +129,27 @@ describe("engines set up with a key in Settings", () => {
   });
 });
 
+describe("Claude (API key)", () => {
+  beforeEach(() => { vi.stubGlobal("window", { ogb: { platform: "darwin" } }); });
+
+  const claudeKey = (snapshot: InstanceInfo["snapshot"]): InstanceInfo => ({
+    ...instance(snapshot), instanceId: "claudeApi", driverKind: "claudeAgent", displayName: "Claude (API key)", access: "api",
+    install: { command: { linux: "npm install -g claude", darwin: "npm install -g claude", win32: "npm install -g claude" }, needsNode: true },
+  });
+
+  it("asks for the key, not an install, when only the key is missing", () => {
+    const engine = claudeKey({ state: "unavailable", version: "2.1.300", reason: "No Anthropic API key" });
+    const markup = renderToStaticMarkup(createElement(StoreProvider, null, createElement(EngineSetup, { instance: engine })));
+    expect(markup).toContain('data-key-row="anthropic"');
+    expect(markup).not.toContain("npm");
+    expect(cantRunOnCloud(engine)).toBe(false);
+  });
+
+  it("is not offered on a Cloud that doesn't have Claude itself", () => {
+    expect(cantRunOnCloud(claudeKey({ state: "unavailable", reason: "claude not found" }))).toBe(true);
+  });
+});
+
 describe("install from Settings on the server", () => {
   function npmEngine(snapshot: InstanceInfo["snapshot"], server = true): InstanceInfo {
     return {
@@ -149,7 +170,7 @@ describe("install from Settings on the server", () => {
   it("offers one click on the server and keeps the terminal command behind a disclosure", () => {
     const markup = render(npmEngine({ state: "unavailable", reason: "`kimi` CLI not found" }));
     expect(markup).toContain("Install Kimi here");
-    expect(markup).toContain("as its own user");
+    expect(markup).toContain("the computer your Desks run on");
     expect(markup).toContain("Prefer a terminal?");
     expect(markup).toContain("npm install -g kimi-fixture");
     expect(markup).not.toContain("needs");
@@ -291,7 +312,7 @@ describe("server device-code sign-in", () => {
     };
     const markup = renderToStaticMarkup(createElement(StoreProvider, null, createElement(EngineSetup, { instance: engine })));
     expect(markup).toContain("Connect ChatGPT");
-    expect(markup).toContain("no terminal or password sharing");
+    expect(markup).toContain("your password stays with OpenAI");
     expect(markup).not.toContain("codex login");
   });
 

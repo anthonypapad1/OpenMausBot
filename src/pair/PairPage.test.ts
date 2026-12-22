@@ -56,7 +56,7 @@ it("My Cloud says where its connection starts, never 'the code shown on the serv
   const cloud = pairIntro({ mode: "code", sent: false, email: "", cloudHome: true });
   expect(cloud).toContain(`choose ${en["cloudHome.connect"]} in the Corso app`);
   expect(cloud).toContain(`Settings → ${en["settings.section.cloudAccount"]}`);
-  expect(cloud).toContain("on your Plan page");
+  expect(cloud).toContain("Open Corso on your account page");
   expect(cloud).not.toContain("from the server");
   expect(pairIntro({ mode: "code", sent: false, email: "", cloudHome: false })).toContain("from the server");
   expect(pairIntro({ mode: "email", sent: true, email: "a@b.test", cloudHome: false })).toContain("a@b.test");
