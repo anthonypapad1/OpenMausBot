@@ -19,6 +19,7 @@ import { useDesktopCapabilities } from "../DesktopCapabilities";
 import { DefaultBotHideRow } from "../DefaultBotControls";
 import { SoulField } from "../SoulField";
 import { BotApiCard } from "../bot-settings/BotApiCard";
+import { FreshStartRow } from "../bot-settings/FreshStartControl";
 import { OutboundRow } from "../bot-settings/OutboundControl";
 import { PackageProvenance } from "../bot-settings/PackageProvenance";
 import { REPLY_STYLE_LABELS } from "../bot-settings/ReplyStyleField";
@@ -216,6 +217,7 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
             />
           </div>
         </ColRow>
+        <FreshStartRow bot={bot} onChange={(freshStart) => patch({ freshStart })} />
         <SwitchRow
           data-panel-row="notifications"
           icon={Bell}

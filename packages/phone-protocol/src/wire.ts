@@ -382,7 +382,7 @@ export interface WireBot extends DefaultBotFields, BotAccessFields {
   memoryUpkeep?: boolean;
   /** Prompt-cache keep-warm for this bot's Claude threads: true or false
    * overrides the workspace setting; absent follows it. */
-  cacheKeepWarm?: boolean;
+  cacheKeepWarm?: boolean; /** When its main chat starts fresh by itself (server/host/auto-fresh-start.ts); absent: never. */ freshStart?: "morning" | "idle6" | "idle24";
   /** false: the workspace's helper model never writes this bot's background texts. Absent or true: allowed. */
   helperModel?: boolean;
   /** Which of the app-wide MCP servers this bot mounts, by name. */

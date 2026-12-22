@@ -553,3 +553,14 @@ describe("PATCH /api/bots/:id daily sending limit", () => {
     expect(store.bot(bot.id)?.outbound).toEqual({ policy: "limit", perDay: 4 });
   });
 });
+
+it("PATCH /api/bots/:id freshStart takes the three times, and null for never", async () => {
+  const { store, bot, patch } = fixture();
+  for (const freshStart of ["morning", "idle6", "idle24"]) {
+    expect((await patch(bot.id, { freshStart })).status).toBe(200);
+    expect(store.bot(bot.id)?.freshStart).toBe(freshStart);
+  }
+  for (const freshStart of ["never", "daily", 6, true]) expect((await patch(bot.id, { freshStart })).status).toBe(400);
+  expect((await patch(bot.id, { freshStart: null })).status).toBe(200);
+  expect(store.bot(bot.id)?.freshStart).toBeUndefined();
+});

@@ -94,7 +94,7 @@ export const SETTINGS_PLACES = [
   {"id":"tool-calls","path":"Settings → Appearance → Chat","words":["tool calls","this run","chat width","font","typeface"]},
   {"id":"layout","path":"Settings → Appearance → Layout","words":["show your computers","rail","window frame","title bar","threads","tools layout","pinned","circles","universal pins","pinned panels"],"advanced":true},
   {"id":"apps","path":"the Apps panel (Connect apps, at the bottom of the sidebar)","words":["apps","gmail","slack","calendar","notion","connect app","integrations"]},
-  {"id":"bot-settings","path":"a bot's own Settings (click the bot's name at the top of its chat)","words":["a bot's own settings","approvals","safety","routines","memory","bot's notifications","sending on your behalf","daily limit","send without asking"]},
+  {"id":"bot-settings","path":"a bot's own Settings (click the bot's name at the top of its chat)","words":["a bot's own settings","approvals","safety","routines","memory","bot's notifications","sending on your behalf","daily limit","send without asking","fresh start","start clean"]},
   {"id":"shortcuts","path":"the keyboard shortcut list (the menu under the person's name → Keyboard shortcuts)","words":["keyboard shortcuts","hotkeys","cheat sheet"]},
   {"id":"advanced-mode","path":"Settings → Advanced mode (the switch at the bottom of the list of pages)","words":["advanced","simple","advanced mode","simple mode","more settings"]},
   {"id":"sidebar","path":"the sidebar","words":["sidebar","order","pin","group","archive"]},

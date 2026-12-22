@@ -646,7 +646,7 @@ import { withScopeHint } from "./connector-scope-hint.ts"; import { accountsByAp
 import { connectorFileDeps, connectorFileScope, prepareConnectorFiles, withMissingFileHint } from "./connector-files.ts";
 import { createConnectorCards } from "./host/connector-cards.ts";
 import { createLoginMailCodes } from "./host/login-mail-codes.ts"; import { createLateToolResults } from "./host/late-tool-results.ts"; import { internalBodyRefusal } from "./host/internal-body-ids.ts";
-import { onThreadMade, onThreadSeen, personAsks as personAskAt, sawThread } from "./thread-presence.ts"; import { bearerForGrants, createEnginePrestart } from "./engine-prestart.ts"; import { prestartAllowed } from "./drivers/session-idle.ts"; import { createWarmSummaryHost, HARNESS_IDLE_FRACTION } from "./host/warm-summary-host.ts";
+import { onThreadMade, onThreadSeen, personAsks as personAskAt, sawThread } from "./thread-presence.ts"; import { bearerForGrants, createEnginePrestart } from "./engine-prestart.ts"; import { prestartAllowed } from "./drivers/session-idle.ts"; import { createAutoFreshStart } from "./host/auto-fresh-start.ts"; import { carriedOnWithoutPerson, createWarmSummaryHost, HARNESS_IDLE_FRACTION } from "./host/warm-summary-host.ts";
 
 const PORT = Number(process.env.OMB_PORT || process.env.OGB_PORT || 8799);
 const WEBHOOK_PORT = Number(process.env.OMB_WEBHOOK_PORT || PORT + 1);
@@ -5182,6 +5182,9 @@ const cacheKeepWarm = createCacheKeepWarm({
 });
 cacheKeepWarmStatus = (threadId) => cacheKeepWarm.status(threadId);
 // Warm summaries (server/host/warm-summary-host.ts): a long conversation is summarized while it is idle, not at its next turn.
+const autoFreshStart = createAutoFreshStart({ store, mainThread: botMainThread, held: (bot) => workspaceMaintenance.active || moveFreeze.frozen() || botMoveRefusal(bot) !== null,
+  working: (botId, threadId) => threadBusy(botId, threadId) || botHasActiveTurn(botId) || Boolean(routines?.activeRunForBot(botId)),
+  carriesOn: (botId, threadId) => carriedOnWithoutPerson({ queued: hasQueuedSteeredMessages, coordinator, waits: () => botWaits }, botId, threadId) !== null || oneOnOneGoals.isLive(threadId) || phoneSecretSubmissions.hasThread(threadId) });
 const warmSummaries = createWarmSummaryHost({ store, instance: (id) => registry.get(id), queued: hasQueuedSteeredMessages, coordinator, waits: () => botWaits, routines: () => routines,
   enabled: () => cfg.context?.autoCompact !== false && process.env.OMB_WARM_SUMMARY !== "0", memoryShort: () => engineMemory.headroom() < 0.3,
   nativeCompactAt: (id) => { const instance = registry.get(id), at = instance ? nativeCompactTokens(instance) : undefined; return at && Number.isFinite(at) ? at : undefined; },
@@ -7538,6 +7541,7 @@ async function beginTurn(
   }
   // Revoke what a previous turn left behind before minting this turn's integrations.
   revokeEarlierTurnCapabilities(threadId);
+  if (opts?.automationSource === undefined && !(opts?.commsDepth || opts?.userMessage || opts?.editedMessageId || opts?.replyTo || opts?.unattended || opts?.peerAsk || opts?.cardContinuation || opts?.compactOnly || opts?.computerSelectionContinuation || opts?.goalRunId || opts?.coordination)) autoFreshStart.check(botId, threadId);
   if (opts?.automationSource === "webhook" || opts?.unattended) markUnattended(bot.id, threadId);
   else if (opts?.automationSource === undefined && !opts?.commsDepth && !opts?.cardContinuation) clearUnattended(threadId);
   const task = store.taskByThread(bot.id, threadId);
@@ -15138,7 +15142,7 @@ const pruneDecisionLog = () => {
   void pruneAdminActivity(DATA_DIR, decisionRetentionDays(cfg.decisions?.retentionDays));
 };
 pruneDecisionLog();
-setInterval(pruneDecisionLog, 6 * 60 * 60_000).unref();
+setInterval(pruneDecisionLog, 6 * 60 * 60_000).unref(); autoFreshStart.start();
 
 // Before any row below settles: an interrupted dispatch's words come back with a review notice, never to a model a second time.
 followupAtBoot("");

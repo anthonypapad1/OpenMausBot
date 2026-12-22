@@ -44,6 +44,7 @@ export type BotUpdatePatch = Partial<
     | "browserProfile"
     | "memoryUpkeep"
     | "cacheKeepWarm"
+    | "freshStart"
     | "mcpServers"
     | "modelSelection"
   >

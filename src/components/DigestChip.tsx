@@ -53,7 +53,7 @@ export function CompactionChip({ message, onNewChat }: { message: Message; onNew
     return (
       <div role="separator" data-testid="fresh-start-divider" className="flex w-full items-center gap-3 py-1 text-[12px] text-ink-secondary">
         <span aria-hidden="true" className="h-px flex-1 bg-hairline" />
-        <span className="text-center"><span className="font-medium">{t("chat.startFresh.divider")}</span> · {t("chat.startFresh.dividerHint")}</span>
+        <span className="text-center"><span className="font-medium">{t("chat.startFresh.divider")}</span> · {t(message.compaction.by === "harness" ? "chat.startFresh.dividerSetting" : "chat.startFresh.dividerHint")}</span>
         <span aria-hidden="true" className="h-px flex-1 bg-hairline" />
       </div>
     );
