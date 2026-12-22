@@ -10,7 +10,7 @@ describe("computerStartLine", () => {
   });
 
   it("keeps the Local VM's line, and shows nothing when nothing is starting", () => {
-    expect(computerStartLine({ state: "provisioning" }, "Scout")).toBe("Setting up this bot's desktop…");
+    expect(computerStartLine({ state: "provisioning" }, "Scout")).toBe("Setting up this Desk's desktop…");
     expect(computerStartLine(undefined, "Scout")).toBeNull();
   });
 });

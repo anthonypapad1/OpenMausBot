@@ -138,7 +138,7 @@ describe("the update card", () => {
     await act(async () => button()!.click());
     expect(card()!.textContent).toContain("Corso 0.2.0");
     expect([...card()!.querySelectorAll("li")].map((item) => item.textContent)).toEqual(["Faster start."]);
-    expect(card()!.textContent).toContain("Download it, quit Corso, then drag the new one into Applications and choose Replace. Your chats and bots stay as they are.");
+    expect(card()!.textContent).toContain("Download it, quit Corso, then drag the new one into Applications and choose Replace. Your chats and Desks stay as they are.");
     expect(card()!.textContent).not.toContain("Restart");
     const download = [...card()!.querySelectorAll("button")].find((node) => node.textContent === "Download")!;
     expect(document.activeElement).toBe(download);

@@ -701,7 +701,7 @@ describe("Thread link", () => {
     expect(markup.indexOf(">#42</a>")).toBeLessThan(markup.indexOf("<time"));
   });
 
-  // The bot panel's taller rows align to the top; the time column is pushed down to the title line and the chip must be too.
+  // The Desk panel's taller rows align to the top; the time column is pushed down to the title line and the chip must be too.
   it("lines the chip up with the title in the bot panel's taller rows", () => {
     const now = Date.UTC(2026, 8, 25, 12, 0, 0);
     const render = (panel: boolean) => renderToStaticMarkup(createElement(SidebarThreadRow, {

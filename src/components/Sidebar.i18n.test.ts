@@ -79,7 +79,7 @@ describe("room delete confirmation copy", () => {
     expect(copy.body).toContain("Launch plan group chat");
     expect(copy.body).toMatch(/every thread in it/);
     expect(copy.body).toMatch(/routines/);
-    expect(copy.body).toMatch(/bots in it are not deleted/);
+    expect(copy.body).toMatch(/Desks in it are not deleted/);
     expect(copy.body).toMatch(/cannot be undone/);
     expect(copy.confirmLabel).toBe(t("sidebar.room.deleteChannel"));
     expect(copy.tone).toBe("danger");

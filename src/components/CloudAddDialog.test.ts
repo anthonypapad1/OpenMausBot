@@ -29,7 +29,7 @@ const allowances = (cpus: number, maxDiskGb: number, computers: number, computer
   ({ cpus, cpuKind: "shared" as const, memoryMb: cpus * 1024, swapMb: cpus === 2 ? 3072 : 4096, diskGb: 10, maxDiskGb, computers, computerHours, voiceCharacters, snapshotDays: 14 });
 const PLANS = [
   { tier: "starter", label: "Starter", amount: 1500, allowances: allowances(2, 20, 15, 100, 30_000), trialDays: 7 },
-  { tier: "pro", label: "Pro", amount: 4900, allowances: allowances(4, 100, 15, 300, 60_000), trialDays: 7 },
+  { tier: "pro", label: "Corso Cloud", amount: 4900, allowances: allowances(4, 100, 15, 300, 60_000), trialDays: 7 },
   { tier: "max", label: "Max", amount: 9900, allowances: allowances(8, 100, 15, 800, 180_000), trialDays: 7 },
 ];
 const TRIAL: CloudOffer = { plans: PLANS, recommended: "pro", creditUsd: 5, reminderDays: 2, refundDays: 14 };
@@ -83,15 +83,15 @@ describe("each screen of the sheet says one thing and offers one next step", () 
       `Plus ${swap} GB of swap`, "Daily backups, kept 14 days", "Start free trial"];
     inOrder(text(html), ["Corso Cloud", "Your Desks, always on.", "Runs your Desks 24/7 in the cloud, even when this computer is off.", "Compare plans", "Choose your plan",
       "Starter", "$15", "/month", "Your Desks keep working with your laptop closed, at the lowest price.", ...card(100, 20, "about 30 minutes of speech a month", 2, 3),
-      "Free for 7 days, then $15/month + tax",
-      "Pro", "Most popular", "$49", "/month", "Your Desks keep working 24/7, even when your laptop is closed.", ...card(300, 100, "about an hour of speech a month", 4, 4),
-      "Free for 7 days, then $49/month + tax",
+      "Free for 7 days, then $15/month, plus any tax",
+      "Corso Cloud", "Most popular", "$49", "/month", "Your Desks keep working 24/7, even when your laptop is closed.", ...card(300, 100, "about an hour of speech a month", 4, 4),
+      "Free for 7 days, then $49/month, plus any tax",
       "Max", "$99", "/month", "The biggest cloud machine, for Desks that use computers all day.", ...card(800, 100, "about 3 hours of speech a month", 8, 4),
-      "Free for 7 days, then $99/month + tax",
+      "Free for 7 days, then $99/month, plus any tax",
       "Today", "Trial starts, with $5 of Claude credit", "Oct 13", "Reminder email", "Oct 15", "First payment",
       "Card needed, nothing charged until your trial ends. Cancel in the app any time.", "14-day money-back",
-      "Every plan includes", "Works while you're away", "Routines, long jobs and replies keep going around the clock.", "Private to you", "Reach it from anywhere",
-      "A real browser", "Bring everything over", "Your Desks, chats and memory move across in about a minute.",
+      "What's included", "Works while you're away", "Routines, long jobs and replies keep going around the clock.", "Private to you", "Reach it from anywhere",
+      "A real browser",
       "Secure checkout in your browser", "Apple Pay", "G Pay", "Card", "Cancel in two clicks", "Already have a plan? Sign in"]);
     expect(html, "the night card holds the title, the line and Compare plans").toMatch(/<div data-night-card=""><h2 id="cloud-add-title"[^]*Compare plans[^]*<\/div><\/div><section/);
     expect(html.match(/data-plan-row="(hours|storage|voice)"/g), "what sets the cards apart, three rows on each").toHaveLength(9);
@@ -105,14 +105,14 @@ describe("each screen of the sheet says one thing and offers one next step", () 
     expect(html.match(/data-plan-buy=/g), "one button per card").toHaveLength(3);
     expect(html).not.toContain("data-plan-mine");
     for (const gone of ["launch", "$89", "Recommended", "AI credit", "this Mac", "a day", "computers at once", "Personal", "$29", "Sleeps", "Everything in",
-      "What Pro gives you", "Due today", "Gmail"]) {
+      "What Corso Cloud gives you", "Due today", "Gmail"]) {
       expect(text(html)).not.toContain(gone);
     }
     tree.find(node => node.props["data-plan-buy"] === "max")!.props.onClick(); expect(handlers.start).toHaveBeenCalledExactlyOnceWith("max");
     tree.find(node => node.props["data-plan-buy"] === "starter")!.props.onClick(); expect(handlers.start).toHaveBeenLastCalledWith("starter");
     button(tree, "Already have a plan? Sign in")!.props.onClick(); expect(handlers.signIn).toHaveBeenCalledOnce();
     const maxFirst = panel({ kind: "offer", offer: { ...TRIAL, recommended: "max" }, signedOut: false, notice: null }).html;
-    expect(maxFirst.indexOf("Most popular"), "the Admin's recommended plan, not Pro by itself").toBeGreaterThan(maxFirst.indexOf('data-plan="max"'));
+    expect(maxFirst.indexOf("Most popular"), "the Admin's recommended plan, not Corso Cloud by itself").toBeGreaterThan(maxFirst.indexOf('data-plan="max"'));
     expect(maxFirst.match(/Most popular/g)).toHaveLength(1);
   });
 
@@ -122,12 +122,12 @@ describe("each screen of the sheet says one thing and offers one next step", () 
     expect(html.indexOf("data-plan-mine")).toBeGreaterThan(html.indexOf('data-plan="pro"'));
     expect(html.indexOf("data-plan-mine")).toBeLessThan(html.indexOf('data-plan="max"'));
     expect(tree.filter(node => node.props["data-plan-buy"]).map(node => node.props["data-plan-buy"])).toEqual(["starter", "max"]);
-    inOrder(text(html), ["Pro", "Most popular", "$49", "300 cloud desktop hours a month", "Always on, around the clock", "Your plan", "Max"]);
-    expect(text(html)).not.toContain("Free for 7 days, then $49/month + tax");
+    inOrder(text(html), ["Corso Cloud", "Most popular", "$49", "300 cloud desktop hours a month", "Always on, around the clock", "Your plan", "Max"]);
+    expect(text(html)).not.toContain("Free for 7 days, then $49/month, plus any tax");
     const personal = { ...PLANS[0]!, tier: "personal", label: "Personal", amount: 2900 };
     const mine = renderToStaticMarkup(createElement(ChooseScreen, { offer: TRIAL, current: "personal", own: personal, now: NOW, busy: false, signedOut: false, notice: null,
       onStart: vi.fn(), onSignIn: vi.fn() }));
-    inOrder(text(mine), ["Starter", "$15", "Start free trial", "Personal", "$29", "/month", "100 cloud desktop hours a month", "Your plan", "Pro", "Most popular", "$49", "Start free trial", "Max"]);
+    inOrder(text(mine), ["Starter", "$15", "Start free trial", "Personal", "$29", "/month", "100 cloud desktop hours a month", "Your plan", "Corso Cloud", "Most popular", "$49", "Start free trial", "Max"]);
     expect(mine.match(/data-plan-mine/g)).toHaveLength(1);
     expect(mine.match(/data-plan-buy=/g)).toHaveLength(3);
     const theirs = renderToStaticMarkup(createElement(ChooseScreen, { offer: TRIAL, current: null, own: personal, now: NOW, busy: false, signedOut: false, notice: null,
@@ -147,17 +147,17 @@ describe("each screen of the sheet says one thing and offers one next step", () 
       expect(html.match(/Most popular/g), why).toHaveLength(1);
       expect(html.indexOf("data-plan-popular"), why).toBeGreaterThan(html.indexOf('data-plan="pro"'));
       expect(html.match(/data-plan-row="hours"/g), why).toHaveLength(3);
-      inOrder(text(html), ["Starter", "$15", "100 cloud desktop hours a month", "Pro", "Most popular", "$49", "300 cloud desktop hours a month", "Max", "$99", "800 cloud desktop hours a month"]);
+      inOrder(text(html), ["Starter", "$15", "100 cloud desktop hours a month", "Corso Cloud", "Most popular", "$49", "300 cloud desktop hours a month", "Max", "$99", "800 cloud desktop hours a month"]);
     }
   });
 
   it("Choose without a trial: each card's button gets that plan at its price, due today, with no card line or timeline; no Sign in once signed in", () => {
     const { html, tree, handlers } = panel({ kind: "offer", offer: PLAIN, signedOut: false, notice: null }, { offerShown: PLAIN });
     const plain = text(html);
-    inOrder(plain, ["Starter", "Get Starter", "$15 + tax today, then each month", "Pro", "Get Pro", "$49 + tax today, then each month", "Max", "Get Max", "$99 + tax today, then each month",
+    inOrder(plain, ["Starter", "Get Starter", "$15, plus any tax, today, then each month", "Corso Cloud", "Get Corso Cloud", "$49, plus any tax, today, then each month", "Max", "Get Max", "$99, plus any tax, today, then each month",
       "14-day money-back"]);
     for (const gone of ["Card needed", "Trial starts", "Reminder email", "First payment", "Already have a plan", "Claude credit", "Start free trial"]) expect(plain).not.toContain(gone);
-    button(tree, "Get Pro")!.props.onClick(); expect(handlers.start).toHaveBeenCalledExactlyOnceWith("pro");
+    button(tree, "Get Corso Cloud")!.props.onClick(); expect(handlers.start).toHaveBeenCalledExactlyOnceWith("pro");
     expect(text(panel({ kind: "offer", offer: { ...PLAIN, refundDays: undefined }, signedOut: false, notice: null }).html)).not.toContain("money-back");
     expect(text(panel({ kind: "offer", offer: TRIAL, signedOut: true, notice: "code-expired" }).html)).toContain("The sign-in code expired, so nothing changed.");
     expect(panel({ kind: "offer", offer: TRIAL, signedOut: true, notice: null }, { busy: true }).tree.filter(node => node.props["data-plan-buy"]).every(node => node.props.disabled),
@@ -245,7 +245,7 @@ describe("each screen of the sheet says one thing and offers one next step", () 
     const waiting: CloudAddView = { kind: "waiting", plan: "pro", browser: "checkout", late: false, link: true, email: EMAIL };
     const { html, tree, handlers } = panel(waiting);
     inOrder(text(html), ["Finish in your browser", "Checkout opened in your browser. Pay there and this window moves on by itself.",
-      "Signed in", EMAIL, "Waiting for your payment", "Pro · free for 7 days · $0.00 today", "Set up your new Cloud", "About 2 minutes, all automatic",
+      "Signed in", EMAIL, "Waiting for your payment", "Corso Cloud · free for 7 days · $0.00 today", "Set up your new Cloud", "About 2 minutes, all automatic",
       "Reopen checkout", "Copy link", "Change plan"]);
     expect(html).toContain('aria-current="step"');
     button(tree, "Reopen checkout")!.props.onClick(); expect(handlers.reopenCheckout).toHaveBeenCalledOnce();
@@ -254,7 +254,7 @@ describe("each screen of the sheet says one thing and offers one next step", () 
     expect(text(panel(waiting, { copied: true }).html)).toContain("Link copied");
     expect(text(panel(waiting, { payFailed: true }).html)).toContain("Checkout couldn't open again. Nothing was charged.");
     expect(text(panel({ ...waiting, link: false }).html)).not.toContain("Copy link");
-    expect(text(panel({ ...waiting, plan: "max" }, { offerShown: PLAIN }).html)).toContain("Max · $99/month + tax");
+    expect(text(panel({ ...waiting, plan: "max" }, { offerShown: PLAIN }).html)).toContain("Max · $99/month, plus any tax");
     const late = text(panel({ ...waiting, late: true }).html);
     inOrder(late, ["We haven't seen a payment yet.", "If you paid, it shows up here within a few minutes.", "Reopen checkout", "Change plan"]);
     expect(text(panel({ ...waiting, browser: "signin", link: false }).html)).toContain("Your browser shows the next step.");
@@ -263,8 +263,8 @@ describe("each screen of the sheet says one thing and offers one next step", () 
   it("Setting up: the badge (trial, credit, or paid), the Admin's steps, a name, a colour and the switcher preview; Open waits for ready", () => {
     const starting: CloudAddView = { kind: "starting", tier: "pro", trial: trial(), credit, step: "storage", slow: false, received: false };
     const { html, tree, handlers } = panel(starting);
-    inOrder(text(html), ["Pro trial started · $5 Claude credit added", "Setting up your new Cloud", "About 2 minutes. Keep working if you like, it opens when it's ready.",
-      "Reserving your machine", "Preparing storage", "Starting Studio", "Checking it's ready", "Name it", "Pick a colour", "In your switcher", "Studio", "Pro · always on", "Open Studio"]);
+    inOrder(text(html), ["Corso Cloud trial started · $5 Claude credit added", "Setting up your new Cloud", "About 2 minutes. Keep working if you like, it opens when it's ready.",
+      "Reserving your computer", "Preparing storage", "Starting Studio", "Checking it's ready", "Name it", "Pick a color", "In your switcher", "Studio", "Corso Cloud · always on", "Open Studio"]);
     expect(html).toContain('aria-valuenow="25"');
     expect(button(tree, "Open Studio")!.props.disabled).toBe(true);
     const name = tree.find(node => node.props.id === "cloud-add-name")!;
@@ -275,8 +275,8 @@ describe("each screen of the sheet says one thing and offers one next step", () 
       ["blue", "Blue", false], ["teal", "Teal", true], ["purple", "Purple", false], ["orange", "Orange", false], ["red", "Red", false], ["yellow", "Yellow", false]]);
     swatches[4]!.props.onClick(); expect(handlers.color).toHaveBeenCalledWith("red");
     expect(swatches[0]!.props.style.background).toBe("var(--identity-blue)");
-    expect(text(panel({ ...starting, trial: null, credit: null }).html)).toContain("Pro started");
-    expect(text(panel({ ...starting, credit: null }).html)).toMatch(/Pro trial started (?!·)/);
+    expect(text(panel({ ...starting, trial: null, credit: null }).html)).toContain("Corso Cloud started");
+    expect(text(panel({ ...starting, credit: null }).html)).toMatch(/Corso Cloud trial started (?!·)/);
     const received = text(panel({ ...starting, trial: null, credit: null, received: true, step: null }).html);
     inOrder(received, ["Payment received", "Setting up your new Cloud", "We're linking your payment to this account"]);
     expect(text(panel({ ...starting, slow: true }).html)).toContain("This is taking longer than usual.");
@@ -307,11 +307,11 @@ describe("each screen of the sheet says one thing and offers one next step", () 
 
   it("a Team plan's Cloud: the team's own setup steps, then ready to open under the team's name, with no name or colour to choose", () => {
     const starting = text(panel({ kind: "team-starting", team: "Acme", step: "storage", slow: false }).html);
-    inOrder(starting, ["Setting up your team's Cloud", "About 2 minutes.", "Reserving your machine", "Preparing storage", "Starting Acme", "Checking it's ready"]);
+    inOrder(starting, ["Setting up your team's Cloud", "About 2 minutes.", "Reserving your computer", "Preparing storage", "Starting Acme", "Checking it's ready"]);
     expect(panel({ kind: "team-starting", team: "Acme", step: "storage", slow: false }).html).toContain('aria-valuenow="25"');
-    for (const word of ["Name it", "Pick a colour", "Open Acme", "My Cloud"]) expect(starting).not.toContain(word);
+    for (const word of ["Name it", "Pick a color", "Open Acme", "My Cloud"]) expect(starting).not.toContain(word);
     const unnamed = text(panel({ kind: "team-starting", team: null, step: null, slow: true }).html);
-    inOrder(unnamed, ["Reserving your machine", "Starting your team's Cloud", "This is taking longer than usual."]);
+    inOrder(unnamed, ["Reserving your computer", "Starting your team's Cloud", "This is taking longer than usual."]);
     const { html, tree, handlers } = panel({ kind: "team-ready", team: { id: "team-acme", name: "Acme" } });
     inOrder(text(html), ["Your team's Cloud is ready", "Acme keeps your team's Desks running 24/7, even when this computer is off.",
       "Switch between This computer and Acme from the menu at the top of the sidebar.", "Open Acme"]);
@@ -440,8 +440,8 @@ describe("the sheet", () => {
     push({ ...free, offer: own });
     const html = await settle();
     expect(html).toContain("You're signed in. These are the plans for your account");
-    expect(html).toContain("$49 + tax today, then each month"); expect(html).not.toContain("Free for");
-    await press("Get Pro");
+    expect(html).toContain("$49, plus any tax, today, then each month"); expect(html).not.toContain("Free for");
+    await press("Get Corso Cloud");
     expect(bridge.checkout).toHaveBeenCalledExactlyOnceWith("pro", "app_menu");
   });
 
@@ -633,7 +633,7 @@ describe("the sheet", () => {
     account = onTeam();
     const shown = await settle();
     inOrder(shown, ["Your team's Cloud is ready", "Open Acme"]);
-    for (const word of ["Reserving your machine", "Setting up your new Cloud", "My Cloud"]) expect(shown).not.toContain(word);
+    for (const word of ["Reserving your computer", "Setting up your new Cloud", "My Cloud"]) expect(shown).not.toContain(word);
     expect(bridge.readySeen, "the purchase is over for main").toHaveBeenCalled();
     await press("Open Acme");
     expect(bridge.openTeam).toHaveBeenCalledExactlyOnceWith("team-acme");
@@ -643,7 +643,7 @@ describe("the sheet", () => {
 
   it("a Team plan whose Cloud is still being set up shows the team's steps, then the team's Cloud once it is ready", async () => {
     account = onTeam({ status: "provisioning", setup: { step: "starting" } });
-    inOrder(await settle(), ["Setting up your team's Cloud", "Reserving your machine", "Preparing storage", "Starting Acme"]);
+    inOrder(await settle(), ["Setting up your team's Cloud", "Reserving your computer", "Preparing storage", "Starting Acme"]);
     push(onTeam());
     expect(await settle()).toContain("Your team's Cloud is ready");
     bridge.openTeam.mockRejectedValueOnce(new Error("Acme isn't running right now."));

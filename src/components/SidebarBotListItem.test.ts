@@ -460,8 +460,8 @@ describe("bot deletion feedback", () => {
       onClick: vi.fn(),
     }));
 
-    expect(markup).toContain("Deleting the bot and its desktop…");
-    expect(markup).toContain('title="Deleting this bot and any desktop it owns"');
+    expect(markup).toContain("Deleting the Desk and its desktop…");
+    expect(markup).toContain('title="Deleting this Desk and any desktop it owns"');
     expect(markup).toContain('disabled=""');
     expect(markup).toContain('aria-busy="true"');
   });

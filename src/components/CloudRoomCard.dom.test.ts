@@ -46,14 +46,14 @@ describe("the room card", () => {
     const plan = bridge();
     await show(plan);
     expect(card()?.getAttribute("data-cloud-room-card")).toBe("upgrade");
-    expect(text()).toBe("This Cloud is short on room3 tasks waited 6 minutes for memory today.Pro has twice the memory. $49 a month. Today you pay only for the rest of this month.UpgradeNot now");
+    expect(text()).toBe("This Cloud is short on room3 tasks waited 6 minutes for memory today.Corso Cloud has twice the memory. $49 a month. Today you pay only for the rest of this month.UpgradeNot now");
     await click(button("Upgrade"));
     expect(plan.upgradePreview).toHaveBeenCalledExactlyOnceWith("pro", "app_room");
     expect(plan.upgrade).not.toHaveBeenCalled();
-    await click(button("Upgrade to Pro"));
+    await click(button("Upgrade to Corso Cloud"));
     expect(plan.upgrade).toHaveBeenCalledExactlyOnceWith("pro", "app_room");
     expect(card()?.getAttribute("data-cloud-room-card")).toBe("upgraded");
-    expect(text()).toContain("You're on Pro now. This Cloud gets its new size the next time it's not busy.");
+    expect(text()).toContain("You're on Corso Cloud now. This Cloud gets its new size the next time it's not busy.");
     await click(button("Restart now"));
     expect(plan.restartNow).toHaveBeenCalledOnce();
     expect(text()).toBe("Restarting this Cloud with its new size. It's back in about a minute.");
@@ -63,7 +63,7 @@ describe("the room card", () => {
     const plan = bridge();
     await show(plan);
     await click(button("Upgrade"));
-    await click(button("Upgrade to Pro"));
+    await click(button("Upgrade to Corso Cloud"));
     expect(button("Restart now")).toBeTruthy();
     snapshot = { status: "none" };
     await act(async () => { window.dispatchEvent(new Event("focus")); });

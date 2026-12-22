@@ -75,9 +75,9 @@ describe("Connect your phone in the account menu", () => {
     expect(phoneDestinations(entry, null)).toEqual([{ ...entry, id: "here" }]);
   });
 
-  it("on another server: to the bots here, only for a session that may make a pairing code", () => {
-    expect(subtitle(connectPhoneEntry("server", access(admin)))).toBe("to the bots here");
-    expect(subtitle(connectPhoneEntry("server", access(owner)))).toBe("to the bots here");
+  it("on another server: to the Desks here, only for a session that may make a pairing code", () => {
+    expect(subtitle(connectPhoneEntry("server", access(admin)))).toBe("to the Desks here");
+    expect(subtitle(connectPhoneEntry("server", access(owner)))).toBe("to the Desks here");
     expect(connectPhoneEntry("server", access(chatOnly))).toBeNull();
     expect(connectPhoneEntry("server", access({ kind: "loopback", trust: "service" }))).toBeNull();
     expect(connectPhoneEntry("server", access({ kind: "unauthenticated", error: "pair" }))).toBeNull();

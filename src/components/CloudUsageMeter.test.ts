@@ -74,7 +74,7 @@ describe("Settings → General", () => {
   it("lists every allowance with its meter and the plan, and offers each bigger plan", () => {
     const { html, tree, onUpgrade } = section(usage({ tier: "starter", upgrades: [{ tier: "max", amount: 9900 }, { tier: "pro", amount: 4900 }] }));
     for (const text of ["Corso Cloud usage", "What your Starter plan includes this month", "285 of 300 hours", "12,000 of 60,000 characters", "41.2 of 100 GB",
-      "Resets on Nov 1.", "Upgrade to Pro · $49/month", "Upgrade to Max · $99/month"]) expect(html).toContain(text);
+      "Resets on Nov 1.", "Upgrade to Corso Cloud · $49/month", "Upgrade to Max · $99/month"]) expect(html).toContain(text);
     expect(html.match(/role="progressbar"/g)).toHaveLength(3);
     button(tree, "Upgrade to Max")!.props.onClick();
     expect(onUpgrade).toHaveBeenCalledWith("max");
@@ -139,7 +139,7 @@ describe("Upgrade", () => {
     expect(await previewUpgrade(settled, usage(), "app_usage")).toEqual({ note: { tone: "info", text: "Your upgrade is going through. This can take a minute." } });
     // A change already gone through, to another plan than the one asked for, names the plan it is on now.
     const elsewhere = bridge({ upgradePreview: vi.fn(async () => ({ outcome: "settled" as const, status: "upgraded" as const, tier: "pro" })) });
-    expect(await previewUpgrade(elsewhere, usage(), "app_usage", "max")).toEqual({ note: { tone: "good", text: "You're on Pro now. Your new allowances are ready." }, upgraded: "pro" });
+    expect(await previewUpgrade(elsewhere, usage(), "app_usage", "max")).toEqual({ note: { tone: "good", text: "You're on Corso Cloud now. Your new allowances are ready." }, upgraded: "pro" });
     const declined = bridge({ upgrade: vi.fn(async () => ({ outcome: "refused" as const, code: "payment_failed" as const })) });
     expect(await confirmUpgrade(declined, PREVIEW, "app_usage")).toEqual({ tone: "bad",
       text: "Your payment didn't go through, so your plan hasn't changed. Update your card on your Plan page, then try again." });

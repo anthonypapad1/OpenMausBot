@@ -61,7 +61,7 @@ async function mount(bots: BotAnnouncement[], config: Record<string, unknown>) {
   expect(seen.bots).toHaveLength(bots.length);
   expect(seen.config).toMatchObject(config);
 }
-/** Sends it and waits for New bot or Duplicate to have finished asking, so nothing it sends lands in the next test. */
+/** Sends it and waits for New Desk or Duplicate to have finished asking, so nothing it sends lands in the next test. */
 const send = async (action: Action) => {
   flushSync(() => dispatch(action));
   await settle();
@@ -83,7 +83,7 @@ afterEach(async () => {
 });
 
 describe("a create button with no room, on an older server that caps Starter's bots", () => {
-  it.each<[string, Action]>([["New bot", { type: "newBot" }], ["Duplicate", { type: "duplicateBot", botId: "b0" }]])("%s opens the popup and asks the server nothing", async (_name, action) => {
+  it.each<[string, Action]>([["New Desk", { type: "newBot" }], ["Duplicate", { type: "duplicateBot", botId: "b0" }]])("%s opens the popup and asks the server nothing", async (_name, action) => {
     await mount(five(), STARTER);
     await send(action);
     expect(botLimitShown()).toBe(true);
@@ -119,7 +119,7 @@ describe("a create button with no room, on an older server that caps Starter's b
 });
 
 describe("a sixth bot on a Starter Cloud that makes any number", () => {
-  it.each<[string, Action]>([["New bot", { type: "newBot" }], ["Duplicate", { type: "duplicateBot", botId: "b0" }]])("%s makes it and offers to swap it in", async (_name, action) => {
+  it.each<[string, Action]>([["New Desk", { type: "newBot" }], ["Duplicate", { type: "duplicateBot", botId: "b0" }]])("%s makes it and offers to swap it in", async (_name, action) => {
     await mount(five(), { cloudStarter: true, awakeLimit: 5 });
     created = () => json({ bot: botNamed("sixth"), paused: true }, 201);
     await send(action);
@@ -131,7 +131,7 @@ describe("a sixth bot on a Starter Cloud that makes any number", () => {
 });
 
 describe("an older server's refusal, when the page's count was stale", () => {
-  it.each<[string, Action]>([["New bot", { type: "newBot" }], ["Duplicate", { type: "duplicateBot", botId: "b1" }]])("%s shows the popup and no error beside it", async (_name, action) => {
+  it.each<[string, Action]>([["New Desk", { type: "newBot" }], ["Duplicate", { type: "duplicateBot", botId: "b1" }]])("%s shows the popup and no error beside it", async (_name, action) => {
     await mount(five().slice(1), STARTER);
     await send(action);
     await vi.waitFor(() => expect(botLimitShown()).toBe(true));

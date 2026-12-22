@@ -3,13 +3,9 @@ import { readFileSync } from "node:fs";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { MAUS_COLOR_NAMES } from "@/lib/mascot";
 
-type Seen = { color: string; state: string; animated: boolean; trackPointer?: boolean; size: number };
-vi.mock("@/components/Avatar", () => ({
-  MausAvatar: ({ color, state, animated, trackPointer, size: _size, ...choreography }: Seen) => createElement("i", {
-    "data-maus": color, "data-state": state, "data-animated": String(animated), "data-pointer": String(trackPointer),
-    "data-extra": Object.keys(choreography).join(",") }),
+vi.mock("@/components/HouseAvatar", () => ({
+  HouseAvatar: ({ color, mood, still }: { color: string; mood: string; still: boolean }) => createElement("i", { "data-house": color, "data-mood": mood, "data-animated": String(!still) }),
 }));
 const { NightCard } = await import("./NightCard");
 
@@ -17,8 +13,8 @@ const { NightCard } = await import("./NightCard");
 let host: HTMLDivElement, root: Root;
 const render = async (small = false) => { await act(async () => { root.render(createElement(NightCard, { small, children: createElement("h2", null, "Corso Cloud") })); }); };
 const card = () => host.querySelector<HTMLElement>("[data-night-card]")!;
-const mascots = () => [...host.querySelectorAll<HTMLElement>("[data-maus]")];
-const animated = () => mascots().map(node => node.dataset.animated);
+const houses = () => [...host.querySelectorAll<HTMLElement>("[data-house]")];
+const animated = () => houses().map(node => node.dataset.animated);
 const motion = () => ["twinkle", "z", "shoot"].map(name => host.querySelectorAll(`.cloud-night-${name}`).length);
 
 beforeEach(() => { host = document.createElement("div"); document.body.append(host); root = createRoot(host); });
@@ -36,15 +32,13 @@ it("the scene is hidden from screen readers: the card's own text is what is read
   expect(card().querySelector("h2")!.closest("svg"), "the text sits outside the scene").toBeNull();
 });
 
-it("three of the app's own mascots ride the cloud in three colours, each in a calm state, never following the pointer", async () => {
+it("three Desks ride the cloud as their houses, in three of the Desks' own colors", async () => {
   await render();
-  const colors = mascots().map(node => node.dataset.maus!);
+  const colors = houses().map(node => node.dataset.house!);
   expect(colors).toHaveLength(3);
   expect(new Set(colors).size).toBe(3);
-  for (const color of colors) expect(MAUS_COLOR_NAMES).toContain(color);
-  expect(mascots().map(node => node.dataset.state)).toEqual(["working", "idle", "thinking"]);
-  expect(mascots().map(node => node.dataset.extra), "no faces, gazes or motions laid on top").toEqual(["", "", ""]);
-  expect(mascots().map(node => node.dataset.pointer)).toEqual(["false", "false", "false"]);
+  for (const color of colors) expect(color).toMatch(/^var\(--desk-\w+\)$/);
+  expect(houses().map(node => node.dataset.mood)).toEqual(["working", "awake", "working"]);
 });
 
 it("live, one star twinkles, the z's drift and now and then a star shoots, all in CSS: no timer or frame of its own", async () => {
@@ -66,7 +60,7 @@ it("its CSS moves three things, slowly, and holds them while paused", () => {
   expect(css).toContain(".cloud-night[data-paused] * { animation-play-state: paused; }");
 });
 
-it("reduced motion is the same scene held still: no animation at all and the mascots still", async () => {
+it("reduced motion is the same scene held still: no animation at all and the houses still", async () => {
   document.documentElement.dataset.reducedMotion = "true";
   await render();
   expect(motion()).toEqual([0, 0, 0]);
@@ -96,7 +90,7 @@ it("the system setting or the dev hook, switched while the card is shown, stills
   expect(moving(), "dev hook off").toBe(true);
 });
 
-it("out of view it holds: the mascots stop and the CSS animations pause until it is back", async () => {
+it("out of view it holds: the houses stop and the CSS animations pause until it is back", async () => {
   let visible: (seen: boolean) => void = () => {};
   vi.stubGlobal("IntersectionObserver", class {
     constructor(report: IntersectionObserverCallback) {

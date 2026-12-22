@@ -24,7 +24,7 @@ vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 
 const { FailedTurnRow } = await import("./ChatView");
 const { activityPreview } = await import("@/lib/failed-turn");
-const cause = "Stopped because the tool call “read_file” failed. The bot's reply isn't proof the work was done; the failed step shows the error.";
+const cause = "Stopped because the tool call “read_file” failed. The Desk's reply isn't proof the work was done; the failed step shows the error.";
 const show = (tool: NonNullable<Message["tool"]>) => renderToStaticMarkup(createElement(FailedTurnRow, { tool, engine: undefined, onRetry: vi.fn() }));
 
 beforeEach(() => setLocale("en"));

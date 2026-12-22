@@ -289,7 +289,7 @@ describe("pointed chips", () => {
     expect(Array.from(host.querySelectorAll("[data-pointed-chip]"), (each) => each.textContent)).toEqual(["1“a”<div>", "2“b”<div>"]);
     act(() => button("Write a note on “b”", host).click());
     const input = host.querySelector<HTMLInputElement>("[data-pointed-note]")!;
-    expect(input.getAttribute("aria-label")).toBe("Note on “b” for the bot (optional)");
+    expect(input.getAttribute("aria-label")).toBe("Note on “b” for the Desk (optional)");
     act(() => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, `  make it bolder ${"x".repeat(POINT_LIMITS.note)}`);
       input.dispatchEvent(new Event("input", { bubbles: true }));

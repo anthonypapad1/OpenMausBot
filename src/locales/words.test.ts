@@ -31,7 +31,7 @@ const RETIRED = [
   "this workspace’s bots", "Bots from this workspace", "This workspace is no longer",
   "local workspace", "Local workspace", "workspace replacement", "Your workspace has", "The workspace changed", "The workspace could not",
   "entire workspace", "encrypted workspace backup", "when the workspace is", "Workspace default", "shared by the workspace", "workspace administrators",
-  "Private bot workspace", "durable workspace", "Local VM workspace", "two-desktop workspace", "desktop workspace bridge",
+  "Private Desk workspace", "durable workspace", "Local VM workspace", "two-desktop workspace", "desktop workspace bridge",
   "desktop workspace belongs", "desktop workspace is available", "The workspace stayed open",
   "Organisation sign-in", "organisation sign-in", "your organisation", "an organisation", "organisation's Admin", "organisation connection",
 ];

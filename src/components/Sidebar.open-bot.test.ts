@@ -115,7 +115,7 @@ describe.each([false, true])("with threads shown: %s", (shown) => {
     expect(actions()).toEqual([opened("scout")]);
   });
 
-  it("opens a bot restored from Archived bots, and the first of all restored", async () => {
+  it("opens a bot restored from Archived Desks, and the first of all restored", async () => {
     const archived = [left("scout", { hidden: true }), left("atlas", { hidden: true })];
     fixture.state = { ...initialState, bots: [left("other"), ...archived], selectedId: "other", activeView: "chat" };
     fixture.api.mockImplementation(async (path: string) => ({ bot: left(path.split("/").at(-1)!) }));

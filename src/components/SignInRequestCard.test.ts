@@ -196,8 +196,8 @@ describe("SignInRequestCard once settled", () => {
   });
 
   it("keeps a retry with the same answer when resuming failed", async () => {
-    const nodes = tree({ done: true, resumed: false, error: "The bot could not be resumed." });
-    expect(view({ done: true, resumed: false, error: "The bot could not be resumed." })).toContain("The bot could not be resumed.");
+    const nodes = tree({ done: true, resumed: false, error: "The Desk could not be resumed." });
+    expect(view({ done: true, resumed: false, error: "The Desk could not be resumed." })).toContain("The Desk could not be resumed.");
     const retry = nodes.flatMap((node) => elements((node.props as { action?: ReactNode }).action)).find((node) => node.type === "button")!;
     retry.props.onClick!();
     await settle();

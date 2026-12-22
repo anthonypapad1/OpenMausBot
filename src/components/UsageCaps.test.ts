@@ -25,8 +25,8 @@ describe("the usage caps card", () => {
     expect(markup).toContain("No cap is set, so nothing is stopped.");
     expect(markup).toContain("Unattended work only: routines, webhooks, app events, Bot API calls and hand-offs nobody is waiting on");
     expect(markup).toContain("Everything, including your own messages");
-    for (const label of ["Per day (USD)", "Per day (tokens)", "Per month (USD)", "Per month (tokens)"]) expect(markup).toContain(`All bots together: ${label}`);
-    expect(markup).toContain("Add a cap for a bot");
+    for (const label of ["Per day (USD)", "Per day (tokens)", "Per month (USD)", "Per month (tokens)"]) expect(markup).toContain(`All Desks together: ${label}`);
+    expect(markup).toContain("Add a cap for a Desk");
     expect(markup).toContain(">Ada</option>");
     expect(markup).not.toContain("Hidden");
     expect(markup).not.toContain("set in this installation’s environment");
@@ -41,9 +41,9 @@ describe("the usage caps card", () => {
         cap({ id: "bot:b1:month:tokens", scope: "bot", botId: "b1", period: "month", unit: "tokens", limit: 2_000_000, used: 2_500_000, percent: 125, warn: true, reached: true }),
       ],
     }));
-    expect(markup).toContain("All bots together, today");
+    expect(markup).toContain("All Desks together, today");
     expect(markup).toContain("$2.00 of $10.00 (20%)");
-    expect(markup).toContain("All bots together, this month");
+    expect(markup).toContain("All Desks together, this month");
     expect(markup).toContain("At 81% of the cap");
     expect(markup).toContain("Ada, this month");
     expect(markup).toContain("2.5M tokens of 2M tokens (125%)");
@@ -59,17 +59,17 @@ describe("the usage caps card", () => {
     const markup = render(view({ stops: "everything", env: { stops: true, server: ["dailyUsd"] } }));
     expect(markup).toContain("<option value=\"everything\" selected=\"\">");
     expect(markup).toContain("The greyed-out values are set in this installation’s environment and are changed there.");
-    expect(markup).toMatch(/<input[^>]*aria-label="All bots together: Per day \(USD\)"[^>]*disabled=""/);
-    expect(markup).not.toMatch(/<input[^>]*aria-label="All bots together: Per day \(tokens\)"[^>]*disabled=""/);
+    expect(markup).toMatch(/<input[^>]*aria-label="All Desks together: Per day \(USD\)"[^>]*disabled=""/);
+    expect(markup).not.toMatch(/<input[^>]*aria-label="All Desks together: Per day \(tokens\)"[^>]*disabled=""/);
   });
 
   it("shows the value in force in a greyed input, and a save keeps config.json's own values, never the environment's", () => {
     const locked = view({ stops: "everything", savedStops: "unattended", server: { dailyUsd: 4, monthlyUsd: 30 },
       env: { stops: true, server: ["dailyUsd", "dailyTokens"], values: { server: { dailyUsd: 2, dailyTokens: 500 } } } });
     const markup = render(locked);
-    expect(markup).toMatch(/<input[^>]*aria-label="All bots together: Per day \(USD\)" disabled=""[^>]*value="2"\/>/);
-    expect(markup).toMatch(/<input[^>]*aria-label="All bots together: Per day \(tokens\)" disabled=""[^>]*value="500"\/>/);
-    expect(markup).toMatch(/<input[^>]*aria-label="All bots together: Per month \(USD\)" class[^>]*value="30"\/>/);
+    expect(markup).toMatch(/<input[^>]*aria-label="All Desks together: Per day \(USD\)" disabled=""[^>]*value="2"\/>/);
+    expect(markup).toMatch(/<input[^>]*aria-label="All Desks together: Per day \(tokens\)" disabled=""[^>]*value="500"\/>/);
+    expect(markup).toMatch(/<input[^>]*aria-label="All Desks together: Per month \(USD\)" class[^>]*value="30"\/>/);
     // The form holds 2 and 500 from the environment and the owner typed 40 per month: only 40 is theirs to save.
     expect(capsToSave(locked, "everything", { dailyUsd: 2, dailyTokens: 500, monthlyUsd: 40 }, { b1: { dailyUsd: 1 } }))
       .toEqual({ stops: "unattended", server: { dailyUsd: 4, monthlyUsd: 40 }, bots: { b1: { dailyUsd: 1 } } });

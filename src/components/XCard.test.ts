@@ -177,7 +177,7 @@ describe("the X card in Apps", () => {
 
   it("removing the only key leaves no X, and the card asks for a key again", async () => {
     await mount({ own: true });
-    expect(text()).toContain("Your bots search and read X with your own treg key. Calls are billed to your treg balance.");
+    expect(text()).toContain("Your Desks search and read X with your own treg key. Calls are billed to your treg balance.");
     await click("Remove key");
     expect(card().dataset.xState).toBe("none");
     expect(field()).not.toBeNull();

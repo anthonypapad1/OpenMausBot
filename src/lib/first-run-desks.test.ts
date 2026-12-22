@@ -49,7 +49,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("the first run's Desks", () => {
-  it("makes each Desk from the New bot defaults, on Ask, without leaving the chat", async () => {
+  it("makes each Desk from the New Desk defaults, on Ask, without leaving the chat", async () => {
     const dispatch = vi.fn();
     expect(await createFirstRunDesks(COMMERCIAL, dispatch, request, wait)).toEqual(["bot-1", "bot-2", "bot-3", "bot-4"]);
     expect(names()).toEqual(["Deal Desk", "Lease Desk", "Marketing Desk", "Inbox Desk"]);

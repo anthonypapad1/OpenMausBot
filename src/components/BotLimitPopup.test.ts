@@ -67,22 +67,22 @@ describe("the bot limit popup", () => {
     expect(dialog()!.getAttribute("aria-modal")).toBe("true");
     expect(dialog()!.querySelector("h2")?.textContent).toBe("You've reached Starter's 5 Desks");
     expect(dialog()!.querySelector("p")?.textContent).toBe("To create more, upgrade this Cloud. Every Desk you have stays as it is.");
-    expect(buttons()).toEqual(["Upgrade to Pro · $49/month", "Not now", "Close"]);
-    expect(document.activeElement?.textContent).toBe("Upgrade to Pro · $49/month");
+    expect(buttons()).toEqual(["Upgrade to Corso Cloud · $49/month", "Not now", "Close"]);
+    expect(document.activeElement?.textContent).toBe("Upgrade to Corso Cloud · $49/month");
   });
 
   it("goes through the usual preview and confirmation, and only the confirmation changes the plan", async () => {
     const plan = bridge({ status: "paid", tier: "starter", usage: STARTER });
     await open(plan);
-    await press("Upgrade to Pro · $49/month");
+    await press("Upgrade to Corso Cloud · $49/month");
     expect(plan.upgradePreview).toHaveBeenCalledExactlyOnceWith("pro", "app_usage");
     expect(plan.upgrade).not.toHaveBeenCalled();
     expect(dialog(), "the card steps aside for the confirmation").toBeNull();
     const confirm = document.querySelector('[role="alertdialog"]')!;
     expect(confirm.parentElement!.className).toContain("z-[80]");
-    await press("Upgrade to Pro", confirm);
+    await press("Upgrade to Corso Cloud", confirm);
     expect(plan.upgrade).toHaveBeenCalledExactlyOnceWith("pro", "app_usage");
-    expect(dialog()!.querySelector("h2")?.textContent).toBe("You're on Pro now. Your new allowances are ready.");
+    expect(dialog()!.querySelector("h2")?.textContent).toBe("You're on Corso Cloud now. Your new allowances are ready.");
     expect(buttons()).toEqual(["Got it", "Close"]);
     await press("Got it");
     expect(botLimitShown()).toBe(false);
@@ -92,7 +92,7 @@ describe("the bot limit popup", () => {
     const plan = bridge({ status: "paid", tier: "starter", usage: STARTER });
     plan.upgradePreview.mockResolvedValue({ outcome: "refused", code: "rate_limited" } as never);
     await open(plan);
-    await press("Upgrade to Pro · $49/month");
+    await press("Upgrade to Corso Cloud · $49/month");
     expect(dialog()!.querySelector('[role="alert"]')).not.toBeNull();
     expect(botLimitShown()).toBe(true);
   });
@@ -147,7 +147,7 @@ describe("the bot limit popup", () => {
 
   it("leaves Escape to the confirmation while it is open", async () => {
     await open(bridge({ status: "paid", tier: "starter", usage: STARTER }));
-    await press("Upgrade to Pro · $49/month");
+    await press("Upgrade to Corso Cloud · $49/month");
     await key("Escape");
     expect(botLimitShown()).toBe(true);
     expect(dialog(), "back to the card").not.toBeNull();
@@ -160,7 +160,7 @@ describe("the popup for Starter's other limits", () => {
     await open(bridge({ status: "paid", tier: "starter", usage: STARTER }), "tasks");
     expect(dialog()!.querySelector("h2")?.textContent).toBe("Starter runs 2 tasks at once");
     expect(dialog()!.querySelector("p")?.textContent).toContain("Upgrade to run more at once");
-    expect(buttons()).toContain("Upgrade to Pro · $49/month");
+    expect(buttons()).toContain("Upgrade to Corso Cloud · $49/month");
   });
 
   it("opens by itself when a config frame says work was just refused, and not for a refusal from before", async () => {

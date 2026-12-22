@@ -34,6 +34,7 @@ vi.mock("@/lib/default-bot", async original => ({ ...await original<typeof impor
 vi.mock("@/lib/brand", () => ({ brandStatus: () => ({ brand: { name: "Corso" }, source: f.brand, file: "" }), productName: () => "Corso",
   offersHidden: () => f.offersHidden || f.brand === "file", cloudOffered: () => f.brand !== "file" }));
 vi.mock("./Avatar", async original => ({ ...await original<typeof import("./Avatar")>(), MausAvatar: () => null }));
+vi.mock("./HouseAvatar", () => ({ HouseAvatar: () => null }));
 vi.mock("./lazy-screens", async original => ({ ...await original<typeof import("./lazy-screens")>(), GrokMoveDialog: () => "THE MOVE DIALOG" }));
 vi.mock("@/components/EngineLibrary", () => ({ engineReady: (instance: { snapshot: { state: string; authenticated?: boolean } }) =>
   instance.snapshot.state === "available" && instance.snapshot.authenticated !== false }));
@@ -52,7 +53,7 @@ import { CLOUD_WELCOME_DONE } from "../../shared/cloud-hints";
 const DAY = 86_400_000, NOW = new Date(2026, 9, 9, 12).getTime();
 const plans = [
   { tier: "starter", label: "Starter", amount: 1500, trialDays: 7 },
-  { tier: "pro", label: "Pro", amount: 4900, trialDays: 7 },
+  { tier: "pro", label: "Corso Cloud", amount: 4900, trialDays: 7 },
   { tier: "max", label: "Max", amount: 9900, trialDays: 7 },
 ];
 const TRIAL_OFFER: CloudOffer = { plans, recommended: "pro", creditUsd: 5, refundDays: 14 };
@@ -177,11 +178,11 @@ describe("the card after the update", () => {
     returning();
     const html = await launch();
     const words = [INTRO, "Free for 7 days", "Corso Cloud runs your Desks for you in the cloud, always on.", "Routines run on time, day and night",
-      "Reach your Desks from your phone, even with this computer off", "$5 of Claude credit to start", "Then from $15/month + tax. Cancel any time.",
+      "Reach your Desks from your phone, even with this computer off", "$5 of Claude credit to start", "Then $15/month, plus any tax. Cancel any time.",
       "14-day money-back on every plan.", "Start free trial", "Show me how", "Sign in to your Cloud plan", "Not now"];
     for (const text of words) expect(html).toContain(text);
     for (let i = 1; i < words.length; i++) expect(html.indexOf(words[i - 1]!), words[i]).toBeLessThan(html.indexOf(words[i]!));
-    for (const gone of ["launch price", "first 100", "$89", "New features first", "Get Pro", STAR]) expect(html).not.toContain(gone);
+    for (const gone of ["launch price", "first 100", "$89", "New features first", "Get Corso Cloud", STAR]) expect(html).not.toContain(gone);
     expect(html).not.toContain('aria-modal="true"');
     expect(bridges.cloud.offer).toHaveBeenCalled();
     expect(track).toHaveBeenCalledWith("cloud_card_shown", { variant: "signed_out" });
@@ -641,7 +642,7 @@ describe("What's new after the update", () => {
     returning(); storage.delete(STAR_NOTICE);
     const html = await launch();
     expect(on(html)).toBe("pro");
-    for (const text of [PRO, TEAM, "Pro · $49/month + tax · 14-day money-back", "Free for 3 days, then $40/month + tax", "Get Pro", "See the new Cloud", "Start a Team", "Next", "Not now"])
+    for (const text of [PRO, TEAM, "Corso Cloud · $49/month, plus any tax · 14-day money-back", "Free for 3 days, then $40/month, plus any tax", "Get Corso Cloud", "See the new Cloud", "Start a Team", "Next", "Not now"])
       expect(html).toContain(text);
     for (const part of ['role="dialog"', 'aria-modal="true"', 'aria-labelledby="whats-new-pro-title"']) expect(html).toContain(part);
     for (const other of [STAR, INTRO]) expect(html).not.toContain(other);
@@ -651,7 +652,7 @@ describe("What's new after the update", () => {
     expect(seenOnDesktop()).toEqual([]);
     expect(launchNotice(), "it takes the launch").toBe(ID);
 
-    press("Get Pro"); await flush();
+    press("Get Corso Cloud"); await flush();
     expect(f.dispatch).toHaveBeenCalledWith({ type: "openCloudAdd", source: "app_whats_new_pro" });
     expect(steps().at(-1)).toEqual(step("get_pro", "pro"));
     await keptForGood();
@@ -688,7 +689,7 @@ describe("What's new after the update", () => {
       vi.clearAllMocks(); fresh(); account = state;
       const html = await relaunch();
       expect(on(html), JSON.stringify(state.entitlement)).toBe("team");
-      expect(html).not.toContain(PRO); expect(html).not.toContain("Next"); expect(html).not.toContain("Get Pro");
+      expect(html).not.toContain(PRO); expect(html).not.toContain("Next"); expect(html).not.toContain("Get Corso Cloud");
       expect(steps()).toEqual([step("seen", "team", "own_plan", true)]);
     }
     press("Start a Team"); await flush();

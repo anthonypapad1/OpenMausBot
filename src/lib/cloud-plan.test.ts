@@ -20,12 +20,12 @@ describe("a free trial, in one message and at most one next step per state", () 
   it("active: when it ends, what is charged and when, how to cancel, and nothing to do", () => {
     const view = cloudTrialView(trial("active", { chargeAt: ENDS }), credit);
     expect(view.title).toBe("Your free trial ends on Oct 15");
-    expect(view.body).toBe("Then Pro is $49/month plus tax, charged on Oct 15. The Cloud keeps running, so there's nothing to do. To cancel, choose Manage subscription before then.");
+    expect(view.body).toBe("Then Corso Cloud is $49/month, plus any tax, charged on Oct 15. The Cloud keeps running, so there's nothing to do. To cancel, choose Manage subscription before then.");
     expect(view.credit).toBe("Includes $5 of Claude credit: $3.20 left.");
     expect(view.action).toEqual({ kind: "manage", label: "Manage subscription" });
     expect(view.body).toContain(view.action!.label);
     const unpriced = cloudTrialView(trial("active", { amount: null, tier: "max" }));
-    expect(unpriced.body).toBe("Then Max is charged monthly, plus tax, from Oct 15. The Cloud keeps running, so there's nothing to do. To cancel, choose Manage subscription before then.");
+    expect(unpriced.body).toBe("Then Max is charged monthly, plus any tax, from Oct 15. The Cloud keeps running, so there's nothing to do. To cancel, choose Manage subscription before then.");
     expect(unpriced.credit).toBeUndefined();
     expect(cloudTrialView(trial("active"), { ...credit, remainingUsd: 0, state: "used_up" }).credit).toBeUndefined();
     expect(cloudTrialView(trial("active", { tier: "team-2027" })).body).toContain("Then Cloud is $49/month");
@@ -78,9 +78,9 @@ describe("the plan line and the credit", () => {
     entitlement: { plan: "pro", tier: "pro", status: "active", expiresAt: ENDS + 3 * DAY, version: 1 }, ...extra });
   it("a running trial is a free trial, not an active paid plan; once paid, or ended, it is not", () => {
     for (const state of ["active", "ending", "processing"] as const) {
-      expect(cloudPlanLine(cloudPlanView(connected({ trial: trial(state) })))).toBe("Pro free trial · verified by Corso Cloud");
+      expect(cloudPlanLine(cloudPlanView(connected({ trial: trial(state) })))).toBe("Corso Cloud free trial");
     }
-    expect(cloudPlanLine(cloudPlanView(connected({})))).toBe("Pro active · verified by Corso Cloud");
+    expect(cloudPlanLine(cloudPlanView(connected({})))).toBe("Corso Cloud active");
     expect(cloudPlanView(connected({ entitlement: { plan: "free", status: "inactive", expiresAt: null, version: 2 }, machine: { status: "stopped" }, trial: trial("ended") })).kind).toBe("attention");
   });
 
@@ -107,11 +107,11 @@ describe("the plan line and the credit", () => {
 
   it("a Personal subscriber's plan is Personal wherever the app names it", () => {
     const personal = { plan: "pro" as const, tier: "personal", expiresAt: ENDS + 3 * DAY, version: 1 };
-    expect(cloudPlanLine(cloudPlanView(connected({ entitlement: { ...personal, status: "active" } })))).toBe("Personal active · verified by Corso Cloud");
+    expect(cloudPlanLine(cloudPlanView(connected({ entitlement: { ...personal, status: "active" } })))).toBe("Personal active");
     expect(cloudPlanLine(cloudPlanView(connected({ entitlement: { ...personal, status: "inactive" } })))).toBe("Personal · not active right now");
-    expect(cloudPlanLine(cloudPlanView({ status: "unavailable", lastPlan: { tier: "personal", active: true } }))).toBe("Personal · checking with Corso Cloud…");
+    expect(cloudPlanLine(cloudPlanView({ status: "unavailable", lastPlan: { tier: "personal", active: true } }))).toBe("Personal · checking…");
     expect(cloudPlanLine(cloudPlanView({ status: "reauth-required", message: "expired", lastPlan: { tier: "personal", active: true } }))).toBe("Personal plan");
-    expect(cloudTrialView(trial("active", { tier: "personal", amount: 2900 })).body).toContain("Then Personal is $29/month plus tax");
+    expect(cloudTrialView(trial("active", { tier: "personal", amount: 2900 })).body).toContain("Then Personal is $29/month, plus any tax");
   });
 
 });
@@ -139,28 +139,32 @@ describe("what is for sale, as the Admin says", () => {
   it("one card per plan on sale, in the Admin's order: name, price, promise, its own button and the money in one line; Most popular is the Admin's recommended plan", () => {
     expect(planCards(OFFER).map(({ rows: _rows, ...card }) => card)).toEqual([
       { tier: "starter", name: "Starter", price: "$15", popular: false, current: false, promise: "Your Desks keep working with your laptop closed, at the lowest price.",
-        action: "Start free trial", terms: "Free for 7 days, then $15/month + tax" },
-      { tier: "pro", name: "Pro", price: "$49", popular: true, current: false, promise: "Your Desks keep working 24/7, even when your laptop is closed.",
-        action: "Start free trial", terms: "Free for 7 days, then $49/month + tax" },
+        action: "Start free trial", terms: "Free for 7 days, then $15/month, plus any tax" },
+      { tier: "pro", name: "Corso Cloud", price: "$49", popular: true, current: false, promise: "Your Desks keep working 24/7, even when your laptop is closed.",
+        action: "Start free trial", terms: "Free for 7 days, then $49/month, plus any tax" },
       { tier: "max", name: "Max", price: "$99", popular: false, current: false, promise: "The biggest cloud machine, for Desks that use computers all day.",
-        action: "Start free trial", terms: "Free for 7 days, then $99/month + tax" },
+        action: "Start free trial", terms: "Free for 7 days, then $99/month, plus any tax" },
     ]);
     expect(planCards({ ...OFFER, recommended: "max" }).map(card => card.popular), "never Pro by itself").toEqual([false, false, true]);
-    expect(planCards(noTrial(OFFER)).map(card => [card.action, card.terms])).toEqual([["Get Starter", "$15 + tax today, then each month"],
-      ["Get Pro", "$49 + tax today, then each month"], ["Get Max", "$99 + tax today, then each month"]]);
-    expect(planCards({ plans: [{ tier: "team", label: "Team", amount: 19900 }], recommended: "team" })).toEqual([{ tier: "team", name: "Team", price: "$199", popular: true, current: false,
-      promise: null, action: "Get Team", terms: "$199 + tax today, then each month", rows: [] }]);
+    expect(planCards(noTrial(OFFER)).map(card => [card.action, card.terms])).toEqual([["Get Starter", "$15, plus any tax, today, then each month"],
+      ["Get Corso Cloud", "$49, plus any tax, today, then each month"], ["Get Max", "$99, plus any tax, today, then each month"]]);
+    expect(planCards({ plans: [{ tier: "team", label: "Team", amount: 19900 }], recommended: "team" })).toEqual([{ tier: "team", name: "Corso Team", price: "$199", popular: false, current: false,
+      promise: null, action: "Get Corso Team", terms: "$199, plus any tax, today, then each month", rows: [] }]);
     expect(planCards({ plans: [{ tier: "pro", amount: 5831 }], recommended: "pro" })[0]!.price).toBe("$58.31");
+  });
+
+  it("the only plan on sale is nobody's most popular", () => {
+    expect(planCards({ plans: [OFFER.plans[1]!], recommended: "pro" })).toMatchObject([{ name: "Corso Cloud", popular: false }]);
   });
 
   it("the person's own plan says Your plan instead of a button; a Personal subscriber sees Personal's own card, only for themselves", () => {
     expect(planCards(OFFER, { current: "pro" }).map(card => [card.tier, card.current, card.action, card.terms])).toEqual([
-      ["starter", false, "Start free trial", "Free for 7 days, then $15/month + tax"], ["pro", true, null, null], ["max", false, "Start free trial", "Free for 7 days, then $99/month + tax"]]);
+      ["starter", false, "Start free trial", "Free for 7 days, then $15/month, plus any tax"], ["pro", true, null, null], ["max", false, "Start free trial", "Free for 7 days, then $99/month, plus any tax"]]);
     const personal: CloudOfferPlan = { tier: "personal", label: "Personal", amount: 2900, allowances: { cpus: 2, cpuKind: "shared", memoryMb: 2048, swapMb: 3072, diskGb: 10, maxDiskGb: 20,
       computers: 15, computerHours: 100, voiceCharacters: 30_000, snapshotDays: 14 } };
     const mine = planCards(OFFER, { current: "personal", own: personal });
     expect(mine.map(card => [card.name, card.price, card.current, card.action])).toEqual([["Starter", "$15", false, "Start free trial"], ["Personal", "$29", true, null],
-      ["Pro", "$49", false, "Start free trial"], ["Max", "$99", false, "Start free trial"]]);
+      ["Corso Cloud", "$49", false, "Start free trial"], ["Max", "$99", false, "Start free trial"]]);
     expect(mine[1]!.rows.map(row => row.text)).toContain("100 cloud desktop hours a month");
     expect(planCards(OFFER, { own: personal }).map(card => card.tier), "nobody else sees Personal").toEqual(["starter", "pro", "max"]);
     expect(planCards(OFFER, { current: "max", own: personal }).map(card => card.tier), "nor a subscriber on another plan").toEqual(["starter", "pro", "max"]);
@@ -233,8 +237,8 @@ describe("what is for sale, as the Admin says", () => {
   it("says a 1-day trial in the singular, in English and every language, and leaves other lengths as they read", () => {
     const allowances = { cpus: 8, cpuKind: "shared" as const, memoryMb: 8192, diskGb: 10, maxDiskGb: 100, computers: 15, computerHours: 800, voiceCharacters: 90_000, snapshotDays: 14 };
     const terms = (trialDays: number) => planCards({ plans: [{ tier: "team", amount: 4000, trialDays, allowances }], recommended: "team" })[0]!.terms;
-    expect(terms(1)).toBe("Free for 1 day, then $40/month + tax");
-    expect(terms(3)).toBe("Free for 3 days, then $40/month + tax");
+    expect(terms(1)).toBe("Free for 1 day, then $40/month, plus any tax");
+    expect(terms(3)).toBe("Free for 3 days, then $40/month, plus any tax");
     const badge = (trialDays: number) => cloudIntroView({ plans: [{ tier: "team", amount: 4000, trialDays }], recommended: "team" })!.badge;
     expect(badge(1)).toBe("Free for 1 day");
     expect(badge(3)).toBe("Free for 3 days");
@@ -299,13 +303,13 @@ describe("what is for sale, as the Admin says", () => {
   it("the card after the update needs a trial, and says only the Admin's numbers: never a launch price or a later one", () => {
     expect(cloudIntroView(OFFER)).toEqual({ badge: "Free for 7 days",
       points: ["Routines run on time, day and night", "Reach your Desks from your phone, even with this computer off", "$5 of Claude credit to start"],
-      price: "Then from $15/month + tax. Cancel any time.", moneyBack: "14-day money-back on every plan." });
+      price: "Then $15/month, plus any tax. Cancel any time.", moneyBack: "14-day money-back on every plan." });
     const bare = cloudIntroView({ ...OFFER, creditUsd: undefined, refundDays: undefined })!;
     expect(bare.points.join()).not.toContain("Boat"); expect(bare.moneyBack).toBeNull();
     expect(cloudIntroView(noTrial(OFFER))).toBeNull(); expect(cloudIntroView(null)).toBeNull(); expect(cloudIntroView(undefined)).toBeNull();
     expect(JSON.stringify(cloudIntroView(OFFER))).not.toMatch(/launch|\$89|first 100/i);
     const partial: CloudOffer = { ...OFFER, plans: OFFER.plans.map(plan => plan.tier === "starter" ? { ...plan, trialDays: undefined } : plan) };
-    expect(cloudIntroView(partial)!.price).toBe("Then from $49/month + tax. Cancel any time.");
+    expect(cloudIntroView(partial)!.price).toBe("Then $49/month, plus any tax. Cancel any time.");
   });
 });
 

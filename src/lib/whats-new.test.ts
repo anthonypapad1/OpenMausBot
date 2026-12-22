@@ -77,12 +77,12 @@ describe("who sees which slides", () => {
 describe("the slides' plans, from the Admin's offer", () => {
   it("names each plan with its price in the offer's numbers: Pro's money-back, Team's free trial", () => {
     expect(whatsNewView({ status: "signed-out" }, OFFER)).toEqual({ slides: ["pro", "team"], audience: "none", signedIn: false, staging: false,
-      plans: { pro: { name: "Pro", terms: "Pro · $49/month + tax · 14-day money-back" }, team: { name: "Team", terms: "Free for 3 days, then $40/month + tax" } } });
+      plans: { pro: { name: "Corso Cloud", terms: "Corso Cloud · $49/month, plus any tax · 14-day money-back" }, team: { name: "Corso Team", terms: "Free for 3 days, then $40/month, plus any tax" } } });
     const oneDay: CloudOffer = { ...OFFER, plans: OFFER.plans.map(plan => (plan.tier === "team" ? { ...plan, trialDays: 1 } : plan)) };
-    expect((whatsNewView({ status: "signed-out" }, oneDay) as WhatsNewView).plans.team?.terms).toBe("Free for 1 day, then $40/month + tax");
+    expect((whatsNewView({ status: "signed-out" }, oneDay) as WhatsNewView).plans.team?.terms).toBe("Free for 1 day, then $40/month, plus any tax");
     const priced: CloudOffer = { ...OFFER, refundDays: undefined, plans: OFFER.plans.map(plan => ({ ...plan, amount: plan.amount + 1000, trialDays: undefined })) };
     expect(whatsNewView(onPlan("pro", { staging: true }), priced)).toEqual({ slides: ["team"], audience: "own", signedIn: true, staging: true,
-      plans: { team: { name: "Team", terms: "Team · $50/month + tax" } } });
+      plans: { team: { name: "Corso Team", terms: "Corso Team · $50/month, plus any tax" } } });
   });
 
   it("leaves out a slide whose plan isn't sold, and shows nothing when neither is; waits for the offer, and offline waits for a later launch", () => {

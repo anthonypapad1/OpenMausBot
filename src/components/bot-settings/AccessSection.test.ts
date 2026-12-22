@@ -267,7 +267,7 @@ describe("AccessSection Works on", () => {
     const grid = nodes(rendered).find((node) => (node.type as { name?: string }).name === "WorksOnGrid")!;
     const options = grid.props.options as Array<{ mode: string | null; disabled: boolean; note?: string }>;
     const of = (mode: string) => options.find((option) => option.mode === mode)!;
-    expect(of("cloud")).toMatchObject({ disabled: false, note: "What New bot can use doesn't include a desktop." });
+    expect(of("cloud")).toMatchObject({ disabled: false, note: "What New Desk can use doesn't include a desktop." });
     expect(of("local").disabled).toBe(false);
     expect(of("local").note).toBeTruthy();
     const html = renderToStaticMarkup(grid).replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
@@ -345,7 +345,7 @@ describe("Research (treg) card", () => {
     expect(off).toContain("Off for this bot.");
   });
 
-  it("is not offered while a new bot or the New bot defaults are being drafted", async () => {
+  it("is not offered while a new bot or the New Desk defaults are being drafted", async () => {
     fixture.config = { xResearch: { included: true } } as Partial<ConfigStatus>;
     const { BotEditorContext } = await import("./BotEditorContext");
     const { api } = await import("@/state/store");
@@ -356,7 +356,7 @@ describe("Research (treg) card", () => {
 });
 
 describe("a VPS bot's own server", () => {
-  it("is offered on a saved VPS bot beside the default, and never while a new bot or the New bot defaults are drafted", async () => {
+  it("is offered on a saved VPS bot beside the default, and never while a new bot or the New Desk defaults are drafted", async () => {
     fixture.config = { vps: { configured: true, sshAlias: "production-vps" } } as Partial<ConfigStatus>;
     const vpsBot = makeBot({ computer: "cloud", cloudBackend: "vps", vpsAlias: "alpha-vps" });
     const saved = render(vpsBot);

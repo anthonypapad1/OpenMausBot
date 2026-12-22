@@ -37,7 +37,7 @@ describe("a waiting card on someone's My Cloud", () => {
   it("tells a guest the Cloud's owner has to approve it, and why", async () => {
     const text = await shown(GUEST);
     expect(text).toContain(NOTE);
-    expect(text).toContain("whatever the bot's access level, because the bot uses the owner's browser and sign-ins");
+    expect(text).toContain("whatever the Desk's access level, because the Desk uses the owner's browser and sign-ins");
   });
 
   it("shows the owner the card as before", async () => {

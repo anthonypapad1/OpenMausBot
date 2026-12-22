@@ -180,7 +180,7 @@ describe("the plan cards", () => {
     const bridge = accountBridge(paidState(trial));
     vi.stubGlobal("window", Object.assign(window, { ogb: { cloudAccount: bridge } }));
     await show(createElement(CloudAccountSettings));
-    expect(text()).toContain("Pro");
+    expect(text()).toContain("Corso Cloud");
     expect(button("Manage subscription")).toBeTruthy();
     await click(button("Cancel trial"));
     await click(button("Missing a feature"));
@@ -190,7 +190,7 @@ describe("the plan cards", () => {
     await act(async () => root.unmount()); root = createRoot(container);
     vi.stubGlobal("window", Object.assign(window, { ogb: { cloudAccount: accountBridge(paidState()) } }));
     await show(createElement(CloudAccountSettings));
-    expect(text()).toContain("Pro");
+    expect(text()).toContain("Corso Cloud");
     expect(button("Cancel trial")).toBeUndefined();
     expect(button("Cancel plan")).toBeUndefined();
     // Cancelled during the trial: Keep my plan is the way back, so the trial's own button doesn't offer a second one.

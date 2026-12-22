@@ -115,7 +115,7 @@ describe("the Room panel's card", () => {
     expect(rowValue('[data-panel-page="responder"]')).toBe("Everyone");
     render(room({ defaultResponder: { kind: "mentions" }, bulletin: "" }));
     expect(rowValue('[data-panel-page="responder"]')).toBe("Only who I @mention");
-    expect($('[data-panel-edit="instructions"]')?.textContent).toContain("Tell the bots what this room is for");
+    expect($('[data-panel-edit="instructions"]')?.textContent).toContain("Tell the Desks what this room is for");
   });
 });
 
