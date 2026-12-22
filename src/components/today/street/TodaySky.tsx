@@ -10,6 +10,11 @@ import { skyAt } from "./sky";
 /** The most houses one street holds; the rest are in the list below it. */
 const HOUSES = 8;
 const FRAME_MS = 1000 / 40;
+/** The street moves while someone is at the computer, and a moment longer when a bot starts or finishes; then it rests on
+ * its last picture, since drawing it takes a good part of a processor core. */
+const MOVES_FOR_MS = 60_000;
+const NEWS_FOR_MS = 10_000;
+const AT_THE_COMPUTER = ["pointermove", "pointerdown", "wheel", "keydown", "focus"] as const;
 /** Long enough to see the house leap before its chat opens. */
 const OPEN_AFTER_MS = 520;
 
@@ -54,17 +59,18 @@ export function TodaySky<B extends SkyBot>({ bots, waitingIds, onOpenBot, welcom
   const ids = shown.map((bot) => `${bot.id}:${bot.name}:${bot.color}`).join("|");
   const live = useRef({ shown, waitingIds, onOpenBot });
   live.current = { shown, waitingIds, onOpenBot };
-  const wake = useRef<() => void>(() => {});
+  const wake = useRef<(ms?: number) => void>(() => {});
   const moods = shown.map((bot) => (waitingIds.has(bot.id) ? "waiting" : houseMood(bot, 12)));
   const moodKey = moods.join("|");
 
   useEffect(() => subscribeSkin(() => setSkin((n) => n + 1)), []);
-  useEffect(() => { wake.current(); }, [moodKey]);
+  useEffect(() => { wake.current(NEWS_FOR_MS); }, [moodKey]);
 
   useEffect(() => {
     const box = root.current!, el = canvas.current!;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     let scene: StreetScene | null = null, raf = 0, gone = false, visible = true, last = 0, over: string | null = null;
+    let restsAt = performance.now() + MOVES_FOR_MS;
     let opening: ReturnType<typeof setTimeout> | undefined;
 
     const night = getComputedStyle(box).getPropertyValue("--code-color-scheme").trim() === "dark";
@@ -88,9 +94,13 @@ export function TodaySky<B extends SkyBot>({ bots, waitingIds, onOpenBot, welcom
         const at = over && scene?.anchors().find((anchor) => anchor.id === over);
         if (at && bubble.current) bubble.current.style.transform = `translate(${Math.round(Math.min(box.clientWidth - 110, Math.max(110, at.x)))}px, ${box.clientHeight - 34}px)`;
       }
-      if (moving && visible && !document.hidden) raf = requestAnimationFrame(draw);
+      if (moving && visible && !document.hidden && now < restsAt) raf = requestAnimationFrame(draw);
     };
-    wake.current = () => { if (!raf && !gone) raf = requestAnimationFrame(draw); };
+    /** Draws the street as it is now, and keeps it moving for `ms`. */
+    wake.current = (ms = 0) => {
+      restsAt = Math.max(restsAt, performance.now() + ms);
+      if (!raf && !gone) raf = requestAnimationFrame(draw);
+    };
     const fit = () => {
       scene?.resize(box.clientWidth, box.clientHeight, Math.min(230, box.clientHeight));
       wake.current();
@@ -113,7 +123,9 @@ export function TodaySky<B extends SkyBot>({ bots, waitingIds, onOpenBot, welcom
       clearTimeout(opening);
       opening = setTimeout(() => live.current.onOpenBot(bot), OPEN_AFTER_MS);
     };
-    const onWake = () => wake.current();
+    const onWake = () => wake.current(MOVES_FOR_MS);
+    // A street that holds still has nothing to do for a pointer elsewhere in the window.
+    const onHere = () => { if (!still.matches && document.hasFocus()) onWake(); };
 
     paint();
     const minute = setInterval(() => { paint(); wake.current(); }, 60_000);
@@ -124,7 +136,7 @@ export function TodaySky<B extends SkyBot>({ bots, waitingIds, onOpenBot, welcom
     box.addEventListener("pointermove", onMove);
     box.addEventListener("pointerleave", onLeave);
     el.addEventListener("click", onClick);
-    window.addEventListener("focus", onWake);
+    for (const event of AT_THE_COMPUTER) window.addEventListener(event, onHere, { passive: true });
     document.addEventListener("visibilitychange", onWake);
     if (ids) {
       void import("./scene").then(({ createStreet }) => {
@@ -146,7 +158,7 @@ export function TodaySky<B extends SkyBot>({ bots, waitingIds, onOpenBot, welcom
       box.removeEventListener("pointermove", onMove);
       box.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("click", onClick);
-      window.removeEventListener("focus", onWake);
+      for (const event of AT_THE_COMPUTER) window.removeEventListener(event, onHere);
       document.removeEventListener("visibilitychange", onWake);
       scene?.dispose();
     };
