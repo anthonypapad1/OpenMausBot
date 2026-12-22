@@ -32,8 +32,9 @@ person's own Postiz) and proves, for both ways of connecting:
   credential-bearing address, an unreachable server and a server that is not
   Postiz, each in plain words, and saves nothing then;
 - the bot's next turn mounts `postiz` (without Claude Code's `alwaysLoad`, so it
-  loads on demand), and a scripted `schedulePostTool` call reaches the stand-in
-  with the right bearer;
+  loads on demand), and a scripted `schedulePostTool` call that saves a draft
+  reaches the stand-in with the right bearer and asks nobody (one that schedules
+  or publishes waits for your OK, `shared/service-sends.ts`);
 - the token or key appears in no API answer, transcript, prompt, server log or
   data file except the one that stores it (`mcp-oauth.json`, or `config.json`
   off the desktop);

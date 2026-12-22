@@ -25,6 +25,9 @@ const NAMED_READS: ReadonlySet<string> = new Set(["BUY_CONNECT_STATUS", "BUY_LIS
 /** Telnyx reaches its whole API through this one tool, and its card in Plugins says every action asks. */
 const ALWAYS_ASKS = "INVOKE_API_ENDPOINT";
 
+/** Postiz drafts, schedules and publishes posts through this one tool: each post's type says which. */
+const POSTS_BY_TYPE = "SCHEDULE_POST_TOOL";
+
 /** A tool that runs whatever its arguments name (Zapier's execute_zapier_write_action, a hub's call_tool). */
 const RUNS: ReadonlySet<string> = new Set(["CALL", "DISPATCH", "EXECUTE", "INVOKE", "PERFORM", "RUN", "TRIGGER", "USE"]);
 const RUNNABLE: ReadonlySet<string> = new Set(["ACTION", "API", "AUTOMATION", "ENDPOINT", "FUNCTION", "METHOD", "OPERATION", "RECIPE", "REQUEST", "SCENARIO", "TOOL", "WORKFLOW", "ZAP"]);
@@ -56,6 +59,10 @@ function reads(words: readonly string[]): boolean {
   return at >= 0 && READS.has(words[at]!) && (at === 0 || PLAIN_READ_VERBS.has(words[at]!) || !words.includes("SEND"));
 }
 
+/** Every post POSTS_BY_TYPE is given stays a draft in Postiz. */
+const onlyDrafts = (args: unknown): boolean =>
+  isRecord(args) && Array.isArray(args.socialPost) && args.socialPost.length > 0 && args.socialPost.every((post) => isRecord(post) && post.type === "draft");
+
 /** What a tool that runs others is told to run. An entry of a list that names nothing counts as unknown. */
 function toldToRun(args: unknown, depth = 0): string[] {
   if (depth > RUN_DEPTH) return [];
@@ -85,7 +92,7 @@ export function sendsThroughService(tool: string, args?: unknown): boolean {
   const words = wordsOf(tool);
   const name = words.join("_");
   if (name === ALWAYS_ASKS) return true;
-  if (NAMED_READS.has(name) || reads(words)) return false;
+  if (NAMED_READS.has(name) || reads(words) || (name === POSTS_BY_TYPE && onlyDrafts(args))) return false;
   const has = (set: ReadonlySet<string>) => words.some((word) => set.has(singular(word)));
   const method = isRecord(args) && typeof args.method === "string" ? args.method.trim().toUpperCase() : "";
   if (/^[A-Z]{3,7}$/.test(method) && has(REQUESTS)) return !READ_METHODS.has(method);

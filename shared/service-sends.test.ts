@@ -58,6 +58,15 @@ describe("sendsThroughService", () => {
     expect(sendsThroughService("list_events", { sendUpdates: "all", attendees: ["jane@example.com"] }), "a read sends nothing").toBe(false);
   });
 
+  it("asks about a Postiz post that goes out or is scheduled to, and not about one it saves as a draft", () => {
+    const posts = (...types: unknown[]) => sendsThroughService("schedulePostTool", { socialPost: types.map((type) => ({ integrationId: "int_1", type, postsAndComments: [{ content: "<p>Open house Sunday.</p>" }] })) });
+    expect(posts("draft")).toBe(false);
+    expect(posts("draft", "draft")).toBe(false);
+    for (const types of [["now"], ["schedule"], ["draft", "schedule"], [undefined], ["Draft now"], []]) expect(posts(...types), JSON.stringify(types)).toBe(true);
+    expect(sendsThroughService("schedulePostTool", { socialPost: '[{"type":"draft"}]' }), "arguments it can't read").toBe(true);
+    expect(sendsThroughService("schedulePostTool")).toBe(true);
+  });
+
   it("judges a tool that runs others by what it is told to run, and asks when that isn't plainly a read", () => {
     const runs = (args: unknown) => sendsThroughService("RUBE_MULTI_EXECUTE_TOOL", args);
     expect(runs({ tools: [{ tool_slug: "GMAIL_FETCH_EMAILS", arguments: { name: "send_email" } }] })).toBe(false);
