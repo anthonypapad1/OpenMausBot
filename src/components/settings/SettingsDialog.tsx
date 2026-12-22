@@ -19,9 +19,12 @@ export function DialogTitle({ title, onClose }: { title: string; onClose: () => 
   );
 }
 
+const WIDTHS = { field: "max-w-[440px]", list: "max-w-[600px]", picture: "max-w-[1040px]" };
+
 /** A small dialog over Settings: 440 wide (600 for a list), a 16/22 title, the 32 px close at 12/12, and its buttons at the bottom
- * right with the one primary last. It keeps Escape and Tab to itself while open. */
-export function SettingsDialog({ title, onClose, children, footer, label, wide = false }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; label?: string; wide?: boolean }) {
+ * right with the one primary last. It keeps Escape and Tab to itself while open. `hidden` takes it out of
+ * sight, for a picture of what is behind it. */
+export function SettingsDialog({ title, onClose, children, footer, label, wide = false, width = wide ? "list" : "field", hidden = false }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; label?: string; wide?: boolean; width?: keyof typeof WIDTHS; hidden?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -45,8 +48,8 @@ export function SettingsDialog({ title, onClose, children, footer, label, wide =
   return (
     <Layer modal>
       <div ref={root} role="dialog" aria-modal="true" aria-label={label ?? title} data-settings-look="simple" data-settings-dialog=""
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-        <div className={cn("relative flex max-h-full w-full flex-col gap-4 overflow-y-auto rounded-2xl border-[0.5px] border-(--settings-edge) bg-app p-6 text-ink shadow-xl", wide ? "max-w-[600px]" : "max-w-[440px]")}>
+        className={cn("fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4", hidden && "invisible")} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+        <div className={cn("relative flex max-h-full w-full flex-col gap-4 overflow-y-auto rounded-2xl border-[0.5px] border-(--settings-edge) bg-app p-6 text-ink shadow-xl", WIDTHS[width])}>
           <DialogTitle title={title} onClose={onClose} />
           {children}
           {footer && <div className="flex items-center justify-end gap-2">{footer}</div>}

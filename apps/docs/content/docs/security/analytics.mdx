@@ -5,10 +5,10 @@ icon: ChartColumn
 ---
 
 The Corso app on your computer can tell us which parts of it get used and when something breaks, so we can fix it. This
-page lists everything it can share. Nothing else is shared, and it goes to one place: Corso's own website, `runcorso.ai`.
-No analytics company is involved.
+page lists everything it can share, and what goes to us when you press **Send** in [Send feedback](#send-feedback).
+Nothing else is shared, and it goes to one place: Corso's own website, `runcorso.ai`. No analytics company is involved.
 
-All of it is in **Settings → Privacy**:
+The switches are in **Settings → Privacy**:
 
 - **Help improve Corso** shares usage and crash reports.
 - **Session summaries** shares a sentence or two on how a piece of work went. It is off until you turn it on.
@@ -38,6 +38,9 @@ A Desk can turn **Help improve Corso** off if you ask it to. It can turn it on o
 
 ## Never sent
 
+The app never shares these. Feedback carries what you put in it yourself: your words, your email if you add it, and what
+can be seen in a screenshot.
+
 - Your messages, your instructions, and what your Desks answer.
 - Files: their contents, their names and their folders.
 - Contacts, clients, addresses, prices and deal details.
@@ -56,7 +59,7 @@ switches above don't change them.
 
 ## Who shares
 
-Only the installed Corso app on your computer. These share nothing:
+Only the installed Corso app on your computer. These share nothing by themselves:
 
 - a page in a browser, including a Corso Cloud computer opened in one,
 - a Corso Cloud computer or a server you run yourself, even when the Corso app is showing it,
@@ -152,6 +155,31 @@ What is left is sent on its own, at most three a day:
 | `text` | The checked report, at most 600 characters |
 
 Corso keeps a summary for 30 days.
+
+## Send feedback
+
+**Send feedback** is in the menu under your name. It has nothing to do with the switches: nothing goes until you press
+**Send**, and pressing it sends that one message even when everything above is off. The panel shows this list too, filled
+in:
+
+| Field | What it is |
+| --- | --- |
+| `message` | What you wrote, at most 4,000 characters |
+| `email` | Only if you want a reply. The app offers the one you signed in with, and leaves the field empty until you press it. |
+| `app` | Corso's `version`, your `os` (such as `macOS 15.2`) and `arch` (such as `arm64`) |
+| `image` | Only if you add a screenshot: a picture of the Corso window as it was before the panel opened, and of nothing else on your screen |
+
+No logs, chats, files or Desks go with it, and no `install` id, so it can't be matched to your usage. Anything that can
+be seen in a screenshot is in it, so you get to cover client details first. What you cover is painted black in the picture
+itself before it is sent. The picture without the boxes never leaves your computer.
+
+If sending fails, the app says so and keeps what you wrote until you send it or quit Corso. It never tries again by
+itself. Because there is no id, feedback is not in **See what's been shared** and **Delete all** can't find it. If you
+left your email, write to us from it and we will delete it.
+
+Corso keeps a screenshot for 30 days and the rest for 180. Only Corso's owner can open them.
+
+In a browser, and on the page of a server you run yourself, **Send feedback** opens our help page instead.
 
 ## Deleting
 

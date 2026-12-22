@@ -7,6 +7,7 @@ export const DOCS_URL = `${SITE_URL}/docs`;
  * opening the right one when help moves. */
 export const HELP_CENTER_URL = `${SITE_URL}/support`;
 export const APPROVAL_LEVELS_URL = `${SITE_URL}/docs/approvals`;
+/** Where feedback goes by hand: in a browser, on a server's page, and when sending it from the app didn't work. */
 export const FEEDBACK_URL = HELP_CENTER_URL;
 export const RELEASES_URL = `${SITE_URL}/changelog`;
 export const PRICING_URL = `${SITE_URL}/cloud`;

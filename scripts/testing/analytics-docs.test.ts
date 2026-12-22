@@ -2,6 +2,7 @@
 // send, each with its properties, and the docs site shows the same page.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { feedbackRequest } from "../../electron/feedback.mjs";
 import { SHARED_APPS, SHARED_EVENTS } from "../../electron/sharing-events.mjs";
 import { NOTE_JOBS, NOTE_OUTCOMES } from "../../electron/sharing-note.mjs";
 
@@ -31,6 +32,13 @@ describe("docs/analytics.md", () => {
 
   it("names every app and every kind of session summary", () => {
     for (const word of [...SHARED_APPS, ...NOTE_JOBS, ...NOTE_OUTCOMES]) expect(docs).toContain(`\`${word}\``);
+  });
+
+  it("lists exactly what Send feedback sends", () => {
+    const start = docs.indexOf("\n## Send feedback\n");
+    const listed = [...docs.slice(start, docs.indexOf("\n## ", start + 1)).matchAll(/^\| `(\w+)`/gm)].map(([, field]) => field);
+    const sent = feedbackRequest({ message: "Hi", email: "dana@example.com", image: new Uint8Array(1) }, { version: "1.0.4", os: "macOS 15.2", arch: "arm64" });
+    expect(listed.sort()).toEqual(Object.keys(sent!).sort());
   });
 
   it("is the page the docs site shows", () => {
