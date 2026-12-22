@@ -26,8 +26,8 @@ protocols:
 # stranded on its installed version.
 publish:
   - provider: github
-    owner: anthonypapad1
-    repo: OpenMausBot
+    owner: runcorso
+    repo: corso
 
 directories:
   buildResources: build
