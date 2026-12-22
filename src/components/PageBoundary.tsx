@@ -1,7 +1,8 @@
 import { Component, type ReactNode } from "react";
 
-import { initAnalytics, track } from "@/lib/analytics";
+import { track } from "@/lib/analytics";
 import { t } from "@/lib/i18n";
+import { reportCrash } from "@/lib/page-crash";
 
 // React unmounts everything below a root that has no error boundary when a render or an effect throws (react.dev,
 // "Catching rendering errors with an error boundary"), which left a page showing only the body's background.
@@ -12,8 +13,8 @@ export class PageBoundary extends Component<{ children: ReactNode }, { error: Er
     return { error: error instanceof Error ? error : new Error(String(error)) };
   }
 
-  componentDidCatch() {
-    void initAnalytics();
+  componentDidCatch(error: unknown) {
+    reportCrash(error);
     track("app_load", { stage: "error" });
   }
 

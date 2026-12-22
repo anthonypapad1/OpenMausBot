@@ -84,6 +84,8 @@ export interface CrashGuardDeps {
   failTurn(turn: TurnScope, detail: string): boolean;
   /** The close after a fatal error: mark running turns cut, flush nothing else, process.exit(code). */
   shutdown(code: number): void;
+  /** The error itself, for the desktop app (server/sharing.ts). */
+  report?(error: unknown): void;
   log?: (line: string) => void;
   redact?: (text: string) => string;
   now?: () => number;
@@ -104,6 +106,7 @@ export function installCrashGuard(deps: CrashGuardDeps) {
       const turn = currentTurn();
       let verdict = closing ? "exit" : crashVerdict(kind, error, turn, recent.length);
       log(crashLine(kind, error, turn, verdict, redact));
+      if (!closing) deps.report?.(error);
       if (verdict === "fail-turn" && turn) {
         let stopped = false;
         try { stopped = deps.failTurn(turn, error instanceof Error ? error.name : "error"); } catch (failure) { log(redact(`crash guard: stopping the turn failed: ${String(failure)}`)); }

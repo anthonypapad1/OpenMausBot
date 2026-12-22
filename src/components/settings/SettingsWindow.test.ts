@@ -25,7 +25,7 @@ vi.mock("@/state/store", async (importOriginal) => ({
 vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => fixture.advanced, setAdvancedMode: fixture.setAdvancedMode }));
 vi.mock("@/lib/updater", async (importOriginal) => ({ ...await importOriginal<typeof import("@/lib/updater")>(), useUpdaterState: () => fixture.update }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => fixture.admin }));
-vi.mock("@/lib/analytics", () => ({ analyticsEnabled: () => false, setAnalyticsEnabled: vi.fn(), track: vi.fn() }));
+vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 vi.mock("../DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({ capabilities: { host: { platform: "darwin" } } }), windowFramed: () => false }));
 vi.mock("../SettingsPrimitives", async (importOriginal) => {
   const original = await importOriginal<typeof import("../SettingsPrimitives")>();
@@ -60,7 +60,7 @@ describe("the Settings window", () => {
   it("opens with the place, Your account and This app, each headed by an identity row", () => {
     fixture.advanced = true;
     const html = render();
-    expect(navPages(html)).toEqual(["overview", "phone", "ai", "bots", "desktops", "vault", "usage", "transfer", "data", "account", "app", "general", "appearance"]);
+    expect(navPages(html)).toEqual(["overview", "phone", "ai", "bots", "desktops", "vault", "usage", "transfer", "data", "account", "app", "general", "appearance", "privacy"]);
     expect(html).toContain("This computer");
     expect(html).toContain("Your account");
     expect(html).toContain("This app");
@@ -82,14 +82,14 @@ describe("the Settings window", () => {
     expect(render("appearance")).toContain("Corso on this device");
   });
 
-  const SIMPLE_NAV = ["overview", "phone", "ai", "vault", "usage", "transfer", "account", "plan", "app", "appearance"];
+  const SIMPLE_NAV = ["overview", "phone", "ai", "vault", "usage", "transfer", "account", "plan", "app", "appearance", "privacy"];
   const SIMPLE_PEOPLE: Array<[string, () => void]> = [
     ["a person with only this computer", () => vi.stubGlobal("window", desktopHere({ cloudAccount: { state: () => new Promise(() => {}), onState: () => () => {} } }))],
     ["This computer's rail, with My Cloud", () => vi.stubGlobal("window", desktopHere({ cloudAccount: { state: () => new Promise(() => {}), onState: () => () => {} }, workspaces: { state: () => new Promise(() => {}), places: () => new Promise(() => {}) } }))],
     ["My Cloud's rail in the desktop window", () => { vi.stubGlobal("window", { ogb: { platform: "darwin", cloudPlan: { state: () => new Promise(() => {}) }, workspaces: { state: () => new Promise(() => {}), places: () => new Promise(() => {}) } } }); fixture.config = { cloudHome: true }; }],
     ["My Cloud in a browser", () => { vi.stubGlobal("window", {}); fixture.config = { cloudHome: true }; }],
   ];
-  it.each(SIMPLE_PEOPLE)("shows Simple's ten entries for %s", (_who, set) => {
+  it.each(SIMPLE_PEOPLE)("shows Simple's eleven entries for %s", (_who, set) => {
     set();
     fixture.advanced = false;
     expect(navPages(render("overview"))).toEqual(SIMPLE_NAV);
@@ -290,5 +290,18 @@ describe("the outer menu", () => {
     });
     expect(rows.find((item) => item.key === "plan")?.separatorBefore).toBeFalsy();
     expect(rows.find((item) => item.key === "support")?.separatorBefore).toBe(true);
+  });
+
+  it("Privacy has its two switches and the shared list on this computer, names This computer from My Cloud, and shares nothing in a browser", () => {
+    vi.stubGlobal("window", desktopHere({ sharing: { state: () => new Promise(() => {}), onChange: () => () => {} } }));
+    const here = render("privacy");
+    for (const words of ["Help improve Corso", "Session summaries", "See what&#x27;s been shared"]) expect(here).toContain(words);
+    expect(here).not.toContain("data-settings-inert");
+    vi.stubGlobal("window", { ogb: { platform: "darwin" } });
+    expect(render("privacy")).toContain("data-settings-inert");
+    vi.stubGlobal("window", {});
+    const browser = render("privacy");
+    expect(browser).toContain("Nothing is shared from here.");
+    expect(browser).not.toContain("data-shared-items");
   });
 });

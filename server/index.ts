@@ -123,7 +123,7 @@ import { hostTimeZone, takesTurnClock, turnClockLine, withTurnClock } from "./tu
 import { createMemoryUpkeep, dreamConversations, upkeepEnabled } from "./memory-upkeep.ts";
 import { createCacheKeepWarm, type KeepWarmStatus, type KeepWarmTarget } from "./cache-keepwarm.ts";
 import { createSkillReview, turnToolSteps } from "./skill-review.ts";
-import { createSideJobs, helperSelection } from "./side-jobs.ts";
+import { createSideJobs, helperSelection } from "./side-jobs.ts"; import { createSharingReports, SESSION_CHECK_MS } from "./sharing.ts";
 import type { CaptureTurn, RoomLine } from "./memory-capture.ts";
 import { createAboutMe } from "./about-me.ts"; import { createPersonPreference } from "./host/person-preference.ts";
 import { botMemoryUpdate, ownersOwnAsk } from "./memory-forget.ts";
@@ -5277,6 +5277,34 @@ bus.subscribe((event: RuntimeEvent) => {
   }
 });
 
+const sharing = createSharingReports({
+  post: utilityParentPort ? (message) => utilityParentPort.postMessage(message) : null,
+  writer: (botId) => sideJobs.text("session-note", botId),
+  busy: (botId, threadId) => threadBusy(botId, threadId),
+  transcript: (threadId) => store.activePath(threadId).flatMap((message) => message.kind === "text" && message.text?.trim()
+    ? [{ from: message.role === "user" ? "person" as const : "assistant" as const, text: message.text }] : []),
+  names: (threadId) => [
+    ...store.bots.map((bot) => bot.name), ...store.groups.map((group) => group.name), ...store.sections, cfg.profile?.name ?? "",
+    ...store.activePath(threadId).flatMap((message) => message.attachments?.map((file) => ("name" in file && file.name) || "") ?? []),
+    ...dealStore.list("all").flatMap((deal) => [deal.address, ...(dealStore.get(deal.id)?.parties.flatMap((party) => [party.name, ...party.name.split(/\s+/)]) ?? [])]),
+  ],
+});
+utilityParentPort?.on("message", (event) => { sharing.receive(event?.data); });
+sharing.ready();
+setInterval(() => void sharing.check(), SESSION_CHECK_MS).unref();
+bus.subscribe((event: RuntimeEvent) => {
+  if (shouldIgnoreProviderEvent(event)) return;
+  if (event.type === "turn.started") return sharing.replyStarted(event.threadId);
+  if (event.type !== "turn.completed" || isInternalTurn(event.threadId) || routines?.runForThread(event.threadId)) return;
+  const room = store.groupByThread(event.threadId), bot = room ? store.bot(groupSpeakers.get(event.threadId)?.botId ?? "") : store.botByThread(event.threadId);
+  if (!bot) return;
+  sharing.replyFinished({
+    threadId: event.threadId, botId: bot.id, driverKind: registry.get(event.providerInstanceId ?? bot.modelSelection.instanceId)?.driverKind, ok: event.ok,
+    stopped: event.stopReason === "interrupted" || event.stopReason === "cancelled" || stoppedTurns.has(event.threadId) || personStops.stopped(event.threadId, event.turnId),
+    cause: turnStops.failureCause(event), stopReason: event.stopReason, chat: !room && !isUnattended(bot.id, event.threadId),
+  });
+});
+
 const skillReview = createSkillReview({
   enabled: () => skillReviewEnabled(cfg),
   threshold: () => skillReviewSteps(cfg),
@@ -8798,7 +8826,7 @@ routines = new RoutineManager({
     }
   },
   interruptGoal: interruptRoutineGroupGoal,
-  onRunChanged: (run) => { syncRoutineRunToSource(run); }, promptSaid: (threadId, prompt) => { const bot = store.botByThread(threadId), task = bot && store.taskByThread(bot.id, threadId), engine = bot && turnSelection(bot.id, threadId)?.instanceId; return sessionHolds({ resumes: Boolean(task && engine && task.lastInstanceId === engine && task.resumeCursors[engine] !== undefined), messages: store.activePath(threadId), prompt, budgetBytes: cfg.context?.rebuildBytes ?? DEFAULT_REBUILD_BYTES }); }, moveFrozen: () => moveFreeze.frozen(), restartsToReload: () => { if (!CLOUD_HOME) return false; restartRequested = true; gracefulShutdown(); return true; }, onReadable: routinesReadable,
+  onRunChanged: (run) => { sharing.routineRan(run); syncRoutineRunToSource(run); }, promptSaid: (threadId, prompt) => { const bot = store.botByThread(threadId), task = bot && store.taskByThread(bot.id, threadId), engine = bot && turnSelection(bot.id, threadId)?.instanceId; return sessionHolds({ resumes: Boolean(task && engine && task.lastInstanceId === engine && task.resumeCursors[engine] !== undefined), messages: store.activePath(threadId), prompt, budgetBytes: cfg.context?.rebuildBytes ?? DEFAULT_REBUILD_BYTES }); }, moveFrozen: () => moveFreeze.frozen(), restartsToReload: () => { if (!CLOUD_HOME) return false; restartRequested = true; gracefulShutdown(); return true; }, onReadable: routinesReadable,
   onRunCut: (run) => run.groupId ? coordinator.cancelRoom(run.groupId, run.threadId!, ROUTINE_RESTARTED) : coordinator.cancelDirect(run.threadId!, ROUTINE_RESTARTED),
   onRunFailed: (run, alert) => {
     const bot = store.bot(run.botId);
@@ -15320,4 +15348,4 @@ const gracefulShutdown = createGracefulShutdown({
 });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => gracefulShutdown());
-installCrashGuard({ failTurn: (turn) => watchdog.fail(turn.threadId), redact: redactSecretsInText, shutdown: (code) => { /* Fatal: no flush of what memory holds (ledgers, journals, sessions, bus, registries); running turns stay "running" in the runtime store, so the next start reruns them. Engines are stopped so none is orphaned. */ companyShutdown = true; try { noteTurnsCutByShutdown(); } catch { /* best effort */ } void Promise.race([registry.disposeAll(), new Promise((done) => setTimeout(done, 5_000))]).catch(() => {}).finally(() => { releaseDataDirLeaseAtExit(); process.exit(code); }); } }); threadMaps.start(keepThreadEntry(store, threadBusy));
+installCrashGuard({ report: sharing.crashed, failTurn: (turn) => watchdog.fail(turn.threadId), redact: redactSecretsInText, shutdown: (code) => { /* Fatal: no flush of what memory holds (ledgers, journals, sessions, bus, registries); running turns stay "running" in the runtime store, so the next start reruns them. Engines are stopped so none is orphaned. */ companyShutdown = true; try { noteTurnsCutByShutdown(); } catch { /* best effort */ } void Promise.race([registry.disposeAll(), new Promise((done) => setTimeout(done, 5_000))]).catch(() => {}).finally(() => { releaseDataDirLeaseAtExit(); process.exit(code); }); } }); threadMaps.start(keepThreadEntry(store, threadBusy));
