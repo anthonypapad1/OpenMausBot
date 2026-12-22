@@ -477,9 +477,9 @@ see [Other model providers](apps/docs/content/docs/providers/model-providers.mdx
 
 ## Privacy
 
-Usage analytics are optional and anonymous: product events and a once-a-day count of what is set up, never keys,
-names, addresses or conversations. Turn them off in Settings → General → Usage analytics;
-[`docs/analytics.md`](docs/analytics.md) lists every event and property.
+After a plain notice, Corso can share which parts of the app get used and short crash reports, never messages, files,
+names or addresses. Turn it off, or see everything that was sent, in Settings → Privacy;
+[`docs/analytics.md`](docs/analytics.md) lists all of it.
 
 ## Support the project
 

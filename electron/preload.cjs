@@ -50,7 +50,7 @@ ipcRenderer.on("desktop-notifications:open", (_event, target) => {
 
 // Only fixed actions are retained, never a destination supplied by a renderer.
 const FIXED_SETTINGS_ACTIONS = new Set(["organization", "cloud", "cloud-settings", "cloud-add", "cloud-add-howto",
-  "overview", "phone", "ai", "bots", "desktops", "vault", "usage", "transfer", "data", "people", "installations", "account", "plan", "app", "general", "appearance"]);
+  "overview", "phone", "ai", "bots", "desktops", "vault", "usage", "transfer", "data", "people", "installations", "account", "plan", "app", "general", "privacy", "appearance"]);
 let pendingSettingsAction = null;
 const appSettingsListeners = new Set();
 ipcRenderer.on("app:open-settings", (_event, section) => {
@@ -102,10 +102,6 @@ function homePage() {
 function reloadedForUpdate() {
   try { return ipcRenderer.sendSync("home:updating") === true; } catch { return false; }
 }
-function savedAnalyticsChoice() {
-  try { const saved = ipcRenderer.sendSync("desktop-analytics:read"); return typeof saved === "boolean" ? saved : null; } catch { return null; }
-}
-let analyticsChoice;
 function savedLanguageChoice() {
   try { const saved = ipcRenderer.sendSync("desktop-language:read"); return typeof saved === "string" ? saved : null; } catch { return null; }
 }
@@ -763,12 +759,18 @@ const bridge = {
       return () => notificationOpenListeners.delete(cb);
     },
   },
-  desktopAnalytics: {
-    enabled: () => {
-      if (analyticsChoice === undefined) analyticsChoice = savedAnalyticsChoice();
-      return analyticsChoice;
+  // Pages of servers on older versions still ask; no page sends usage by itself.
+  desktopAnalytics: { enabled: () => false, ...(isLocalPage ? { set: async () => {} } : {}) },
+  sharing: {
+    state: () => ipcRenderer.invoke("privacy:state"),
+    shared: () => ipcRenderer.invoke("privacy:shared"),
+    act: (action, value) => ipcRenderer.invoke("privacy:act", action, value),
+    report: (kind, report) => ipcRenderer.send("privacy:report", kind, report),
+    onChange: (cb) => {
+      const listener = (_event, state) => cb(state);
+      ipcRenderer.on("privacy:changed", listener);
+      return () => ipcRenderer.off("privacy:changed", listener);
     },
-    ...(isLocalPage ? { set: enabled => { analyticsChoice = enabled === true; return ipcRenderer.invoke("desktop-analytics:set", analyticsChoice); } } : {}),
   },
   desktopLanguage: {
     choice: () => {

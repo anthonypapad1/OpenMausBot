@@ -20,8 +20,10 @@ import { PageBoundary } from "./components/PageBoundary";
 import { endedBeforeReload, forgetEndedSession } from "./lib/session-ended";
 import { signInGateShown } from "./lib/sign-in-gate";
 import { startDesktopLaunchMarks } from "./lib/launch-marks";
+import { watchPageCrashes } from "./lib/page-crash";
 import "./styles.css";
 
+watchPageCrashes();
 // Before first paint; settleInterfaceMode must run before applySkin writes omb-skin.
 settleInterfaceMode();
 applySkinChoice(readSkinChoice());

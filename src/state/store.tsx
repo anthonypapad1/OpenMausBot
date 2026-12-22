@@ -468,7 +468,7 @@ export type AppSettingsSection = SettingsPageId
   | "engines" | "companion" | "remote" | "computer" | "logins" | "botAccess" | "activity" | "backups"
   | "skills" | "import" | "updates";
 export type SettingsPageId = "overview" | "phone" | "ai" | "bots" | "desktops" | "vault" | "usage" | "transfer" | "data" | "people"
-  | "account" | "plan" | "app" | "general" | "appearance";
+  | "account" | "plan" | "app" | "general" | "appearance" | "privacy";
 
 export type BotSettingsSection =
   | "overview"
