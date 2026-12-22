@@ -309,7 +309,7 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
   const title = !account || view.kind === "unknown" ? t("cloudAccount.loading")
     : view.kind === "signed-out" ? t("cloudAccount.free")
     : view.kind === "paid" && account.status === "connected" ? planTitle(view.label, account.renewal, trialRunning(account.trial))
-    : line ?? t("settings.simple.billing.plan");
+    : line ?? t(view.kind === "connecting" ? "cloudAccount.browser" : "settings.simple.billing.plan");
   return <>
     {planLayout({ title, primary: primary || undefined, usage, upgrade, extra, footnote: moneyBack,
       subtitle: view.kind === "signed-out" ? t("settings.plan.offer") : cancelled && account?.status === "connected" && account.renewal ? endedLine(account.renewal)
