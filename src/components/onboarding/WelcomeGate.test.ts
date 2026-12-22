@@ -24,6 +24,8 @@ vi.mock("@/state/store", () => ({ api: store.api, useStore: () => ({ state: stor
 vi.mock("@/lib/analytics", () => ({ emailGateDone: () => false }));
 // The gate's job is choosing; the flow itself has its own recipe.
 vi.mock("./WelcomeFlow", () => ({ WelcomeFlow: () => null }));
+const finishDesks = vi.hoisted(() => vi.fn(async () => []));
+vi.mock("@/lib/first-run-desks", () => ({ finishFirstRunDesks: finishDesks }));
 vi.mock("@/components/Avatar", () => ({ MausAvatar: () => null }));
 import { SharedWorkspaceHint } from "./SharedWorkspaceHint";
 import { useWelcomeViewer, WelcomeGate } from "./WelcomeGate";
@@ -229,6 +231,25 @@ describe("who gets the welcome flow", () => {
     gate(LOCAL_VIEWER);
     for (const effect of fixture.effects) effect();
     expect(localStorage.getItem(WELCOME_DRAFT_KEY)).toBeNull();
+  });
+
+  it("finishes the Desks a first run left to make, only once it is done and only on this computer's own Corso", () => {
+    const opens = (viewer: WelcomeViewer | null) => {
+      finishDesks.mockClear();
+      fixture.values = [];
+      gate(viewer);
+      for (const effect of fixture.effects) effect();
+      return finishDesks.mock.calls.length;
+    };
+    vi.stubGlobal("window", LOCAL_PAGE);
+    expect(opens(LOCAL_VIEWER), "the welcome is still open").toBe(0);
+    store.state = { ...store.state, config: { onboarding: { ...EMPTY_ONBOARDING, completedAt: "2026-10-23T00:00:00.000Z", version: WELCOME_VERSION } } };
+    expect(opens(LOCAL_VIEWER)).toBe(1);
+    expect(finishDesks).toHaveBeenCalledWith(store.dispatch);
+    expect(opens({ hosted: true, canSave: true }), "a hosted place makes none").toBe(0);
+    expect(opens(null)).toBe(0);
+    vi.stubGlobal("window", { ogb: { remoteClient: { active: true } } });
+    expect(opens(LOCAL_VIEWER), "another computer's Corso").toBe(0);
   });
 
   it("steps aside while Settings is open on the organization sign-in it offers, and is back after", () => {

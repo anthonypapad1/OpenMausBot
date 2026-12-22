@@ -3776,6 +3776,8 @@
   "moveIn.done.job": "Your first job is waiting in {app}'s chat, ready to send.",
   "moveIn.done.noAi": "No AI is connected yet. You can connect one any time from the chat.",
   "moveIn.done.open": "Open Today",
+  "moveIn.desks.later": "Couldn't add {names} yet ({error}). Corso tries again the next time you open it.",
+  "moveIn.desks.failed": "Couldn't add {names}: {error}",
   "onboarding.import.addedNotesOne": "1 line of notes",
   "onboarding.import.addedNotes": "{count} lines of notes",
   "onboarding.import.notesSecrets": "Values that looked like passwords or keys were taken out of your notes.",

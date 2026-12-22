@@ -146,7 +146,7 @@ export function WelcomeFlow({
       const lead = bots.current.find((bot) => bot.id === botId) ?? maus;
       if (firstJob.current && lead) appendComposerDraft(`bot:${lead.id}:${lead.threadId}`, t(FIRST_JOB_KEYS[firstJob.current]));
       // the path's Desks join the sidebar behind the Chief's chat
-      if (!embedded && !hosted && firstRunMakesDesks(intake.current)) void createFirstRunDesks(pathDesks(intake.current), bots.current, dispatch);
+      if (!embedded && !hosted && firstRunMakesDesks(intake.current)) void createFirstRunDesks(intake.current, dispatch);
       desksCounted.current?.();
       try {
         const patch = replay ? completionPatch() : firstRunPatch(record.current, new Date());

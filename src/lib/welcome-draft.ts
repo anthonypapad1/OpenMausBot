@@ -51,3 +51,27 @@ export function clearWelcomeDraft(): void {
   } catch {
   }
 }
+
+/** The first run's Desks still to make (first-run-desks.ts), by id, with the answers that picked them and how many runs
+ * of the app have tried. Kept in this browser until each is made, so closing the app halfway leaves nobody without them. */
+export interface DesksOwed { answers: IntakeAnswers; ids: string[]; runs: number }
+const DESKS_OWED_KEY = "omb.onboarding.desksOwed";
+
+export function readDesksOwed(): DesksOwed | null {
+  try {
+    const owed = JSON.parse(localStorage.getItem(DESKS_OWED_KEY) ?? "null") as Partial<DesksOwed> | null;
+    const answers = readAnswers(owed?.answers);
+    const ids = Array.isArray(owed?.ids) ? owed.ids.filter((id) => typeof id === "string") : [];
+    return answers && ids.length ? { answers, ids, runs: Number(owed?.runs) || 0 } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveDesksOwed(owed: DesksOwed | null): void {
+  try {
+    if (owed) localStorage.setItem(DESKS_OWED_KEY, JSON.stringify(owed));
+    else localStorage.removeItem(DESKS_OWED_KEY);
+  } catch {
+  }
+}

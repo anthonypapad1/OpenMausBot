@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { emailGateDone } from "@/lib/analytics";
+import { finishFirstRunDesks } from "@/lib/first-run-desks";
 import { clearWelcomeDraft } from "@/lib/welcome-draft";
 import { hostedMember, LOCAL_VIEWER, welcomeDue, welcomeViewer, type WelcomeViewer } from "@/lib/onboarding";
 import { api, useStore } from "@/state/store";
@@ -42,9 +43,12 @@ export function WelcomeGate({ viewer }: { viewer: WelcomeViewer | null }) {
   const finished = Boolean(viewer && state.config) && !welcomeDue(state.config, {
     remoteClient, legacyDone: emailGateDone(), hosted: viewer?.hosted, canSave: viewer?.canSave, cloudHome: viewer?.cloudHome,
   });
+  // A first run that was closed halfway, or whose AI account was still settling, may have left Desks to make.
+  const leftDesks = finished && !remoteClient && viewer?.hosted === false;
   useEffect(() => {
     if (finished) clearWelcomeDraft();
-  }, [finished]);
+    if (leftDesks) void finishFirstRunDesks(dispatch);
+  }, [finished, leftDesks, dispatch]);
   if (!viewer) return null;
   if (hostedMember(viewer)) {
     return remoteClient ? null : (

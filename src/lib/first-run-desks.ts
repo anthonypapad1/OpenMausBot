@@ -1,42 +1,98 @@
 // The first run makes the Desks its path gets (desks/path-desks.ts) once the Chief of Staff is in place, the way the
 // gallery's Add would: each from the New bot defaults with the Desk's instructions, notes, skills and paused routines.
+// One that fails (an AI account still settling refuses new bots for a moment) stops none of the others: it is tried again
+// shortly, and after that each time the app opens (WelcomeGate).
 import type { ReadyBot } from "@/lib/ready-bots";
 import { readyBotTemplate } from "@/lib/ready-bots";
 import { api, type Action, type Bot } from "@/state/store";
 import { BotCreationDraft } from "./bot-creation-draft";
 import { isBotLimitRefusal } from "./bot-limit";
+import type { IntakeAnswers } from "./corso-intake";
 import { createConfiguredBot } from "./create-configured-bot";
 import { holdBotCount } from "./default-bot";
-import { t } from "./i18n";
+import { pathDesks } from "./desks/path-desks";
+import { activeLocale, t } from "./i18n";
 import { announceNewBot, startingTemplate, type BotDefaultsAnswer } from "./new-bot";
+import { readDesksOwed, saveDesksOwed } from "./welcome-draft";
 
-/** Makes each Desk no bot here is named after yet, one after another, without leaving the chat the run ended on. A plan's
- * bot limit stops the rest quietly (its own popup explains); any other failure says so and stops. */
-export async function createFirstRunDesks(desks: readonly ReadyBot[], bots: ReadonlyArray<Pick<Bot, "name">>,
-  dispatch: (action: Action) => void, request: typeof api = api): Promise<string[]> {
-  const taken = new Set(bots.map((bot) => bot.name.trim().toLowerCase()));
-  const missing = desks.filter((desk) => !taken.has(desk.name.toLowerCase()));
-  const made: string[] = [];
-  if (!missing.length) return made;
-  const counted = holdBotCount();
+/** The waits before each try. */
+const TRY_AFTER_MS = [0, 3_000, 12_000];
+/** The runs that try for a Desk, this first one included, before the person is told it won't come. */
+const MAX_RUNS = 3;
+
+type Dispatch = (action: Action) => void;
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function makeDesk(desk: ReadyBot, defaults: ReturnType<typeof startingTemplate>, dispatch: Dispatch, request: typeof api): Promise<string> {
+  const draft = new BotCreationDraft(readyBotTemplate(defaults, desk), () => {}, request);
+  // Auto on this computer needs the person's own OK, which a Desk made for them has not had.
+  if (draft.bot.approvalMode === "auto" && draft.bot.computer === "local") draft.patch({ approvalMode: "ask" });
   try {
-    const defaults = startingTemplate(await request<BotDefaultsAnswer>("/api/bot-defaults"), true);
-    for (const desk of missing) {
-      const draft = new BotCreationDraft(readyBotTemplate(defaults, desk), () => {}, request);
-      // Auto on this computer needs the person's own OK, which a Desk made for them has not had.
-      if (draft.bot.approvalMode === "auto" && draft.bot.computer === "local") draft.patch({ approvalMode: "ask" });
-      try {
-        const { bot, warnings, paused } = await createConfiguredBot(draft, request);
-        announceNewBot(dispatch, bot, warnings, { preserveSelection: true, showThreads: false, source: "template", role: desk.id, paused });
-        made.push(bot.id);
-      } finally {
-        draft.dispose();
-      }
-    }
-  } catch (cause) {
-    if (!isBotLimitRefusal(cause)) dispatch({ type: "error", message: t("newBot.failed", { error: cause instanceof Error ? cause.message : String(cause) }) });
+    const { bot, warnings, paused } = await createConfiguredBot(draft, request);
+    announceNewBot(dispatch, bot, warnings, { preserveSelection: true, showThreads: false, source: "template", role: desk.id, paused });
+    return bot.id;
   } finally {
+    draft.dispose();
+  }
+}
+
+let making = false;
+
+/** Makes `desks`, except those a bot here is already named after, one after another and without leaving the chat. A
+ * plan's bot limit stops the rest quietly (its own popup explains). */
+async function makeDesks(answers: IntakeAnswers, desks: readonly ReadyBot[], runs: number, dispatch: Dispatch, request: typeof api, wait: typeof pause): Promise<string[]> {
+  const made: string[] = [];
+  if (making) return made;
+  making = true;
+  const counted = holdBotCount();
+  let left = [...desks];
+  let cause: unknown;
+  const stillLeft = (next: ReadyBot[]) => { left = next; saveDesksOwed(left.length ? { answers, ids: left.map((desk) => desk.id), runs } : null); };
+  stillLeft(left);
+  try {
+    for (const delay of TRY_AFTER_MS) {
+      if (delay) await wait(delay);
+      try {
+        // Read each time: an answer lost on its way here may have left the Desk made.
+        const { bots } = await request<{ bots: Array<Pick<Bot, "name">> }>("/api/bots?messages=0");
+        const taken = new Set(bots.map((bot) => bot.name.trim().toLowerCase()));
+        stillLeft(left.filter((desk) => !taken.has(desk.name.toLowerCase())));
+        if (!left.length) return made;
+        const defaults = startingTemplate(await request<BotDefaultsAnswer>("/api/bot-defaults"), true);
+        for (const desk of left) {
+          try {
+            made.push(await makeDesk(desk, defaults, dispatch, request));
+            stillLeft(left.filter((one) => one !== desk));
+          } catch (error) {
+            if (isBotLimitRefusal(error)) { stillLeft([]); return made; }
+            cause = error;
+          }
+        }
+      } catch (error) {
+        cause = error;
+      }
+      // Corso counts the bots that came; one still to come doesn't hold up its first words.
+      counted();
+      if (!left.length) return made;
+    }
+    const names = new Intl.ListFormat(activeLocale(), { type: "conjunction" }).format(left.map((desk) => desk.name));
+    const error = cause instanceof Error ? cause.message : String(cause);
+    const last = runs >= MAX_RUNS;
+    if (last) saveDesksOwed(null);
+    dispatch({ type: "error", message: t(last ? "moveIn.desks.failed" : "moveIn.desks.later", { names, error }) });
+    return made;
+  } finally {
+    making = false;
     counted();
   }
-  return made;
+}
+
+/** The first run's Desks for `answers`. */
+export const createFirstRunDesks = (answers: IntakeAnswers, dispatch: Dispatch, request: typeof api = api, wait = pause): Promise<string[]> =>
+  makeDesks(answers, pathDesks(answers), 1, dispatch, request, wait);
+
+/** The Desks an earlier run left to make, if any. */
+export async function finishFirstRunDesks(dispatch: Dispatch, request: typeof api = api, wait = pause): Promise<string[]> {
+  const owed = readDesksOwed();
+  return owed ? makeDesks(owed.answers, pathDesks(owed.answers).filter((desk) => owed.ids.includes(desk.id)), owed.runs + 1, dispatch, request, wait) : [];
 }
