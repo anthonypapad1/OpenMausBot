@@ -169,6 +169,7 @@
   "markdown.notText": "This file is not plain text the preview can show. Download the original to open it in another app.",
   "markdown.rendered": "View formatted",
   "filePreview.follows": "Updates as it changes",
+  "filePreview.behind": "This is an earlier version: the file couldn't be read again. Press Reload to try once more.",
   "table.loading": "Opening table…",
   "table.tooLarge": "This file is too large for an in-app preview (10 MB, 100,000 rows, 200 columns or 500,000 cells). Download the original to view it all.",
   "table.invalid": "This CSV/TSV could not be read as a table. Check its quotes and column counts, or download the original.",

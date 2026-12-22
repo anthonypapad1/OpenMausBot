@@ -15,13 +15,15 @@ export default function MarkdownFileContent({ path, name, message, revision, fil
   const drawn = useRef(-1);
   const [source, setSource] = useState<string | null>(null);
   const [error, setError] = useState<"size" | "load" | "encoding" | { reason: string } | null>(null);
+  /** The file moved on and could not be read again: what is shown is how it was before. */
+  const [behind, setBehind] = useState(false);
   const [showSource, setShowSource] = useState(false);
   const save = useLocalFileSave(path, name, message);
   useEffect(() => {
     const controller = new AbortController();
     // Read again because the file moved on, not because the person asked: what is shown stays until the new text is here.
     const quiet = drawn.current === attempt;
-    if (!quiet) { setError(null); setSource(null); }
+    if (!quiet) { setError(null); setSource(null); setBehind(false); }
     void (async () => {
       let answered = false;
       try {
@@ -29,9 +31,10 @@ export default function MarkdownFileContent({ path, name, message, revision, fil
         answered = true;
         // Notes saved by Windows apps are often Windows-1252, not UTF-8.
         const text = await readTableResponse(response, controller.signal, MARKDOWN_PREVIEW_MAX_BYTES, "windows-1252");
-        if (!controller.signal.aborted) { drawn.current = attempt; setSource(text); }
+        if (!controller.signal.aborted) { drawn.current = attempt; setSource(text); setBehind(false); }
       } catch (reason) {
-        if (controller.signal.aborted || quiet) return;
+        if (controller.signal.aborted) return;
+        if (quiet) return setBehind(true);
         // A refusal from the server says why; only a request that got no answer (TypeError) is the connection.
         if (!answered && reason instanceof Error && !(reason instanceof TypeError)) setError({ reason: reason.message });
         else setError(reason instanceof Error && (reason.message === "size" || reason.message === "encoding") ? reason.message : "load");
@@ -49,6 +52,7 @@ export default function MarkdownFileContent({ path, name, message, revision, fil
       <button type="button" className="table-action" aria-label={t("html.reload")} title={t("html.reload")} onClick={() => setAttempt(attempt + 1)}><RotateCcw size={14} /></button>
       <button type="button" className="table-action" aria-label={t("attach.saveAria", { name })} title={t("attach.saveAria", { name })} disabled={save.state === "saving"} onClick={() => void save.save()}><Download size={14} /></button>
     </div>
+    {behind && <p role="status" className="text-end text-[12px] text-warning">{t("filePreview.behind")}</p>}
     {save.state === "failed" && <p role="alert" className="text-end text-[12px] text-danger">{save.reason}</p>}
     <MarkdownFileView source={source} showSource={showSource} fill={fill} />
   </div>;
