@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { failedTurnTool } from "../../shared/failed-turn.ts";
-import { settingFix, SPEND_LIMIT_REFUSAL } from "../../shared/setting-fixes.ts";
+import { settingFix } from "../../shared/setting-fixes.ts";
 import { failedNoticeTool } from "../chat-notices.ts";
 import { engineFailure } from "../drivers/engine-errors.ts";
 import type { Message } from "../store.ts";
@@ -18,7 +18,6 @@ afterEach(() => {
 
 const credits = () => failedTurnTool(engineFailure("OpenRouter", "HTTP 402: Payment Required")!.message);
 const signedOut = () => failedTurnTool("Claude is signed out. Sign in again in Settings → AI to keep using it.", { setup: true });
-const spend = () => failedTurnTool(`${SPEND_LIMIT_REFUSAL} of $5.00 — an admin can raise it under Settings → Spending`);
 const OWNER: NudgeTurn = { tools: true, owner: true, model: "openrouter/free" };
 
 function fixture(dataDir = mkdtempSync(join(tmpdir(), "nudges-"))) {
@@ -35,12 +34,11 @@ function fixture(dataDir = mkdtempSync(join(tmpdir(), "nudges-"))) {
 }
 
 describe("the setting that fixes a failed turn", () => {
-  it("reads the row the server stored: another model, the AI's sign-in, or our own spend-cap refusal", () => {
+  it("reads the row the server stored: another model or the AI's sign-in", () => {
     expect(settingFix(credits())).toBe("model");
     expect(settingFix(failedTurnTool(engineFailure("Groq", "HTTP 429: slow down")!.message))).toBe("model");
     expect(settingFix(failedNoticeTool("chat.notice.modelNoRouteUnnamed", { provider: "OpenCode" }))).toBe("model");
     expect(settingFix(signedOut())).toBe("sign-in");
-    expect(settingFix(spend())).toBe("spend-limit");
     expect(settingFix(failedTurnTool("OpenAI stopped with an error (HTTP 400; OpenAI says: 'You have exceeded your monthly spend limit for this project')."))).toBeNull();
     expect(settingFix(failedTurnTool("the process running this turn's AI ended"))).toBeNull();
     expect(settingFix({ name: "Read a file", ok: false } as never)).toBeNull();
@@ -111,9 +109,9 @@ describe("setting nudges", () => {
     expect(restarted.note("t", OWNER)).toBe("");
   });
 
-  it("never nudge about a sign-out or a spend limit: those refuse the turn itself, and the row offers the fix", () => {
+  it("never nudge about a sign-out: it refuses the turn itself, and the row offers the fix", () => {
     const { asks, failed, turn } = fixture();
-    for (const tool of [signedOut(), signedOut(), spend(), spend()]) { asks(); turn(); failed(tool); }
+    for (const tool of [signedOut(), signedOut()]) { asks(); turn(); failed(tool); }
     asks();
     expect(turn()).toBe("");
   });

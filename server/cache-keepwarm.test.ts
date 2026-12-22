@@ -178,13 +178,13 @@ describe("cache keep-warm", () => {
     expect(stuck.liveTimers()).toBe(0);
   });
 
-  it("stops at the spend cap, and when the engine is no longer eligible", async () => {
+  it("stops at the usage cap, and when the engine is no longer eligible", async () => {
     const capped = harness();
     capped.keepWarm.noteTurnCompleted(T, BIG);
     capped.state.overBudget = true;
     await capped.advance(PING_AFTER_MS);
     expect(capped.pings).toEqual([]);
-    expect(capped.keepWarm.status("t1")).toMatchObject({ state: "stopped", stopped: expect.stringContaining("spend limit") });
+    expect(capped.keepWarm.status("t1")).toMatchObject({ state: "stopped", stopped: expect.stringContaining("usage cap") });
 
     const gone = harness();
     gone.keepWarm.noteTurnCompleted(T, BIG);

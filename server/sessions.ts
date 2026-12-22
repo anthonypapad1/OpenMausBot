@@ -82,6 +82,8 @@ const sessionSchema = z.object({
   /** A team session the Admin's roster check (cloud-team-roster.ts) last found its member in the team, at this role: it ends
    * within the hour of that, so a browser or app in use stays signed in with no new pairing. */
   vouchedAt: z.number().optional(),
+  /** The Mac this session's pairing was made for, by the id Corso's website knows it by: signing it out there ends the session. */
+  cloudDevice: z.string().max(64).optional(),
   /** A browser sign-in (PairingCode `browser`): accepted only as its browser's cookie, never as a bearer token. */
   cookieOnly: z.literal(true).optional(),
   owner: z.string().max(254).optional(),
@@ -122,6 +124,8 @@ export interface PairingCode {
   /** Only a browser sign-in redeems it, only by its credential, and a browser sign-in redeems no other window. */
   browser?: true;
   owner?: string;
+  /** The Admin's id for the Mac it is for, bound to the session it opens. */
+  cloudDevice?: string;
   /** A Team Cloud's pairing: the Admin's signed member claim, bound to the session it opens. */
   member?: TeamMember;
   /** A code a member made from their own session: when the Admin last vouched for them. Absent on the Admin's own. */
@@ -368,7 +372,7 @@ export class SessionRegistry {
     }
   }
 
-  openPairing(input: { scopes?: Scope[]; label?: string; ttlMs?: number; tokenTtlMs?: number; browser?: boolean; owner?: string; member?: TeamMember; memberCheckedAt?: number } = {}): { id: string; code: string; credential: string; expiresAt: number } {
+  openPairing(input: { scopes?: Scope[]; label?: string; ttlMs?: number; tokenTtlMs?: number; browser?: boolean; owner?: string; cloudDevice?: string; member?: TeamMember; memberCheckedAt?: number } = {}): { id: string; code: string; credential: string; expiresAt: number } {
     this.prune();
     const now = this.now();
     const code = generatePairingCode();
@@ -384,6 +388,7 @@ export class SessionRegistry {
       createdAt: now,
       expiresAt: now + (input.ttlMs ?? PAIRING_CODE_TTL_MS),
       ...(input.browser ? { browser: true as const, ...(input.owner ? { owner: input.owner } : {}) } : {}),
+      ...(input.cloudDevice ? { cloudDevice: input.cloudDevice } : {}),
       ...(input.member ? { member: input.member, ...(input.memberCheckedAt !== undefined ? { memberCheckedAt: input.memberCheckedAt } : {}) } : {}),
       ...(input.tokenTtlMs !== undefined && !input.browser && !input.member ? { tokenTtlMs: input.tokenTtlMs } : {}),
     };
@@ -487,6 +492,7 @@ export class SessionRegistry {
       expiresAt: pairing.member ? teamSessionExpiresAt(checkedAt, now + SESSION_TTL_MS) : now + Math.min(pairing.tokenTtlMs ?? SESSION_TTL_MS, SESSION_MAX_AGE_MS),
       ...(pairing.tokenTtlMs !== undefined ? { token: true as const } : {}),
       ...(pairing.browser ? { cookieOnly: true as const, ...(pairing.owner ? { owner: pairing.owner } : {}) } : {}),
+      ...(pairing.cloudDevice ? { cloudDevice: pairing.cloudDevice } : {}),
       ...(pairing.member ? { email: pairing.member.email, teamRole: pairing.member.role, membershipAuthority: "team" as const } : {}),
       ...(pairing.member && pairing.memberCheckedAt !== undefined ? { memberCheckedAt: pairing.memberCheckedAt } : {}),
     };
@@ -771,6 +777,13 @@ export class SessionRegistry {
     const ended = this.sessions.filter((session) => session.membershipAuthority === "team" && session.email?.toLowerCase() === address && (keepRole === undefined || session.teamRole !== keepRole));
     for (const session of ended) this.revoke(session.id);
     return ended.length;
+  }
+
+  /** A Mac signed out on Corso's website: its sessions end now, and no open code made for it opens another. Returns how
+   * many sessions ended. */
+  revokeCloudDevice(device: string): number {
+    this.pairings = this.pairings.filter((pairing) => pairing.cloudDevice !== device);
+    return this.sessions.filter((session) => session.cloudDevice === device).filter((session) => this.revoke(session.id)).length;
   }
 
   revoke(id: string): boolean {

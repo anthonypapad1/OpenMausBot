@@ -1,18 +1,9 @@
 // One request over the fleet agent's Unix socket; the socket's permissions are the whole authorisation.
-import { existsSync } from "node:fs";
 import { request } from "node:http";
 
 export interface FleetReply {
   status: number;
   body: unknown;
-}
-
-export function fleetSocketPath(env: NodeJS.ProcessEnv = process.env): string {
-  return env.OMB_FLEET_SOCKET?.trim() || "/run/openmausbot/fleet.sock";
-}
-
-export function fleetAvailable(socketPath = fleetSocketPath()): boolean {
-  return existsSync(socketPath);
 }
 
 export function fleetRequest(socketPath: string, method: string, path: string, body?: unknown, timeoutMs = 15 * 60_000): Promise<FleetReply> {

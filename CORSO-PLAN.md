@@ -34,7 +34,6 @@ Each bot ships as a bot template: instructions, skills, a suggested schedule, an
 
 1. **Clean base**
    - Commit the rebrand.
-   - Delete `enterprise/`.
    - Point updates, announcements and the model list at Corso's repo.
    - Switch to our own Composio key.
    - Turn off upstream bug reports, cloud and phone accounts until ours exist.

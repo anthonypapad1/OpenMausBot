@@ -9,7 +9,7 @@ import type { IncomingMessage } from "node:http";
 import { join } from "node:path";
 import type { Surface } from "../shared/wire.ts";
 import { writeFileAtomic } from "./atomic.ts";
-import { hostedWorkspaceConfigured } from "./enterprise.ts";
+import { hostedWorkspaceConfigured } from "./hosted-workspace.ts";
 import { parseMemberClaim, teamMemberEmail, teamRoleScopes, type CloudTeam } from "./cloud-team.ts";
 import { isLoopbackHost } from "./request-auth.ts";
 import { formatPairingCode, type SessionRegistry } from "./sessions.ts";
@@ -19,6 +19,8 @@ export const CLOUD_HOME_KEYS = ["OMB_CLOUD_ROLE", "OMB_CLOUD_MACHINE_ID", "OMB_C
 /** A platform model gateway's settings: a Cloud home logs one warning, and neither it nor anything it starts sees them. */
 export const CLOUD_IGNORED_KEYS = ["OMB_HOSTED_MODEL_URL", "OMB_HOSTED_MODEL_TOKEN", "OMB_HOSTED_MODELS"] as const;
 export const CLOUD_PAIRING_PATH = "/api/cloud/pairing";
+/** The Admin's id for the Mac a pairing is for. */
+export const CLOUD_DEVICE_ID = /^[A-Za-z0-9_-]{8,64}$/;
 export const CLOUD_HEALTH_PATH = "/api/cloud/health";
 export const CLOUD_PAIRING_DEFAULT_TTL_S = 300;
 export const CLOUD_PAIRING_MAX_TTL_S = 600;
@@ -212,7 +214,7 @@ export function createCloudPairing(options: {
       let parsed: unknown;
       try { parsed = input.body.length ? JSON.parse(input.body.toString("utf8")) : {}; } catch { return { status: 400, body: { error: "invalid_body" } }; }
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { status: 400, body: { error: "invalid_body" } };
-      const { label, ttlSeconds, purpose, owner, team: claimedTeam, member: claimedMember } = parsed as { label?: unknown; ttlSeconds?: unknown; purpose?: unknown; owner?: unknown; team?: unknown; member?: unknown };
+      const { label, ttlSeconds, purpose, owner, device, team: claimedTeam, member: claimedMember } = parsed as { label?: unknown; ttlSeconds?: unknown; purpose?: unknown; owner?: unknown; device?: unknown; team?: unknown; member?: unknown };
       // A My Cloud is one person's: a team claim has no meaning there and is refused rather than ignored.
       if (!options.team && (claimedTeam !== undefined || claimedMember !== undefined)) return { status: 400, body: { error: "not_a_team" } };
       const claim = options.team ? parseMemberClaim(parsed as Record<string, unknown>, options.team) : null;
@@ -223,6 +225,7 @@ export function createCloudPairing(options: {
       if (label !== undefined && (typeof label !== "string" || label.length > 80 || /[\x00-\x1f\x7f]/.test(label))) return { status: 400, body: { error: "invalid_label" } };
       if (ttlSeconds !== undefined && (!Number.isSafeInteger(ttlSeconds) || (ttlSeconds as number) < 1)) return { status: 400, body: { error: "invalid_ttl" } };
       if (purpose !== undefined && purpose !== "browser") return { status: 400, body: { error: "invalid_purpose" } };
+      if (device !== undefined && (typeof device !== "string" || !CLOUD_DEVICE_ID.test(device))) return { status: 400, body: { error: "invalid_device" } };
       const browser = purpose === "browser";
       // The sign-in page shows this owner before the person continues: one printable-ASCII address, no `<` or `>`.
       if ((browser || owner !== undefined) && (typeof owner !== "string" || owner.length > 254 || !OWNER_EMAIL.test(owner))) {
@@ -240,6 +243,7 @@ export function createCloudPairing(options: {
         ttlMs: ttl * 1000,
         browser,
         ...(browser ? { owner: owner as string } : {}),
+        ...(typeof device === "string" ? { cloudDevice: device } : {}),
         ...(member ? { member } : {}),
       });
       // Saying `purpose` back tells the Admin this machine made a browser sign-in; an older machine ignores it.

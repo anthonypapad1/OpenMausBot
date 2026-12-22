@@ -1663,6 +1663,10 @@ v1\n<timestamp>\n<nonce>\nPOST\n/api/cloud/pairing\n<base64url SHA-256 of the ra
 (`server/sessions.ts`): single use, admin and client scopes, redeemed at the
 machine's existing `POST /api/auth/pair`.
 
+An optional `"device":"<id>"` (8 to 64 letters, digits, `-` and `_`) names the
+Mac the pairing is for, as the Admin knows it. The session it opens keeps it, for
+`device-ended` below.
+
 With `"purpose":"browser"` and `"owner":"<the account's email>"` in the body
 (the Cloud page's **Use in your browser**, above), the machine opens a browser
 sign-in window for that owner instead and answers
@@ -1683,7 +1687,7 @@ not open the browser.
 | `401` | `{"error":"stale_request"}` | Timestamp more than 300 s from the machine's clock. |
 | `401` | `{"error":"replayed_request"}` | Nonce already used in the last 10 minutes. |
 | `429` | `{"error":"rate_limited","retryAfterSeconds":n}` | Too many bad signatures from this source. |
-| `400` | `invalid_body`, `invalid_label`, `invalid_ttl`, `invalid_purpose`, `invalid_owner` | Not a JSON object; label not plain text of 80 characters or fewer; TTL not a positive integer; `purpose` present and not `"browser"`; `owner` missing on a browser sign-in, or not one email address of 254 characters or fewer in printable ASCII with exactly one `@` and no `<` or `>`. |
+| `400` | `invalid_body`, `invalid_label`, `invalid_ttl`, `invalid_purpose`, `invalid_owner`, `invalid_device` | Not a JSON object; label not plain text of 80 characters or fewer; TTL not a positive integer; `purpose` present and not `"browser"`; `owner` missing on a browser sign-in, or not one email address of 254 characters or fewer in printable ASCII with exactly one `@` and no `<` or `>`; `device` not an id as above. |
 | `405`, `415` | | Not a POST; not JSON. |
 
 Rules the machine enforces: the signature is checked first, in constant time;
@@ -1691,6 +1695,12 @@ the timestamp within ±300 s; each nonce refused for 10 minutes; `ttlSeconds`
 defaults to 300 and is capped at 600; nothing about the request (headers, body
 or code) is logged. Nonces live in memory, so a restart forgets them; a
 captured request is still bounded by its five-minute timestamp window and TLS.
+
+**`POST /api/cloud/device-ended`** `{"device":"<id>"}`, signed with its body in the
+same way: the person signed that Mac out on the Admin. Every session opened by a
+pairing for that device ends at once and its open codes stop working. `200
+{"ok":true,"sessions":n}`; `400 {"error":"invalid_device"}`. Phones paired from that
+Mac are devices of their own and stay.
 
 ## Health: the Admin's signed read
 

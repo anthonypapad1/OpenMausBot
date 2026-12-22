@@ -30,8 +30,8 @@ function place(fixture: Fixture) {
 }
 
 it("a bot on the computer and a bot on the person's own server hand each other work and get the result back", async () => {
-  const fixtures = [await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true }),
-    await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true })];
+  const fixtures = [await launchVerificationServer({}, undefined, undefined, undefined, { scripted: true }),
+    await launchVerificationServer({}, undefined, undefined, undefined, { scripted: true })];
   const computer = place(fixtures[0]!), home = place(fixtures[1]!);
   try {
     expect(await computer.api("GET", "/api/bot-link")).toEqual({ on: false });

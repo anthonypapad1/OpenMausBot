@@ -128,10 +128,10 @@ posixOnly("admin activity log", () => {
     expect((await api("GET", "/api/admin-activity?from=2026-02-31", undefined, BOSS)).status).toBe(400);
   });
 
-  it("records settings, people, keys and budgets with who changed them, never a secret", async () => {
+  it("records settings, people, keys and usage caps with who changed them, never a secret", async () => {
     expect((await api("PUT", "/api/config", { signIn: { admins: [BOSS], members: [ADA, "carol@example.test"] } }, BOSS)).status).toBe(200);
     expect((await api("PUT", "/api/config", { anthropic: { key: SECRET } }, BOSS)).status).toBe(200);
-    expect((await api("PUT", "/api/config", { budgets: { monthlyUsd: 75 } }, BOSS)).status).toBe(200);
+    expect((await api("PUT", "/api/usage/caps", { stops: "everything", server: { monthlyUsd: 75 } }, BOSS)).status).toBe(200);
     expect((await api("PUT", "/api/config", { decisions: { retentionDays: 400 } })).status).toBe(200); // the owner, on this machine
     expect((await api("PUT", "/api/config", { profile: { name: "Ops desk" } }, undefined, { "x-openmausbot-cli": "1" })).status).toBe(200);
 
@@ -141,7 +141,7 @@ posixOnly("admin activity log", () => {
     const engine = (await activity("?what=engine"))[0];
     expect(engine).toMatchObject({ who: BOSS, action: "engine.update", changed: ["anthropic.key"], after: { "anthropic.key": "[hidden]" } });
     const budget = (await activity("?what=budget"))[0];
-    expect(budget).toMatchObject({ who: BOSS, changed: ["budgets.monthlyUsd"], after: { "budgets.monthlyUsd": 75 } });
+    expect(budget).toMatchObject({ who: BOSS, after: { "usageCaps.server.monthlyUsd": 75 } });
     const config = await activity("?what=config");
     expect(config[0]).toMatchObject({ who: "Command line", changed: ["profile.name"], after: { "profile.name": "Ops desk" } });
     expect(config[1]).toMatchObject({ who: "This computer", changed: ["decisions.retentionDays"], after: { "decisions.retentionDays": 400 } });

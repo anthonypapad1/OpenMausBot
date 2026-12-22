@@ -31,7 +31,7 @@ const jsonl = (path: string) => existsSync(path)
 async function fixture(test: (f: any) => Promise<void>, options: { env?: NodeJS.ProcessEnv; codex?: Record<string, string>; acp?: boolean } = {}) {
   // The fixture's Claude is new enough to refresh a resumed session's recorded system prompt; a test may override it.
   const parentEnv = { ...process.env, FAKE_CLAUDE_VERSION: "2.1.270", ...options.env };
-  const session = await launchVerificationServer(parentEnv, undefined, undefined, undefined, undefined,
+  const session = await launchVerificationServer(parentEnv, undefined, undefined, undefined,
     { scripted: true }, [...(options.codex ? ["codex" as const] : []), ...(options.acp ? ["customAcp" as const] : [])]);
   const cli = (...args: string[]) => runControlOmb(args, { env: { OPENMAUSBOT_URL: session.info.url } }) as Promise<any>;
   const api = (path: string, body?: unknown, method = "POST") =>

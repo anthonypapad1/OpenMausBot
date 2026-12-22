@@ -103,8 +103,7 @@ pnpm exec vitest run server/request-auth.test.ts server/decision-log.test.ts \
 - "Always allow" by a refused member is covered by code, not by the fake
   engine, whose cards carry no allow key.
 - Not closed: a bot's shell under `service` trust can still use the guarded
-  route to post into an existing Full-access thread, or open one while shared
-  Full access is on, so a member can get Full-access work done without a
+  route to post into an existing Full-access thread, so a member can get Full-access work done without a
   card. It can also stop a request and decline a card, and read files its
   user owns. A worker-only relay token is the planned fix.
 - The Settings screens and the sign-in redirect were checked by rendering and
@@ -116,7 +115,7 @@ On a disposable worktree rebased onto OpenMausBot main `0bb37982`:
 `pnpm typecheck`, `pnpm lint`, `pnpm i18n:check`, `pnpm test:packaged-server`,
 and the files above plus `server/index.test.ts`,
 `server/chat-followups-restart.test.ts`, `server/steer-e2e.test.ts`,
-`server/routines-startup.test.ts`, `server/enterprise.test.ts`,
+`server/routines-startup.test.ts`,
 `server/store.test.ts`, `server/cli-lifecycle.test.ts`,
 `server/cli-pair.test.ts`, `server/cli.test.ts` and
 `scripts/testing/verification-docs.test.ts` passed on macOS. Mutation checks,

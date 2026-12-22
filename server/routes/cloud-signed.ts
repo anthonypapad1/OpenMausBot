@@ -6,7 +6,7 @@ import { CLOUD_TIER } from "../host/cloud-plan-tier.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { BoxReport } from "../bot-box/box.ts";
 import { boxSummary } from "../cloud-health.ts";
-import { CLOUD_HEALTH_PATH, CLOUD_PAIRING_PATH, createCloudPairing, createCloudRequestVerifier, readSignedBody } from "../cloud-home.ts";
+import { CLOUD_DEVICE_ID, CLOUD_HEALTH_PATH, CLOUD_PAIRING_PATH, createCloudPairing, createCloudRequestVerifier, readSignedBody } from "../cloud-home.ts";
 import { teamMemberEmail, type CloudTeam } from "../cloud-team.ts";
 import { CLOUD_TEAM_ADMIN_PATH, type TeamAdminSummary } from "../cloud-team-admin.ts";
 import { CLOUD_TEAM_POLICY_CHANGED_PATH } from "../cloud-team-policy.ts";
@@ -25,13 +25,17 @@ export const CLOUD_BOX_PATH = "/api/cloud/box";
  * theirs alone is deleted here (host/team-member-left.ts). */
 export const CLOUD_TEAM_MEMBER_LEFT_PATH = "/api/cloud/team/member-left";
 
+/** A Mac was signed out on Corso's website: `{ device }`, the id its pairings carried, signed with the body like the sleep
+ * request. The website's side is src/lib/cloud/machines/devices-ended.ts in its own repo. */
+export const CLOUD_DEVICE_ENDED_PATH = "/api/cloud/device-ended";
+
 /** The Admin's word on the plan, signed with the body like the sleep request: `{"v":1,"cancelled":true|false}`, `{"v":1,"tier":"starter"}`,
  * or both. While it is cancelled the home's routines wait (host/routine-holds-host.ts); the tier is kept by host/cloud-plan-tier.ts. */
 export const CLOUD_PLAN_PATH = "/api/cloud/plan";
 
 export function createCloudSignedRoutes(deps: {
   secret: string;
-  sessions: Pick<SessionRegistry, "openPairing" | "revokeMember" | "attemptAllowed" | "noteFailure" | "clearFailures">;
+  sessions: Pick<SessionRegistry, "openPairing" | "revokeMember" | "revokeCloudDevice" | "attemptAllowed" | "noteFailure" | "clearFailures">;
   /** A Team Cloud: every pairing body must carry the Admin's member claim (cloud-team.ts). */
   team?: CloudTeam | null;
   /** A pairing's `member.invitedBy`: who invited that member (team-welcome.ts); absent on a My Cloud. */
@@ -62,6 +66,7 @@ export function createCloudSignedRoutes(deps: {
   const boxReads = createCloudRequestVerifier({ secret: deps.secret, now: deps.now });
   const teamAdminReads = createCloudRequestVerifier({ secret: deps.secret, now: deps.now });
   const memberLeftRequests = createCloudRequestVerifier({ secret: deps.secret, now: deps.now });
+  const deviceEndedRequests = createCloudRequestVerifier({ secret: deps.secret, now: deps.now });
   const planRequests = createCloudRequestVerifier({ secret: deps.secret, now: deps.now });
   const policyNudges = createCloudRequestVerifier({ secret: deps.secret, now: deps.now });
   /** True when the request was one of these and has been answered. */
@@ -71,7 +76,7 @@ export function createCloudSignedRoutes(deps: {
     const memberLeft = path === CLOUD_TEAM_MEMBER_LEFT_PATH && deps.team ? deps.memberLeft ?? null : null;
     const plan = path === CLOUD_PLAN_PATH && (deps.plan || deps.planTier) ? true : null;
     const policyChanged = path === CLOUD_TEAM_POLICY_CHANGED_PATH && deps.team ? deps.policyChanged ?? null : null;
-    if (path !== CLOUD_PAIRING_PATH && path !== CLOUD_HEALTH_PATH && path !== CLOUD_BOX_PATH && !power && !teamAdmin && !memberLeft && !plan && !policyChanged) return false;
+    if (path !== CLOUD_PAIRING_PATH && path !== CLOUD_HEALTH_PATH && path !== CLOUD_BOX_PATH && path !== CLOUD_DEVICE_ENDED_PATH && !power && !teamAdmin && !memberLeft && !plan && !policyChanged) return false;
     res.setHeader("cache-control", "no-store");
     const source = requestSource(req);
     const header = (name: string) => { const value = req.headers[name]; return typeof value === "string" ? value : undefined; };
@@ -117,6 +122,19 @@ export function createCloudSignedRoutes(deps: {
       const email = teamMemberEmail((parsed as { email?: unknown } | null)?.email);
       if (!email) { json(res, 400, { error: "invalid_member" }); return true; }
       json(res, 200, { ok: true, ...(await memberLeft(email)) });
+      return true;
+    }
+    if (path === CLOUD_DEVICE_ENDED_PATH) {
+      if (method !== "POST") { json(res, 405, { error: "method_not_allowed" }); return true; }
+      if (!/^application\/json\b/i.test(String(req.headers["content-type"] ?? ""))) { json(res, 415, { error: "send the request as JSON (content-type: application/json)" }); return true; }
+      const body = await readSignedBody(req);
+      const verdict = deviceEndedRequests.verify({ ...signed, method, target: `${path}${url.search}`, body });
+      if (!verdict.ok) { console.warn(`cloud device-ended request refused from ${source}: ${verdict.error}`); json(res, verdict.status, { error: verdict.error }); return true; }
+      let parsed: unknown;
+      try { parsed = JSON.parse(body.toString("utf8")); } catch { json(res, 400, { error: "invalid_body" }); return true; }
+      const device = (parsed as { device?: unknown } | null)?.device;
+      if (typeof device !== "string" || !CLOUD_DEVICE_ID.test(device)) { json(res, 400, { error: "invalid_device" }); return true; }
+      json(res, 200, { ok: true, sessions: deps.sessions.revokeCloudDevice(device) });
       return true;
     }
     if (policyChanged) {

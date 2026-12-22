@@ -722,10 +722,10 @@ describe("a config.json saved with a byte order mark", () => {
   it("loads instead of being ignored", () => {
     const path = join(DATA_DIR, "config.json");
     mkdirSync(DATA_DIR, { recursive: true });
-    writeFileSync(path, bom + JSON.stringify({ budgets: { monthlyUsd: 25, warnAtPercent: 70 } }, null, 2));
+    writeFileSync(path, bom + JSON.stringify({ mcp: { callTimeoutMinutes: 25 } }, null, 2));
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
-      expect(loadConfig().budgets).toEqual({ monthlyUsd: 25, warnAtPercent: 70 });
+      expect(loadConfig().mcp).toEqual({ callTimeoutMinutes: 25 });
       expect(warn.mock.calls.some(([line]) => String(line).includes("ignoring"))).toBe(false);
     } finally {
       warn.mockRestore();
@@ -741,12 +741,12 @@ describe("a config.json saved with a byte order mark", () => {
       mcpServers: { notes: { command: "npx", args: ["notes-mcp"] } },
     }, null, 2));
     try {
-      saveConfig({ budgets: { monthlyUsd: 25, warnAtPercent: 70 } });
+      saveConfig({ mcp: { callTimeoutMinutes: 25 } });
       const disk = JSON.parse(readFileSync(path, "utf8"));
       expect(disk).toMatchObject({
         xai: { key: "xai-fixture" },
         mcpServers: { notes: { command: "npx", args: ["notes-mcp"] } },
-        budgets: { monthlyUsd: 25, warnAtPercent: 70 },
+        mcp: { callTimeoutMinutes: 25 },
       });
     } finally {
       rmSync(path, { force: true });
@@ -773,18 +773,18 @@ describe("loadConfig between changes", () => {
     const path = join(DATA_DIR, "config.json");
     mkdirSync(DATA_DIR, { recursive: true });
     const settle = () => { const past = new Date(Date.now() - 60_000); utimesSync(path, past, past); };
-    writeFileSync(path, JSON.stringify({ budgets: { monthlyUsd: 10, warnAtPercent: 50 } }));
+    writeFileSync(path, JSON.stringify({ mcp: { callTimeoutMinutes: 10 } }));
     settle();
     try {
       const first = loadConfig();
-      first.budgets!.monthlyUsd = 999;
-      expect(loadConfig().budgets).toEqual({ monthlyUsd: 10, warnAtPercent: 50 });
-      saveConfig({ budgets: { monthlyUsd: 20, warnAtPercent: 50 } });
+      first.mcp!.callTimeoutMinutes = 999;
+      expect(loadConfig().mcp).toEqual({ callTimeoutMinutes: 10 });
+      saveConfig({ mcp: { callTimeoutMinutes: 20 } });
       settle();
-      expect(loadConfig().budgets).toEqual({ monthlyUsd: 20, warnAtPercent: 50 });
-      writeFileSync(path, JSON.stringify({ budgets: { monthlyUsd: 30, warnAtPercent: 50 } }));
+      expect(loadConfig().mcp).toEqual({ callTimeoutMinutes: 20 });
+      writeFileSync(path, JSON.stringify({ mcp: { callTimeoutMinutes: 30 } }));
       settle();
-      expect(loadConfig().budgets).toEqual({ monthlyUsd: 30, warnAtPercent: 50 });
+      expect(loadConfig().mcp).toEqual({ callTimeoutMinutes: 30 });
     } finally {
       rmSync(path, { force: true });
     }
@@ -840,23 +840,19 @@ describe("saving the image providers", () => {
 });
 
 describe("saving the newer sections", () => {
-  it("persists the Anthropic key, the spend limit and the price list, section by section", () => {
+  it("persists the Anthropic key and the usage caps, section by section", () => {
     const path = join(DATA_DIR, "config.json");
     mkdirSync(DATA_DIR, { recursive: true });
     writeFileSync(path, JSON.stringify({ xai: { key: "xai-fixture" } }));
     try {
       saveConfig({ anthropic: { key: "sk-ant-fixture" } });
-      saveConfig({ budgets: { monthlyUsd: 25, warnAtPercent: 70 } });
-      saveConfig({ billing: { currency: "EUR", prices: { default: { inputPerMillion: 1, outputPerMillion: 2 } } } });
-      saveConfig({ billing: { prices: { "gpt-5": { inputPerMillion: 3, outputPerMillion: 4 } } } });
+      saveConfig({ usageCaps: { server: { monthlyUsd: 25 } } });
       const disk = JSON.parse(readFileSync(path, "utf8"));
       expect(disk).toMatchObject({
         xai: { key: "xai-fixture" },
         anthropic: { key: "sk-ant-fixture" },
-        budgets: { monthlyUsd: 25, warnAtPercent: 70 },
-        billing: { currency: "EUR", prices: { "gpt-5": { inputPerMillion: 3, outputPerMillion: 4 } } },
+        usageCaps: { server: { monthlyUsd: 25 } },
       });
-      expect(disk.billing.prices.default).toBeUndefined();
     } finally {
       rmSync(path, { force: true });
     }
@@ -1384,7 +1380,7 @@ describe("saving OpenCode provider keys", () => {
       expect(refused(name)).toContain("such as VENICE_API_KEY");
     }
     expect(refused("OPENCODE_API_KEY")).toContain("OpenCode API key box");
-    for (const name of ["OPENCODE_SERVER_KEY", "OMB_CLOUD_BOAT_TOKEN", "OMB_LICENSE_KEY", "BOX_TOKEN", "COMPOSIO_API_KEY",
+    for (const name of ["OPENCODE_SERVER_KEY", "OMB_CLOUD_BOAT_TOKEN", "BOX_TOKEN", "COMPOSIO_API_KEY",
       "OPENAI_COMPAT_API_KEY", "XAI_API_KEY", "MISTRAL_API_KEY", "CURSOR_API_KEY", "FACTORY_API_KEY"]) {
       expect(refused(name)).toBe(`OpenMaus keeps ${name} for itself, so OpenCode can't be given it here. Put this key in opencode.json instead.`);
     }
@@ -2008,7 +2004,7 @@ describe("workspace credential env strip", () => {
     const operator = {
       OMB_CLOUD_READY_TOKEN: "ready", OMB_CLOUD_BOOTSTRAP: "bootstrap", OMB_CLOUD_GATEWAY_TOKEN: "gateway",
       OMB_CLOUD_MODELS: "models", OMB_CLOUD_REVISION: "revision", OMB_CLOUD_FUTURE_SECRET: "later",
-      OMB_LICENSE_KEY: "license", OMB_INSTALLATION_CREDENTIAL: "fleet", omb_cloud_ready_token: "windows-spelling",
+      OMB_INSTALLATION_CREDENTIAL: "fleet", omb_cloud_ready_token: "windows-spelling",
     };
     // What an engine deliberately receives (the hosted model token as its provider key), plus look-alike names.
     const engine = {
@@ -2129,7 +2125,7 @@ describe("changedInstanceIds", () => {
   it("replaces nothing for sections no driver reads", () => {
     expect(reloaded({ onboarding: { hintsSeen: ["tour.composer"] } })).toEqual([]);
     expect(reloaded({ profile: {}, language: "de", tts: {}, features: {} })).toEqual([]);
-    expect(reloaded({ box: { token: "boat" }, composio: { apiKey: "c" }, budgets: { monthlyUsd: 5 } })).toEqual([]);
+    expect(reloaded({ box: { token: "boat" }, composio: { apiKey: "c" }, usageCaps: { server: { monthlyUsd: 5 } } })).toEqual([]);
   });
   it("replaces an engine whose driver reads a saved key from the env", () => {
     const own = instanceConfigs({ instances: { own: { driver: "mistral", config: { url: "http://127.0.0.1:9/v1" } } }, mistral: { key: "m1" } });
@@ -2391,11 +2387,11 @@ describe("X research's included relay token", () => {
   it("still loads a config.json saved with the old own treg token, and keeps that token out of the config", () => {
     const path = join(DATA_DIR, "config.json");
     mkdirSync(DATA_DIR, { recursive: true });
-    writeFileSync(path, JSON.stringify({ budgets: { monthlyUsd: 25, warnAtPercent: 70 }, treg: { token: "treg_old" } }));
+    writeFileSync(path, JSON.stringify({ mcp: { callTimeoutMinutes: 25 }, treg: { token: "treg_old" } }));
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       const loaded = loadConfig();
-      expect(loaded.budgets).toEqual({ monthlyUsd: 25, warnAtPercent: 70 });
+      expect(loaded.mcp).toEqual({ callTimeoutMinutes: 25 });
       expect(JSON.stringify(loaded)).not.toContain("treg_old");
       expect(warn.mock.calls.some(([line]) => String(line).includes("ignoring"))).toBe(false);
     } finally {
