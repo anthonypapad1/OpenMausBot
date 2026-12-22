@@ -10,7 +10,7 @@ import { createJobSlots } from "./job-slots.ts";
 import { createSideJobs, helperSelection, type SideJobBot, type SideJobInstance, type SideJobsDeps } from "./side-jobs.ts";
 import { ensureWorkspace, workspaceDir, WORKSPACES_DIR } from "./workspace.ts";
 
-type Booked = { row: Parameters<SideJobsDeps["book"]>[0]; tokensReported: boolean; notificationThreadId: string };
+type Booked = { row: Parameters<SideJobsDeps["book"]>[0]; tokensReported: boolean };
 type Call = { prompt: string; options?: TextGenerationOptions };
 
 const NO_MODELS: SideJobInstance["models"] = { default: "", options: [] };
@@ -92,7 +92,7 @@ function setup(options: { helper?: { instanceId: string; model?: string } | null
     assertWithinBudget: () => {
       if (state.overBudget) throw new Error("this workspace has reached its monthly spend limit");
     },
-    book: (row, tokensReported, notificationThreadId) => state.booked.push({ row, tokensReported, notificationThreadId }),
+    book: (row, tokensReported) => state.booked.push({ row, tokensReported }),
     log: (line) => state.logs.push(line),
     ...(options.slots ? { slots: options.slots } : {}),
   });
@@ -172,7 +172,7 @@ describe("the setup card's answers", () => {
       ...(options.modelAllowed ? { modelAllowed: options.modelAllowed } : {}),
       smallModels: { refused: () => new Set(), remember: (_instance, model) => remembered.push(model) },
       assertWithinBudget: () => {},
-      book: (row, tokensReported, notificationThreadId) => booked.push({ row, tokensReported, notificationThreadId }),
+      book: (row, tokensReported) => booked.push({ row, tokensReported }),
     });
     return { jobs, api, claude, remembered, booked };
   }
@@ -361,8 +361,6 @@ describe("what a helper call is booked as", () => {
       expect.stringMatching(/^skill-review-[0-9a-f-]{36}$/),
     ]);
     expect(new Set(state.booked.map((entry) => entry.row.threadId)).size).toBe(3);
-    // a spend alert lands in the bot's main conversation, as for its own background calls
-    expect(state.booked.map((entry) => entry.notificationThreadId)).toEqual(["main-pi", "main-codex", "main-muse"]);
     expect(state.booked.every((entry) => entry.tokensReported)).toBe(true);
   });
 

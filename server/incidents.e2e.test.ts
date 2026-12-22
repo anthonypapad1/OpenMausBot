@@ -1,16 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
-import { removeTempDir } from "./testing/cleanup.ts";
 import { openSse } from "./testing/sse.ts";
 
-async function launch(boat?: string, enterprise?: { dir: string; licenseKey: string }) {
-  const fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, enterprise, undefined, [], boat);
+async function launch(boat?: string) {
+  const fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, [], boat);
   const { url, dataDir } = fixture.info;
   const api = async (method: string, path: string, body?: unknown, token?: string, expectedStatus = 200) => {
     const response = await fetch(url + path, {
@@ -481,11 +479,7 @@ it("never parks a report behind work the Chief handed on, even for a Chief that 
 }, 150_000);
 
 it("tells the person of a failure whose report waited and was then refused", async () => {
-  // A stand-in enterprise layer grants the monthly spend limit.
-  const layerDir = mkdtempSync(join(tmpdir(), "omb-incidents-layer-"));
-  mkdirSync(join(layerDir, "server"));
-  writeFileSync(join(layerDir, "server", "index.js"), 'export async function register() { return { customer: "Fixture Co", features: ["budgets"], expiresAt: "2099-01-01" }; }\n');
-  const { api, control, file, dump, messages, useCli, incidentsThread, pushes, close } = await launch(undefined, { dir: layerDir, licenseKey: "fixture-key" });
+  const { api, control, file, dump, messages, useCli, incidentsThread, pushes, close } = await launch();
   try {
     const chief = (await control(["new-bot", "--name", "Clive", "--section", "Ops"])).bot;
     await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true });
@@ -504,10 +498,10 @@ it("tells the person of a failure whose report waited and was then refused", asy
       await expect.poll(async () => (await messages(incidents)).some((m) =>
         m.kind === "activity" && (m.tool?.name ?? "").startsWith("Ben hit a problem: its run")), { timeout: 20_000 }).toBe(true);
 
-      await api("PUT", "/api/config", { budgets: { monthlyUsd: 0.005 } });
+      await api("PUT", "/api/usage/caps", { stops: "everything", server: { monthlyUsd: 0.005 } });
       writeFileSync(file(incidents, "gate"), "finish");
       await expect.poll(async () => (await messages(incidents)).some((m) =>
-        (m.tool?.name ?? "").startsWith("error: the problem report could not reach Clive — this workspace has reached its monthly spend limit")), { timeout: 20_000 }).toBe(true);
+        (m.tool?.name ?? "").startsWith("error: the problem report could not reach Clive — Not started: the monthly usage cap")), { timeout: 20_000 }).toBe(true);
       const sent = await watch.sent(chief.id);
       expect(sent.filter((push: any) => push.kind === "incident")).toEqual([expect.objectContaining({
         botId: ben.id, threadId: ben.activeTaskId, title: "Ben hit a problem",
@@ -519,7 +513,6 @@ it("tells the person of a failure whose report waited and was then refused", asy
     }
   } finally {
     await close();
-    await removeTempDir(layerDir);
   }
 }, 150_000);
 

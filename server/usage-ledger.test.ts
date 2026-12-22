@@ -152,15 +152,15 @@ describe("usage summaries", () => {
       { ...rows[0]!, model: "gpt-6.1-sol", driverKind: "codex", instanceId: "codex", input: 100, output: 20, cachedInput: 0, costUsd: 0.001 },
       rows[1]!,
     ];
-    const [scout, clerk] = summarizeUsage(mixed, "bot", null, "model").groups;
+    const [scout, clerk] = summarizeUsage(mixed, "bot", "model").groups;
     expect(scout!.segments?.map((piece) => [piece.key, piece.input, piece.output])).toEqual([
       ["model:claudeAgent/claude-sonnet-5", 1200, 300],
       ["model:codex/gpt-6.1-sol", 100, 20],
     ]);
     expect(clerk!.segments?.map((piece) => piece.key)).toEqual(["model:codex/gpt-5"]);
     expect(summarizeUsage(mixed, "bot").groups[0]!.segments).toBeUndefined();
-    expect(summarizeUsage(mixed, "model", null, "model").groups[0]!.segments).toBeUndefined();
-    expect(summarizeUsage(mixed, "day", null, "model").groups[0]!.segments?.map((piece) => piece.key)).toEqual([
+    expect(summarizeUsage(mixed, "model", "model").groups[0]!.segments).toBeUndefined();
+    expect(summarizeUsage(mixed, "day", "model").groups[0]!.segments?.map((piece) => piece.key)).toEqual([
       "model:claudeAgent/claude-sonnet-5",
       "model:codex/gpt-5",
       "model:codex/gpt-6.1-sol",
@@ -184,7 +184,7 @@ describe("usage summaries", () => {
       output: 100,
       cachedInput: 0,
     };
-    expect(summarizeUsage([cached, fresh], "bot", null, "model").groups[0]!.segments?.map((piece) => piece.key)).toEqual([
+    expect(summarizeUsage([cached, fresh], "bot", "model").groups[0]!.segments?.map((piece) => piece.key)).toEqual([
       "model:codex/gpt-6.1-sol",
       "model:claudeAgent/claude-sonnet-5",
     ]);
@@ -195,7 +195,7 @@ describe("usage summaries", () => {
       { ...row({ model: "claude-sonnet-5", input: 100, output: 10, cachedInput: 150 }), at: "2026-09-01T10:00:00.000Z" } as UsageRow,
       { ...row({ model: "gpt-6.1-sol", driverKind: "codex", instanceId: "codex", input: 500, output: 50, cachedInput: 100 }), at: "2026-09-01T11:00:00.000Z" } as UsageRow,
     ];
-    const [scout] = summarizeUsage(uneven, "bot", null, "model").groups;
+    const [scout] = summarizeUsage(uneven, "bot", "model").groups;
     const fresh = (entry: UsageRow) =>
       Math.max(0, entry.input - Math.min(entry.cachedInput ?? 0, entry.input)) + entry.output;
     const expected = uneven.reduce((sum, entry) => sum + fresh(entry), 0);
@@ -212,20 +212,6 @@ describe("usage summaries", () => {
       ["manual", "Not from a routine", 3, expect.closeTo(0.013, 6)],
     ]);
     expect(summary.total.turns).toBe(4);
-  });
-
-  it("prices groups from the operator's list and adds a billable column to the CSV only then", () => {
-    const prices = { default: { inputPerMillion: 1000, outputPerMillion: 2000 }, "codex/gpt-5": { inputPerMillion: 0, outputPerMillion: 0 } };
-    const priced = summarizeUsage(rows, "bot", prices);
-    // Scout: one claude turn of 1200 in (900 cached at the input rate) / 300 out, one of 100 / 50
-    expect(priced.groups[0]!.billableUsd).toBeCloseTo((1200 * 1000 + 300 * 2000) / 1e6 + (100 * 1000 + 50 * 2000) / 1e6, 9);
-    // Clerk: one gpt-5 turn priced at zero, one claude turn at the default
-    expect(priced.groups[1]!.billableUsd).toBeCloseTo((1200 * 1000 + 300 * 2000) / 1e6, 9);
-    expect(priced.total.billableUsd).toBeCloseTo(priced.groups[0]!.billableUsd! + priced.groups[1]!.billableUsd!, 9);
-    expect(summarizeUsage(rows, "bot").total.billableUsd).toBeNull();
-    expect(usageCsv([rows[0]!], prices).split("\n")[0]).toContain(",cost_usd,cost_source,billable_usd,thread");
-    expect(usageCsv([rows[0]!], prices).split("\n")[1]).toContain(",0.012,reported,1.8,t1");
-    expect(usageCsv([rows[0]!]).split("\n")[0]).not.toContain("billable_usd");
   });
 
   it("groups by department as booked, and counts a routine's or a teammate's work for a person as theirs", () => {

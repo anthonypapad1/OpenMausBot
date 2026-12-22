@@ -107,7 +107,7 @@ export function createCacheKeepWarm(deps: KeepWarmDeps) {
     if (deps.windowMs(w.target.botId) === null) return end(w, null);
     const ineligible = deps.ineligible(w.target);
     if (ineligible) return end(w, ineligible);
-    if (deps.overBudget()) return end(w, "the workspace's monthly spend limit is reached");
+    if (deps.overBudget()) return end(w, "the workspace's usage cap is reached");
     if (deps.busy(w.target)) return retryLater(w, now);
     const controller = new AbortController();
     w.inflight = controller;

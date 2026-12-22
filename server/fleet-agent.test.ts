@@ -1,11 +1,11 @@
-import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readBody, startFleetAgent } from "./fleet-agent.ts";
-import { fleetAvailable, fleetRequest } from "./fleet-client.ts";
+import { fleetRequest } from "./testing/fleet-client.ts";
 import type { FleetDeps } from "./fleet-cli.ts";
 import { emptyRegistry, fleetLayout, MANAGED_OPENROUTER } from "./fleet.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
@@ -30,7 +30,7 @@ function machine(root: string, options: { failing?: string[]; beforeRun?: (argv:
     usage: (dataDir, owner, now) => {
       calls.push(`usage ${dataDir} as ${owner}`);
       const total = summarizeUsage(readUsage(dataDir, { from: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)), to: now }), "bot").total;
-      return { turns: total.turns, costUsd: total.costUsd, billableUsd: null };
+      return { turns: total.turns, costUsd: total.costUsd };
     },
     writeText: (path, content) => { files.set(path, content); },
     mkdir: () => {},
@@ -60,7 +60,7 @@ describe.skipIf(process.platform === "win32")("fleet agent over its socket", () 
 
   async function boot(m: ReturnType<typeof machine>) {
     const logs: string[] = [];
-    const server = await startFleetAgent({ socketPath, node: "/usr/bin/node", script: "/usr/lib/node_modules/openmausbot/cli.js", root: m.root, deps: m.deps, auditFile: join(m.root, "audit.jsonl"), licenseKey: "omb1.k", now: () => new Date("2026-09-10T12:00:00Z") }, { log: (line) => logs.push(line) });
+    const server = await startFleetAgent({ socketPath, node: "/usr/bin/node", script: "/usr/lib/node_modules/openmausbot/cli.js", root: m.root, deps: m.deps, auditFile: join(m.root, "audit.jsonl"), now: () => new Date("2026-09-10T12:00:00Z") }, { log: (line) => logs.push(line) });
     stop = () => new Promise((resolve) => server.close(() => resolve()));
     return logs;
   }
@@ -97,14 +97,13 @@ describe.skipIf(process.platform === "win32")("fleet agent over its socket", () 
     m.files.set(layout.registryFile, JSON.stringify({ ...emptyRegistry("agentada.cc"), operator: "maus" }));
     const logs = await boot(m);
     expect(logs[0]).toContain("fleet agent listening");
-    expect(fleetAvailable(socketPath)).toBe(true);
+    expect(existsSync(socketPath)).toBe(true);
     if (process.platform !== "win32") expect(statSync(socketPath).mode & 0o777).toBe(0o660);
 
-    const created = await fleetRequest(socketPath, "POST", "/workspaces", { slug: "acme", admins: ["ada@example.test"], members: ["@acme.test"], cap: 40, anthropicKey: "sk-ant-fixture", brandJson: '{"name":"Acme"}', portalUrl: "https://admin.example.test", anthropicUrl: "https://admin.example.test/api/gateway/acme/anthropic" });
+    const created = await fleetRequest(socketPath, "POST", "/workspaces", { slug: "acme", admins: ["ada@example.test"], members: ["@acme.test"], cap: 40, anthropicKey: "sk-ant-fixture", portalUrl: "https://admin.example.test", anthropicUrl: "https://admin.example.test/api/gateway/acme/anthropic" });
     expect(created).toMatchObject({ status: 200, body: { ok: true, log: [expect.stringContaining("https://acme.agentada.cc is ready")] } });
     expect(m.calls).toContain("useradd --system --create-home --home-dir " + join(root, "var/lib/openmausbot/acme") + " --shell /usr/sbin/nologin --user-group omb-acme");
-    expect(JSON.parse(m.files.get(join(root, "var/lib/openmausbot/acme/.openmausbot/config.json"))!)).toMatchObject({ anthropic: { key: "sk-ant-fixture", url: "https://admin.example.test/api/gateway/acme/anthropic" }, budgets: { monthlyUsd: 40 } });
-    expect(m.files.get(join(root, "etc/openmausbot/instances/acme.env"))).toContain("OMB_LICENSE_KEY=omb1.k");
+    expect(JSON.parse(m.files.get(join(root, "var/lib/openmausbot/acme/.openmausbot/config.json"))!)).toMatchObject({ anthropic: { key: "sk-ant-fixture", url: "https://admin.example.test/api/gateway/acme/anthropic" }, usageCaps: { stops: "everything", server: { monthlyUsd: 40 } } });
     expect(m.files.get(join(root, "etc/openmausbot/instances/acme.env"))).toContain("OMB_ADMIN_URL=https://admin.example.test");
     expect(m.files.get(join(root, "etc/openmausbot/instances/acme.env"))).toContain("OMB_ADMIN_WORKSPACE=acme");
 
@@ -234,7 +233,6 @@ describe.skipIf(process.platform === "win32")("fleet agent over its socket", () 
   });
 
   it("tells the operator plainly when there is no agent to talk to", async () => {
-    expect(fleetAvailable(join(root, "absent.sock"))).toBe(false);
     await expect(fleetRequest(join(root, "absent.sock"), "GET", "/workspaces")).rejects.toThrow("no fleet agent on this server");
     writeFileSync(join(root, "not-a-socket"), "");
     await expect(fleetRequest(join(root, "not-a-socket"), "GET", "/workspaces")).rejects.toThrow(/fleet agent|no fleet agent/);
@@ -248,13 +246,13 @@ describe.skipIf(process.platform === "win32")("fleet agent over its socket", () 
       expect(owner).toBe(dataDir.includes("/alpha/") ? "omb-alpha" : "omb-beta");
       expect(now.toISOString()).toBe("2026-09-10T12:00:00.000Z");
       if (owner === "omb-alpha") throw new Error("unsafe fixture-secret ledger");
-      return { turns: 2, costUsd: 0.5, billableUsd: null };
+      return { turns: 2, costUsd: 0.5 };
     };
     await boot(m);
     const listed = await fleetRequest(socketPath, "GET", "/workspaces");
     expect(listed).toMatchObject({ status: 200, body: { workspaces: [
-      { slug: "alpha", usage: { month: "2026-09", turns: null, costUsd: null, billableUsd: null, unavailable: true } },
-      { slug: "beta", usage: { month: "2026-09", turns: 2, costUsd: 0.5, billableUsd: null } },
+      { slug: "alpha", usage: { month: "2026-09", turns: null, costUsd: null, unavailable: true } },
+      { slug: "beta", usage: { month: "2026-09", turns: 2, costUsd: 0.5 } },
     ] } });
     expect(JSON.stringify(listed)).not.toContain("fixture-secret");
     expect((await fleetRequest(socketPath, "GET", "/health")).status).toBe(200);
