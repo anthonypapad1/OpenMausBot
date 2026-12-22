@@ -5,6 +5,7 @@ import { expect, it } from "vitest";
 
 import { launchVerificationServer } from "../scripts/control-omb.ts";
 import { startFakePostiz, type FakePostiz } from "./testing/fake-postiz.ts";
+import { remoteMount } from "./testing/remote-mount.ts";
 
 /** A real server with the fake Claude engine held mid-turn until the gate opens, a stand-in OAuth provider, and Iris's
  * turn that has added the provider's server and called sign_in. */
@@ -78,7 +79,7 @@ it("a bot adds an OAuth server and asks the person to sign in; they sign in on t
 
   let resumed: any;
   await expect.poll(() => { resumed = dump(); return JSON.stringify(resumed?.prompt ?? "").includes("the person signed in to postiz"); }, { timeout: 20_000 }).toBe(true);
-  expect(resumed.mcpConfig.mcpServers.postiz, "the resumed turn has the server, signed in").toMatchObject({ url: serverUrl, headers: { Authorization: `Bearer ${provider.issued[0]}` } });
+  expect(remoteMount(resumed.mcpConfig.mcpServers.postiz), "the resumed turn has the server, signed in").toMatchObject({ url: serverUrl, headers: { Authorization: `Bearer ${provider.issued[0]}` } });
   await expect.poll(async () => (await messages()).find((message) => message.id === shown.id)?.connector, { timeout: 20_000 })
     .toMatchObject({ status: "connected", resumed: true });
   const transcript = JSON.stringify(await messages());

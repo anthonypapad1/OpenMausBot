@@ -13,6 +13,7 @@ import { launchCloudSendFixture, type CloudSendFixture, type CloudTeamFixture } 
 import { readMcpPaste } from "../src/lib/mcp-paste.ts";
 import { startFakeHttpMcp, type FakeHttpMcp } from "./testing/fake-http-mcp-server.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
+import { remoteMount } from "./testing/remote-mount.ts";
 
 const TOKEN = `ops_fake-team-${randomBytes(8).toString("hex")}`;
 const ADMIN = { email: "ben@acme.test", role: "admin" as const };
@@ -94,12 +95,6 @@ it("adds the pasted command for the whole team, tests it through the gateway and
 }, hostTimeout(60_000));
 
 type Engine = { env: Record<string, string>; argv: string[]; mcpConfig: { mcpServers: Record<string, { args: string[]; env: Record<string, string> }> } };
-/** The server a turn's connector reaches, and the headers it sends there. */
-const reached = (engine: Engine, name: string) => {
-  const mount = engine.mcpConfig.mcpServers[name]!;
-  expect(mount.args.at(-1)).toMatch(/mcp-remote-proxy/);
-  return JSON.parse(mount.env.OMB_REMOTE_MCP_SERVER!);
-};
 
 /** One turn in `token`'s own chat with Scout, with these scripted tool calls; what the engine was launched with. */
 async function turn(token: string, text: string, calls: unknown[], until: string): Promise<Engine> {
@@ -122,7 +117,7 @@ it("lets a member's turn list and call the gateway's tool, with both values sent
 
   expect(gateway.calls.slice(calledBefore)).toEqual([{ name: "lookup_order", arguments: { id: "1042" } }]);
   expect(gateway.toolsLists).toBeGreaterThan(0);
-  expect(reached(engine, "orders")).toEqual({ type: "http", url: gateway.url, headers: { "CF-Access-Client-Id": CLIENT_ID, "CF-Access-Client-Secret": CLIENT_SECRET } });
+  expect(remoteMount(engine.mcpConfig.mcpServers.orders)).toEqual({ type: "http", url: gateway.url, headers: { "CF-Access-Client-Id": CLIENT_ID, "CF-Access-Client-Secret": CLIENT_SECRET } });
 
   for (const secret of [CLIENT_ID, CLIENT_SECRET]) {
     expect(JSON.stringify(engine.env), "the engine's environment").not.toContain(secret);
@@ -220,7 +215,7 @@ it("keeps a one-key server Only for me: the admin's own chat gets it with their 
     expect(saved().mcpServers.mail.headers).toEqual({ Authorization: "" });
 
     const bens = await turn(admin, "Check my inbox.", [{ name: "read_inbox", server: "mail", input: {} }], "remote execution recorded");
-    expect(reached(bens, "mail")).toMatchObject({ url: mail.url, headers: { Authorization: own } });
+    expect(remoteMount(bens.mcpConfig.mcpServers.mail)).toMatchObject({ url: mail.url, headers: { Authorization: own } });
     expect(mail.calls).toHaveLength(1);
     const adas = await turn(ada, "Check the inbox.", [{ name: "read_inbox", server: "mail", input: {} }], "no mail MCP server was launched for this turn");
     expect(Object.keys(adas.mcpConfig.mcpServers)).not.toContain("mail");
