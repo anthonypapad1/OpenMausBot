@@ -19,6 +19,8 @@ const linearSubtitle = [
   '{"issueId":"1c2755f","body":"Adjacent request from Discord"}… [arguments truncated]',
 ].join("\n");
 
+const NOT_SENT = "Nothing is sent until you allow it.";
+
 function outbound(calls: OutboundCall[] | undefined, subtitle = linearSubtitle): OptionCardData {
   return {
     title: "Send on your behalf?",
@@ -37,13 +39,13 @@ describe("outboundSummary", () => {
     const call = { app: "Linear", label: "Create linear comment" };
     const card = outbound([call, call]);
     expect(outboundApp(outboundCalls(card))).toBe("Linear");
-    expect(outboundSummary(card)).toEqual({ headline: "Send to Linear?", summary: "Create linear comment ×2" });
+    expect(outboundSummary(card)).toEqual({ headline: "Send this with Linear?", summary: "Create linear comment ×2", request: linearSubtitle, waits: NOT_SENT });
   });
 
   it("reads the subtitle headings back when the card has no calls", () => {
     const card = outbound(undefined);
     expect(outboundCalls(card)).toHaveLength(2);
-    expect(outboundSummary(card)).toEqual({ headline: "Send to Linear?", summary: "Create linear comment ×2" });
+    expect(outboundSummary(card)).toMatchObject({ headline: "Send this with Linear?", summary: "Create linear comment ×2" });
   });
 
   it("treats an empty calls list like a missing one", () => {
@@ -57,7 +59,7 @@ describe("outboundSummary", () => {
       { app: "Gmail", label: "Send email" },
     ]);
     expect(outboundApp(outboundCalls(card))).toBeNull();
-    expect(outboundSummary(card)).toEqual({
+    expect(outboundSummary(card)).toMatchObject({
       headline: "Send on your behalf?",
       summary: "Gmail · Send email ×2, Stripe · Create refund",
     });
@@ -71,18 +73,35 @@ describe("outboundSummary", () => {
   it("falls back to the generic headline and no summary when the subtitle cannot be read", () => {
     const card = outbound(undefined, "\n\nsomething odd");
     expect(outboundCalls(card)).toEqual([]);
-    expect(outboundSummary(card)).toEqual({ headline: "Send on your behalf?", summary: "" });
+    expect(outboundSummary(card)).toEqual({ headline: "Send on your behalf?", summary: "", request: "something odd", waits: NOT_SENT });
   });
 
   it("asks about the file, not about sending, on a file fetch's card", () => {
-    const card = { ...outbound(undefined, 'Gmail · Get attachment\n{"message_id":"m1"}'), title: "Get a file?", heldCode: "approval.held.fileLink" };
-    expect(outboundSummary(card)).toEqual({ headline: "Get a file from Gmail?", summary: "Get attachment" });
+    const card = { ...outbound(undefined, "Gmail · Get attachment\nMessage id: m1"), title: "Get a file?", heldCode: "approval.held.fileLink" };
+    expect(outboundSummary(card)).toEqual({ headline: "Get a file from Gmail?", summary: "Get attachment", request: "Message id: m1" });
+  });
+
+  it("gives one call's own words to read, without the heading the headline already says", () => {
+    const card = outbound([{ app: "Gmail", label: "Send email" }], "Gmail · Send email\nTo: ana@example.com\nSubject: Friday\n\nHi Ana,\n\nSee you Friday.");
+    expect(outboundSummary(card)).toEqual({
+      headline: "Send this with Gmail?", summary: "Send email", request: "To: ana@example.com\nSubject: Friday\n\nHi Ana,\n\nSee you Friday.", waits: NOT_SENT,
+    });
+  });
+
+  it("asks about a change as a change, never as a send", () => {
+    const change = (calls: OutboundCall[], subtitle: string) => outboundSummary({ ...outbound(calls, subtitle), heldCode: "approval.held.change" });
+    expect(change([{ app: "Google Calendar", label: "Create event" }], "Google Calendar · Create event\nSummary: Closing")).toEqual({
+      headline: "Make this change in Google Calendar?", summary: "Create event", request: "Summary: Closing", waits: "Nothing changes until you allow it.",
+    });
+    const both = change([{ app: "Google Calendar", label: "Create event" }, { app: "HubSpot", label: "Create note" }], "1. Google Calendar · Create event\n\n2. HubSpot · Create note");
+    expect(both).toMatchObject({ headline: "Make this change?", summary: "Google Calendar · Create event, HubSpot · Create note" });
+    expect(JSON.stringify(both)).not.toMatch(/\bsend/i);
   });
 
   it("names a tool with no app by its label", () => {
-    const card = outbound(undefined, 'Send a message\n{"to":"x"}');
+    const card = outbound(undefined, "Send a message\nTo: x");
     expect(outboundCalls(card)).toEqual([{ app: null, label: "Send a message" }]);
-    expect(outboundSummary(card)).toEqual({ headline: "Send on your behalf?", summary: "Send a message" });
+    expect(outboundSummary(card)).toEqual({ headline: "Send on your behalf?", summary: "Send a message", request: "To: x", waits: NOT_SENT });
   });
 
   it("is undefined for a card that is not an outbound hold", () => {

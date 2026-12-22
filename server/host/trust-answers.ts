@@ -2,6 +2,7 @@ import type { ServerResponse } from "node:http";
 
 import { appendDecision } from "../decision-log.ts";
 import { json } from "../harness/http.ts";
+import { LOGGED_SUMMARY_MAX } from "../outbound-hold.ts";
 import type { OutboundRequestService } from "../outbound-requests.ts";
 import type { Store } from "../store.ts";
 
@@ -51,7 +52,7 @@ export function createTrustAnswers(deps: TrustAnswerDeps) {
       });
       appendDecision(DATA_DIR, {
         threadId, requestId, botId: outboundBot?.id, botName: outboundBot?.name,
-        tool: outboundCard.card.tool, summary: outboundCard.card.subtitle,
+        tool: outboundCard.card.tool, summary: outboundCard.card.subtitle.slice(0, LOGGED_SUMMARY_MAX),
         decision: result.state === "allowed" ? "user-approved" : "user-denied", source: "user",
       });
       json(res, 200, { ok: true, outcome: result.state === "allowed" ? "allowed-once" : "rejected" });

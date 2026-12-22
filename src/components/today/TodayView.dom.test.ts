@@ -117,6 +117,21 @@ it("holds the greeting while the first read is on its way, and offers a retry wh
   expect(host.querySelectorAll("[data-today-card]")).toHaveLength(2);
 });
 
+it("says a Desk is waiting to send something, shows what, and opens it to review", async () => {
+  const marketing = { id: "mkt", name: "Marketing Desk", color: "pink", threadId: "mt" } as unknown as Bot;
+  const waiting = { kind: "question" as const, approval: true as const, id: "s", at: MORNING, botId: "mkt", threadId: "mt", text: "Gmail · Send email To: ana@b.example Subject: Friday" };
+  const report: TodayReport = { since: 0, until: MORNING, tiles: [], minutesSaved: 0, routines: { ok: 0, failed: 0 }, moreLines: 0, routineCount: 0, needsYou: [waiting], lines: [] };
+  const props = await draw({ view: calm, report, bots: [dealDesk, marketing] });
+  expect(text("h1")).toBe("1 thing needs you today.");
+  const need = host.querySelector("[data-today-need='question']")!;
+  expect(need.textContent).toContain("Marketing Desk needs your OK");
+  expect(need.textContent).toContain("To: ana@b.example");
+  const review = need.querySelector("button")!;
+  expect(review.textContent).toBe("Review");
+  await act(async () => review.click());
+  expect(props.onOpenNeed).toHaveBeenCalledWith(waiting);
+});
+
 it("draws each deal under contract as a line of stops in its own section", async () => {
   const stop = (id: string, label: string, kind: "contract" | "closing" | "deadline", date: string, state: "done" | "overdue" | "today" | "ahead") => ({ id, label, kind, date, state });
   await draw({ view: { ...busy, timelines: [

@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { DealTodayView } from "../../shared/deals";
 import { api } from "./api";
-import { currentDealsToday, DEALS_TODAY_POLL_MS, noteDealsTurnEvent, refreshDealsToday, refreshTeamToday, setDealsToday, teamSince, useDealsTodayLoader } from "./deals-today";
+import { currentDealsToday, DEALS_TODAY_POLL_MS, noteDealsTurnEvent, refreshDealsToday, refreshTeamToday, setDealsToday, teamSince, useDealsTodayLoader, waitingVersion } from "./deals-today";
 
 vi.mock("./api", () => ({ api: vi.fn() }));
 
@@ -98,11 +98,11 @@ it("reads on mount, every minute and when the window gets focus, and stops when 
   expect(DEALS_TODAY_POLL_MS).toBe(60_000);
 });
 
-function Loader({ enabled = true, todayShown = false }: { enabled?: boolean; todayShown?: boolean }) {
-  useDealsTodayLoader(enabled, todayShown);
+function Loader({ enabled = true, todayShown = false, waiting }: { enabled?: boolean; todayShown?: boolean; waiting?: string }) {
+  useDealsTodayLoader(enabled, todayShown, waiting);
   return null;
 }
-async function mount(props: { enabled?: boolean; todayShown?: boolean }) {
+async function mount(props: { enabled?: boolean; todayShown?: boolean; waiting?: string }) {
   root ??= createRoot(document.createElement("div"));
   await act(async () => root!.render(createElement(Loader, props)));
   await flush();
@@ -119,6 +119,24 @@ it("reads the day again each time the Today page comes into view, not while it s
   await mount({ todayShown: false });
   await mount({ todayShown: true });
   expect(reads()).toEqual([3, 3]);
+});
+
+it("reads what the team needs again when a bot starts or stops waiting on the person, and leaves the deals alone", async () => {
+  const bots = (activity: string, taskActivity: string) => [{ id: "a", activity: "idle" }, { id: "b", activity, tasks: [{ activity: taskActivity }, { activity: "idle" }] }];
+  const quiet = waitingVersion(bots("working", "working"));
+  expect(waitingVersion(bots("idle", "idle")), "only waiting on the person counts").toBe(quiet);
+  const versions = [quiet, waitingVersion(bots("waiting-on-you", "idle")), waitingVersion(bots("working", "waiting-on-you"))];
+  expect(new Set(versions).size).toBe(3);
+
+  vi.mocked(api).mockResolvedValue(day("2026-11-20"));
+  await mount({ waiting: quiet });
+  expect(reads()).toEqual([1, 1]);
+  await mount({ waiting: quiet });
+  expect(reads()).toEqual([1, 1]);
+  await mount({ waiting: versions[2] });
+  expect(reads()).toEqual([1, 2]);
+  await mount({ waiting: quiet });
+  expect(reads()).toEqual([1, 3]);
 });
 
 it("reads once when the app opens on the Today page, and not again as it gets ready", async () => {

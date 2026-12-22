@@ -91,6 +91,8 @@ For each open deadline more than 3 days away, offer a friendly reminder 3 days b
 
 ## Sending
 
-- Show the draft in chat, or save it as a draft in the person's email app if they asked you to. Saving a draft is fine; sending is not, until they say yes.
-- After a yes, send exactly that email, then log it with `deal_activity_add` ("Sent the appraisal reminder to the lender for 1248 Magnolia Blvd.").
+- Show the draft in chat, or save it as a draft in the person's email app if they asked you to. Saving a draft is fine without asking.
+- When they tell you to send it, send exactly that email. Corso shows them the whole email and waits for their OK before it goes, so don't ask again in chat.
+- If they say no there, nothing was sent. Ask what to change.
+- Say it was sent only once it was, then log it with `deal_activity_add` ("Sent the appraisal reminder to the lender for 1248 Magnolia Blvd.").
 - If a document request went out, mark nothing as received until it actually arrives.

@@ -2,7 +2,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { DEVICE_PROXY_TIMEOUT_MS, HARNESS_PROXY_TIMEOUT_MS } from "./harness-budget.ts";
+import { codexToolTimeoutSeconds, CONNECTOR_PROXY_TIMEOUT_MS, DEVICE_PROXY_TIMEOUT_MS, EMAIL_PROXY_TIMEOUT_MS, HARNESS_PROXY_TIMEOUT_MS } from "./harness-budget.ts";
 import { OUTBOUND_HOLD_MS } from "./outbound-hold.ts";
 import { PHONE_RECOVERY } from "./phones/instructions.ts";
 import { PHONE_RECONNECT_WAIT_MS, PHONE_SEND_TIMEOUT_MS } from "./phones/jobs.ts";
@@ -129,6 +129,15 @@ describe("harness MCP capability proxy", () => {
       expect(late).toMatch(new RegExp(`^Corso did not answer this browser call within ${HARNESS_PROXY_TIMEOUT_MS / 1_000} seconds\\. It may still be running`));
       expect(late).not.toMatch(/restart/i);
     } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("waits on an email for the send hold and then the send, and Codex waits longer than any of the proxies", () => {
+    expect(EMAIL_PROXY_TIMEOUT_MS).toBe(OUTBOUND_HOLD_MS + HARNESS_PROXY_TIMEOUT_MS);
+    expect(CONNECTOR_PROXY_TIMEOUT_MS).toBeGreaterThan(OUTBOUND_HOLD_MS);
+    for (const [server, proxyMs] of [["composio", CONNECTOR_PROXY_TIMEOUT_MS], ["email", EMAIL_PROXY_TIMEOUT_MS], ["device", DEVICE_PROXY_TIMEOUT_MS], ["data", HARNESS_PROXY_TIMEOUT_MS]] as const) {
+      expect(codexToolTimeoutSeconds(server)! * 1_000, server).toBeGreaterThan(proxyMs);
+    }
+    expect(codexToolTimeoutSeconds("notes"), "a person's own server keeps Codex's limit").toBeUndefined();
   });
 
   it("reports the device call's own timeout, not the default: the send hold, the send's phone job, the reconnect window and a margin", async () => {

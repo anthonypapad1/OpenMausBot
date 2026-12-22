@@ -1,12 +1,12 @@
-// Outbound actions: calls that reach a person outside the app or move money.
-// Below Full access they get their own confirmation unless the bot's rule sends
-// without asking; at Full access they run unless the bot has a rule of its own.
-// A read-and-draft routine run never reaches them: the relay refuses every send
-// there. Shared by the harness (which enforces it) and the app.
+// Outbound actions: calls that reach a person outside the app or move money, and
+// (heldCallsIn) every other change a bot makes in a connected app. They wait on
+// the person's OK at every access level, Full included, unless the bot's own rule
+// says not to ask. A read-and-draft routine run never reaches them: the relay
+// refuses every send there. Shared by the harness (which enforces it) and the app.
 import { isConnectedAppsServer } from "./own-apps.ts";
 
 export type OutboundPolicy = {
-  /** ask: every outbound call waits for a tap. allow: outbound calls go out without asking. */
+  /** ask: every send and every change in a connected app waits for a tap. allow: they go out without asking. */
   policy: "ask" | "allow";
 };
 
@@ -87,6 +87,14 @@ export function isReadOnlyTool(name: string): boolean {
   return tokens.length > 0 && READ_VERBS.has(tokens[0]);
 }
 
+/** Writing a draft: nobody sees it until it is sent, so it is not a send whatever else its name says (a reply or
+ * forward draft). Sending, publishing or deleting one is not writing it. */
+const DRAFT_VERBS = new Set(["CREATE", "UPDATE", "SAVE", "ADD", "NEW", "MAKE", "EDIT", "PATCH", "WRITE"]);
+function writesDraft(tokens: readonly string[]): boolean {
+  return DRAFT_VERBS.has(tokens[0] ?? "") && tokens.some((token) => token === "DRAFT" || token === "DRAFTS")
+    && !tokens.some((token) => token === "SEND" || token === "PUBLISH" || token === "SUBMIT" || token === "SCHEDULE");
+}
+
 /** The built-in agents server's X research tools only read X: x_post reads a post, it does not post one. */
 const AGENTS_X_READS = /^(?:mcp__agents__|agents__|agents_)?x_(?:search|user_posts|post|profile)$/;
 
@@ -98,7 +106,7 @@ export function isOutboundTool(name: string): boolean {
   if (AGENTS_X_READS.test(name)) return false;
   const tokens = actionTokens(name);
   if (tokens.length === 0) return false;
-  if (isReadOnlyTool(name)) return false;
+  if (isReadOnlyTool(name) || writesDraft(tokens)) return false;
   if (tokens.some((token) => SEND_VERBS.has(token))) return true;
   if (tokens.includes("DRAFT")) return false;
   return tokens.some((token) => CREATE_VERBS.has(token)) && tokens.some((token) => SENT_NOUNS.has(token));
@@ -196,14 +204,79 @@ const FILE_FETCH_READS = new Set(["GET", "FETCH", "READ", "RETRIEVE"]);
  * access level. Names only: a tool not caught here still has its link withheld (server/connector-file-links.ts). */
 export function returnsFileLink(name: string): boolean {
   const tokens = actionTokens(canonicalToolName(name));
-  if (tokens.includes("DOWNLOAD") || tokens.includes("EXPORT")) return true;
+  if (tokens.includes("DOWNLOAD") || tokens.includes("EXPORT") || (tokens.includes("TEMPORARY") && tokens.includes("LINK"))) return true;
   return FILE_FETCH_READS.has(tokens[0] ?? "") && tokens.some((token) => token === "ATTACHMENT" || token === "ATTACHMENTS");
 }
 
-/** The subset of a request's app tools that wait on the person's approval card unless a rule lets them go: those that
- * would send something, and those that hand back a file link. */
-export function heldCallsIn(name: string, args: unknown): ConnectorCall[] {
-  return connectorCallsIn(name, args).filter((call) => isOutboundTool(call.slug) || returnsFileLink(call.slug));
+// What a connected app's tool does is told from its name alone, and a name these rules cannot place counts as a change:
+// the person is asked once too often rather than surprised. Checked against the read-only labels Composio publishes for
+// its tools (outbound-app-tools.test.ts keeps the ones agents use most).
+
+/** Read words no change starts with. */
+const APP_READ_VERBS = new Set([...READ_VERBS, "QUERY", "WHO", "SHOW", "DESCRIBE", "INSPECT", "VALIDATE", "RETRIEVES", "SCRAPE", "CRAWL", "EXTRACT"]);
+/** Read words that read wherever they stand (SETTINGS_GET_IMAP, NEARBY_SEARCH); a LIST or a VIEW can be the thing changed. */
+const PLAIN_READ_VERBS = new Set(["GET", "FETCH", "RETRIEVE", "SEARCH"]);
+/** Apps that only look things up: maps and web search. */
+const LOOKUP_APPS = ["GOOGLE_MAPS_", "SERPAPI_", "TAVILY_", "COMPOSIO_SEARCH_"];
+/** Words that change something even beside a read word (CALENDAR_LIST_DELETE, FIND_OR_CREATE_CONTACT). */
+const CHANGE_VERBS = new Set([
+  "ACCEPT", "ACTIVATE", "ADD", "APPEND", "APPLY", "APPROVE", "ARCHIVE", "ASSIGN", "ATTACH", "BLOCK", "CANCEL", "CHANGE", "CLEAR", "CLOSE",
+  "COMPLETE", "CONFIRM", "CONVERT", "COPY", "CREATE", "DEACTIVATE", "DECLINE", "DELETE", "DISABLE", "DUPLICATE", "EDIT", "EMPTY", "ENABLE",
+  "ENROLL", "EXECUTE", "GENERATE", "GRANT", "IMPORT", "INSERT", "INVITE", "MARK", "MERGE", "MODIFY", "MOVE", "PATCH", "POST", "PUBLISH",
+  "PURGE", "PUT", "REFRESH", "REGISTER", "REJECT", "REMOVE", "RENAME", "REPLACE", "REPLY", "RESET", "RESTORE", "REVOKE", "ROTATE", "RUN",
+  "SAVE", "SCHEDULE", "SEND", "SET", "SHARE", "START", "STOP", "SUBMIT", "SUBSCRIBE", "SYNC", "TRANSFER", "TRASH", "TRIGGER", "UNSUBSCRIBE",
+  "UPDATE", "UPLOAD", "UPSERT", "VOID", "WATCH", "WRITE",
+]);
+/** Reads the rules below cannot place. */
+const OTHER_APP_READS: ReadonlySet<string> = new Set([
+  "GMAIL_SETTINGS_SEND_AS_GET",
+  "GOOGLECALENDAR_ACL_LIST",
+  "GOOGLECALENDAR_CALENDAR_LIST_LIST",
+  "GOOGLECALENDAR_EVENTS_INSTANCES",
+  "GOOGLECALENDAR_FREE_BUSY_QUERY",
+  "GOOGLECALENDAR_SYNC_EVENTS",
+  "GOOGLEDRIVE_PARSE_FILE",
+  "GOOGLESHEETS_AGGREGATE_COLUMN_DATA",
+  "ONE_DRIVE_ONEDRIVE_FIND_FILE",
+  "ONE_DRIVE_ONEDRIVE_FIND_FOLDER",
+  "ONE_DRIVE_ONEDRIVE_LIST_ITEMS",
+]);
+/** Named like reads, and not reads: the last three hand out links that sign, or open the person's signing account. */
+const NOT_APP_READS: ReadonlySet<string> = new Set([
+  "GOOGLESHEETS_FIND_REPLACE",
+  "DOCUSIGN_GET_URLFOR_EMBEDDING_DOCUSIGN_UI",
+  "DROPBOX_SIGN_GET_EMBEDDED_SIGN_URL",
+  "DROPBOX_SIGN_GET_EMBEDDED_TEMPLATE_EDIT_URL",
+]);
+
+/** The action words of a connected app's tool. `toolkits` are the connected apps' own slugs, so an app whose name has
+ * underscores (follow_up_boss) is not read as part of the action. */
+function appActionWords(slug: string, toolkits: readonly string[]): string[] {
+  const app = toolkits.map((toolkit) => `${toolkit.toUpperCase()}_`).filter((prefix) => slug.startsWith(prefix)).sort((a, b) => b.length - a.length)[0];
+  return app ? slug.slice(app.length).split("_").filter(Boolean) : actionTokens(slug);
+}
+
+function readsApp(slug: string, words: readonly string[]): boolean {
+  if (KNOWN_READ_SLUGS.has(slug) || OTHER_APP_READS.has(slug) || LOOKUP_APPS.some((app) => slug.startsWith(app))) return true;
+  if (NOT_APP_READS.has(slug) || (words[0] === "CHECK" && (words[1] === "IN" || words[1] === "OUT"))) return false;
+  if (APP_READ_VERBS.has(words[0] ?? "")) return !words.some((word, index) => CHANGE_VERBS.has(word) && (words[index - 1] === "AND" || words[index - 1] === "OR"));
+  // The thing comes first (EVENTS_LIST, BATCH_GET): a read when nothing in the name changes anything.
+  if (words.some((word) => CHANGE_VERBS.has(word))) return false;
+  if (words.some((word) => PLAIN_READ_VERBS.has(word))) return true;
+  return (words[0] === "BATCH" || /[^S]S$/.test(words[0] ?? "")) && words.some((word) => APP_READ_VERBS.has(word));
+}
+
+/** Does this connected-app tool wait on the person's OK? Everything but a read and the writing of a draft does: a send,
+ * any other change in the app (an event, a contact, a file, a setting), and a tool that hands back a file link. */
+export function asksInApp(slug: string, toolkits: readonly string[] = []): boolean {
+  if (returnsFileLink(slug)) return true;
+  const words = appActionWords(slug, toolkits);
+  return !readsApp(slug, words) && !writesDraft(words);
+}
+
+/** The subset of a request's app tools that wait on the person's approval card unless a rule lets them go. */
+export function heldCallsIn(name: string, args: unknown, toolkits: readonly string[] = []): ConnectorCall[] {
+  return connectorCallsIn(name, args).filter((call) => asksInApp(call.slug, toolkits));
 }
 
 /** The subset of a request's app tools that would send something. */

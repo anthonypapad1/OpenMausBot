@@ -9,6 +9,7 @@ import { connectorAccessDecision, describeConnectorScopes, type ConnectorScopes 
 import type { ConnectorToolGrant } from "../../shared/wire.ts";
 import { connectorRefusalText, connectorScopeRefusalText, evaluateConnectorTools } from "../connector-verdict.ts";
 import { appendDecision } from "../decision-log.ts";
+import type { OutboundHold, OutboundHoldBot } from "../outbound-hold.ts";
 import { conversationLanguage, serverLine } from "../server-lines.ts";
 import { boxUploadsDir } from "../bot-box/plan.ts";
 import { harnessMcpTokenEnv } from "../harness-mcp-token.ts";
@@ -35,11 +36,15 @@ export interface EmailBot {
 export interface EmailHostDeps {
   service: EmailService;
   dataDir: string;
-  bot(id: string): EmailBot | undefined | null;
+  bot(id: string): (EmailBot & OutboundHoldBot) | undefined | null;
   inRoom(threadId: string): boolean;
   appendMessage(threadId: string, message: Record<string, unknown>): void;
   /** Mail is outside text: the conversation that read some is outside work from then on (server/host/outside-lineage.ts). */
   markOutside(threadId: string): void;
+  /** The person's OK for a send, asked at every access level unless the bot's own rule says not to. */
+  outbound(): Pick<OutboundHold, "hold" | "beforeDispatch">;
+  /** The turn runs at Full access (a room's delegated level included). */
+  sendsFreely(botId: string, threadId: string): boolean;
   /** An organisation's policy can keep this app off. */
   appAllowed?(): boolean;
   /** Calls back on what the store changes. */
@@ -159,10 +164,30 @@ export function createEmailHost(deps: EmailHostDeps) {
       const bot = deps.bot(capability.botId);
       appendDecision(deps.dataDir, { threadId: capability.threadId, botId: capability.botId, ...(bot ? { botName: bot.name } : {}), tool: name, decision: allowed.ok ? "auto-approved" : "auto-denied", source: "connector-scope", rule: allowed.rule });
       if (!allowed.ok) return emailError(allowed.text);
-      const mailbox = account(args.account);
+      let mailbox = account(args.account);
       if ("content" in mailbox) return mailbox;
       const cantSend = name === "EMAIL_SEND_MESSAGE" ? sendingProblem(mailbox) : undefined;
       if (cantSend) return emailError(EMAIL_CANT_SEND_TEXT(mailbox.address, cantSend));
+      if (name === "EMAIL_SEND_MESSAGE" && bot) {
+        const { threadId } = capability;
+        const fullAccess = deps.sendsFreely(bot.id, threadId);
+        const active = () => { try { assertActive(); return true; } catch { return false; } };
+        const { account: _named, ...message } = args;
+        const held = await deps.outbound().hold({ bot, threadId, tool: name, calls: [{ slug: name, arguments: { from: mailbox.address, ...message } }], opaque: false, fullAccess, active });
+        if (!held.ok) return emailError(held.text);
+        // The person may have taken minutes: the bot, its access and the mailbox are read again as they are now.
+        assertActive();
+        const fresh = deps.bot(capability.botId);
+        const still = verdict(name);
+        if (!fresh || !still.ok) return emailError(still.ok ? "This bot no longer exists." : still.text);
+        try {
+          deps.outbound().beforeDispatch({ bot: fresh, threadId, tool: name, opaque: false, fullAccess: fullAccess && deps.sendsFreely(bot.id, threadId), approved: held.approved });
+        } catch (error) {
+          return emailError(error instanceof Error ? error.message : String(error));
+        }
+        mailbox = account(mailbox.address);
+        if ("content" in mailbox) return mailbox;
+      }
       // Before anything comes back: a failure halfway must not leave mail in a conversation not marked as outside work.
       if (isEmailRead(name)) deps.markOutside(capability.threadId);
       let result: EmailToolResult;

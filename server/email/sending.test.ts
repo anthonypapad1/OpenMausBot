@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
+import { allowedSends, mailBot } from "../testing/allowed-sends.ts";
 import { startFakeSmtp, testCertificate, trustTestCertificate, type FakeSmtp, type FakeSmtpOptions } from "../testing/fake-smtp.ts";
 import { testSending, type EmailGuard } from "./client.ts";
 import { createEmailHost } from "./host.ts";
@@ -103,7 +104,7 @@ describe.skipIf(!certificate)("connecting, checking and sending through the fake
       // Reading is a stand-in; sending is the real client.
       test: { mailbox: (async () => ({ messages: 1 })) as never, sending: testSending },
     });
-    const host = createEmailHost({ service, dataDir, bot: () => ({ id: "b1", name: "Ada", color: "blue" }), inRoom: () => false, appendMessage: () => {}, markOutside: () => {} });
+    const host = createEmailHost({ service, dataDir, bot: () => mailBot, inRoom: () => false, appendMessage: () => {}, markOutside: () => {}, ...allowedSends });
     const call = (name: string, args: Record<string, unknown>) => host.handle({ method: "tools/call", params: { name, arguments: args } }, { botId: "b1", threadId: "t1" }, () => {}) as Promise<EmailToolResult>;
     return { service, call };
   }

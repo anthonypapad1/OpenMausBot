@@ -272,6 +272,23 @@ describe("needs you", () => {
     ]);
   });
 
+  it("lists a send or a change waiting on the person's OK, for whoever may answer it, until it is answered or times out", () => {
+    const w = world();
+    const card = { title: "Send on your behalf?", subtitle: "Gmail · Send email\nTo: ana@b.example\nSubject: Friday\n\nThe inspection is at nine.", options: ["Allow", "Deny"],
+      requestId: "send-1", tool: "GMAIL_SEND_EMAIL", outboundRequest: { tool: "GMAIL_SEND_EMAIL", app: "Gmail", calls: [{ app: "Gmail", label: "Send email" }] } };
+    const asked = w.say(w.atlas.threadId, { role: "bot", kind: "options", at: at(12, 3), card });
+    const listed = [expect.objectContaining({ kind: "question", approval: true, id: asked.id, botId: w.atlas.id, threadId: w.atlas.threadId, text: expect.stringContaining("To: ana@b.example") })];
+    expect(todayReport(w.sources(), ADMIN, MIDNIGHT, NOW).needsYou).toEqual(listed);
+    // Someone who is not an admin sees it where they may answer the bot, and nowhere else.
+    expect(todayReport(w.sources(), { ...ADMIN, admin: false, asks: () => true }, MIDNIGHT, NOW).needsYou).toEqual(listed);
+    expect(todayReport(w.sources(), { ...ADMIN, admin: false, asks: () => false }, MIDNIGHT, NOW).needsYou).toEqual([]);
+
+    for (const answered of [{ answered: "allow" }, { answered: "deny" }, { answered: "unavailable", dismissed: true }] as const) {
+      w.store.patchMessage(w.atlas.threadId, asked.id, { card: { ...card, ...answered } });
+      expect(todayReport(w.sources(), ADMIN, MIDNIGHT, NOW).needsYou, answered.answered).toEqual([]);
+    }
+  });
+
   it("drops a question the person closed, and lists a request asked again only where it was asked last", () => {
     const w = world();
     const mia = w.store.createBot({ name: "Mia" });

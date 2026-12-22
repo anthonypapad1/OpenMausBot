@@ -29,15 +29,18 @@ export function minutesSaved(counts: OutcomeCounts): number {
 
 const EMAIL_APPS = new Set(["GMAIL", "OUTLOOK", "ZOHOMAIL", "AGENTMAIL", "SENDGRID", "RESEND", "POSTMARK", "MAILGUN", "FASTMAIL", "YAHOOMAIL"]);
 /** CRMs: creating, updating, searching or enriching a person, company or deal is a lead or record. */
-const CRM_APPS = new Set(["HUBSPOT", "SALESFORCE", "PIPEDRIVE", "ZOHO", "ATTIO", "CLOSE", "COPPER", "FRESHSALES", "AFFINITY", "FOLK", "KEAP", "ACTIVECAMPAIGN"]);
+const CRM_APPS = new Set(["HUBSPOT", "SALESFORCE", "PIPEDRIVE", "ZOHO", "ATTIO", "CLOSE", "COPPER", "FRESHSALES", "AFFINITY", "FOLK", "KEAP", "ACTIVECAMPAIGN", "FOLLOWUPBOSS", "HIGHLEVEL"]);
 /** Prospecting and enrichment services: every call looks people or companies up. */
 const PROSPECTING_APPS = new Set(["APOLLO", "HUNTER", "CLEARBIT", "LUSHA", "SNOV", "PEOPLEDATALABS", "ROCKETREACH", "PROSPEO", "DROPCONTACT"]);
 const DOC_APPS = new Set([
   "NOTION", "GOOGLEDOCS", "GOOGLESHEETS", "GOOGLESLIDES", "GOOGLEDRIVE", "CONFLUENCE", "CODA", "DROPBOX", "ONEDRIVE",
   "SHAREPOINT", "EXCEL", "BOX", "AIRTABLE", "CANVA", "WORDPRESS", "WEBFLOW", "GHOST", "EVERNOTE", "OBSIDIAN",
 ]);
-/** App names that are two words in a tool name. */
-const TWO_WORD_APPS = new Set(["MICROSOFT_TEAMS", "GOOGLE_DRIVE", "GOOGLE_DOCS", "GOOGLE_SHEETS", "GOOGLE_CALENDAR", "ZOHO_MAIL", "ZOHO_CRM"]);
+/** App names that are several words in a tool name. */
+const LONG_APP_NAMES = [
+  "FOLLOW_UP_BOSS", "MICROSOFT_TEAMS", "GOOGLE_DRIVE", "GOOGLE_DOCS", "GOOGLE_SHEETS", "GOOGLE_CALENDAR", "ZOHO_MAIL", "ZOHO_CRM",
+  "ONE_DRIVE", "SHARE_POINT", "DROPBOX_SIGN", "ACTIVE_CAMPAIGN", "CONSTANT_CONTACT",
+];
 
 const READ = new Set(["GET", "LIST", "FETCH", "SEARCH", "READ", "FIND", "RETRIEVE", "LOOKUP", "VIEW", "CHECK", "QUERY", "COUNT", "DOWNLOAD", "DESCRIBE"]);
 const SEND = new Set(["SEND", "SENDS", "REPLY", "RESPOND", "FORWARD"]);
@@ -76,9 +79,9 @@ export function appTool(name: string): AppTool | null {
   }
   if (!APP_TOOL.test(name)) return null;
   const tokens = name.split("_").filter(Boolean);
-  const two = tokens.length > 2 ? `${tokens[0]}_${tokens[1]}` : "";
-  return TWO_WORD_APPS.has(two)
-    ? { app: two.replace("_", ""), action: tokens.slice(2) }
+  const long = LONG_APP_NAMES.find((app) => name.startsWith(`${app}_`))?.split("_");
+  return long && tokens.length > long.length
+    ? { app: long.join(""), action: tokens.slice(long.length) }
     : { app: tokens[0]!, action: tokens.slice(1) };
 }
 

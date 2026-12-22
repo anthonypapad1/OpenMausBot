@@ -472,8 +472,6 @@
   "approval.card.profileWantsToOwn": "{name} muốn cập nhật hồ sơ của mình",
   "approval.card.profileWantsToOther": "{name} muốn cập nhật hồ sơ của @{target}",
   "approval.compact.wantsToRun": "{name} muốn chạy",
-  "approval.compact.maySend": "Có thể gửi",
-  "approval.outbound.sendTo": "Gửi tới {app}?",
   "approval.outbound.sendOnBehalf": "Gửi thay mặt bạn?",
   "approval.outbound.runCode": "Chạy mã trên {app}?",
   "approval.outbound.more": "+{count} mục nữa",

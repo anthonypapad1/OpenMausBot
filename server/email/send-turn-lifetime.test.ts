@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { allowedSends, mailBot } from "../testing/allowed-sends.ts";
 import { startFakeSmtp, testCertificate, trustTestCertificate, type FakeSmtp } from "../testing/fake-smtp.ts";
 import { createEmailHost } from "./host.ts";
 import { createEmailService } from "./service.ts";
@@ -47,8 +48,8 @@ describe.skipIf(!certificate)("mail dispatch after a turn ends", () => {
     service.store.put({ address: ADDRESS, username: ADDRESS, password: PASSWORD, connectedAt: 1,
       imap: { host: "imap.example.test", port: 993, secure: true }, smtp: { host: HOST, port: smtp.port, secure: true } });
     const rows: unknown[] = [];
-    const host = createEmailHost({ service, dataDir, bot: () => ({ id: "bot", name: "Bot" }), inRoom: () => false,
-      appendMessage: (_thread, message) => rows.push(message), markOutside() {}, run: { readMessage: async () => {
+    const host = createEmailHost({ service, dataDir, bot: () => ({ ...mailBot, id: "bot" }), inRoom: () => false,
+      appendMessage: (_thread, message) => rows.push(message), markOutside() {}, ...allowedSends, run: { readMessage: async () => {
         await pause();
         return { uid: 1, from: "recipient@example.test", to: [ADDRESS], subject: "Question", date: null, unread: true,
           cc: [], replyTo: [], messageId: "<original@example.test>", text: "Original", truncated: false, attachments: [] };

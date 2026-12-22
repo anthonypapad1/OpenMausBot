@@ -37,6 +37,7 @@ import * as procs from "../procs.ts";
 import { botBox } from "../bot-box/box.ts";
 import { boxEnvironment } from "../bot-box/env.ts";
 import { autoVerdict } from "../auto-approve.ts";
+import { OUTBOUND_HOLD_MS } from "../outbound-hold.ts";
 import { formatQuestionAnswers } from "../../shared/ask-question.ts";
 
 vi.mock("./codex-release.ts", async (importOriginal) => ({
@@ -1286,6 +1287,32 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     expect(seen.argv.join(" ")).not.toContain("per-turn-connector-token");
     expect(seen.env.OMB_CONNECTOR_TOKEN).toBe("per-turn-connector-token");
     expect(seen.env.OMB_COMMS_TOKEN).toBe("peer-comms-secret");
+  });
+
+  it("waits on a send for longer than the person's card does, and leaves asking about an email to Corso's own card", async () => {
+    await create();
+    const dump = join(scratch, "send-limits.json");
+    process.env.FAKE_CODEX_DUMP = dump;
+    const stdio = (name: string) => ({ command: process.execPath, args: [`/fake/${name}.js`], env: {} });
+    const { turnId } = await instance.adapter.sendTurn({
+      threadId: "t-send-limits", text: "go", model: "gpt-5.6-sol",
+      integrations: { composio: stdio("composio"), composioOwn: stdio("own-apps"), email: stdio("email"), device: stdio("device"), data: stdio("data"), browser: stdio("browser"), custom: { notes: { command: "npx", args: ["notes"], env: {} } } },
+    });
+    await recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId);
+    const { argv } = JSON.parse(readFileSync(dump, "utf8")) as { argv: string[] };
+    const limits = Object.fromEntries(argv.flatMap((arg) => { const set = /^mcp_servers\.([^.]+)\.tool_timeout_sec=(\d+)$/.exec(arg); return set ? [[set[1]!, Number(set[2])]] : []; }));
+    // Each outlasts its own proxy, which outlasts the card: a call Codex gave up on would still go out on the person's OK.
+    expect(limits).toEqual({ openmausbot_connectors: 610, openmausbot_own_apps: 610, email: 680, device: 715, data: 140, browser: 140 });
+    for (const server of ["openmausbot_connectors", "openmausbot_own_apps", "email", "device"]) expect(limits[server]! * 1_000, server).toBeGreaterThan(OUTBOUND_HOLD_MS);
+    expect(argv).toContain('mcp_servers.email.default_tools_approval_mode="approve"');
+    expect(argv).toContain('mcp_servers.openmausbot_connectors.default_tools_approval_mode="auto"');
+
+    // A turn that text from outside started: Codex asks about a send as well, whatever the bot's sending rule says.
+    const outside = await instance.adapter.sendTurn({ threadId: "t-send-guest", text: "go", system: "You are Testy.", model: "gpt-5.6-sol", approvalMode: "ask", guestConfined: true, integrations: { email: stdio("email") } });
+    await recorder.until((event) => event.type === "turn.completed" && event.turnId === outside.turnId);
+    const confined = (JSON.parse(readFileSync(dump, "utf8")) as { argv: string[] }).argv;
+    expect(confined).toContain('mcp_servers.email.default_tools_approval_mode="auto"');
+    expect(confined).toContain("mcp_servers.email.tool_timeout_sec=680");
   });
 
   it("mounts custom MCP servers on-request while built-ins stay pre-quieted", async () => {

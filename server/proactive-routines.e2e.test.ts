@@ -252,6 +252,7 @@ describe("a read-and-draft run", () => {
     const done = (await api("GET", "/api/routines")).runs.find((one: any) => one.id === run.id);
     const transcript = (await api("GET", `/api/threads/${done.threadId}/messages?limit=200`)).messages as any[];
     expect(transcript.some((message) => message.kind === "options" || message.card)).toBe(false);
+    expect((await api("GET", `/api/threads/${chief.threadId}/messages?limit=200`)).messages.some((message: any) => message.card?.outboundRequest)).toBe(false);
     const month = new Date().toISOString().slice(0, 7);
     await expect.poll(() => existsSync(join(fixture.info.dataDir, "decisions", `${month}.ndjson`)), { timeout: 5_000 }).toBe(true);
     const decisions = readFileSync(join(fixture.info.dataDir, "decisions", `${month}.ndjson`), "utf8");
@@ -264,6 +265,8 @@ describe("a read-and-draft run", () => {
     expect(String(read.tool.output)).toContain("[Records from a connected app (Gmail or Google Calendar).");
 
     // An ordinary turn of the Chief afterwards: its conversation search never finds the run, whose prompt held the mail.
+    // That turn makes the same calls, and its sends would wait for the person: this lets them go, so it reaches the search.
+    await api("PATCH", `/api/bots/${chief.id}`, { outbound: { policy: "allow" } });
     await api("POST", `/api/bots/${chief.id}/messages`, { threadId: chief.threadId, text: "What do you remember about the Q3 numbers?" }, 202);
     await expect.poll(async () => (await api("GET", `/api/threads/${chief.threadId}/messages?limit=200`)).messages
       .some((message: any) => message.kind === "activity" && message.tool?.name === "session_search" && message.tool.output !== undefined), { timeout: 30_000 }).toBe(true);
@@ -271,6 +274,5 @@ describe("a read-and-draft run", () => {
     expect(String(searched.tool.output)).not.toContain(done.threadId);
     expect(String(searched.tool.output)).toContain("Nothing of yours matches");
     expect(decisions).toContain('"rule":"read-and-draft"');
-    expect((await api("GET", `/api/threads/${chief.threadId}/messages?limit=200`)).messages.some((message: any) => message.card?.outboundRequest)).toBe(false);
   });
 });
