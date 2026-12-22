@@ -66,18 +66,33 @@ export function collapseOutboundCalls(calls: OutboundCall[], namingApps: boolean
 export interface OutboundSummary {
   headline: string;
   summary: string;
+  /** What goes out or changes, to read before allowing it: who it is for and what it says. */
+  request?: string;
+  /** Says that nothing has happened yet. */
+  waits?: string;
   opaque?: true;
 }
 
 const OPAQUE_TOOL = "COMPOSIO_PROXY_EXECUTE";
 
+/** The card's text without the heading its headline already gives; a batch keeps each one, to tell its parts apart. */
+function requestText(card: Pick<OptionCardData, "subtitle">, calls: OutboundCall[]): string {
+  const text = card.subtitle.trim();
+  if (calls.length !== 1) return text;
+  const end = text.indexOf("\n");
+  return end < 0 ? "" : text.slice(end).trim();
+}
+
 export function outboundSummary(card: Pick<OptionCardData, "outboundRequest" | "subtitle"> & Pick<Partial<OptionCardData>, "heldCode">): OutboundSummary | undefined {
   if (!card.outboundRequest) return undefined;
   const calls = outboundCalls(card);
   const app = outboundApp(calls);
+  const summary = collapseOutboundCalls(calls, app === null);
+  const request = requestText(card, calls);
+  const shown = { summary, ...(request ? { request } : {}) };
   // A file fetch sends nothing: the card asks about the file, and its note says why it asks.
   if (card.heldCode === "approval.held.fileLink") {
-    return { headline: t("approval.outbound.getFile", { app: app ?? card.outboundRequest.app ?? "Composio" }), summary: collapseOutboundCalls(calls, app === null) };
+    return { headline: t("approval.outbound.getFile", { app: app ?? card.outboundRequest.app ?? "Composio" }), ...shown };
   }
   if (card.outboundRequest.tool === OPAQUE_TOOL) {
     return {
@@ -86,10 +101,10 @@ export function outboundSummary(card: Pick<OptionCardData, "outboundRequest" | "
       opaque: true,
     };
   }
-  return {
-    headline: app ? t("approval.outbound.sendTo", { app }) : t("approval.outbound.sendOnBehalf"),
-    summary: collapseOutboundCalls(calls, app === null),
-  };
+  if (card.heldCode === "approval.held.change") {
+    return { headline: app ? t("approval.outbound.changeIn", { app }) : t("server.outbound.change"), ...shown, waits: t("approval.outbound.notChangedYet") };
+  }
+  return { headline: app ? t("approval.outbound.sendWith", { app }) : t("approval.outbound.sendOnBehalf"), ...shown, waits: t("approval.outbound.notSentYet") };
 }
 
 /** Composio names its tools TOOLKIT_ACTION_WORDS, all upper case. */

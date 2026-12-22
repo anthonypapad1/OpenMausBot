@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import englishCatalog from "../src/locales/en.json" with { type: "json" };
-import { describedTool, describeTool, readBotActivity, type ActivityRow } from "./activity.ts";
+import { describedTool, describeTool, readBotActivity, toolkitName, type ActivityRow } from "./activity.ts";
 import type { DecisionRow } from "./decision-log.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 
@@ -93,6 +93,24 @@ describe("describeTool", () => {
   ])("names %s with its own activity key and unchanged English", (tool, label, labelKey) => {
     expect(describedTool(`mcp__agents__${tool}`)).toEqual({ app: "Team", appKey: "activity.app.team", label, labelKey });
     expect(describeTool(`mcp__agents__${tool}`)).toEqual({ app: "Team", label });
+  });
+
+  it.each([
+    ["FOLLOW_UP_BOSS_CREATE_PEOPLE", "Follow Up Boss", "Create people"],
+    ["HIGHLEVEL_MCP_CONTACTS_CREATE_CONTACT", "HighLevel", "Contacts create contact"],
+    ["HIGHLEVEL_CREATE_CONTACT", "HighLevel", "Create contact"],
+    ["ONE_DRIVE_ONEDRIVE_UPLOAD_FILE", "OneDrive", "Upload file"],
+    ["OUTLOOK_OUTLOOK_SEND_EMAIL", "Outlook", "Send email"],
+    ["DROPBOX_SIGN_SEND_SIGNATURE_REQUEST", "Dropbox Sign", "Send signature request"],
+    ["DOCUSIGN_CREATE_ENVELOPE", "DocuSign", "Create envelope"],
+    ["LINEAR_CREATE_LINEAR_ISSUE", "Linear", "Create linear issue"],
+  ])("splits %s where the app's name ends", (tool, app, label) => {
+    expect(describeTool(tool)).toEqual({ app, label });
+  });
+
+  it("names an app the same however its slug is written, and one it doesn't know in capitalised words", () => {
+    for (const slug of ["FOLLOW_UP_BOSS", "FOLLOWUPBOSS"]) expect(toolkitName(slug)).toBe("Follow Up Boss");
+    expect(toolkitName("SKY_SLOPE")).toBe("Sky Slope");
   });
 
   it("keeps an unknown or third-party tool in its own words, with no key", () => {

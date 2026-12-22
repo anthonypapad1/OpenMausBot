@@ -16,6 +16,7 @@ import { ARGUMENT_REFUSAL, argumentRefusalNote, fitArguments, fittedArgumentsNot
 import { annotateFailedCall } from "./connector-scope-hint.ts";
 import { withSignedOutHint } from "./connector-signed-out-hint.ts";
 import { AUTH_CONFIG_ID } from "../shared/connector-availability.ts";
+import { CONNECTOR_PROXY_TIMEOUT_MS } from "./harness-budget.ts";
 import { fitToolListResult } from "./mcp-tool-schema.ts";
 import { toolSchemaProfileFromEnv } from "./tool-schema-profile.ts";
 import { capToolListResult, toolLimitFromEnv } from "./tool-count-limit.ts";
@@ -35,7 +36,7 @@ const APP_TOOLS = parseAppToolsEnv(process.env[APP_TOOLS_ENV]);
 const APP_TOOL_NAMES = process.env[APP_TOOL_NAMES_ENV] === "dotted" ? "dotted" : "plain";
 const MAX_RESPONSE_BYTES = 20 * 1024 * 1024;
 const INITIALIZE_RELAY_TIMEOUT_MS = 1_000;
-const RELAY_TIMEOUT_MS = 10 * 60_000;
+const RELAY_TIMEOUT_MS = CONNECTOR_PROXY_TIMEOUT_MS;
 const TOOLS_LIST_RETRY_MS = 500;
 const TOOLS_LIST_RELAY_TIMEOUT_MS = 5_000;
 

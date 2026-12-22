@@ -1,12 +1,12 @@
 # Gmail draft creation, send approval and revision
 
-In the bot's Permissions settings, choose **Ask every time** under
-**Sending on your behalf**. Connected-app sends require consent at every
-access level, including Full access, regardless of the prompt's language.
-An Allow applies to the pending call, not later sends. **Send without asking**
-instead authorizes automatic sends with no daily limit, as does Full access
-with no setting. Reading and drafting are not sends. Opaque app code
-execution needs consent because its effects cannot be read.
+Connected-app sends, and every other change in a connected app, require
+consent at every access level, including Full access, regardless of the
+prompt's language. **Ask every time** under **Sending on your behalf** in the
+bot's Permissions settings is what a bot does without a setting too. An Allow
+applies to the pending call, not later ones. **Send without asking** instead
+authorizes them with no daily limit. Reading and drafting do not ask. App code
+execution always needs consent because its effects cannot be read.
 
 Run the isolated server and bridge regressions:
 
@@ -22,10 +22,10 @@ Composio at a loopback stand-in. It verifies:
   provider untouched; approval releases only that call.
 - Spanish, Hindi, French, Japanese and English requests need consent before
   the first send, with no draft write or request-wording classification.
-- Send without asking permits sends at Full access with no card, and a
-  Full-access bot with no setting sends 35 in a row without a refusal or a
-  card. Explicit draft-and-send requests follow the same policy. Sending a
-  draft after a draft write also uses the configured policy.
+- A Full-access bot with no setting asks before a send, exactly as under Ask
+  every time. Send without asking permits 35 sends in a row at Full access
+  without a refusal or a card. Explicit draft-and-send requests follow the same
+  policy. Sending a draft after a draft write also uses the configured policy.
 - The draft tools create one reply draft and update its existing ID while
   retaining the Gmail thread. Repeated creation for the same thread within
   the originating request is refused, including after delegation and resuming.
@@ -44,6 +44,6 @@ disposable application data is removed on completion.
 These checks prove relay enforcement and draft-tool argument mapping. They do
 not verify Gmail rendering, Composio's MIME reply headers or a model's ability
 to follow natural-language drafting instructions. The relay does not classify
-request wording. Send without asking authorizes automatic sends; use Ask every
-time when each send needs review. Draft revisions use the existing draft ID,
+request wording. Send without asking authorizes automatic sends; without it
+each send is reviewed. Draft revisions use the existing draft ID,
 not a language-based prohibition on creating drafts.

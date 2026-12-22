@@ -2,7 +2,8 @@
 // the row's count is always the page's, and GET /api/today, what every bot finished and needs. The server pushes no event
 // when a deal changes, so both are read again every minute, when the window comes back, each time the Today page is
 // opened, and whenever a bot's turn ends, since a turn is how deals and work change. Turn ends arrive through
-// noteDealsTurnEvent, subscribed below to every live runtime frame (src/lib/runtime-event-listeners.ts).
+// noteDealsTurnEvent, subscribed below to every live runtime frame (src/lib/runtime-event-listeners.ts). A bot that starts
+// or stops waiting on the person changes only what the bots need, so only that is read again.
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { DealTodayView } from "../../shared/deals";
 import type { RuntimeEvent } from "../../shared/runtime-events";
@@ -85,9 +86,16 @@ export function noteDealsTurnEvent(event: Pick<RuntimeEvent, "type">): void {
 
 onRuntimeEvent(noteDealsTurnEvent);
 
+/** Changes when a bot starts or stops waiting on the person in one of its conversations. */
+export function waitingVersion(bots: ReadonlyArray<{ id: string; activity?: string; tasks?: ReadonlyArray<{ activity?: string }> }>): string {
+  const waits = (one: { activity?: string }) => one.activity === "waiting-on-you";
+  return bots.map((bot) => `${bot.id}:${Number(waits(bot))}:${(bot.tasks ?? []).filter(waits).length}`).join();
+}
+
 /** Keeps the day current while the app is open: on mount, every DEALS_TODAY_POLL_MS, when the window gets focus, when
- * the Today page comes into view (`todayShown` turning true), and when a bot's turn ends. */
-export function useDealsTodayLoader(enabled: boolean, todayShown: boolean): void {
+ * the Today page comes into view (`todayShown` turning true), when a bot's turn ends, and when one starts or stops
+ * waiting on the person (`waiting`, from waitingVersion). */
+export function useDealsTodayLoader(enabled: boolean, todayShown: boolean, waiting = ""): void {
   useEffect(() => {
     if (!enabled) return;
     loaders++;
@@ -108,4 +116,10 @@ export function useDealsTodayLoader(enabled: boolean, todayShown: boolean): void
     wasShown.current = todayShown;
     if (enabled && opened) refreshBoth({ fresh: true });
   }, [enabled, todayShown]);
+  const lastWaiting = useRef(waiting);
+  useEffect(() => {
+    const changed = waiting !== lastWaiting.current;
+    lastWaiting.current = waiting;
+    if (enabled && changed) void team.refresh({ fresh: true });
+  }, [enabled, waiting]);
 }

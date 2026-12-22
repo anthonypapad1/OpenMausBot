@@ -110,7 +110,7 @@ describe("connected-app file arguments", () => {
 
   it("reads files first and uploads nothing until upload runs, listing each file on its call's approval card", async () => {
     const frame = multi(
-      { tool_slug: "GMAIL_SEND_EMAIL", arguments: { to: "a@example.com", body: "x".repeat(600), attachment: "/Users/sam/work/Q3 board deck.pdf" } },
+      { tool_slug: "GMAIL_SEND_EMAIL", arguments: { to: "a@example.com", body: "x".repeat(9_000), attachment: "/Users/sam/work/Q3 board deck.pdf" } },
       { tool_slug: "GMAIL_FETCH_EMAILS", arguments: { query: "from:a" } },
     );
     const { value, requests, puts } = deps();
@@ -120,7 +120,7 @@ describe("connected-app file arguments", () => {
     expect(puts).toEqual([]);
     const card = outboundCard(prepared.cardCalls(outboundCallsIn(frame.params.name, frame.params.arguments)));
     expect(card.summary).toContain(`Uploads report.pdf (/Users/sam/work/Q3 board deck.pdf, ${report.byteLength} B)`);
-    expect(card.summary.indexOf("Q3 board deck.pdf")).toBeLessThan(card.summary.indexOf("[arguments truncated]"));
+    expect(card.summary.indexOf("Q3 board deck.pdf")).toBeLessThan(card.summary.indexOf("xxx"));
     expect(prepared.cardCalls(connectorCallsIn(frame.params.name, frame.params.arguments))[1]).not.toHaveProperty("files");
     const sent = await prepared.upload!() as ReturnType<typeof multi>;
     expect(requests).toHaveLength(1);

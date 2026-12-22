@@ -472,8 +472,6 @@
   "approval.card.profileWantsToOwn": "{name} profilini güncellemek istiyor",
   "approval.card.profileWantsToOther": "{name}, @{target} profilini güncellemek istiyor",
   "approval.compact.wantsToRun": "{name} çalıştırmak istiyor",
-  "approval.compact.maySend": "Gönderebilir",
-  "approval.outbound.sendTo": "{app} uygulamasına gönderilsin mi?",
   "approval.outbound.sendOnBehalf": "Sizin adınıza gönderilsin mi?",
   "approval.outbound.runCode": "{app} üzerinde kod çalıştırılsın mı?",
   "approval.outbound.more": "+{count} tane daha",

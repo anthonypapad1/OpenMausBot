@@ -9,7 +9,8 @@ import type { ActivityOutcome, ActivityRow } from "../shared/activity.ts";
 
 export type { ActivityOutcome, ActivityRow };
 
-/** Composio toolkit slugs whose display name is not just a capitalised word. */
+/** Composio toolkit slugs whose display name is not just their words, capitalised. A slug with underscores is listed even
+ * when it would be, so describedTool knows where the app's name ends and the action begins. */
 const TOOLKIT_NAMES: Record<string, string> = {
   GMAIL: "Gmail",
   GITHUB: "GitHub",
@@ -17,13 +18,38 @@ const TOOLKIT_NAMES: Record<string, string> = {
   GOOGLECALENDAR: "Google Calendar",
   GOOGLEDRIVE: "Google Drive",
   GOOGLEDOCS: "Google Docs",
+  GOOGLESLIDES: "Google Slides",
+  GOOGLETASKS: "Google Tasks",
+  GOOGLEMEET: "Google Meet",
+  GOOGLEPHOTOS: "Google Photos",
+  GOOGLE_MAPS: "Google Maps",
   HUBSPOT: "HubSpot",
   LINKEDIN: "LinkedIn",
   YOUTUBE: "YouTube",
   TWITTER: "X",
+  TIKTOK: "TikTok",
   WHATSAPP: "WhatsApp",
   ONEDRIVE: "OneDrive",
+  ONE_DRIVE: "OneDrive",
+  SHARE_POINT: "SharePoint",
+  MICROSOFT_TEAMS: "Microsoft Teams",
+  FOLLOW_UP_BOSS: "Follow Up Boss",
+  HIGHLEVEL: "HighLevel",
+  HIGHLEVEL_MCP: "HighLevel",
+  ACTIVE_CAMPAIGN: "ActiveCampaign",
+  CONSTANT_CONTACT: "Constant Contact",
+  ZOHO_MAIL: "Zoho Mail",
+  DOCUSIGN: "DocuSign",
+  DROPBOX_SIGN: "Dropbox Sign",
+  BOLDSIGN: "BoldSign",
+  PANDADOC: "PandaDoc",
+  QUICKBOOKS: "QuickBooks",
+  CLICKUP: "ClickUp",
 };
+/** Longest first, so HIGHLEVEL_MCP_ is not read as HIGHLEVEL_. */
+const UNDERSCORED_TOOLKITS = Object.keys(TOOLKIT_NAMES).filter((slug) => slug.includes("_")).sort((a, b) => b.length - a.length);
+/** The same names as Today reads them, run together (shared/today-outcomes.ts). */
+const JOINED_NAMES = Object.fromEntries(UNDERSCORED_TOOLKITS.map((slug) => [slug.replaceAll("_", ""), TOOLKIT_NAMES[slug]!]));
 
 const BUILTIN_LABELS: Record<string, readonly [key: string, label: string]> = {
   Bash: ["activity.tool.ranCommand", "Ran a command"],
@@ -54,7 +80,7 @@ function humanize(raw: string): string {
 }
 
 export function toolkitName(slug: string): string {
-  return TOOLKIT_NAMES[slug] ?? slug[0] + slug.slice(1).toLowerCase();
+  return TOOLKIT_NAMES[slug] ?? JOINED_NAMES[slug] ?? slug.split("_").filter(Boolean).map((word) => word[0] + word.slice(1).toLowerCase()).join(" ");
 }
 
 /** Composio names its tools TOOLKIT_ACTION_WORDS, all upper case. */
@@ -244,7 +270,12 @@ export function describedTool(name: string, input?: unknown): Described {
   }
 
   const composio = COMPOSIO_TOOL.exec(name);
-  if (composio) return { app: toolkitName(composio[1]), label: humanize(composio[2]) };
+  if (composio) {
+    const toolkit = UNDERSCORED_TOOLKITS.find((slug) => name.startsWith(`${slug}_`)) ?? composio[1]!;
+    // Some actions name their app again (ONE_DRIVE_ONEDRIVE_UPLOAD_FILE, OUTLOOK_OUTLOOK_SEND_EMAIL).
+    const action = name.slice(toolkit.length + 1), again = `${toolkit.replaceAll("_", "")}_`;
+    return { app: toolkitName(toolkit), label: humanize(action.startsWith(again) ? action.slice(again.length) : action) };
+  }
 
   return { app: null, label: humanize(name) };
 }

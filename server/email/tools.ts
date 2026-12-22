@@ -1,5 +1,5 @@
 // The Email tools: small flat inputs validated against their advertised schema. Reads say so in their annotations, so an
-// engine's normal approval quiets them and asks about a send.
+// engine's normal approval quiets them; a send waits on Corso's own card (server/email/host.ts), whatever the engine asks.
 import type { ValidateFunction } from "ajv";
 
 import { EMAIL_TOOL_NAMES, type EmailToolName } from "../../shared/email.ts";

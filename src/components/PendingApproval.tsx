@@ -1,5 +1,5 @@
 import { memo, useState, type ReactNode } from "react";
-import { ChevronDown, Send, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ChevronDown, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useStore, type Bot, type Message } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { t, tFromServer } from "@/lib/i18n";
@@ -90,7 +90,16 @@ export function spokenApprovalPrompt(pending: Pending, requester: string): strin
     const title = pending.message.card?.title.trim() || t("approval.voice.defaultUpdateProfile");
     return t("approval.voice.profile", { requester, title });
   }
-  return t("approval.voice.command", { requester, tool: toolLabel(pending.tool), detail: card ? approvalDetailText(card) : pending.detail });
+  const detail = card ? outboundSummary(card)?.request ?? approvalDetailText(card) : pending.detail;
+  return t("approval.voice.command", { requester, tool: toolLabel(pending.tool), detail: spokenStart(detail) });
+}
+
+/** A whole email is too long to hear out: who it goes to and how it starts. The card on screen has all of it. */
+const SPOKEN_MAX = 400;
+function spokenStart(text: string): string {
+  if (text.length <= SPOKEN_MAX) return text;
+  const start = text.slice(0, SPOKEN_MAX);
+  return `${start.slice(0, Math.max(start.lastIndexOf(" "), SPOKEN_MAX / 2)).trimEnd()}…`;
 }
 
 function label(pending: Pending): string {
@@ -133,7 +142,9 @@ function approvalWords(pending: Pending, botName?: string): { line: string; summ
   if (turnOn) return { line: turnOn.line, summary: turnOn.why ?? turnOn.reason, ...(turnOn.why ? { note: turnOn.reason } : {}), detail: "" };
   const ask = yourComputerAsk(card, botName ?? t("approval.someone"));
   const detail = (pending.commandAllowlist?.command ?? ask?.detail ?? (card ? approvalDetailText(card) : pending.detail)).trim();
-  if (outbound) return { line: outbound.headline, ...(outbound.summary ? { summary: outbound.summary } : {}), detail };
+  // Code stays behind Details; anything else is read here, before it is allowed.
+  if (outbound) return { line: outbound.headline, ...(outbound.summary ? { summary: outbound.summary } : {}),
+    ...(outbound.request ? { inline: outbound.request, detail: outbound.request } : { detail: outbound.opaque ? detail : "" }) };
   if (ask) return { line: ask.line, detail };
   if (card?.mcpRequest || card?.lendingLift) return { line: card.title, inline: detail, detail };
   if (isDurable(pending)) return { line: label(pending), detail };
@@ -217,19 +228,19 @@ export const PendingApprovalPanel = memo(function PendingApprovalPanel({
         )}
       </div>
       {summary && <p dir="auto" className="mt-1.5 break-words text-[15px] font-medium leading-[22px] text-ink">{summary}</p>}
-      {inline && <AskDetail text={inline} mono label={t("approval.aria.reviewDetails")} />}
+      {inline && <AskDetail text={inline} mono={!outbound} tall={Boolean(outbound)} label={t("approval.aria.reviewDetails")} />}
       {note && <p dir="auto" data-computer-ask-reason className="mt-1 break-words text-[13px] leading-[18px] text-ink-secondary">{note}</p>}
-      {heldNote && (outbound ? (
-        <p className="mt-2 flex items-center gap-1.5 text-[13px] leading-[18px] text-warning">
-          <Send size={13} aria-hidden="true" className="shrink-0" />
-          <span title={heldNote}>{t("approval.compact.maySend")}</span>
+      {outbound?.waits ? (
+        <p className="mt-2 flex items-center gap-1.5 text-[13px] leading-[18px] text-ink-secondary">
+          <ShieldCheck size={13} aria-hidden="true" className="shrink-0" />
+          <span title={heldNote}>{outbound.waits}</span>
         </p>
-      ) : (
+      ) : heldNote && (
         <p className="mt-2 flex items-start gap-1.5 text-[13px] leading-[18px] text-warning">
           <TriangleAlert size={13} aria-hidden="true" className="mt-0.5 shrink-0" />
           <span>{heldNote}</span>
         </p>
-      ))}
+      )}
       <div className="mt-3 flex flex-wrap items-center justify-end gap-2">{actions}</div>
       <div id={detailsId} hidden={!open} className="mt-3 space-y-2">
         {hidden && (

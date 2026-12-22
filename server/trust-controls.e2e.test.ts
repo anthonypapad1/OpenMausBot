@@ -136,7 +136,7 @@ beforeAll(async () => {
     full.autoApprove = false;
     for (const task of full.tasks) { task.approvalMode = "full"; task.autoApprove = false; }
   }
-  // Full access asks only for a bot someone set a sending rule on. These rules carry the daily cap older apps stored.
+  // These rules carry the daily cap older apps stored; noRuleBot has none, as every bot starts.
   for (const bot of [fullBot, draftBot, draftHelper, outboundPolicyBot]) bots.find((row: any) => row.id === bot.id).outbound = { policy: "ask", dailyCap: 100 };
   writeRegistry(fixture.info.dataDir, { bots });
   const configFile = join(fixture.info.dataDir, "config.json");
@@ -416,10 +416,45 @@ it("honors Ask every time on Full-access delegated and resumed turns without rel
   evidence.push({ outboundPolicyDelegation: readFileSync(join(fixture.info.dataDir, "gmail-plan.json.evidence.jsonl"), "utf8") });
 }, 90_000);
 
-it("sends 35 in a day at Full access with no sending rule, with no refusal and no card, and a routine sends too", async () => {
+it("asks before each send and change at Full access with no sending rule, showing what would go out, and leaves reading alone", async () => {
   const b = noRuleBot;
+  const now = (await api("GET", "/api/bots")).body.bots.find((bot: any) => bot.id === b.id);
+  expect(now.approvalMode).toBe("full");
+  expect(now.outbound, "nothing is set for sending, as every bot starts").toBeUndefined();
+  const token = await mint(b.id, b.threadId);
+  const before = relayed.length;
+  expect((await relay(token, "GMAIL_FETCH_EMAILS", { query: "from:sam@example.test" })).body.result.isError).not.toBe(true);
+  expect(relayed).toHaveLength(before + 1);
+  expect((await cards(b.threadId)).filter(row => row.card?.outboundRequest), "reading asks nobody").toEqual([]);
+
+  const calls: Array<[string, Record<string, unknown>, string]> = [
+    ["GMAIL_SEND_EMAIL", { recipient_email: "sam@example.test", subject: "Inspection", body: "Hi Sam,\n\nThe inspection is Friday at nine." }, "Send on your behalf?"],
+    ["SLACK_UPDATES_A_CHANNEL_TOPIC", { channel: "closings", topic: "622 W Pine St" }, "Make this change?"],
+  ];
+  let reached = before + 1;
+  for (const [name, args, title] of calls) for (const behavior of ["deny", "allow"]) {
+    const held = relay(token, name, args);
+    const card = await pending(b.threadId);
+    expect(card.card.title).toBe(title);
+    for (const value of Object.values(args)) expect(card.card.subtitle).toContain(value);
+    expect(relayed, "nothing reaches the app while the card waits").toHaveLength(reached);
+    await api("POST", `/api/threads/${b.threadId}/respond`, { requestId: card.card.requestId, behavior });
+    expect((await held).body.result.isError === true).toBe(behavior === "deny");
+    if (behavior === "allow") reached++;
+    expect(relayed).toHaveLength(reached);
+  }
+});
+
+it("sends 35 in a day under Send without asking at Full access, with no refusal and no card, and a routine sends too", async () => {
+  const b = noRuleBot;
+  expect((await api("PATCH", `/api/bots/${b.id}`, { outbound: { policy: "allow" } })).status).toBe(200);
   const email = (to: string) => ({ recipient_email: to, subject: "Reminder", body: "See you at nine." });
   const token = await mint(b.id, b.threadId);
+  const asked = async () => {
+    const threads = (await api("GET", "/api/bots")).body.bots.find((bot: any) => bot.id === b.id).tasks.map((task: any) => task.threadId);
+    return (await Promise.all(threads.map(cards))).flat().filter((row: any) => row.card?.outboundRequest).length;
+  };
+  const askedBefore = await asked();
   const before = relayed.length;
   const sent = () => relayed.slice(before).filter((frame: any) => frame.method === "tools/call").length;
   for (let count = 0; count < 35; count++) expect((await relay(token, "GMAIL_SEND_EMAIL", email(`person${count}@example.test`))).body.result.isError).not.toBe(true);
@@ -436,8 +471,7 @@ it("sends 35 in a day at Full access with no sending rule, with no refusal and n
   await expect.poll(async () => (finished = (await api("GET", "/api/routines")).body.runs.find((item: any) => item.id === run.id))?.status, { timeout: 45_000 }).toBe("completed");
   expect(finished.output).toContain("Report: the reminder was sent.");
   expect(sent()).toBe(36);
-  const threads = (await api("GET", "/api/bots")).body.bots.find((bot: any) => bot.id === b.id).tasks.map((task: any) => task.threadId);
-  for (const thread of threads) expect((await cards(thread)).filter((row: any) => row.card?.outboundRequest), "no card waits on anyone").toEqual([]);
+  expect(await asked(), "no card waits on anyone").toBe(askedBefore);
 }, 90_000);
 
 it("holds a bot to the connected accounts its scopes name", async () => {
@@ -458,19 +492,19 @@ it("holds a bot to the connected accounts its scopes name", async () => {
   expect((await api("PATCH", `/api/bots/${b.id}`, { connectorScopes: { apps: { gmail: "read" }, accounts: { gmail: [] } } })).status).toBe(400);
 });
 
-it("shows each outbound batch recipient and amount with explicit preview truncation before consent", async () => {
+it("shows each outbound batch recipient and amount, and says how much of a long message it leaves out, before consent", async () => {
   const b = await bot("Batch consent preview");
   const token = await mint(b.id, b.threadId);
   const before = relayed.length;
   const held = relay(token, "COMPOSIO_MULTI_EXECUTE_TOOL", { tools: [
-    { tool_slug: "GMAIL_SEND_EMAIL", arguments: { to: "first@fixture.test", body: "x".repeat(450) } },
+    { tool_slug: "GMAIL_SEND_EMAIL", arguments: { to: "first@fixture.test", body: "x".repeat(8_450) } },
     { tool_slug: "STRIPE_CREATE_REFUND", arguments: { recipient: "second@fixture.test", amount: 42 } },
   ] });
   const card = await pending(b.threadId);
   expect(card.card.subtitle).toContain("first@fixture.test");
   expect(card.card.subtitle).toContain("second@fixture.test");
-  expect(card.card.subtitle).toContain('"amount":42');
-  expect(card.card.subtitle).toContain("[arguments truncated]");
+  expect(card.card.subtitle).toContain("Amount: 42");
+  expect(card.card.subtitle).toContain("(450 more characters not shown)");
   expect(card.card.outboundRequest).toEqual({
     tool: "GMAIL_SEND_EMAIL",
     app: "Gmail",
@@ -512,7 +546,7 @@ it.each(["scope", "turn"])("lists a send's file on its card and uploads nothing 
   const held = send();
   const card = await pending(b.threadId);
   expect(card.card.subtitle).toContain(`Uploads board deck.pdf (${file}, 13 B)`);
-  expect(card.card.subtitle.indexOf(file)).toBeLessThan(card.card.subtitle.indexOf("[arguments truncated]"));
+  expect(card.card.subtitle.indexOf(file), "above the message, however long it is").toBeLessThan(card.card.subtitle.indexOf("yyy"));
   expect(uploads, "nothing is uploaded while the card waits").toHaveLength(uploaded);
   sessionEntered = false;
   blockSession = () => {};

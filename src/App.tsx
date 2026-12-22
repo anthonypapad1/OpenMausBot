@@ -23,7 +23,7 @@ import { ChatView } from "@/components/ChatView";
 import { GroupView } from "@/components/GroupView";
 import { TodayView } from "@/components/today/TodayView";
 import { isHomeView } from "@/lib/today";
-import { useDealsTodayLoader } from "@/state/deals-today";
+import { useDealsTodayLoader, waitingVersion } from "@/state/deals-today";
 import { ForkPanel } from "@/components/ForkPanel";
 import { SIDEBAR_AND_PANEL_FIT, SIDEBAR_INLINE, TWO_SIDE_PANELS_FIT, useMediaQuery } from "@/lib/use-media-query";
 import { preloadConnectedApps } from "@/lib/connected-apps";
@@ -101,7 +101,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
   useTeamPeopleLoader(state.config, needsYou);
   useInboxLoader(`${inboxVersion(state.bots) ?? ""}|${needsYou}`);
   useEffect(() => { refreshPublishedApps(); }, []);
-  useDealsTodayLoader(state.connected && state.hydrated === true, state.activeView === "today");
+  useDealsTodayLoader(state.connected && state.hydrated === true, state.activeView === "today", waitingVersion(state.bots));
   const inboxReady = useInboxReady();
   const inboxShown = useInboxPanel().open && inboxReady;
   // A Switch AI pick lands once its stopped turn's chat is idle, wherever the person is by then.

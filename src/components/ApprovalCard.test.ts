@@ -557,11 +557,15 @@ describe("ApprovalCard expired proposals", () => {
 
 describe("ApprovalCard outbound holds", () => {
   const subtitle = [
-    "Linear · Create linear comment",
-    '{"issueId":"2f04bc73","body":"In flight"}',
+    "1. Linear · Create linear comment",
+    "Issue id: 2f04bc73",
     "",
-    "Linear · Create linear comment",
-    '{"issueId":"1c2755f","body":"From Discord"}',
+    "In flight",
+    "",
+    "2. Linear · Create linear comment",
+    "Issue id: 1c2755f",
+    "",
+    "From Discord",
   ].join("\n");
   const outboundMessage = (answered?: string): Message => ({
     id: "outbound-card",
@@ -591,11 +595,11 @@ describe("ApprovalCard outbound holds", () => {
 
   it("names the app and the actions instead of the tool slug", () => {
     const html = renderToStaticMarkup(createElement(ApprovalCard, { bot, message: outboundMessage() }));
-    expect(html).toContain("Send to Linear?");
+    expect(html).toContain("Send this with Linear?");
     expect(html).toContain("Create linear comment ×2");
     expect(html).not.toContain("LINEAR CREATE LINEAR COMMENT");
     expect(html).not.toContain("LINEAR_CREATE_LINEAR_COMMENT");
-    expect(html).not.toContain("issueId");
+    expect(html).not.toContain("Issue id");
     expect(html).toContain('class="sr-only"');
     expect(html).toContain("Waiting for your answer below");
   });
@@ -603,17 +607,17 @@ describe("ApprovalCard outbound holds", () => {
   it("settles into one quiet line", () => {
     const html = renderToStaticMarkup(createElement(ApprovalCard, { bot, message: outboundMessage("allow") }));
     expect(html).toContain('data-approval-row="settled"');
-    expect(html).toContain("Send to Linear</span>");
+    expect(html).toContain("Send this with Linear</span>");
     expect(html).toContain("· Create linear comment ×2");
     expect(html).toContain("· Allowed");
-    expect(html).not.toContain("issueId");
+    expect(html).not.toContain("Issue id");
     expect(html).not.toContain("always asks first");
   });
 
   it("heads the composer strip the same way", () => {
     const [pending] = pendingApprovals([outboundMessage()]);
     const strip = renderToStaticMarkup(createElement(PendingApprovalPanel, { pending: pending!, count: 1, index: 0 }));
-    expect(strip).toContain("Send to Linear?");
+    expect(strip).toContain("Send this with Linear?");
     expect(strip).toContain("Create linear comment ×2");
     expect(strip).not.toContain("Approval requested");
     expect(strip).not.toContain("LINEAR_CREATE_LINEAR_COMMENT");
@@ -622,8 +626,10 @@ describe("ApprovalCard outbound holds", () => {
   it("reads the subtitle back for a card from an older computer", () => {
     const message = outboundMessage();
     message.card!.outboundRequest = { tool: "LINEAR_CREATE_LINEAR_COMMENT", app: "Linear" };
+    // The way an older computer wrote it: headings with no number, and each call's raw arguments.
+    message.card!.subtitle = 'Linear · Create linear comment\n{"issueId":"2f04bc73"}\n\nLinear · Create linear comment\n{"issueId":"1c2755f"}';
     const html = renderToStaticMarkup(createElement(ApprovalCard, { bot, message }));
-    expect(html).toContain("Send to Linear?");
+    expect(html).toContain("Send this with Linear?");
     expect(html).toContain("Create linear comment ×2");
   });
 
@@ -833,19 +839,67 @@ describe("one approval, one card", () => {
     expect(row).toContain("Run code on Composio?");
     expect(row).not.toContain("code_to_execute");
     expect(row).toContain('aria-label="Details"');
-    expect(row).toMatch(/>May send<\/span>/);
-    expect(row).toContain('title="This runs code that could send or change things in your apps, so it always asks first."');
+    expect(row, "why it asks is said, not left to a tooltip").toContain("<span>This runs code that could send or change things in your apps, so it always asks first.</span>");
     expect(panel).not.toContain("This sends something");
     expect(panel.slice(panel.indexOf('id="approval-details-'))).toContain("code_to_execute");
   });
 
-  it("keeps a real send's arguments under the composer details", () => {
-    const send: Message = { ...proxy(), card: { ...proxy().card!, subtitle: 'Slack · Send message\n{"text":"hi"}', tool: "SLACK_SEND_MESSAGE",
-      outboundRequest: { tool: "SLACK_SEND_MESSAGE", app: "Slack", calls: [{ app: "Slack", label: "Send message" }] } } };
-    const [pending] = pendingApprovals([send]);
-    const panel = renderToStaticMarkup(createElement(PendingApprovalPanel, { pending: pending!, count: 1, index: 0 }));
-    expect(panel).toContain("Send to Slack?");
-    expect(panel).toContain("{&quot;text&quot;:&quot;hi&quot;}");
+  const held = (card: Partial<NonNullable<Message["card"]>>): Message => ({ ...proxy(), card: { ...proxy().card!, ...card } });
+  const panelOf = (message: Message) => {
+    const [pending] = pendingApprovals([message]);
+    return { pending: pending!, html: renderToStaticMarkup(createElement(PendingApprovalPanel, { pending: pending!, count: 1, index: 0, botName: "Deal Desk" })) };
+  };
+  const email = (body: string) => held({
+    subtitle: `Gmail · Send email\nTo: ana@example.com\nSubject: Friday\n\n${body}`, tool: "GMAIL_SEND_EMAIL",
+    outboundRequest: { tool: "GMAIL_SEND_EMAIL", app: "Gmail", calls: [{ app: "Gmail", label: "Send email" }] },
+  });
+
+  it("shows who a send goes to and what it says beside the answer, not behind Details", () => {
+    const { html } = panelOf(email("Hi Ana, the inspection objection is due Friday."));
+    const row = visibleRow(html);
+    expect(row).toContain("Send this with Gmail?");
+    expect(row).toContain("To: ana@example.com\nSubject: Friday\n\nHi Ana, the inspection objection is due Friday.");
+    expect(row).toContain("Nothing is sent until you allow it.");
+    expect(row, "the message reads as words, not code").not.toContain("font-mono");
+    expect(row).not.toContain("GMAIL_SEND_EMAIL");
+  });
+
+  it("folds a long message after twelve lines, with a way to read the rest", () => {
+    const { html } = panelOf(email(Array.from({ length: 30 }, (_, line) => `Line ${line + 1}`).join("\n")));
+    expect(html).toContain("line-clamp-[12]");
+    expect(html).toContain("Line 30");
+    expect(html).toContain(">Show all<");
+  });
+
+  it("asks about a change in an app as a change", () => {
+    const { html } = panelOf(held({
+      title: "Make this change?", subtitle: "Google Calendar · Create event\nSummary: Closing", tool: "GOOGLECALENDAR_CREATE_EVENT", heldCode: "approval.held.change",
+      held: "This changes something in one of your apps, so it asks you first.",
+      outboundRequest: { tool: "GOOGLECALENDAR_CREATE_EVENT", app: "Google Calendar", calls: [{ app: "Google Calendar", label: "Create event" }] },
+    }));
+    expect(html).toContain("Make this change in Google Calendar?");
+    expect(html).toContain("Summary: Closing");
+    expect(html).toContain("Nothing changes until you allow it.");
+    expect(html).not.toMatch(/\bsent?\b/i);
+  });
+
+  it("says in full why a file fetch asks", () => {
+    const { html } = panelOf(held({
+      title: "Get a file?", subtitle: "Gmail · Get attachment\nGives the bot a link to the file that opens for anyone who has the link\nMessage id: m1", tool: "GMAIL_GET_ATTACHMENT",
+      heldCode: "approval.held.fileLink", held: "This gives the bot a link to the file that opens for anyone who has it, so it asks you first.",
+      outboundRequest: { tool: "GMAIL_GET_ATTACHMENT", app: "Gmail", calls: [{ app: "Gmail", label: "Get attachment" }] },
+    }));
+    expect(html).toContain("Get a file from Gmail?");
+    expect(html).toContain("<span>This gives the bot a link to the file that opens for anyone who has it, so it asks you first.</span>");
+    expect(html).not.toContain("until you allow it");
+  });
+
+  it("reads out who a send goes to and how it starts, not a whole email", () => {
+    const { pending } = panelOf(email("A long message about the closing. ".repeat(60)));
+    const spoken = spokenApprovalPrompt(pending, "Deal Desk");
+    expect(spoken).toContain("To: ana@example.com");
+    expect(spoken).toContain("A long message about the closing.");
+    expect(spoken.length).toBeLessThan(600);
   });
 
   it("shows a wait with a follow-up as one line with Cancel, and says how it ended with no Cancel and no Undone after", () => {

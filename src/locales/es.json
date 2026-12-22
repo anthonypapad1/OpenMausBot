@@ -683,8 +683,6 @@
   "approval.card.profileWantsToOwn": "{name} quiere actualizar su perfil",
   "approval.card.profileWantsToOther": "{name} quiere actualizar el perfil de @{target}",
   "approval.compact.wantsToRun": "{name} quiere ejecutar",
-  "approval.compact.maySend": "Puede enviar",
-  "approval.outbound.sendTo": "¿Enviar a {app}?",
   "approval.outbound.sendOnBehalf": "¿Enviar en tu nombre?",
   "approval.outbound.runCode": "¿Ejecutar código en {app}?",
   "approval.outbound.more": "+{count} más",

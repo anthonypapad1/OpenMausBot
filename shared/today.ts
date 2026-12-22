@@ -27,8 +27,8 @@ export interface TodayLine {
   outcomes: OutcomeCounts;
 }
 
-/** Only what the person can fix: never an approval. Each kind has exactly
- * one next action in the clients. */
+/** Only what the person can fix. A send or a change in a connected app that waits on their OK is one of those
+ * (`approval`); an engine's own approvals are not. Each kind has exactly one next action in the clients. */
 export type NeedsYouItem =
   | { kind: "signed-out"; id: string; at: number; instanceId: string; botIds: string[]; threadId?: string }
   | { kind: "usage-limit"; id: string; at: number; instanceId?: string; botIds: string[]; threadId: string; text: string;
@@ -37,7 +37,7 @@ export type NeedsYouItem =
   | { kind: "out-of-credit"; id: string; at: number; credit: TrialCreditRefusal; botIds: string[]; threadId: string }
   | { kind: "connection"; id: string; at: number; app: string; botIds: string[]; threadId: string; text: string }
   | { kind: "place"; id: string; at: number; place: PlaceRow; botIds: string[]; threadId: string }
-  | { kind: "question"; id: string; at: number; botId: string; threadId: string; text: string }
+  | { kind: "question"; id: string; at: number; botId: string; threadId: string; text: string; approval?: true }
   /** On a Team Cloud: a teammate tagged this person, or a bot passed them a message. `from` names who, and `fromEmail`
    * is that teammate's address when a person (not a bot) sent it; `messageId` is the line to open. It goes once they
    * open that conversation or write in it. */

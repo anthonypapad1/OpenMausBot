@@ -281,13 +281,15 @@ function needsYou(sources: TodaySources, viewer: TodayViewer, owners: Map<string
     if (row.kind === "options") {
       const card = parse<QuestionCard>(row.card);
       const botId = botOf(row);
-      if (!card || !botId || card.outboundRequest || card.quotaSwitch || card.teamMemoryRequest || card.autoApplied) continue;
-      const approval = viewer.asks !== undefined && (card.requestType === "permission" || Boolean(card.tool));
+      if (!card || !botId || card.quotaSwitch || card.teamMemoryRequest || card.autoApplied) continue;
+      // Nothing goes out until the person answers this one, so it is theirs to see on any computer (server/outbound-hold.ts).
+      const waitsToSend = Boolean(card.outboundRequest);
+      const approval = waitsToSend || (viewer.asks !== undefined && (card.requestType === "permission" || Boolean(card.tool)));
       if (!(approval || isPersistentQuestionCard(card)) || (viewer.asks && !viewer.asks(botId, row.threadId))) continue;
       const earlier = card.requestId ? askedIn.get(card.requestId) : undefined;
       if (earlier && earlier !== `question:${row.threadId}`) items.delete(earlier);
       if (card.requestId) askedIn.set(card.requestId, `question:${row.threadId}`);
-      keep(`question:${row.threadId}`, { kind: "question", id: row.id, at: row.at, botId, threadId: row.threadId, ...(approval ? approvalText(card) : { text: questionText(card) }) });
+      keep(`question:${row.threadId}`, { kind: "question", id: row.id, at: row.at, botId, threadId: row.threadId, ...(waitsToSend ? { approval: true as const, text: plainTitle(card.subtitle || card.title || "") } : approval ? approvalText(card) : { text: questionText(card) }) });
       continue;
     }
     if (!viewer.admin || row.kind !== "activity" || !row.name) continue;

@@ -8,6 +8,7 @@ import { deflateSync, crc32 } from "node:zlib";
 import "../server-line-packs.ts";
 import { createEmailService } from "./service.ts";
 import { createEmailHost } from "./host.ts";
+import { allowedSends, mailBot } from "../testing/allowed-sends.ts";
 import type { EmailToolResult } from "./tools.ts";
 import { beforeEach, expect, it, vi } from "vitest";
 import { simpleParser } from "mailparser";
@@ -79,7 +80,7 @@ async function withHost(run: (call: (args: Record<string, unknown>) => Promise<E
   try {
     const service = createEmailService({ dataDir, publicOnly: false, guard: openGuard, discover: { fetchText: async () => null, mx: async () => [], srv: async () => [], cname: async () => [], reverse: async () => [] }, test: { mailbox: (async () => ({ messages: 1 })) as never, sending: (async () => {}) as never } });
     await service.connect({ address: "me@shop.example", password: "fake-password" });
-    const host = createEmailHost({ service, dataDir, bot: () => ({ id: "b1", name: "Test" }), inRoom: () => false, appendMessage() {}, markOutside() {}, run: { readMessage: (async () => { fake.readCalls++; return { messageId: replyMessageId }; }) as never } });
+    const host = createEmailHost({ service, dataDir, bot: () => mailBot, inRoom: () => false, appendMessage() {}, markOutside() {}, ...allowedSends, run: { readMessage: (async () => { fake.readCalls++; return { messageId: replyMessageId }; }) as never } });
     await run((args) => host.handle({ method: "tools/call", params: { name: "EMAIL_SEND_MESSAGE", arguments: args } }, { botId: "b1", threadId: "t1" }, () => {}) as Promise<EmailToolResult>);
   } finally { rmSync(dataDir, { recursive: true, force: true }); }
 }

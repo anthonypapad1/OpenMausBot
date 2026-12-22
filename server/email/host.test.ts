@@ -1,14 +1,17 @@
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import "../server-line-packs.ts";
 import { setConversationLanguage } from "../server-lines.ts";
 import { boxUploadsDir } from "../bot-box/plan.ts";
 import { EmailError, openGuard, sendingError, SendingError } from "./client.ts";
 import { outsideRouteRefused } from "../host/outside-fence.ts";
-import { createEmailHost, EMAIL_INTERNAL_MCP_PATH, emailAccess, emailAllowedFor, type EmailBot, type EmailHostDeps } from "./host.ts";
+import { createOutboundHold, type OutboundHoldDeps } from "../outbound-hold.ts";
+import { OutboundRequestService } from "../outbound-requests.ts";
+import { allowedSends, mailBot } from "../testing/allowed-sends.ts";
+import { createEmailHost, EMAIL_INTERNAL_MCP_PATH, emailAccess, emailAllowedFor, type EmailHostDeps } from "./host.ts";
 import { createEmailService } from "./service.ts";
 import type { EmailToolResult } from "./tools.ts";
 import { EMAIL_READ_TOOL_NAMES, EMAIL_TOOL_NAMES } from "../../shared/email.ts";
@@ -18,13 +21,15 @@ const dirs: string[] = [];
 // The decision log is appended to after a call answers, so a folder may still be written as it goes.
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); });
 
-async function fixture(run: EmailHostDeps["run"] = {}, bot: EmailBot | null = { id: "b1", name: "Ada", color: "blue" }, connected = true) {
+type HostBot = ReturnType<EmailHostDeps["bot"]>;
+
+async function fixture(run: EmailHostDeps["run"] = {}, bot: HostBot = mailBot, connected = true, approval: Partial<EmailHostDeps> = {}) {
   const dataDir = mkdtempSync(join(tmpdir(), "omb-mail-host-")); dirs.push(dataDir);
   const service = createEmailService({ dataDir, publicOnly: false, guard: openGuard, discover: { fetchText: async () => null, mx: async () => [], srv: async () => [], cname: async () => [], reverse: async () => [] }, test: { mailbox: (async () => ({ messages: 1 })) as never, sending: (async () => {}) as never } });
   if (connected) await service.connect({ address: "me@shop.example", password: PASSWORD });
   const marked: string[] = [];
   const rows: Array<Record<string, unknown>> = [];
-  const host = createEmailHost({ service, dataDir, bot: () => bot, inRoom: () => false, appendMessage: (_thread, message) => rows.push(message), markOutside: (threadId) => marked.push(threadId), run });
+  const host = createEmailHost({ service, dataDir, bot: () => bot, inRoom: () => false, appendMessage: (_thread, message) => rows.push(message), markOutside: (threadId) => marked.push(threadId), run, ...allowedSends, ...approval });
   const call = (name: string, args: Record<string, unknown> = {}) => host.handle({ method: "tools/call", params: { name, arguments: args } }, { botId: "b1", threadId: "t1" }, () => {}) as Promise<EmailToolResult>;
   return { host, service, marked, rows, call, dataDir };
 }
@@ -41,7 +46,7 @@ describe("a turn's Email tools", () => {
     const dataDir = mkdtempSync(join(tmpdir(), "omb-mail-host-")); dirs.push(dataDir);
     const service = createEmailService({ dataDir, publicOnly: false, guard: openGuard });
     let change: (event: { type: string; threadId?: string; botId?: string }) => void = () => {};
-    createEmailHost({ service, dataDir, bot: () => null, inRoom: () => false, appendMessage: () => {}, markOutside: () => {}, onChange: (listener) => { change = listener; } });
+    createEmailHost({ service, dataDir, bot: () => null, inRoom: () => false, appendMessage: () => {}, markOutside: () => {}, ...allowedSends, onChange: (listener) => { change = listener; } });
     const file = (bot: string, thread: string) => { const folder = boxUploadsDir(dataDir, bot, thread); mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, "a.pdf"), "x"); return join(folder, "a.pdf"); };
     const [one, two, three] = [file("b1", "t1"), file("b1", "t2"), file("b2", "t3")];
     change({ type: "thread.deleted", threadId: "t1" });
@@ -157,7 +162,7 @@ describe("a turn's Email tools", () => {
   });
 
   it("a read-only bot reads and can't send; a bot with connected apps off gets neither", async () => {
-    const reader = { id: "b", name: "Ada", connectorScopes: { apps: { email: "read" as const } } };
+    const reader = { ...mailBot, id: "b", connectorScopes: { apps: { email: "read" as const } } };
     expect(EMAIL_TOOL_NAMES.filter((name) => emailAccess(reader, name).ok)).toEqual(EMAIL_READ_TOOL_NAMES);
     expect(emailAllowedFor({ composio: false })).toBe(false);
     expect(emailAllowedFor({ connectorScopes: { apps: { gmail: "write" as const } } })).toBe(false);
@@ -206,6 +211,98 @@ describe("a turn's Email tools", () => {
     expect(host.integration(off, () => "cap", "http://127.0.0.1:1")).toBeNull();
     expect(host.prompt(off)).toBe("");
     expect(host.integration({ ...off, toolsOff: ["data", "pages"] }, () => "cap", "http://127.0.0.1:1")).not.toBeNull();
+  });
+});
+
+describe("a send waits on the person's OK", () => {
+  const message = { to: ["ana@b.example"], cc: ["lee@b.example"], subject: "Friday", text: "Hi Ana,\n\nThe inspection is Friday at nine." };
+
+  /** An Email host whose sends go through the real hold (server/outbound-hold.ts), its cards kept here. `person.bot` is the bot as it is now. */
+  async function asking(outbound?: { policy: "ask" | "allow" }) {
+    const dataDir = mkdtempSync(join(tmpdir(), "omb-mail-hold-")); dirs.push(dataDir);
+    const cards: Array<Record<string, unknown>> = [];
+    const sent: unknown[] = [];
+    const requests = new OutboundRequestService();
+    const person = { bot: { ...mailBot, ...(outbound ? { outbound } : {}) } as HostBot, turnActive: true };
+    const store = {
+      appendMessage: (_threadId: string, row: { card: Record<string, unknown> }) => { cards.push(row.card); return { ...row, id: `card-${cards.length}` }; },
+      bot: () => person.bot, messagesFor: () => [], patchMessage: () => null, setActivity: () => null, setTaskActivity: () => null, taskByThread: () => undefined,
+    };
+    const hold = createOutboundHold({ store: store as unknown as OutboundHoldDeps["store"], dataDir, outboundRequests: requests, holdMs: 5_000, connectorThread: () => ({}), activeGroupTurnForBot: () => null, notify: () => {} });
+    const mail = await fixture({ sendMessage: (async (_account: unknown, _guard: unknown, input: unknown) => { sent.push(input); return { messageId: "<1@x>", accepted: message.to, rejected: [], filed: true }; }) as never },
+      mailBot, true, { bot: () => person.bot, outbound: () => hold, sendsFreely: () => true });
+    const send = () => mail.host.handle({ method: "tools/call", params: { name: "EMAIL_SEND_MESSAGE", arguments: message } }, { botId: "b1", threadId: "t1" }, () => { if (!person.turnActive) throw new Error("this turn ended"); }) as Promise<EmailToolResult>;
+    const answer = async (behavior: "allow" | "deny") => {
+      await vi.waitFor(() => expect(requests.pending("t1")).toHaveLength(1));
+      requests.resolve({ threadId: "t1", requestId: requests.pending("t1")[0]!, behavior });
+    };
+    return { ...mail, hold, cards, sent, person, requests, send, answer };
+  }
+
+  it("at Full access with no sending rule it shows who it goes to and all it says, and sends only what they allowed", async () => {
+    const { send, answer, cards, sent, rows, requests } = await asking();
+    const refused = send();
+    await vi.waitFor(() => expect(requests.pending("t1")).toHaveLength(1));
+    expect(cards[0]).toMatchObject({
+      title: "Send on your behalf?", outboundRequest: { tool: "EMAIL_SEND_MESSAGE", app: "Email" },
+      subtitle: "Email · Send message\nFrom: me@shop.example\nTo: ana@b.example\nCc: lee@b.example\nSubject: Friday\n\nHi Ana,\n\nThe inspection is Friday at nine.",
+    });
+    expect(sent, "nothing goes out while the card waits").toEqual([]);
+    await answer("deny");
+    expect(await refused).toMatchObject({ isError: true });
+    expect((await refused).content[0]!.text).toContain("Corso did not send this: the user declined.");
+    expect(sent).toEqual([]);
+    expect(rows, "and no line says it was sent").toEqual([]);
+
+    const allowed = send();
+    await answer("allow");
+    expect((await allowed).isError).toBeUndefined();
+    expect(sent).toEqual([message]);
+    expect(cards, "each send has its own card").toHaveLength(2);
+  });
+
+  it("goes out without a card only under the bot's own Send without asking", async () => {
+    const { send, cards, sent } = await asking({ policy: "allow" });
+    expect((await send()).isError).toBeUndefined();
+    expect(sent).toEqual([message]);
+    expect(cards).toEqual([]);
+  });
+
+  it("goes by the bot, its mailbox and its turn as they are after the OK, not as they were when it asked", async () => {
+    const changes: Array<[string, string, (held: Awaited<ReturnType<typeof asking>>) => void]> = [
+      ["the bot may only read mail now", "read", ({ person }) => { person.bot = { ...mailBot, connectorScopes: { apps: { email: "read" } } }; }],
+      ["the bot is gone", "This bot no longer exists.", ({ person }) => { person.bot = null; }],
+      ["the mailbox was disconnected", "request_credential", ({ service }) => { service.disconnect("me@shop.example"); }],
+    ];
+    for (const [change, said, make] of changes) {
+      const held = await asking();
+      const waiting = held.send();
+      await vi.waitFor(() => expect(held.requests.pending("t1")).toHaveLength(1));
+      make(held);
+      await held.answer("allow");
+      const refused = await waiting;
+      expect(refused.isError, change).toBe(true);
+      expect(refused.content[0]!.text, change).toContain(said);
+      expect(held.sent, change).toEqual([]);
+    }
+    const ended = await asking();
+    const waiting = ended.send();
+    await vi.waitFor(() => expect(ended.requests.pending("t1")).toHaveLength(1));
+    ended.person.turnActive = false;
+    await Promise.all([expect(waiting).rejects.toThrow("this turn ended"), ended.answer("allow")]);
+    expect(ended.sent).toEqual([]);
+  });
+
+  it("is refused when the rule turns to Ask every time between the check and the send", async () => {
+    const { hold, person, service } = await asking({ policy: "allow" });
+    let sent = 0;
+    const host = createEmailHost({ service, dataDir: dirs.at(-1)!, bot: () => person.bot, inRoom: () => false, appendMessage: () => {}, markOutside: () => {}, sendsFreely: () => true,
+      run: { sendMessage: (async () => { sent++; return { messageId: "<1@x>", accepted: [], rejected: [], filed: false }; }) as never },
+      outbound: () => ({ ...hold, hold: async (input) => { const answer = await hold.hold(input); person.bot = { ...mailBot, outbound: { policy: "ask" } }; return answer; } }) });
+    const refused = await host.handle({ method: "tools/call", params: { name: "EMAIL_SEND_MESSAGE", arguments: message } }, { botId: "b1", threadId: "t1" }, () => {}) as EmailToolResult;
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0]!.text).toContain("Ask for approval again");
+    expect(sent).toBe(0);
   });
 });
 

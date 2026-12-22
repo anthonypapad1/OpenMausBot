@@ -54,6 +54,8 @@ describe("Corso's five Desks", () => {
   it("ask before sending, signing or changing an outside system, and log what they did", () => {
     for (const bot of DESK_BOTS) {
       expect(bot.soul).toContain("Always ask before you send an email, sign anything, or change anything in an outside system");
+      expect(bot.soul, "Corso's card is the question, so chat doesn't ask it too").toContain("make the call. Corso holds it, shows them exactly what will go out, and waits for their OK.");
+      expect(bot.soul, "nothing holds a click on a website").toMatch(/Nothing holds what you click on a website \(.+\), so there you ask in chat/);
       expect(bot.soul).toContain("deal_activity_add");
       expect(bot.soul).toMatch(/agent, or for the transaction coordinator/);
     }

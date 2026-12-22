@@ -144,7 +144,7 @@ it("a bot's Google Drive upload of a file in its working folder reaches Composio
   const api = apiOn(fixture.info.url);
   try {
     const bot = (await api("POST", "/api/bots", { name: "Drive" }, 201)).bot;
-    await api("PATCH", `/api/bots/${bot.id}`, { composio: true, connectorTools: { googledrive: { tools: "*" } } });
+    await api("PATCH", `/api/bots/${bot.id}`, { composio: true, connectorTools: { googledrive: { tools: "*" } }, outbound: { policy: "allow" } });
     await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: "Put the report in my Drive", sendId: "drive-upload-e2e-0001" }, 202);
     let dump: any;
     await expect.poll(() => {

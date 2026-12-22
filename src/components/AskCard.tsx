@@ -96,18 +96,21 @@ export function AskCard({
   );
 }
 
-/** A command, a link or a quoted message beside the question: a quiet block that folds after three lines. */
-export function AskDetail({ text, mono = false, label }: { text: string; mono?: boolean; label?: string }) {
+/** A command, a link or a quoted message beside the question: a quiet block that folds after three lines, or after
+ * twelve when it is what the person has to read to answer (`tall`). Opened, it scrolls rather than push the answers off
+ * the window. */
+export function AskDetail({ text, mono = false, tall = false, label }: { text: string; mono?: boolean; tall?: boolean; label?: string }) {
   const [open, setOpen] = useState(false);
-  const long = text.length > 180 || text.split("\n").length > 3;
+  const long = text.length > (tall ? 900 : 180) || text.split("\n").length > (tall ? 12 : 3);
   return (
     <div className="mt-2">
       <div
         dir="auto"
         aria-label={label}
-        className={cn("rounded-xl bg-ink/[0.045] px-3 py-2 text-ink-secondary [overflow-wrap:anywhere]",
+        tabIndex={long && open ? 0 : undefined}
+        className={cn("rounded-xl bg-ink/[0.045] px-3 py-2 [overflow-wrap:anywhere]", tall ? "text-ink" : "text-ink-secondary",
           mono ? "font-mono text-[12px] leading-[18px] whitespace-pre-wrap" : "whitespace-pre-wrap text-[13px] leading-5",
-          long && !open && "line-clamp-3")}
+          long && (open ? "max-h-[45vh] overflow-y-auto" : tall ? "line-clamp-[12]" : "line-clamp-3"))}
       >
         {text}
       </div>

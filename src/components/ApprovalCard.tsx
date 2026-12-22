@@ -358,6 +358,7 @@ function CompactApprovalRow({
   summary,
   detail,
   showDetailInline,
+  prose = false,
   outcome,
   allowed,
   expired = false,
@@ -369,6 +370,8 @@ function CompactApprovalRow({
   summary?: string;
   detail: string;
   showDetailInline: boolean;
+  /** The details are words (a message, a change), not a command or code. */
+  prose?: boolean;
   outcome?: string;
   allowed: boolean;
   expired?: boolean;
@@ -431,7 +434,7 @@ function CompactApprovalRow({
         <pre
           tabIndex={0}
           aria-label={t("approval.aria.details")}
-          className="mt-1.5 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-2xl bg-inset px-4 py-3 font-mono text-[12px] leading-relaxed text-ink"
+          className={cn("mt-1.5 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-2xl bg-inset px-4 py-3 leading-relaxed text-ink", prose ? "font-sans text-[13px]" : "font-mono text-[12px]")}
         >
           {detail}
         </pre>
@@ -520,6 +523,7 @@ export function ApprovalCard({
         summary={outbound?.summary || undefined}
         detail={ask?.detail ?? approvalDetailText(card)}
         showDetailInline={!outbound}
+        prose={Boolean(outbound && !outbound.opaque)}
         outcome={outcome}
         allowed={settled === "allow" && !expired}
         expired={expired}

@@ -12740,7 +12740,8 @@ describe("harness HTTP API", () => {
     expect((await api("PUT", "/api/config", { composio: { apiKey: "" } })).status).toBe(200);
     const bot = (await api("POST", "/api/bots")).body.bot;
     try {
-      expect((await api("PATCH", `/api/bots/${bot.id}`, { composio: true })).status).toBe(200);
+      // A new filter is a change, so without this rule it would wait for the person before Gmail ever answered.
+      expect((await api("PATCH", `/api/bots/${bot.id}`, { composio: true, outbound: { policy: "allow" } })).status).toBe(200);
       const token = await mintTestCapability(BASE, bot.id, bot.threadId, { kind: "connectors" });
       const response = await fetch(`${BASE}/api/internal/connectors/mcp`, {
         method: "POST",
