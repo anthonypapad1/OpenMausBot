@@ -70,7 +70,7 @@ describe("container images", () => {
       // (and the Cloud home's Caddyfile)
       expect(heavy, target).toHaveLength(target === "cloud-home" ? 3 : 2);
       const fromBuild = steps.flatMap((step, i) => (step.op === "COPY" && step.args.includes("--from=build") ? [i] : []));
-      expect(fromBuild, target).toHaveLength(4);
+      expect(fromBuild, target).toHaveLength(target === "cloud-home" ? 5 : 4);
       expect(Math.max(...heavy), target).toBeLessThan(Math.min(...app));
       // The Data engine's native tree (DuckDB, resvg) changes on a version bump,
       // not per commit, so it is copied before the per-commit app files.
@@ -113,7 +113,7 @@ describe("container images", () => {
     ]);
     expect(home.findIndex(step => step.args.startsWith("--from=tunnel "))).toBeLessThan(home.findLastIndex(npmInstall));
     expect(home.filter(step => step.args.includes("--from=build")).map(step => step.args)).toEqual([
-      "/src/dist-native/duckdb/target ./duckdb", "/src/dist-server ./dist-server", "/src/dist ./dist", "/src/skills ./skills",
+      "/src/dist-native/duckdb/target ./duckdb", "/src/licenses ./licenses", "/src/dist-server ./dist-server", "/src/dist ./dist", "/src/skills ./skills",
     ].map(path => `--from=build ${path}`));
     expect(chain("server").filter(step => step.args.includes("--from=build")).every(step => step.args.startsWith("--from=build --chown=maus:maus "))).toBe(true);
   });
@@ -386,5 +386,28 @@ describe("container images", () => {
       const proxied = [...new Set([...readFileSync(new URL(caddyfile, import.meta.url), "utf8").matchAll(/reverse_proxy (\S+)/g)].map((m) => m[1]))];
       expect(proxied, caddyfile).toEqual([`unix/${hooks}`, `unix/${api}`]);
     }
+  });
+});
+
+describe("Corso's own Cloud image", () => {
+  const cloud = parse(readFileSync(new URL("../.github/workflows/cloud-image.yml", import.meta.url), "utf8"));
+  const steps = cloud.jobs.publish.steps as { id?: string; uses?: string; run?: string; with?: Record<string, string> }[];
+  const builds = steps.filter(step => step.uses?.startsWith("docker/build-push-action@"));
+
+  it("starts by hand or on a release tag, with the least it needs", () => {
+    expect(Object.keys(cloud.on)).toEqual(["workflow_dispatch", "push"]);
+    expect(cloud.on.push).toEqual({ tags: ["v*"] });
+    expect(cloud.permissions).toEqual({ contents: "read" });
+    expect(cloud.jobs.publish.permissions).toEqual({ contents: "read", packages: "write" });
+    for (const { uses } of steps) if (uses) expect(uses).toMatch(/^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/);
+  });
+
+  it("publishes the very build it started, for the CPU Fly runs, without Grok's program", () => {
+    expect(builds.map(build => [build.with!.target, build.with!.platforms])).toEqual([["cloud-home", "linux/amd64"], ["cloud-home", "linux/amd64"]]);
+    expect(builds[0].with!["build-args"]).toBe(builds[1].with!["build-args"]);
+    expect(builds[1].with!["build-args"]).toContain("GROK_VERSION=\n");
+    expect(builds[1].with!.provenance).toBe("mode=max");
+    expect(steps.findIndex(step => step.run?.includes("/api/health"))).toBeLessThan(steps.indexOf(builds[1]));
+    expect(steps.at(-1)!.run).toContain("CLOUD_HOME_IMAGE=");
   });
 });
