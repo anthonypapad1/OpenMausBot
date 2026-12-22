@@ -13,8 +13,8 @@ for the Intel version.
 
 ## 1. Download
 
-1. Open the link Anthony sent you.
-2. Click the file named **Corso-…-arm64.dmg** to download it.
+1. Open [runcorso.ai/download](https://runcorso.ai/download).
+2. Click **Download for Mac**. You get a file named **Corso-…-arm64.dmg**.
 3. When it finishes, open your **Downloads** folder and double-click it.
 
 A window opens with the Corso icon on the left and your Applications folder on
@@ -74,6 +74,21 @@ Settings > This app says the same. You can also ask it to look, with
 
 Your deals, bots and settings stay where they are.
 
+**Coming from 1.0 or 1.0.1?** Newer versions keep your work in a new folder, so
+Corso starts with setup again. To bring your work with you:
+
+1. Before you update, open **Settings > Import & export** and choose **Export
+   full backup**. Give it a password and keep that password safe.
+2. Update Corso as above and go through setup.
+3. Open **Settings > Import & export** again, choose **Import backup** and pick
+   your file. It replaces what setup made.
+4. Connect your accounts again and turn your schedules back on. Logins aren't in
+   the backup, and schedules come back paused.
+
+Already updated without a backup? Your earlier work is still on your Mac. The
+steps to bring it back are at
+[runcorso.ai/docs/fix-a-problem](https://runcorso.ai/docs/fix-a-problem).
+
 The first time a new version opens, macOS may ask: *"Corso wants to use your
 confidential information stored in 'Corso Safe Storage' in your keychain."*
 Enter your Mac password and click **Always Allow**. Each beta build is signed
@@ -129,21 +144,25 @@ certificate in the keychain, `pnpm package:mac` makes the signed build from
    - `Corso-<version>-x64.dmg`: Intel Macs
    - `mac-arm64/Corso.app`: the app itself, for a quick check
 4. Smoke-test: `open ~/corso-release/mac-arm64/Corso.app`, check the
-   window comes up, then quit. This uses your real `~/.openmausbot` bot data;
-   to keep it out of the way, run
+   window comes up, then quit. This uses your real `~/.corso` bot data; to keep
+   it out of the way, run
    `OMB_DATA_DIR=$(mktemp -d) ~/corso-release/mac-arm64/Corso.app/Contents/MacOS/Corso`
    instead. A local build doesn't carry the download quarantine flag, so to
    see exactly what testers see, install the .dmg from a browser download.
-5. Draft the GitHub release and attach the .dmg files only (not the .zip
-   files or blockmaps):
+5. Draft the release in the private `anthonypapad1/corso` repo, with the Apple
+   silicon .dmg only:
    ```bash
    v=$(node -p "require('./package.json').version")
-   gh release create "v$v-beta.1" \
-     ~/corso-release/Corso-$v-arm64.dmg ~/corso-release/Corso-$v-x64.dmg \
-     -R anthonypapad1/OpenMausBot --prerelease --draft \
-     --title "Corso beta $v" --notes "Install steps: docs/beta/INSTALL.md"
+   gh release create "mac-v$v" ~/corso-release/Corso-$v-arm64.dmg \
+     -R anthonypapad1/corso --draft \
+     --title "Corso for Mac $v" --notes "Install steps: https://runcorso.ai/docs/install"
    ```
-   Review the draft on GitHub, then publish it and keep it marked
-   **pre-release**. The repo is public, so anyone with the link can download
-   the .dmg.
-6. Send the tester the release link and this guide.
+   The tag has to start with `mac-v`: the website finds releases by it
+   (`corso/src/lib/mac-release.ts` there).
+6. To try the build with one person first, don't publish. Send them the .dmg
+   yourself: the repo is private, so a link to the release won't open for them.
+7. When it's meant for everyone, merge the new version's entry in `RELEASES`
+   (`corso/src/app/_docs/content.ts` in the website's repo), then publish the
+   draft. Its notes are what Corso shows when it offers the new version.
+   runcorso.ai/download has the new version within minutes. Versions after 1.0.2
+   tell people themselves; let anyone on 1.0.2 or older know yourself.
