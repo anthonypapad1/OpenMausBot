@@ -49,7 +49,7 @@ const press = (label: string, Component = ProSettingsCard) => {
 
 it("for someone who may buy: what Cloud does, the Admin's lowest price and money-back; Start free trial and Compare plans both open the sheet, never the website", async () => {
   const html = await card(signedOut);
-  for (const text of ["Corso Cloud", "Keeps your bots and routines running 24/7, even when this computer is off.", "Corso Cloud plans from $15/month + tax.",
+  for (const text of ["Corso Cloud", "Keeps your Desks and routines running 24/7, even when this computer is off.", "Corso Cloud plans from $15/month + tax.",
     "14-day money-back on every plan.", "Corso on this computer stays free and open source.", "Compare plans", "Start free trial", "Sign in to your Cloud plan"]) expect(html).toContain(text);
   for (const gone of ["OMB", "$89", "launch price", "New features first", "Get Pro", "OpenMausBot Pro", "OpenMausBot Cloud"]) expect(html).not.toContain(gone);
   press("Start free trial");

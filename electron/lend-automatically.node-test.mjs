@@ -189,7 +189,7 @@ test("a server of the person's own their bots moved to is lent as their Clouds a
   strangers.start();
   await delay(150);
   assert.equal(server.connects.length, 2, "a server with other people on it now is never lent");
-  assert.match(strangers.cloudState(garage).error ?? "", /not your bots' home any more/u);
+  assert.match(strangers.cloudState(garage).error ?? "", /not your Desks' home any more/u);
 
   own = true;
   const chosen = { origin: GARAGE, environmentId: randomUUID() };
@@ -197,7 +197,7 @@ test("a server of the person's own their bots moved to is lent as their Clouds a
   elsewhere.sharing.start();
   await until(() => elsewhere.sharing.cloudState(garage).error, "the lending to be refused");
   assert.equal(server.connects.length, 2, "another server behind the same address than the one the move chose is never lent");
-  assert.match(elsewhere.sharing.cloudState(garage).error, /not your bots' home any more/u);
+  assert.match(elsewhere.sharing.cloudState(garage).error, /not your Desks' home any more/u);
 });
 
 test("apps and screen are lent once computer control works here, and follow it", async t => {
@@ -540,7 +540,7 @@ test("a bot's name from a Cloud is shown only as short plain text, and its colou
 
 test("three or more names in the menu-bar title count bots as bots and Clouds as Clouds", () => {
   const bots = names => names.map(name => ({ name, color: null, cloud: "My Cloud" }));
-  assert.equal(indicatorText({ clouds: ["My Cloud"], using: ["My Cloud"], bots: bots(["A", "B", "C"]) }, "Mac").title, "3 bots are using this Mac");
+  assert.equal(indicatorText({ clouds: ["My Cloud"], using: ["My Cloud"], bots: bots(["A", "B", "C"]) }, "Mac").title, "3 Desks are using this Mac");
   assert.equal(indicatorText({ clouds: ["My Cloud", "Client A"], using: ["My Cloud", "Client A"], bots: bots(["A", "B"]) }, "Mac").title, "2 Clouds are using this Mac");
   assert.equal(indicatorText({ clouds: ["X", "Y", "Z"], using: ["X", "Y", "Z"] }, "Mac").title, "3 Clouds are using this Mac");
 });

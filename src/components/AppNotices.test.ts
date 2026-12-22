@@ -32,7 +32,7 @@ vi.mock("./whats-new/TeamPicture", () => ({ TeamPicture: () => null }));
 // Who Corso belongs to: unknown (as before the session answers) unless a test says otherwise.
 vi.mock("@/lib/default-bot", async original => ({ ...await original<typeof import("@/lib/default-bot")>(), useViewerEmail: () => f.viewerEmail }));
 vi.mock("@/lib/brand", () => ({ brandStatus: () => ({ brand: { name: "Corso" }, source: f.brand, file: "" }), productName: () => "Corso",
-  offersHidden: () => f.offersHidden || f.brand === "file" }));
+  offersHidden: () => f.offersHidden || f.brand === "file", cloudOffered: () => f.brand !== "file" }));
 vi.mock("./Avatar", async original => ({ ...await original<typeof import("./Avatar")>(), MausAvatar: () => null }));
 vi.mock("./lazy-screens", async original => ({ ...await original<typeof import("./lazy-screens")>(), GrokMoveDialog: () => "THE MOVE DIALOG" }));
 vi.mock("@/components/EngineLibrary", () => ({ engineReady: (instance: { snapshot: { state: string; authenticated?: boolean } }) =>
@@ -57,7 +57,7 @@ const plans = [
 ];
 const TRIAL_OFFER: CloudOffer = { plans, recommended: "pro", creditUsd: 5, refundDays: 14 };
 const PLAIN_OFFER: CloudOffer = { plans: plans.map(({ trialDays: _days, ...plan }) => plan), recommended: "pro", refundDays: 14 };
-const INTRO = "Keep your bots working when this computer is off";
+const INTRO = "Keep your Desks working when this computer is off";
 const STAR = "Enjoying Corso?";
 const signedOut: CloudAccountState = { status: "signed-out" };
 const free: CloudAccountState = { status: "connected", account: { id: "a", email: "person@example.test" }, entitlement: { plan: "free", status: "inactive", expiresAt: null, version: 1 } };
@@ -103,7 +103,7 @@ function windowOn(origin: string, { click = true } = {}) {
   const page: Page = origin === LOCAL_ORIGIN ? "local" : origin === MY_CLOUD ? "cloud" : "server";
   let ogb: Record<string, unknown> = {};
   vm.runInNewContext(PRELOAD, {
-    process: { platform: "darwin", argv: [`--omb-local-origin=${LOCAL_ORIGIN}`, "--omb-company-desktop=1"] },
+    process: { platform: "darwin", argv: [`--omb-local-origin=${LOCAL_ORIGIN}`, "--omb-company-desktop=1", "--omb-organization-desktop=1"] },
     location: { origin }, navigator: { userActivation: { isActive: click } }, TextEncoder,
     require: () => ({ webUtils: {}, contextBridge: { exposeInMainWorld: (_name: string, value: Record<string, unknown>) => { ogb = value; } },
       ipcRenderer: { on() {}, removeListener() {}, send() {},
@@ -176,8 +176,8 @@ describe("the card after the update", () => {
   it("offers the free trial to someone signed out who has used the app before, in the Admin's numbers, with Start free trial and Show me how", async () => {
     returning();
     const html = await launch();
-    const words = [INTRO, "Free for 7 days", "Corso Cloud runs your bots for you in the cloud, always on.", "Routines run on time, day and night",
-      "Reach your bots from your phone, even with this computer off", "$5 of Claude credit to start", "Then from $15/month + tax. Cancel any time.",
+    const words = [INTRO, "Free for 7 days", "Corso Cloud runs your Desks for you in the cloud, always on.", "Routines run on time, day and night",
+      "Reach your Desks from your phone, even with this computer off", "$5 of Claude credit to start", "Then from $15/month + tax. Cancel any time.",
       "14-day money-back on every plan.", "Start free trial", "Show me how", "Sign in to your Cloud plan", "Not now"];
     for (const text of words) expect(html).toContain(text);
     for (let i = 1; i < words.length; i++) expect(html.indexOf(words[i - 1]!), words[i]).toBeLessThan(html.indexOf(words[i]!));
@@ -204,7 +204,7 @@ describe("the card after the update", () => {
     offer = null; expect(await relaunch()).not.toContain(INTRO);
     offer = { ...TRIAL_OFFER, refundDays: undefined, creditUsd: undefined };
     html = await relaunch();
-    expect(html).toContain(INTRO); expect(html).toContain("Voice and cloud desktops by Boat included");
+    expect(html).toContain(INTRO); expect(html).not.toContain("Boat");
     expect(html).not.toContain("money-back"); expect(html).not.toContain("Claude credit");
   });
 
@@ -605,7 +605,7 @@ describe("Boat's credit offer", () => {
 });
 
 describe("What's new after the update", () => {
-  const PRO = "Meet the new Corso Cloud", TEAM = "Shared bots for your whole team";
+  const PRO = "Meet the new Corso Cloud", TEAM = "Shared Desks for your whole team";
   const ID = WHATS_NEW_NOTICE;
   const BOAT = "$50 of Boat credit for you";
   let modal: boolean;
@@ -672,13 +672,13 @@ describe("What's new after the update", () => {
   it("See the new Cloud and Start a Team open the Cloud website with their slide's tag, and end it for good", async () => {
     await launch();
     press("See the new Cloud"); await flush();
-    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/cloud?src=app_whats_new_pro");
+    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://runcorso.ai/cloud?src=app_whats_new_pro");
     expect(steps().at(-1)).toEqual(step("see_cloud", "pro"));
     await keptForGood();
     fresh(); vi.mocked(window.ogb!.openExternal!).mockClear();
     await relaunch(); press("Next");
     press("Start a Team"); await flush();
-    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/pro/buy?plan=team&src=app_whats_new_team");
+    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://runcorso.ai/account/start?plan=team&src=app_whats_new_team");
     expect(steps().at(-1)).toEqual(step("start_team", "team"));
     await keptForGood();
   });
@@ -1248,7 +1248,7 @@ describe("the word that Advanced mode is back, in the Simple mode popup's place"
 
 describe("bots in two places", () => {
   const GARAGE = { key: "server:https://garage.example.test", name: "Garage server", kind: "server" as const };
-  const BODY = "Your bots live in two places, so they can&#x27;t work together. Bring them together on Garage server?";
+  const BODY = "Your Desks live in two places, so they can&#x27;t work together. Bring them together on Garage server?";
   let suggest: { key: string; name: string; kind: "cloud" | "server" } | null;
   let accepted: string[], dismissed: string[];
   beforeEach(() => {
@@ -1263,15 +1263,15 @@ describe("bots in two places", () => {
     storage.delete(PRODUCT_HUNT_NOTICE);
     const html = await launch();
     expect(html).toContain('data-notice="two-places"');
-    expect(html).toContain("Bring your bots together");
+    expect(html).toContain("Bring your Desks together");
     expect(html).toContain(BODY);
     expect(html).not.toContain(STAR);
     press("Bring them together");
     const asking = await settle();
     expect(accepted, "one tap never moves anyone").toEqual([]);
-    expect(asking).toContain("Move this computer&#x27;s bots to Garage server?");
-    expect(asking, "the undo switch is My Cloud's only").not.toContain("Keep this computer&#x27;s bots on this computer");
-    press("Move bots");
+    expect(asking).toContain("Move this computer&#x27;s Desks to Garage server?");
+    expect(asking, "the undo switch is My Cloud's only").not.toContain("Keep this computer&#x27;s Desks on this computer");
+    press("Move Desks");
     await flush();
     expect(accepted).toEqual([GARAGE.key]);
     expect(track).toHaveBeenCalledWith("two_places_card", { action: "bring", kind: "server" });
@@ -1284,14 +1284,14 @@ describe("bots in two places", () => {
     await launch();
     press("Bring them together");
     const asking = await settle();
-    expect(asking).toContain("Move this computer&#x27;s bots to My Cloud?");
-    expect(asking, "My Cloud names the way back").toContain("Keep this computer&#x27;s bots on this computer");
+    expect(asking).toContain("Move this computer&#x27;s Desks to My Cloud?");
+    expect(asking, "My Cloud names the way back").toContain("Keep this computer&#x27;s Desks on this computer");
     press("Cancel");
     const after = await settle();
     expect(accepted).toEqual([]);
     expect(dismissed).toEqual([]);
     expect(after).toContain('data-notice="two-places"');
-    expect(after).not.toContain("Move bots");
+    expect(after).not.toContain("Move Desks");
     expect(after).toContain("Bring them together");
     expect(tree().find(node => node.props["data-two-places-bring"])?.props.autoFocus, "focus returns to the button Cancel brought back").toBe(true);
   });
@@ -1308,7 +1308,7 @@ describe("bots in two places", () => {
     expect(dismissed).toEqual([]);
     expect(accepted).toEqual([]);
     expect(after).toContain('data-notice="two-places"');
-    expect(after).not.toContain("Move bots");
+    expect(after).not.toContain("Move Desks");
   });
 
   it("a different suggested place starts a fresh card, so a confirm never carries over to it", async () => {
@@ -1814,9 +1814,9 @@ describe("Update Corso on your phone", () => {
 
 describe("the Teams What's new", () => {
   const TITLE = "Corso is better with your team", GROK = "Move from Grok Bot";
-  const POINTS = ["One shared bot for everyone: set it up once, everyone uses it.", "Team files and templates everyone&#x27;s bots can use.",
+  const POINTS = ["One shared Desk for everyone: set it up once, everyone uses it.", "Team files and templates everyone&#x27;s Desks can use.",
     "Private chats stay private, even from admins.", "$40 a month for 2 people, $20 for each extra person."];
-  const TEAM = { id: "team-acme", name: "Acme", cloudPage: "https://admin.openmausbot.com/cloud" };
+  const TEAM = { id: "team-acme", name: "Acme", cloudPage: "https://admin.openmausbot.com/account" };
   const steps = () => vi.mocked(track).mock.calls.filter(([event, props]) => event === "whats_new" && (props as { slide: string }).slide === "teams")
     .map(([, props]) => (props as { action: string }).action);
   let firstScreen: boolean;
@@ -1858,7 +1858,7 @@ describe("the Teams What's new", () => {
     expect(steps()).toContain("seen");
     expect(vi.mocked(track)).toHaveBeenCalledWith("whats_new", { action: "seen", slide: "teams", audience: "no_team", campaign: TEAMS_NOTICE });
     press("Start a team"); await flush();
-    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/pro/buy?plan=team&src=app_whats_new_teams");
+    expect(window.ogb?.openExternal).toHaveBeenCalledWith("https://runcorso.ai/account/start?plan=team&src=app_whats_new_teams");
     expect(steps().at(-1)).toBe("start_team");
     expect(hints()).toContain(TEAMS_NOTICE); expect(desktopMarks()).toContain(TEAMS_NOTICE);
     expect(render(), "nothing else that launch").toBe("");
@@ -1902,7 +1902,7 @@ describe("the Teams What's new", () => {
     for (const text of [TITLE, "Invite your team", "Not now"]) expect(html).toContain(text);
     expect(html).not.toContain("Start a team");
     press("Invite your team"); await flush();
-    expect(window.open, "a Cloud's page opens links as a browser does").toHaveBeenCalledWith("https://admin.openmausbot.com/cloud/team/team-acme/people?do=invite", "_blank", "noopener,noreferrer");
+    expect(window.open, "a Cloud's page opens links as a browser does").toHaveBeenCalledWith("https://admin.openmausbot.com/account/team/team-acme?do=invite", "_blank", "noopener,noreferrer");
     expect(vi.mocked(track)).toHaveBeenCalledWith("whats_new", { action: "invite", slide: "teams", audience: "team_admin", campaign: TEAMS_NOTICE });
     expect(wrote("/api/me/welcome")).toEqual([{ hints: [TEAMS_NOTICE] }]);
     expect(wrote("/api/config"), "never the team's record").toEqual([]);

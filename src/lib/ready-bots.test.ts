@@ -113,7 +113,7 @@ describe("the social media manager", () => {
     expect(social.routines![0]!.prompt).toContain("as drafts");
   });
 
-  it("brings its notes and leaves the person's approval level, so publishing asks as their other bots do", () => {
+  it("brings its notes and leaves the person's approval level, so publishing asks as their other Desks do", () => {
     const template = readyBotTemplate(defaults(), social);
     expect(template.profile.approvalMode).toBe("ask");
     expect(template.memory["memory/social.md"]).toContain("title: Social media");

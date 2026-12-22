@@ -42,9 +42,9 @@ it("moves only the bots ticked, and says how many", async () => {
   await render(named(4));
   expect((q("[data-move-chosen]") as HTMLButtonElement).disabled).toBe(true);
   await click(q('[data-move-bot="b1"]'));
-  expect(q("[data-move-chosen]")!.textContent).toBe("Move 1 bot");
+  expect(q("[data-move-chosen]")!.textContent).toBe("Move 1 Desk");
   await click(q('[data-move-bot="b3"]'));
-  expect(q("[data-move-chosen]")!.textContent).toBe("Move 2 bots");
+  expect(q("[data-move-chosen]")!.textContent).toBe("Move 2 Desks");
   expect(q('[data-move-bot="b3"]')!.getAttribute("aria-checked")).toBe("true");
   await click(q("[data-move-chosen]"));
   expect(page.moveBots).toHaveBeenCalledWith(["b1", "b3"]);
@@ -65,12 +65,12 @@ it("with thousands of bots, shows a page at a time, finds any by name, and Selec
   await type("sales");
   expect(all("[data-move-bot]")).toHaveLength(200);
   await click(q("[data-move-select-all]"));
-  expect(q("[data-move-chosen]")!.textContent).toBe("Move 2500 bots");
+  expect(q("[data-move-chosen]")!.textContent).toBe("Move 2500 Desks");
   expect(q("[data-move-select-all]")!.textContent).toBe("Clear");
   await click(q("[data-move-select-all]"));
   expect((q("[data-move-chosen]") as HTMLButtonElement).disabled).toBe(true);
   await type("no such bot");
-  expect(q('[data-move-bots]')!.textContent).toBe("No bots match.");
+  expect(q('[data-move-bots]')!.textContent).toBe("No Desks match.");
 });
 
 it("says why when the move could not start, and stays open", async () => {
@@ -112,7 +112,7 @@ it("however many bots moved, the sidebar keeps one row, which opens My Cloud; a 
   const moved = (id: string, team = "my-cloud") => ({ id, name: id, movedTo: { state: "moved", team: { id: team, name: team } } });
   await act(async () => root.render(createElement(MovedToMyCloudRow, { bots: [moved("a"), moved("b"), moved("c", "team-acme")] as never })));
   const row = q("[data-moved-to-my-cloud]");
-  expect(row!.textContent).toBe("2 bots live on My Cloud");
+  expect(row!.textContent).toBe("2 Desks live on My Cloud");
   await click(row);
   expect(page.openMyCloud).toHaveBeenCalled();
 });
@@ -121,7 +121,7 @@ it("the line says how the move goes, and Try again and Open My Cloud reach main"
   const move = (phase: "moving" | "failed" | "done") => ({ bot: { id: "bots-1", name: "Ada" }, team: { id: "my-cloud", name: "My Cloud" }, phase, bots: 12 });
   const onChange = vi.fn();
   await act(async () => root.render(createElement(BotMoveLine, { move: move("failed"), onChange })));
-  expect(q("[data-cloud-send-strip-line]")!.textContent).toBe("12 bots couldn't move to My Cloud yet. They're still here, and it tries again by itself.");
+  expect(q("[data-cloud-send-strip-line]")!.textContent).toBe("12 Desks couldn't move to My Cloud yet. They're still here, and it tries again by itself.");
   await click(all("button").find((button) => button.textContent === "Try again") ?? null);
   expect(page.botMoveRetry).toHaveBeenCalled();
   await act(async () => root.render(createElement(BotMoveLine, { move: move("done"), onChange })));

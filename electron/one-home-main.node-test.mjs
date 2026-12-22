@@ -74,7 +74,7 @@ test("the switch that keeps this computer's bots here: only on this app's pages,
     assert.deepEqual(ask("one-home:keep", "local"), hidden, "no Cloud");
     state = { status: "connected", account, entitlement: { plan: "pro", tier: "team", status: "active" }, teams: [{ id: "team-1", name: "Acme", role: "owner", machine }] };
     assert.deepEqual(ask("one-home:keep", "cloud"), hidden, "only a team's Cloud");
-    assert.throws(() => ask("one-home:keep-set", "local", true), { message: "This computer has no My Cloud to keep its bots from." });
+    assert.throws(() => ask("one-home:keep-set", "local", true), { message: "This computer has no My Cloud to keep its Desks from." });
     assert.equal(choice, null);
     state = { status: "connected", account, entitlement: { plan: "pro", tier: "personal", status: "active" }, machine: { ...machine, moves: false } };
     assert.deepEqual(ask("one-home:keep", "local"), hidden, "a Cloud the move doesn't apply to yet");

@@ -4,7 +4,7 @@
 export const WORDS = Object.freeze({
   "en": Object.freeze({
     "lending.activity.title": "Activity on this computer",
-    "lending.activity.empty": "Nothing yet. Every request from its bots will be listed here, including refused ones.",
+    "lending.activity.empty": "Nothing yet. Every request from its Desks will be listed here, including refused ones.",
     "lending.activity.refused": "refused",
     "lending.action.listFiles": "Listed a folder",
     "lending.action.readFile": "Read a file",

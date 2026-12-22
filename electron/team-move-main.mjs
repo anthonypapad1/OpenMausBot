@@ -211,7 +211,7 @@ export function installTeamMove({ ipcMain, cloudPage, pageOrigin = () => null, c
     const team = teamOf(String(teamId));
     if (!team) throw teamMoveRefusal("notInTeam");
     if (!ID.test(String(botId))) throw teamMoveRefusal("notABot");
-    void moves.start({ bot: { id: String(botId), name: sentence(name) ?? "This bot" }, team: { id: team.id, name: team.name, origin: team.origin } });
+    void moves.start({ bot: { id: String(botId), name: sentence(name) ?? "This Desk" }, team: { id: team.id, name: team.name, origin: team.origin } });
     return moves.view();
   };
   ipcMain.handle("cloud-send:team-move", myCloudPage("cloud-send:team-move", moveToTeam));

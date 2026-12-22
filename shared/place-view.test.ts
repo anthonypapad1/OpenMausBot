@@ -96,7 +96,7 @@ describe("U1: one line and at most one action for every state", () => {
       short: "Not available now", line: "Cloud desktops can't start right now. It isn't anything you did.", action: { id: "try-again" },
     });
     expect(placeViewOf("cc-on-my-cloud", {}, { role: "admin", server: "mac" })).toMatchObject({
-      line: "Cloud desktops from your plan work for Cloud bots for now.", action: { id: "open-my-cloud", label: "Open the Cloud" },
+      line: "Cloud desktops from your plan work for Cloud Desks for now.", action: { id: "open-my-cloud", label: "Open the Cloud" },
     });
     expect(placeViewOf("auto", {}, { role: "admin", server: "mac" }).line)
       .toBe("Uses the built-in browser, a private desktop on this computer, or this computer's screen, whichever the task needs.");

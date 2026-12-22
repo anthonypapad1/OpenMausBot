@@ -1,6 +1,6 @@
 import { hasTeamAuthority, peerAllowed } from "../peer-roster.ts"; import { chiefLevel } from "../chief-level.ts";
 import type { BotRecord } from "../store.ts";
-import { libraryTeamRoles } from "../team-library.ts";
+import type { libraryTeamRoles } from "../team-library.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
 interface CatalogInstance {
@@ -22,6 +22,7 @@ export function createInternalChiefTeamRoutes(deps: {
   teams(): string[];
   bots(): readonly BotRecord[];
   instances(): Promise<readonly CatalogInstance[]>;
+  /** Ready-made teams for the Chief to build from; none unless given. */
   library?: typeof libraryTeamRoles;
 }): RouteHandler {
   const chief = () => {
@@ -34,7 +35,7 @@ export function createInternalChiefTeamRoutes(deps: {
     if (path === "/api/internal/team-library") {
       let teams: Awaited<ReturnType<typeof libraryTeamRoles>>;
       try {
-        teams = await (deps.library ?? libraryTeamRoles)();
+        teams = await (deps.library?.() ?? []);
       } catch {
         return json(res, 502, { error: "The team library can't be reached right now. Build the team from what the person asked." });
       }

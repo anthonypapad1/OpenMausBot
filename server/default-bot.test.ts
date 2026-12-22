@@ -108,7 +108,7 @@ describe("Corso, every person's helper", () => {
     const maus = boot(store)!;
     expect(store.bot(maus.id)?.chiefOfStaff).toBe(true);
     expect(briefChief(store)?.id).toBe(maus.id);
-    expect(intros(store, maus)[0]?.text).toContain("Hey! I'm Corso. I'm new here. I'm here to be your Chief of Staff. I can manage your other bots.");
+    expect(intros(store, maus)[0]?.text).toContain("Hey! I'm Corso. I'm new here. I'm here to be your Chief of Staff. I can manage your other Desks.");
   });
 
   it("makes an adopted Corso the Chief when its place has none left", () => {
@@ -275,7 +275,7 @@ describe("Corso, every person's helper", () => {
     expect(ada).toMatchObject({ name: "Corso", defaultBot: { person: "ada@example.com" }, visibility: { people: ["ada@example.com"] } });
     expect(bea).toMatchObject({ defaultBot: { person: "bea@example.com" }, visibility: { people: ["bea@example.com"] } });
     expect(ada.chiefOfStaff).toBeFalsy();
-    expect(intros(store, ada)[0]?.text).toContain("On Acme, I'm here for you and look after your own bots.");
+    expect(intros(store, ada)[0]?.text).toContain("On Acme, I'm here for you and look after your own Desks.");
     expect(intros(store, ada)[0]?.text).not.toContain("keep an eye on your day");
     expect(store.bots).toHaveLength(3);
   });

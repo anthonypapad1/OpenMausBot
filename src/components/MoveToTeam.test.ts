@@ -167,7 +167,7 @@ it("a new main refusing a page that predates the coded bridge: the plain English
   const said = async (teamId: string) => main.moveToTeam("scout", teamId, "Scout").then(() => null, ipcErrorText);
   expect(await said("team-gone")).toBe("You're not in that team.");
   expect(await said("team-beta")).toBe("Scout is moving to Acme.");
-  expect(await main.moveToTeam("../x", "team-acme", "Scout").then(() => null, ipcErrorText)).toBe("Choose one of your bots to move.");
+  expect(await main.moveToTeam("../x", "team-acme", "Scout").then(() => null, ipcErrorText)).toBe("Choose one of your Desks to move.");
 });
 
 it("a new main and a new page: the refusal in the page's language, main's English for a code the page doesn't know", async () => {

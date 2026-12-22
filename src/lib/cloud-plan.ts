@@ -182,16 +182,16 @@ function voiceLine(characters: number): string {
   const hours = Math.round(minutes / 6) / 10;
   return hours === 1 ? t("cloudBuy.plan.voiceHour") : t("cloudBuy.plan.voiceHours", { hours: amount(hours) });
 }
-/** The same rows in the same order on every card, every number from the Admin's allowances. */
+/** The same rows in the same order on every card, every number from the Admin's allowances; none for what a plan doesn't have. */
 export function planCardRows(a: CloudPlanAllowances): CloudPlanCardRow[] {
   const cpus = a.cpuKind === "shared" ? t("cloudBuy.plan.cpusShared", { count: a.cpus }) : t("cloudBuy.plan.cpus", { count: a.cpus });
   return [
     { key: "power", text: a.sleeps ? t("cloudBuy.sleeps") : t("cloudBuy.row.alwaysOn") },
-    { key: "desktops", text: t("cloudBuy.row.desktops"), note: t("cloudBuy.plan.limit", { count: a.computers }) },
-    { key: "hours", text: t("cloudAdd.hours", { hours: amount(a.computerHours) }) },
+    ...(a.computers ? [{ key: "desktops" as const, text: t("cloudBuy.row.desktops"), note: t("cloudBuy.plan.limit", { count: a.computers }) }] : []),
+    ...(a.computerHours ? [{ key: "hours" as const, text: t("cloudAdd.hours", { hours: amount(a.computerHours) }) }] : []),
     { key: "machine", text: t("cloudBuy.row.machine", { cpus, memory: gb(a.memoryMb) }), ...(a.swapMb ? { note: t("cloudBuy.row.swap", { swap: gb(a.swapMb) }) } : {}) },
     { key: "storage", text: a.maxDiskGb > a.diskGb ? t("cloudBuy.row.storageGrows", { gb: a.diskGb, max: a.maxDiskGb }) : t("cloudBuy.row.storage", { gb: a.diskGb }) },
-    { key: "voice", text: voiceLine(a.voiceCharacters) },
+    ...(a.voiceCharacters ? [{ key: "voice" as const, text: voiceLine(a.voiceCharacters) }] : []),
     ...(a.snapshotDays ? [{ key: "backups" as const, text: t("cloudBuy.row.backups", { days: a.snapshotDays }) }] : []),
   ];
 }
@@ -262,7 +262,7 @@ export function cloudIntroView(offer: CloudOffer | null | undefined): { badge: s
   const cheapest = Math.min(...offer.plans.filter(plan => plan.trialDays).map(plan => plan.amount));
   return {
     badge: days === 1 ? t("cloudIntro.badge.one") : t("cloudIntro.badge.many", { days }),
-    points: [t("cloudIntro.routines"), t("cloudIntro.phone"), offer.creditUsd ? t("cloudIntro.credit", { credit: usd(offer.creditUsd) }) : t("cloudIntro.included")],
+    points: [t("cloudIntro.routines"), t("cloudIntro.phone"), ...(offer.creditUsd ? [t("cloudIntro.credit", { credit: usd(offer.creditUsd) })] : [])],
     price: t("cloudIntro.price", { price: usd(cheapest / 100) }),
     moneyBack: moneyBackLine(offer),
   };

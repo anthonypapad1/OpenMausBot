@@ -132,7 +132,8 @@ export function createTeamConnectionsHost(deps: TeamConnectionsHostDeps) {
     }
     return ownAppsRead.read;
   };
-  const link = () => (team && deps.adminOrigin ? `${deps.adminOrigin}/cloud/team/${encodeURIComponent(team.id)}` : null);
+  /** The team's page on the website, where each person connects their own apps and an admin the team's. */
+  const link = () => (team && deps.adminOrigin ? `${deps.adminOrigin}/account/team/${encodeURIComponent(team.id)}` : null);
   const without = <T,>(servers: Record<string, T>, names: readonly string[]) =>
     Object.fromEntries(Object.entries(servers).filter(([name]) => !names.includes(name)));
 
@@ -146,13 +147,9 @@ export function createTeamConnectionsHost(deps: TeamConnectionsHostDeps) {
   const rosterEntry = (person: string) => deps.roster?.().find((entry) => entry.person === person);
   const nameOf = (person: string): string => deps.personName?.(person) || rosterEntry(person)?.email || people.emailOf(person) || "this person";
   const teamName = () => team?.name ?? "the team";
-  /** An admin's page for who connects each app, where one can be connected for the whole team. */
-  const appsPage = () => { const where = link(); return where ? `${where}/apps` : null; };
   const noWorkaround = "Nothing was run. Don't try it another way (the browser or another tool).";
   const roleOf = (person: string): TeamRole | null => rosterEntry(person)?.role ?? null;
   const isAdmin = (person: string): boolean => roleOf(person) === "owner" || roleOf(person) === "admin";
-  /** Where a person connects their own: an Owner's or Admin's are on the team's Apps page, a User's on their team home. */
-  const ownPage = (person: string) => (isAdmin(person) ? appsPage() : link());
   /** Who connects the team's apps, by name: the people a User can ask. */
   const admins = () => list((deps.roster?.() ?? []).filter((entry) => entry.role !== "member").map((entry) => nameOf(entry.person)).slice(0, 3));
   /** How work a person started where others read reaches their own apps: handed on into a chat that is theirs alone. */
@@ -164,14 +161,14 @@ export function createTeamConnectionsHost(deps: TeamConnectionsHostDeps) {
         return `${name} is connected by each person in ${teamName()}, and that isn't available here until an admin adds the team's Composio key. ${noWorkaround} Reply with this one line and nothing more about it: `
           + `"${name} can't be connected on ${teamName()} yet. Ask an admin to add the team's Composio key."`;
       }
-      const where = ownPage(person);
+      const where = link();
       const again = people.appsElsewhere(person);
       return `${name} is connected by each person in ${teamName()}, and ${nameOf(person)} ${again ? `needs to connect theirs again: ${teamName()} changed where its apps connect, and connections don't carry over` : "hasn't connected theirs"}. ${noWorkaround} Reply with this one line and nothing more about it: `
         + (where ? `"Connect your ${name} ${again ? "again " : ""}here: ${where}"` : `"Connect your own ${name} ${again ? "again " : ""}on your team's page in Corso Cloud."`);
     },
     /** No one person's own request is behind this work: say so, and how to get it done. */
     nobody: (name: string) => {
-      const where = appsPage();
+      const where = link();
       return `${name} is each person's own in ${teamName()}, and this work doesn't act for one person (a routine, an outside app or a bot started it, or more than one person wrote in it), so no one's ${name} can be used. ${noWorkaround} Reply with this one line and nothing more about it: `
         + `"${name} is each person's own, so I can't use it here. Ask me yourself and I'll use yours${where ? `, or an admin can connect ${name} for the whole team: ${where}` : ""}."`;
     },
@@ -179,7 +176,7 @@ export function createTeamConnectionsHost(deps: TeamConnectionsHostDeps) {
     shared: (name: string, who: string) => `${name} is ${who}'s own, and others read this chat, so what it brings back can't come here and it isn't used here. ${noWorkaround} ${handOnHow(who)}`,
     ownOnly: (who: string) => `These are ${who}'s own apps, and this turn no longer acts for ${who}: it was stopped, or someone else wrote in it since. ${noWorkaround} Say so in one plain line: ${who} can ask again.`,
     ownGone: (person: string) => {
-      const where = ownPage(person);
+      const where = link();
       return `${nameOf(person)}'s own apps aren't connected here any more. ${noWorkaround} Reply with this one line and nothing more about it: `
         + (where ? `"Connect your apps again here: ${where}"` : `"Connect your apps again on your team's page in Corso Cloud."`);
     },
@@ -382,10 +379,10 @@ export function createTeamConnectionsHost(deps: TeamConnectionsHostDeps) {
         const these = `${list(names)} ${names.length === 1 ? "is" : "are"} each person's own in ${team.name}`;
         return hasOwn(acting)
           ? ` ${these}, used only in a chat that is theirs alone. Others read this chat, so ${who}'s own aren't here: what they bring back would be read here. If the task needs one, don't try it another way (the browser or another tool). ${handOnHow(who)}`
-          : ` ${these}, and ${who} hasn't connected any yet. If the task needs one, don't try it another way (the browser or another tool): reply with one plain line and nothing more about it: "Connect your <name> here: ${ownPage(acting) ?? "your team's page in Corso Cloud"}".`;
+          : ` ${these}, and ${who} hasn't connected any yet. If the task needs one, don't try it another way (the browser or another tool): reply with one plain line and nothing more about it: "Connect your <name> here: ${link() ?? "your team's page in Corso Cloud"}".`;
       }
       if (!person) {
-        const where = appsPage();
+        const where = link();
         return ` ${list(names)} ${names.length === 1 ? "is" : "are"} each person's own in ${team.name}: ${names.length === 1 ? "it works" : "they work"} for the person whose own message started the work, and this work doesn't act for one person (a routine, an outside app or a bot started it, or more than one person wrote in it). `
           + `If the task needs one, don't try it another way (the browser or another tool): reply with one plain line and nothing more about it: "<name> is each person's own, so I can't use it here. Ask me yourself and I'll use yours${where ? `, or an admin can connect <name> for the whole team: ${where}` : ""}."`;
       }
@@ -394,7 +391,7 @@ export function createTeamConnectionsHost(deps: TeamConnectionsHostDeps) {
       const ownApps = mounted.composioOwn ? apps : [];
       const ownServers = servers.filter((name) => Object.hasOwn(mounted.custom ?? {}, name));
       const missing = [...(mounted.composioOwn ? [] : apps.map(appLabel)), ...servers.filter((name) => !ownServers.includes(name))];
-      const where = ownPage(person);
+      const where = link();
       const only = `They are used only for ${who}'s request: if someone else asks for something from them, say they are ${whose}.`;
       return (ownApps.length ? ` ${list(ownApps.map(appLabel))} ${ownApps.length === 1 ? "is" : "are"} ${whose} own: use ${ownApps.length === 1 ? "it" : "them"} through the ${OWN_APPS_SERVER} tools, which act as their own accounts; ${team.name}'s shared apps stay under composio.` : "")
         + (ownServers.length ? ` The MCP ${ownServers.length === 1 ? "server" : "servers"} ${list(ownServers)} act${ownServers.length === 1 ? "s" : ""} as ${whose} own account.` : "")

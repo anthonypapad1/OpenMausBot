@@ -15,6 +15,8 @@ vi.mock("@/state/store", async () => {
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => place.admin }));
 const openLink = vi.fn(async (_url: string) => {});
 vi.mock("@/lib/app-links", () => ({ openExternalLink: (url: string) => openLink(url) }));
+// The community library is upstream's, so only a build that shows its cards offers it.
+vi.mock("../../electron/corso-cloud.mjs", () => ({ CORSO_PHONES_OFFERED: true, CORSO_ORGANIZATIONS_OFFERED: true, UPSTREAM_CARDS_SHOWN: true }));
 const { ImportDialog } = await import("./ImportDialog");
 const { ShareDepartmentDialog } = await import("./ShareDepartmentDialog");
 

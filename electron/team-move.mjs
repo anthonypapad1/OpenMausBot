@@ -33,7 +33,7 @@ function parseMove(value) {
 
 export const TEAM_MOVE_TEXT = Object.freeze({
   notInTeam: () => "You're not in that team.",
-  notABot: () => "Choose one of your bots to move.",
+  notABot: () => "Choose one of your Desks to move.",
   movingElsewhere: ({ bot, team }) => `${bot} is moving to ${team}.`,
 });
 
@@ -138,7 +138,7 @@ export function createTeamMove(deps) {
     try { answer = await io.myCloud.call("POST", `/api/bot-moves/${move.bot.id}`, { v: 1, state: "moving", team: { id: move.team.id, name: move.team.name } }); }
     catch (error) { return failed(io, move, error, true); }
     if (answer.status === 409 && typeof answer.body?.busy === "string") { later(BUSY_POLL_MS); return null; }
-    if (!answer.ok || !record(answer.body?.movedTo)) return failed(io, move, new Error(sentence(answer.body?.error) ?? "My Cloud could not hold the bot."), true);
+    if (!answer.ok || !record(answer.body?.movedTo)) return failed(io, move, new Error(sentence(answer.body?.error) ?? "My Cloud could not hold the Desk."), true);
     return update(move.bot.id, { phase: "final", held: Array.isArray(answer.body.movedTo.held) ? answer.body.movedTo.held : [], frozenAt: now() });
   }
 
@@ -169,7 +169,7 @@ export function createTeamMove(deps) {
         move = update(move.bot.id, { teamDone: true });
       }
       const kept = await io.myCloud.call("POST", `/api/bot-moves/${move.bot.id}`, { v: 1, state: "moved", team: { id: move.team.id, name: move.team.name } });
-      if (!kept.ok) throw Object.assign(new Error(sentence(kept.body?.error) ?? "My Cloud did not keep the bot's line."), { status: kept.status });
+      if (!kept.ok) throw Object.assign(new Error(sentence(kept.body?.error) ?? "My Cloud did not keep the Desk's line."), { status: kept.status });
     } catch (error) {
       log(`team move: switching ${move.bot.name} over goes on later (${error?.message ?? error})`);
       update(move.bot.id, { error: sentence(error?.message) ?? undefined, retryAt: now() + SWITCH_RETRY_MS });

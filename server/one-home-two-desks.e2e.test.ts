@@ -108,7 +108,7 @@ it("My Cloud ends after two computers moved to it: everything comes home to the 
     await expect.poll(async () => (await routines(air)).runs.some((run) => run.triggerSource === "startup" && run.status === "running"), { timeout: 30_000, interval: 100 }).toBe(true);
     return { grant: { origin: fx.cloudBase, code: (await fx.grant("Bring My Cloud home")).code, expiresAt: Date.now() + 300_000 } };
   };
-  studio.account.exportHome = async () => { asked.imac++; throw Object.assign(new Error("Your bots came back to MacBook Air."), { status: 403, code: "not_homecoming" }); };
+  studio.account.exportHome = async () => { asked.imac++; throw Object.assign(new Error("Your Desks came back to MacBook Air."), { status: 403, code: "not_homecoming" }); };
   await fx.relaunch({ kill: false, cloud: { OMB_CLOUD_EXPORT_ONLY: "1" } });
   const ended = Date.now();
 

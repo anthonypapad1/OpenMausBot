@@ -17,6 +17,8 @@ vi.mock("@/state/store", async () => {
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => place.admin }));
 const openExternalLink = vi.fn(async (_url: string) => {});
 vi.mock("@/lib/app-links", () => ({ openExternalLink: (url: string) => openExternalLink(url) }));
+const community = { hidden: false };
+vi.mock("@/lib/brand", async (original) => ({ ...await original<typeof import("@/lib/brand")>(), offersHidden: () => community.hidden }));
 const { TemplateChatCard, TemplateDetailsBody } = await import("./TemplateCard");
 
 const draft: TemplateCard = {
@@ -37,7 +39,7 @@ function render(card: TemplateCard) {
 }
 const button = (container: HTMLElement, label: string) => [...container.querySelectorAll("button")].find((each) => each.textContent?.trim() === label);
 
-afterEach(() => { vi.clearAllMocks(); delete (window as { ogb?: unknown }).ogb; place.state = {}; place.admin = null; document.body.innerHTML = ""; });
+afterEach(() => { vi.clearAllMocks(); delete (window as { ogb?: unknown }).ogb; place.state = {}; place.admin = null; community.hidden = false; document.body.innerHTML = ""; });
 
 describe("a template's chat card", () => {
   it("shows a draft with its counts, Publish and Details, and says nothing private travels", () => {
@@ -49,6 +51,16 @@ describe("a template's chat card", () => {
     expect(words).toContain("Publish");
     expect(words).toContain("Details");
     expect(words).not.toContain("Copy link");
+  });
+
+  it("only saves the folder in Corso, which has no community library to publish to", () => {
+    community.hidden = true;
+    for (const card of [draft, { ...draft, status: "failed" as const, error: "Try again later." }]) {
+      const words = shown(card);
+      expect(words).toContain("Save folder");
+      expect(words).not.toContain(" Publish ");
+      expect(words).not.toContain("Upload on GitHub");
+    }
   });
 
   it("counts the bots of a department and says how many items were redacted", () => {

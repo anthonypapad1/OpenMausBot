@@ -7,15 +7,15 @@ import nativeText from "./native-text.cjs";
 
 const { englishText } = nativeText;
 
-export const CLOUD_ORIGIN = "https://cloud.openmausbot.com";
-/** The staging Admin (Dodo test mode, real test Clouds): a fixed address, on only with OMB_CLOUD_STAGING=1. */
-export const STAGING_CLOUD_ORIGIN = "https://omb-cloud-staging.fly.dev";
+export const CLOUD_ORIGIN = "https://runcorso.ai";
+/** The staging Admin (Stripe test mode, real test Clouds): a fixed address, on only with OMB_CLOUD_STAGING=1. */
+export const STAGING_CLOUD_ORIGIN = "https://staging.runcorso.ai";
 /** Which Admin this app signs in to, and the files that depend on it (the sign-in, saved servers with the Cloud's
  * entry, Files' state, the Cloud's chosen name): staging never reads or writes production's. */
 export function cloudTarget(env = process.env) {
   return env?.OMB_CLOUD_STAGING === "1"
-    ? { origin: STAGING_CLOUD_ORIGIN, staging: true, file: "cloud-account-staging.bin", saved: "cloud-accounts-staging.bin", places: "account-places-staging.json", environments: "environments-staging.json", sync: "cloud-sync-staging", look: "cloud-home-look-staging.json" }
-    : { origin: CLOUD_ORIGIN, staging: false, file: "cloud-account.bin", saved: "cloud-accounts.bin", places: "account-places.json", environments: "environments.json", sync: "cloud-sync", look: "cloud-home-look.json" };
+    ? { origin: STAGING_CLOUD_ORIGIN, staging: true, file: "cloud-account-staging.bin", saved: "cloud-accounts-staging.bin", places: "account-places-staging.json", environments: "environments-staging.json", sync: "cloud-sync-staging", look: "cloud-home-look-staging.json", offered: "cloud-offered-staging.json" }
+    : { origin: CLOUD_ORIGIN, staging: false, file: "cloud-account.bin", saved: "cloud-accounts.bin", places: "account-places.json", environments: "environments.json", sync: "cloud-sync", look: "cloud-home-look.json", offered: "cloud-offered.json" };
 }
 const TOKEN = /^omc_[A-Za-z0-9_-]{43}$/;
 const CODE = /^[A-HJ-NP-Z2-9]{5}-[A-HJ-NP-Z2-9]{5}$/;
@@ -58,15 +58,15 @@ export function cancelSurvey(input) {
 /** Why the Admin won't open another Cloud's checkout now (POST clouds, 409 `addBlocked`; contract v1). */
 export const ADD_BLOCKS = Object.freeze(["cap", "checkout_open", "rate", "signups_closed"]);
 const ADD_INTERVALS = Object.freeze(["month", "year"]);
-const CHECKOUT_ORIGIN = "https://checkout.dodopayments.com", TEST_CHECKOUT_ORIGIN = "https://test.checkout.dodopayments.com";
-/** Only Dodo's own HTTPS checkout origin, with no credentials and no fragment; anything else is never opened. Staging's
- * Admin sells in Dodo's test mode, so its checkouts are only Dodo's test page. */
+const CHECKOUT_ORIGIN = "https://checkout.stripe.com", TEST_CHECKOUT = /\/cs_test_/;
+/** Only Stripe's own HTTPS checkout, with no credentials; anything else is never opened. Its page needs the address whole,
+ * fragment included. Staging's Admin sells in Stripe's test mode, so its checkouts are only test ones. */
 export function checkoutDestination(value, { fixture = false, staging = false } = {}) {
-  if (typeof value !== "string" || value.length > 2048) return null;
+  if (typeof value !== "string" || value.length > 4096) return null;
   let url;
   try { url = new URL(value); } catch { return null; }
-  const allowed = fixture ? [CHECKOUT_ORIGIN, TEST_CHECKOUT_ORIGIN] : staging ? [TEST_CHECKOUT_ORIGIN] : [CHECKOUT_ORIGIN];
-  if (!allowed.includes(url.origin) || url.username || url.password || url.hash || value.includes("#")) return null;
+  if (url.origin !== CHECKOUT_ORIGIN || url.username || url.password) return null;
+  if (staging && !fixture && !TEST_CHECKOUT.test(url.pathname)) return null;
   return url.href;
 }
 // Never accept an address from the renderer.
@@ -204,19 +204,19 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
     if (!browser && (!error?.status || error.opaque || error.status === 504)) return { outcome: "unconfirmed" };
     if (!error?.opaque && UPGRADE_REFUSALS.includes(error?.code)) return { outcome: "refused", code: error.code };
     if (browser && grant === signedIn && !error?.opaque && ([404, 405, 501].includes(error?.status) || (error?.status === 503 && error.code === "temporarily_unavailable"))) {
-      await openBrowser(`${origin}/cloud`);
+      await openBrowser(`${origin}/account`);
       return { outcome: "browser" };
     }
     return { outcome: "failed" };
   }
   /**
-   * An Admin without the app's Cancel and Keep (its own 404, 405 or 501) opens the Cloud page's billing instead. Its `not_found`
+   * An Admin without the app's Cancel and Keep (its own 404, 405 or 501) opens the website's billing page instead. Its `not_found`
    * is the Cloud, not the route: the session is read again.
    */
   async function renewalFailure(error, signedIn) {
     if (signInEnded(error)) return { outcome: "failed", state: await refresh().catch(() => state()) };
     if (grant === signedIn && !error?.opaque && [404, 405, 501].includes(error?.status) && error.code !== "not_found") {
-      await openBrowser(`${origin}/cloud/personal/billing`);
+      await openBrowser(`${origin}/account/billing`);
       return { outcome: "browser" };
     }
     return { outcome: "failed", state: [404, 409].includes(error?.status) ? await refresh().catch(() => state()) : state() };
@@ -436,7 +436,7 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
       if (!error?.opaque && error?.status === 429) return { outcome: "rate-limited", state: state() };
       if (signInEnded(error)) return { outcome: "failed", state: await refresh() };
       if (![404, 405, 501].includes(error?.status)) return { outcome: "failed", state: state() };
-      destination = `${origin}/cloud?${new URLSearchParams({ checkout: "start", plan, src: source })}`;
+      destination = `${origin}/account/start?${new URLSearchParams({ plan: plan === "team" ? "team" : "cloud", src: source })}`;
     }
     if (grant !== signedIn) return { outcome: "failed", state: state() };
     await openBrowser(destination);
@@ -511,7 +511,7 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
     },
     cancel: () => { if (!pending && value.status !== "connecting") return Promise.resolve(state()); opened = null; return signOut(); },
     refresh, signOut,
-    async openDashboard() { await openBrowser(`${origin}/cloud`); return state(); },
+    async openDashboard() { await openBrowser(`${origin}/account`); return state(); },
     async upgradePreview(plan, source) {
       if (!UPGRADE_TIERS.includes(plan) || !UPGRADE_SOURCES.includes(source)) throw new Error("Invalid Cloud upgrade.");
       const signedIn = grant;
@@ -545,7 +545,7 @@ export function createCloudAccountClient({ store, openBrowser, platform, deviceN
      * Cancel trial / Cancel plan: the survey first when the person said anything (given SURVEY_WAIT_MS, and let go when it
      * fails or is refused), then renewal off for the plan's own Cloud, named by the verified session, never by a page.
      * `cancelled`: when it ends, from the Admin's answer (`renewal`), and whether the survey was kept; `browser`: this Admin
-     * can't cancel from the app yet, so its Cloud page's billing opened instead; `failed`: nothing changed.
+     * can't cancel from the app yet, so the website's billing page opened instead; `failed`: nothing changed.
      */
     async cancelPlan(input) {
       const signedIn = grant, cloudId = renewalCloud;

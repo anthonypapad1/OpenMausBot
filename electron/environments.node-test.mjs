@@ -123,7 +123,7 @@ test("Add a Cloud… sits just under the saved servers only where main offers it
   const items = env.workspaceMenuTemplate(state, { ...base, onAddCloud: () => calls.push(["add-cloud"]), sublabels: { cloud: "Free trial until 15 Oct" } });
   assert.deepEqual(items.map(item => item.id ?? item.type), ["workspace-local", "workspace-cloud", "workspace-office", "workspace-add-cloud", "separator", "workspace-connect"]);
   const add = items.find(item => item.id === "workspace-add-cloud");
-  assert.deepEqual([add.label, add.sublabel, add.type], ["Add a Cloud…", "Keeps your bots running 24/7", undefined]);
+  assert.deepEqual([add.label, add.sublabel, add.type], ["Add a Cloud…", "Keeps your Desks running 24/7", undefined]);
   add.click();
   assert.deepEqual(items.find(item => item.id === "workspace-cloud").sublabel, "Free trial until 15 Oct");
   assert.deepEqual(items.find(item => item.id === "workspace-office").sublabel, "office.example");
@@ -139,7 +139,7 @@ test("with My Cloud, the switcher says first which side has which bots, and unde
   const items = env.workspaceMenuTemplate(state, { onSwitch() {}, onConnect() {}, onForget() {}, sublabels: { cloud: "Always on" }, ...options });
   assert.deepEqual(items.map((item) => item.id ?? item.type), ["workspace-places", "separator", "workspace-local", "workspace-cloud", "workspace-copy-to-cloud", "separator", "workspace-connect", "workspace-forget"]);
   const places = items.find((item) => item.id === "workspace-places");
-  assert.deepEqual([places.label, places.enabled], ["Your bots live on My Cloud. This computer has its own: Ember.", false]);
+  assert.deepEqual([places.label, places.enabled], ["Your Desks live on My Cloud. This computer has its own: Ember.", false]);
   // Windows and Linux menus show no sublabels: My Cloud's status joins its name rather than vanishing.
   assert.equal(items.find((item) => item.id === "workspace-cloud").label, "My Cloud · Always on");
   const line = items.find((item) => item.id === "workspace-copy-to-cloud");
@@ -150,7 +150,7 @@ test("with My Cloud, the switcher says first which side has which bots, and unde
     ...await env.placesMenuOptions({ cloud: state.environments[0], platform: "darwin", send: { ...send, waiting: { bots: 0, total: 0 } }, localBots: async () => ({ bots: [] }) }) });
   assert.equal(mac.find((item) => item.id === "workspace-cloud").label, "My Cloud");
   assert.equal(mac.find((item) => item.id === "workspace-cloud").sublabel, "Always on");
-  assert.equal(mac.find((item) => item.id === "workspace-places").label, "This computer has no bots of its own yet. My Cloud has its own.");
+  assert.equal(mac.find((item) => item.id === "workspace-places").label, "This computer has no Desks of its own yet. My Cloud has its own.");
   const open = mac.find((item) => item.id === "workspace-copy-to-cloud");
   assert.equal(open.label, "This computer and My Cloud…");
   open.click();
@@ -158,11 +158,11 @@ test("with My Cloud, the switcher says first which side has which bots, and unde
 });
 
 test("someone who has not moved hears their bots live on this computer, even with My Cloud open in the window", async () => {
-  // Seen in the real app on Oct 22: moves not on yet, My Cloud opened from the switcher, and it said "Your bots live on My Cloud".
+  // Seen in the real app on Oct 22: moves not on yet, My Cloud opened from the switcher, and it said "Your Desks live on My Cloud".
   const options = await env.placesMenuOptions({ cloud: { id: "cloud", name: "My Cloud" }, platform: "linux", localBots: async () => ({ bots: [{ name: "Scout" }, { name: "Quill" }] }) });
-  assert.equal(options.places, "These bots live on this computer: Scout and Quill. My Cloud has its own.");
+  assert.equal(options.places, "These Desks live on this computer: Scout and Quill. My Cloud has its own.");
   const moved = await env.placesMenuOptions({ cloud: { id: "cloud", name: "My Cloud" }, home: true, platform: "linux", localBots: async () => ({ bots: [{ name: "Scout" }] }) });
-  assert.equal(moved.places, "Your bots live on My Cloud. This computer has its own: Scout.");
+  assert.equal(moved.places, "Your Desks live on My Cloud. This computer has its own: Scout.");
 });
 
 test("the send line counts bots first, then everything else, and is absent when nothing waits", () => {
@@ -174,10 +174,10 @@ test("the send line counts bots first, then everything else, and is absent when 
 });
 
 test("the places line names this computer's bots briefly, says nothing when its server does not answer, and is absent without a Cloud", async () => {
-  assert.equal(env.placesLine({ onCloud: true, localBots: ["Ember", "Juno"] }), "Your bots live on My Cloud. This computer has its own: Ember and Juno.");
-  assert.equal(env.placesLine({ onCloud: true, localBots: ["Ember", "Juno", "Kit", "Lark"] }), "Your bots live on My Cloud. This computer has its own: Ember, Juno and 2 more.");
-  assert.equal(env.placesLine({ onCloud: false, cloudName: "Studio Cloud", localBots: ["Ember"] }), "These bots live on this computer: Ember. Studio Cloud has its own.");
-  assert.equal(env.placesLine({ onCloud: true, localBots: [] }), "Your bots live on My Cloud. This computer has none of its own.");
+  assert.equal(env.placesLine({ onCloud: true, localBots: ["Ember", "Juno"] }), "Your Desks live on My Cloud. This computer has its own: Ember and Juno.");
+  assert.equal(env.placesLine({ onCloud: true, localBots: ["Ember", "Juno", "Kit", "Lark"] }), "Your Desks live on My Cloud. This computer has its own: Ember, Juno and 2 more.");
+  assert.equal(env.placesLine({ onCloud: false, cloudName: "Studio Cloud", localBots: ["Ember"] }), "These Desks live on this computer: Ember. Studio Cloud has its own.");
+  assert.equal(env.placesLine({ onCloud: true, localBots: [] }), "Your Desks live on My Cloud. This computer has none of its own.");
   const quiet = await env.placesMenuOptions({ cloud: { id: "cloud", name: "My Cloud" }, home: true, platform: "win32", send: { waiting: null, onSend() {}, onOpen() {} }, localBots: async () => { throw new Error("timeout"); } });
   assert.equal("places" in quiet, false);
   assert.ok(quiet.copyToCloud);

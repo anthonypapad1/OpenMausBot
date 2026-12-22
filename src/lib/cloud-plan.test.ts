@@ -85,9 +85,9 @@ describe("the plan line and the credit", () => {
   });
 
   it("says what is left, or that it is used up and what to do", () => {
-    expect(cloudCreditLine(credit)).toBe("Trial Claude credit: $3.20 of $5 left. Cloud bots use it until you sign in there with your own Claude or ChatGPT account, or add an API key.");
+    expect(cloudCreditLine(credit)).toBe("Trial Claude credit: $3.20 of $5 left. Cloud Desks use it until you sign in there with your own Claude or ChatGPT account, or add an API key.");
     expect(cloudCreditLine({ grantedUsd: 5, remainingUsd: 0, state: "used_up" }))
-      .toBe("Your $5 trial Claude credit is used up. To keep your bots working, sign in with your own Claude or ChatGPT account in the Cloud, or add an API key there.");
+      .toBe("Your $5 trial Claude credit is used up. To keep your Desks working, sign in with your own Claude or ChatGPT account in the Cloud, or add an API key there.");
     expect([usd(5), usd(3.2), usd(0.004), usd(49), usd(58.31)]).toEqual(["$5", "$3.20", "$0", "$49", "$58.31"]);
   });
 
@@ -138,11 +138,11 @@ describe("what is for sale, as the Admin says", () => {
 
   it("one card per plan on sale, in the Admin's order: name, price, promise, its own button and the money in one line; Most popular is the Admin's recommended plan", () => {
     expect(planCards(OFFER).map(({ rows: _rows, ...card }) => card)).toEqual([
-      { tier: "starter", name: "Starter", price: "$15", popular: false, current: false, promise: "Your bots keep working with your laptop closed, at the lowest price.",
+      { tier: "starter", name: "Starter", price: "$15", popular: false, current: false, promise: "Your Desks keep working with your laptop closed, at the lowest price.",
         action: "Start free trial", terms: "Free for 7 days, then $15/month + tax" },
-      { tier: "pro", name: "Pro", price: "$49", popular: true, current: false, promise: "Your bots keep working 24/7, even when your laptop is closed.",
+      { tier: "pro", name: "Pro", price: "$49", popular: true, current: false, promise: "Your Desks keep working 24/7, even when your laptop is closed.",
         action: "Start free trial", terms: "Free for 7 days, then $49/month + tax" },
-      { tier: "max", name: "Max", price: "$99", popular: false, current: false, promise: "The biggest cloud machine, for bots that use computers all day.",
+      { tier: "max", name: "Max", price: "$99", popular: false, current: false, promise: "The biggest cloud machine, for Desks that use computers all day.",
         action: "Start free trial", terms: "Free for 7 days, then $99/month + tax" },
     ]);
     expect(planCards({ ...OFFER, recommended: "max" }).map(card => card.popular), "never Pro by itself").toEqual([false, false, true]);
@@ -177,7 +177,7 @@ describe("what is for sale, as the Admin says", () => {
     expect(cards.map(card => card.rows.map(row => row.key))).toEqual(Array(3).fill(["power", "desktops", "hours", "machine", "storage", "voice", "backups"]));
     expect(cards[0]!.rows).toEqual([
       { key: "power", text: "Always on, around the clock" },
-      { key: "desktops", text: "Cloud desktops: as many as your bots need", note: "Fair use: up to 15 at once" },
+      { key: "desktops", text: "Cloud desktops: as many as your Desks need", note: "Fair use: up to 15 at once" },
       { key: "hours", text: "100 cloud desktop hours a month" },
       { key: "machine", text: "2 shared CPUs · 2 GB memory", note: "Plus 3 GB of swap" },
       { key: "storage", text: "10 GB storage, grows to 20 GB" },
@@ -189,9 +189,9 @@ describe("what is for sale, as the Admin says", () => {
       "Voice replies: about 3 hours of speech a month"]);
     // Another catalog's numbers show as such; an older Admin without swap, backup days or the CPU kind leaves them unsaid, and a plan it says sleeps says so.
     expect(planCardRows({ ...pro.allowances, computers: 6, computerHours: 450 }).slice(1, 3)).toEqual([
-      { key: "desktops", text: "Cloud desktops: as many as your bots need", note: "Fair use: up to 6 at once" }, { key: "hours", text: "450 cloud desktop hours a month" }]);
+      { key: "desktops", text: "Cloud desktops: as many as your Desks need", note: "Fair use: up to 6 at once" }, { key: "hours", text: "450 cloud desktop hours a month" }]);
     expect(planCardRows({ cpus: 8, memoryMb: 8192, diskGb: 10, maxDiskGb: 10, computers: 4, computerHours: 500, voiceCharacters: 90_000 }).map(row => row.text)).toEqual([
-      "Always on, around the clock", "Cloud desktops: as many as your bots need", "500 cloud desktop hours a month", "8 CPUs · 8 GB memory", "10 GB storage",
+      "Always on, around the clock", "Cloud desktops: as many as your Desks need", "500 cloud desktop hours a month", "8 CPUs · 8 GB memory", "10 GB storage",
       "Voice replies: about 1.5 hours of speech a month"]);
     expect(planCardRows(SLEEPS.allowances!)[0]!.text).toBe("Sleeps when idle, wakes in about a second");
     expect(JSON.stringify(cards)).not.toMatch(/a day|credit|Everything in/);
@@ -222,12 +222,12 @@ describe("what is for sale, as the Admin says", () => {
   it("says a team plan is for the whole team, never a seat count the app would have to know, and nothing it can't back", () => {
     const allowances = { cpus: 4, cpuKind: "shared" as const, memoryMb: 4096, diskGb: 10, maxDiskGb: 100, computers: 4, computerHours: 300, voiceCharacters: 180_000 };
     const promise = (seats?: number) => planCards({ plans: [{ tier: "team", amount: 4000, allowances: { ...allowances, ...(seats ? { seats } : {}) } }], recommended: "team" })[0]!.promise;
-    expect(promise(2)).toBe("One shared Cloud for your whole team: bots, group chats and roles everyone uses. Add people any time.");
+    expect(promise(2)).toBe("One shared Cloud for your whole team: Desks, group chats and roles everyone uses. Add people any time.");
     expect(promise(50), "the same words whatever seats the Admin sends").toBe(promise(2));
     expect(promise(5)).not.toMatch(/\d/);
     expect(promise()).toBeNull();
     const pro = planCards({ plans: [{ tier: "pro", amount: 4900, allowances: { ...allowances, seats: 5 } }], recommended: "pro" })[0]!.promise;
-    expect(pro, "a plan with its own words keeps them").toBe("Your bots keep working 24/7, even when your laptop is closed.");
+    expect(pro, "a plan with its own words keeps them").toBe("Your Desks keep working 24/7, even when your laptop is closed.");
   });
 
   it("says a 1-day trial in the singular, in English and every language, and leaves other lengths as they read", () => {
@@ -298,10 +298,10 @@ describe("what is for sale, as the Admin says", () => {
 
   it("the card after the update needs a trial, and says only the Admin's numbers: never a launch price or a later one", () => {
     expect(cloudIntroView(OFFER)).toEqual({ badge: "Free for 7 days",
-      points: ["Routines run on time, day and night", "Reach your bots from your phone, even with this computer off", "$5 of Claude credit to start"],
+      points: ["Routines run on time, day and night", "Reach your Desks from your phone, even with this computer off", "$5 of Claude credit to start"],
       price: "Then from $15/month + tax. Cancel any time.", moneyBack: "14-day money-back on every plan." });
     const bare = cloudIntroView({ ...OFFER, creditUsd: undefined, refundDays: undefined })!;
-    expect(bare.points[2]).toBe("Voice and cloud desktops by Boat included"); expect(bare.moneyBack).toBeNull();
+    expect(bare.points.join()).not.toContain("Boat"); expect(bare.moneyBack).toBeNull();
     expect(cloudIntroView(noTrial(OFFER))).toBeNull(); expect(cloudIntroView(null)).toBeNull(); expect(cloudIntroView(undefined)).toBeNull();
     expect(JSON.stringify(cloudIntroView(OFFER))).not.toMatch(/launch|\$89|first 100/i);
     const partial: CloudOffer = { ...OFFER, plans: OFFER.plans.map(plan => plan.tier === "starter" ? { ...plan, trialDays: undefined } : plan) };

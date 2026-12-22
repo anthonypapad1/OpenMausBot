@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
+import { cloudOffered } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { botCountSettled, introChips, introStaged, stageIntro, useWelcomingBot } from "@/lib/default-bot";
 import { activeLocale, t } from "@/lib/i18n";
 import { detectSetupWithin, localSetupImport, setupImportApi } from "@/lib/setup-import";
 import { api, useStore, type Bot, type InstanceInfo, type Message } from "@/state/store";
 import { useTeamPeople, type TeamPeople } from "@/state/team-people";
-import { CORSO_CLOUD_OFFERED } from "../../electron/corso-cloud.mjs";
+import { CORSO_PHONES_OFFERED } from "../../electron/corso-cloud.mjs";
 import { freeFallback } from "../../shared/ai-ranking";
 import { greetingName } from "../../shared/greeting-name";
 import { followupText, type HelperFollowupFacts } from "../../shared/helper-followup";
@@ -164,7 +165,8 @@ export function SimpleHelperIntro({ botId, threadId, message, answered, followup
     onCloud: state.config?.cloudHome === true,
     team: Boolean(state.config?.team),
     remote: typeof window !== "undefined" && window.ogb?.remoteClient?.active === true,
-    offersCloud: CORSO_CLOUD_OFFERED,
+    offersCloud: cloudOffered(),
+    offersPhone: CORSO_PHONES_OFFERED,
     appsConnected: Boolean(look.apps?.length),
     phonePaired: look.phonePaired,
     importFound: look.importFound,

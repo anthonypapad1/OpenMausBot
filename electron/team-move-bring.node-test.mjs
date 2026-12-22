@@ -102,9 +102,9 @@ test("refuses what can't go, a bot My Cloud doesn't have, a team not ready and a
   const { handlers, asked, journal, done } = fixture({ agrees: true });
   try {
     const move = handlers.get("cloud-send:team-bring-move");
-    await assert.rejects(move(OWN, "maus-bot-1"), /Choose one of your bots/);
-    await assert.rejects(move(OWN, "chief-bot-1"), /Choose one of your bots/);
-    await assert.rejects(move(OWN, "elsewhere-1"), /Choose one of your bots/);
+    await assert.rejects(move(OWN, "maus-bot-1"), /Choose one of your Desks/);
+    await assert.rejects(move(OWN, "chief-bot-1"), /Choose one of your Desks/);
+    await assert.rejects(move(OWN, "elsewhere-1"), /Choose one of your Desks/);
     await assert.rejects(move({ origin: OTHER }, "atlas-bot-1"), /Open the team/);
     await assert.rejects(move({}, "atlas-bot-1"), /Open the team/);
     assert.deepEqual(asked, []);

@@ -27,7 +27,7 @@ const TEAM_KEY = "team-mail-key-9034";
 const ENGINE = `process.env.FAKE_CLAUDE_DUMP = process.env.FAKE_CLAUDE_FIXTURE_DIR + "/dump.json";
 process.env.FAKE_CLAUDE_TOOL_CALLS_FILE = process.env.FAKE_CLAUDE_FIXTURE_DIR + "/tool-calls.json";
 process.env.FAKE_CLAUDE_MARKER_REPLIES = process.env.FAKE_CLAUDE_FIXTURE_DIR + "/marker-replies.json";`;
-const LINK = "https://cloud.example.test/cloud/team/team-acme-1";
+const LINK = "https://cloud.example.test/account/team/team-acme-1";
 
 let fx: CloudSendFixture, team: CloudTeamFixture, broker: BrokerFake, mail: FakeHttpMcp, notes: FakeHttpMcp, oauth: FakeOAuth;
 let owner = "", admin = "", ada = "", cleo = "";

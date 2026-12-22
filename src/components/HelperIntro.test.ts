@@ -31,7 +31,8 @@ vi.mock("@/state/store", () => ({
 vi.mock("./PluginsPanel", () => ({ preloadConnectedApps: async () => ({ services: f.services, authoritative: true }) }));
 vi.mock("./bot-settings/useBotApps", () => ({ loadAppCards: async () => new Map([["gmail", { label: "Gmail" }], ["github", { label: "GitHub" }]]) }));
 vi.mock("./Avatar", () => ({ BotAvatar: () => null }));
-vi.mock("../../electron/corso-cloud.mjs", () => ({ CORSO_CLOUD_OFFERED: true }));
+vi.mock("../../electron/corso-cloud.mjs", () => ({ CORSO_PHONES_OFFERED: true, UPSTREAM_CARDS_SHOWN: true }));
+vi.mock("@/lib/brand", async original => ({ ...await original<typeof import("@/lib/brand")>(), cloudOffered: () => true }));
 vi.mock("./mascot-clock", () => ({ usePrefersReducedMotion: () => f.reduced }));
 vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => f.advanced }));
 vi.mock("./onboarding/ConnectAi", async () => {
@@ -58,7 +59,7 @@ const claude = (ready: boolean): InstanceInfo => ({ instanceId: "claude", driver
 const maus = (extra: Partial<Bot> = {}): Bot => ({ id: "maus", threadId: "t", name: "Corso", title: "", description: "", notifications: true,
   color: "chrome", unread: false, modelSelection: { instanceId: "claude", model: "m" }, messages: [], defaultBot: {}, chiefOfStaff: true, ...extra });
 const intro: Message = { id: "intro", role: "bot", kind: "options", at: 1, helperIntro: true, text: "Hey! I'm Corso. I'm new here.",
-  card: { title: "Hey! I'm Corso. I'm new here.", subtitle: "", options: ["What are my bots up to?"] } };
+  card: { title: "Hey! I'm Corso. I'm new here.", subtitle: "", options: ["What are my Desks up to?"] } };
 const saved = (facts: HelperFollowupFacts): Message => ({ id: "f", role: "bot", kind: "text", at: 2, text: "English", helperFollowup: facts });
 
 let host: HTMLDivElement, root: Root;
@@ -106,27 +107,27 @@ describe("what Corso says first", () => {
   it("as the Chief: who it is, what it does here, and that it is looking around, never by the person's name", () => {
     const said = [
       "Hey! I'm Corso. I'm new here.",
-      "I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.",
+      "I'm here to be your Chief of Staff. I can manage your other Desks. Task me with anything. I'll make sure it gets to the right Desk.",
       "I'm taking a look around to see if there's anything I can pick up for you. I'll follow up in a moment.",
     ];
     expect(introLines({ name: "Corso", chief: true })).toEqual(said);
     expect(introLines({ name: "Corso", chief: true, person: "Ada" })).toEqual(said);
-    expect(introLines({ name: "Corso", chief: true, team: "Acme" })[1]).toBe(`${said[1]} On Acme, I'm here for you and look after your own bots.`);
+    expect(introLines({ name: "Corso", chief: true, team: "Acme" })[1]).toBe(`${said[1]} On Acme, I'm here for you and look after your own Desks.`);
   });
 
   it("keeps a helper's lines for a Corso that is not the Chief", () => {
     expect(introLines({ name: "Corso", chief: false })[0]).toBe("Hi! I'm Corso, your helper for everything here.");
     expect(introLines({ name: "Corso", chief: false, person: "Ada" })[0]).toBe("Hi Ada! I'm Corso, your helper for everything here.");
     const member = introLines({ name: "Corso", chief: false, team: "Acme" });
-    expect(member[1]).toBe("Ask me how to do anything here. I can set up bots, apps and routines with you. On Acme, I'm here for you and look after your own bots.");
+    expect(member[1]).toBe("Ask me how to do anything here. I can set up Desks, apps and routines with you. On Acme, I'm here for you and look after your own Desks.");
   });
 
   it("follows up on what it found, never naming the AI it thinks with", () => {
     const none = { apps: [], bots: 0, routines: 0 };
-    expect(followupLine({ ai: "own", ...none })).toBe("I looked around and nothing's waiting on you yet. There's no unfinished work, no other bots or routines, and no apps are connected so far. If you'd like me to keep an eye on your day, I can connect your email and calendar so I can flag what matters each morning. Just say the word, or hand me whatever's on your plate today.");
-    expect(followupLine({ ai: "own", apps: [], bots: 1, routines: 3 })).toContain("You have 1 other bot and 3 routines, and no apps are connected so far.");
-    expect(followupLine({ ai: "own", apps: [], bots: 2, routines: 0 })).toContain("You have 2 other bots and no routines,");
-    expect(followupLine({ ai: "own", apps: ["Gmail", "GitHub"], bots: 0, routines: 0 })).toBe("I looked around and nothing's waiting on you yet. I can already use Gmail and GitHub. Hand me whatever's on your plate today, or ask me to set up a bot for something you do every week.");
+    expect(followupLine({ ai: "own", ...none })).toBe("I looked around and nothing's waiting on you yet. There's no unfinished work, no other Desks or routines, and no apps are connected so far. If you'd like me to keep an eye on your day, I can connect your email and calendar so I can flag what matters each morning. Just say the word, or hand me whatever's on your plate today.");
+    expect(followupLine({ ai: "own", apps: [], bots: 1, routines: 3 })).toContain("You have 1 other Desk and 3 routines, and no apps are connected so far.");
+    expect(followupLine({ ai: "own", apps: [], bots: 2, routines: 0 })).toContain("You have 2 other Desks and no routines,");
+    expect(followupLine({ ai: "own", apps: ["Gmail", "GitHub"], bots: 0, routines: 0 })).toBe("I looked around and nothing's waiting on you yet. I can already use Gmail and GitHub. Hand me whatever's on your plate today, or ask me to set up a Desk for something you do every week.");
     expect(followupLine({ ai: "own", apps: ["Gmail", "GitHub", "Slack", "Notion", "Linear"], bots: 0, routines: 0 })).toContain("Gmail, GitHub, Slack, and 2 more");
     expect(followupLine({ ai: "none", ...none })).toBe(t("helperIntro.followup.noAi"));
     expect(followupLine({ ai: "backup", ...none })).toContain("free backup model");
@@ -249,7 +250,7 @@ describe("as a first run lands in the chat", () => {
     await tick(INTRO_TIMING.followup - 1);
     expect(lines()).toHaveLength(3);
     await tick(1);
-    expect(lines()[3], "the server's counts").toContain("You have 2 other bots and no routines");
+    expect(lines()[3], "the server's counts").toContain("You have 2 other Desks and no routines");
     expect(host.querySelector("[data-helper-typing]")).toBeNull();
     expect(chips()).toEqual([]);
     await tick(INTRO_TIMING.chips);
@@ -268,7 +269,7 @@ describe("as a first run lands in the chat", () => {
     f.bots = 4;
     await act(async () => desks());
     expect(f.followups).toHaveLength(1);
-    expect(lines()[3]).toContain("You have 4 other bots");
+    expect(lines()[3]).toContain("You have 4 other Desks");
   });
 
   it("with no AI shows no typing row, and follows up soon after the last line", async () => {

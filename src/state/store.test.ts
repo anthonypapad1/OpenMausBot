@@ -2598,7 +2598,7 @@ describe("live config frames", () => {
   });
 
   it("keeps a Team Cloud's team through live config refreshes, so its people stay in the @ list", () => {
-    const team = { id: "team-acme", name: "Acme", cloudPage: "https://cloud.example.test/cloud" };
+    const team = { id: "team-acme", name: "Acme", cloudPage: "https://cloud.example.test/account" };
     expect(configStatusFromFrame({ ...baseFrame, team }).team).toEqual(team);
     expect(configStatusFromFrame(baseFrame)).not.toHaveProperty("team");
   });

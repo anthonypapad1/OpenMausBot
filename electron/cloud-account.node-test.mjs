@@ -31,7 +31,7 @@ test("fresh startup stays local with no enrollment, browser, or network; explici
 test("checkout/browser return cannot activate Pro; only refreshed server state can, and revocation removes it", async t => {
   const f = await fixture(t); await f.connect();
   await f.client.openDashboard("https://attacker.example.test?paid=true");
-  assert.equal(f.browsers.at(-1), `${f.origin}/cloud`); assert.equal(f.client.state().entitlement.plan, "free");
+  assert.equal(f.browsers.at(-1), `${f.origin}/account`); assert.equal(f.client.state().entitlement.plan, "free");
   f.entitlement = { plan: "pro", status: "active", expiresAt: f.now + 3600_000, version: 1 };
   assert.equal(f.client.state().entitlement.plan, "free");
   assert.equal((await f.client.refresh()).entitlement.plan, "pro");
@@ -193,43 +193,44 @@ test("what this person may buy: the session's own offer when signed in, else the
   assert.deepEqual(fallback.plans.map(plan => plan.trialDays ?? null), [null, null]); assert.equal(fallback.refundDays, 14);
 });
 
-test("Dodo's own checkout page is the only checkout address ever opened", () => {
-  assert.equal(checkoutDestination("https://checkout.dodopayments.com/session/cks_123?x=1"), "https://checkout.dodopayments.com/session/cks_123?x=1");
-  for (const url of ["https://test.checkout.dodopayments.com/session/cks_123", "http://checkout.dodopayments.com/session/1", "https://checkout.dodopayments.com.evil.test/session/1",
-    "https://user:pw@checkout.dodopayments.com/session/1", "https://checkout.dodopayments.com/session/1#x", "https://checkout.dodopayments.com/session/1#",
-    "javascript:alert(1)", "file:///etc/passwd", "openmausbot://cloud", "https://evil.example.test/", "", 42, null, `https://checkout.dodopayments.com/${"x".repeat(2100)}`]) {
+test("Stripe's own checkout page is the only checkout address ever opened, whole with its fragment", () => {
+  for (const url of ["https://checkout.stripe.com/c/pay/cs_live_123?x=1", "https://checkout.stripe.com/c/pay/cs_live_123#fidkdWxOYHwnPyd1", "https://checkout.stripe.com/c/pay/cs_test_123"]) {
+    assert.equal(checkoutDestination(url), url);
+  }
+  for (const url of ["http://checkout.stripe.com/c/pay/cs_live_1", "https://checkout.stripe.com.evil.test/c/pay/cs_live_1", "https://billing.stripe.com/p/session/1",
+    "https://user:pw@checkout.stripe.com/c/pay/cs_live_1", "https://checkout.stripe.com:8443/c/pay/cs_live_1",
+    "javascript:alert(1)", "file:///etc/passwd", "openmausbot://cloud", "https://evil.example.test/", "", 42, null, `https://checkout.stripe.com/${"x".repeat(4100)}`]) {
     assert.equal(checkoutDestination(url), null, String(url));
   }
-  assert.equal(checkoutDestination("https://test.checkout.dodopayments.com/session/cks_123", { fixture: true }), "https://test.checkout.dodopayments.com/session/cks_123");
   assert.deepEqual([...CHECKOUT_SOURCES], ["app_card", "app_howto", "app_menu", "app_settings", "app_routines", "app_pages", "app_whats_new_pro", "app_whats_new_team", "app_onboarding"]);
 });
 
-test("signed in, a checkout is the Admin's for this account, opened in the browser only when it is Dodo's; then the session is asked every 3 seconds for 30 minutes", async t => {
+test("signed in, a checkout is the Admin's for this account, opened in the browser only when it is Stripe's; then the session is asked every 3 seconds for 30 minutes", async t => {
   const f = await fixture(t); await f.connect(); f.browsers = [];
-  const DODO = "https://test.checkout.dodopayments.com/session/cks_fixture";
-  f.checkout = { status: 200, body: { cloudContractVersion: 1, url: DODO } };
+  const CHECKOUT = "https://checkout.stripe.com/c/pay/cs_test_fixture";
+  f.checkout = { status: 200, body: { cloudContractVersion: 1, url: CHECKOUT } };
   await assert.rejects(f.client.checkout("pro", "app_website"), /Invalid Cloud checkout/);
   await assert.rejects(f.client.checkout("Pro <b>", "app_menu"), /Invalid Cloud checkout/);
   assert.ok(!f.requests.some(row => row.route.endsWith("/checkout")), "nothing is asked for a refused plan or source");
   const result = await f.client.checkout("pro", "app_menu");
-  assert.equal(result.outcome, "opened"); assert.deepEqual(f.browsers, [DODO]);
+  assert.equal(result.outcome, "opened"); assert.deepEqual(f.browsers, [CHECKOUT]);
   const request = f.requests.findLast(row => row.route === "/api/cloud/desktop/checkout");
   assert.deepEqual(JSON.parse(request.body), { plan: "pro", source: "app_menu" });
   assert.equal(request.token, `Bearer ${accessToken}`); assert.equal(request.version, "0.1.fixture");
   assert.deepEqual(result.state.checkout, { plan: "pro", startedAt: f.now, link: true }, "main keeps the page; the state only says so");
-  assert.ok(!JSON.stringify(f.states).includes("cks_fixture"), "the checkout page never reaches a published state");
-  assert.equal(f.client.checkoutLink(), DODO);
+  assert.ok(!JSON.stringify(f.states).includes("cs_test_fixture"), "the checkout page never reaches a published state");
+  assert.equal(f.client.checkoutLink(), CHECKOUT);
   assert.equal(f.client.checkoutPending(), true); assert.equal(f.delay, 3_000);
   f.tick(); await until(() => f.delay !== null && f.requests.filter(row => row.route === "/api/cloud/desktop/session").length >= 2);
   assert.equal(f.delay, 3_000, "still free: asked again in 3 seconds");
   const asked = f.requests.filter(row => row.route === "/api/cloud/desktop/checkout").length;
   for (let i = 0; i < 12; i++) assert.equal((await f.client.reopenCheckout()).outcome, "opened");
   assert.equal(f.requests.filter(row => row.route === "/api/cloud/desktop/checkout").length, asked, "Reopen checkout never asks the Admin for another");
-  assert.deepEqual(f.browsers, Array(13).fill(DODO), "the same page each time");
+  assert.deepEqual(f.browsers, Array(13).fill(CHECKOUT), "the same page each time");
   f.now += 30 * 60_000; assert.equal(f.client.checkoutPending(), false);
   await f.client.refresh(); assert.equal(f.delay, 60_000);
   assert.deepEqual(f.client.state().checkout, { plan: "pro", startedAt: f.now - 30 * 60_000, link: true });
-  await f.client.reopenCheckout(); assert.equal(f.browsers.at(-1), DODO);
+  await f.client.reopenCheckout(); assert.equal(f.browsers.at(-1), CHECKOUT);
   assert.equal(f.client.checkoutPending(), true, "reopened after 30 minutes: watched again"); assert.equal(f.delay, 3_000);
   f.entitlement = { plan: "pro", tier: "pro", status: "active", expiresAt: f.now + 3 * 86400_000, version: 1 };
   f.cloud = { state: "setting_up", setup: { step: "storage" } };
@@ -237,11 +238,11 @@ test("signed in, a checkout is the Admin's for this account, opened in the brows
   f.cloud = { state: "ready", origin: "https://home-7f3k2.fly.dev" };
   await f.client.refresh(); assert.equal(f.delay, 60_000, "ready: back to every minute");
   f.entitlement = { plan: "free", status: "inactive", expiresAt: null, version: 2 }; f.cloud = undefined; await f.client.refresh();
-  for (const url of ["https://evil.example.test/pay", "https://user:pw@test.checkout.dodopayments.com/s", `${DODO}#token`]) {
+  for (const url of ["https://evil.example.test/pay", "https://user:pw@checkout.stripe.com/s"]) {
     f.checkout = { status: 200, body: { cloudContractVersion: 1, url } }; f.browsers = [];
     assert.equal((await f.client.checkout("pro", "app_menu")).outcome, "failed", url); assert.deepEqual(f.browsers, []);
   }
-  f.checkout = { status: 200, body: { url: DODO } };
+  f.checkout = { status: 200, body: { url: CHECKOUT } };
   assert.equal((await f.client.checkout("pro", "app_menu")).outcome, "failed", "no contract version");
   f.checkout = { status: 409, body: { error: "already_subscribed" } }; const sessions = f.requests.filter(row => row.route === "/api/cloud/desktop/session").length;
   assert.equal((await f.client.checkout("pro", "app_menu")).outcome, "conflict");
@@ -254,13 +255,13 @@ test("signed in, a checkout is the Admin's for this account, opened in the brows
   assert.deepEqual(f.browsers, []);
   f.checkout = { status: 404, body: "<!doctype html>not here" };
   assert.equal((await f.client.checkout("max", "app_card")).outcome, "opened");
-  assert.deepEqual(f.browsers, [`${f.origin}/cloud?checkout=start&plan=max&src=app_card`]);
+  assert.deepEqual(f.browsers, [`${f.origin}/account/start?plan=cloud&src=app_card`]);
   f.now += 24 * 3600_000; assert.equal(f.client.state().checkout, undefined); assert.equal(f.client.checkoutLink(), null);
 });
 
 test("the purchase is over once its Cloud was opened, announced or shown ready: the checkout says done, once", async t => {
   const f = await fixture(t); await f.connect();
-  f.checkout = { status: 200, body: { cloudContractVersion: 1, url: "https://test.checkout.dodopayments.com/session/cks_done" } };
+  f.checkout = { status: 200, body: { cloudContractVersion: 1, url: "https://checkout.stripe.com/c/pay/cs_test_done" } };
   await f.client.checkout("pro", "app_menu");
   const published = f.states.length;
   f.client.checkoutDone();
@@ -281,12 +282,12 @@ test("after a restart mid-checkout, the checkout the Admin still holds is watche
   assert.equal(f.client.state().checkout.startedAt, f.now - 10 * 60_000, "first sight, not every sight");
   f.now += 20 * 60_000; await f.client.refresh();
   assert.equal(f.client.checkoutPending(), false, "30 minutes at most"); assert.equal(f.delay, 60_000);
-  f.browsers = []; const DODO = "https://test.checkout.dodopayments.com/session/cks_held";
-  f.checkout = { status: 200, body: { cloudContractVersion: 1, url: DODO } };
+  f.browsers = []; const CHECKOUT = "https://checkout.stripe.com/c/pay/cs_test_held";
+  f.checkout = { status: 200, body: { cloudContractVersion: 1, url: CHECKOUT } };
   assert.equal((await f.client.reopenCheckout("pro", "app_card")).outcome, "opened");
   assert.deepEqual(JSON.parse(f.requests.findLast(row => row.route === "/api/cloud/desktop/checkout").body), { plan: "starter", source: "app_card" },
     "the plan the Admin holds, under the page's source");
-  assert.deepEqual(f.browsers, [DODO]);
+  assert.deepEqual(f.browsers, [CHECKOUT]);
   const paid = await fixture(t); await paid.connect();
   paid.entitlement = { plan: "pro", tier: "pro", status: "active", expiresAt: paid.now + 86400_000, version: 1 };
   paid.offer = { plans: plans(), recommended: "pro", checkout: { plan: "pro", openUntil: paid.now + 3600_000 } };
@@ -295,8 +296,8 @@ test("after a restart mid-checkout, the checkout the Admin still holds is watche
 
 test("Reopen checkout with no page kept (the browser sign-in led to checkout) asks the Admin once, then keeps its page", async t => {
   const f = await fixture(t);
-  const DODO = "https://test.checkout.dodopayments.com/session/cks_reopened";
-  f.checkout = { status: 200, body: { cloudContractVersion: 1, url: DODO } }; f.offer = { plans: plans(), recommended: "pro", trialDays: 7 };
+  const CHECKOUT = "https://checkout.stripe.com/c/pay/cs_test_reopened";
+  f.checkout = { status: 200, body: { cloudContractVersion: 1, url: CHECKOUT } }; f.offer = { plans: plans(), recommended: "pro", trialDays: 7 };
   await f.client.checkout("pro", "app_card");
   f.approved = true; f.tick(); await until(() => f.client.state().status === "connected");
   assert.equal(f.client.checkoutLink(), null); assert.equal(f.client.state().checkout.link, undefined);
@@ -305,7 +306,7 @@ test("Reopen checkout with no page kept (the browser sign-in led to checkout) as
   assert.deepEqual(JSON.parse(f.requests.findLast(row => row.route === "/api/cloud/desktop/checkout").body), { plan: "pro", source: "app_card" }, "the plan chosen here, not the page's word");
   await f.client.reopenCheckout("max", "app_menu");
   assert.equal(f.requests.filter(row => row.route === "/api/cloud/desktop/checkout").length, 1);
-  assert.deepEqual(f.browsers, [DODO, DODO]);
+  assert.deepEqual(f.browsers, [CHECKOUT, CHECKOUT]);
 });
 
 test("signed out, a checkout is a sign-in first: the verified link only gains the intent, and a failed sign-in forgets it", async t => {
@@ -325,7 +326,7 @@ test("signed out, a checkout is a sign-in first: the verified link only gains th
   const old = await fixture(t);
   await old.client.checkout("max", "app_menu");
   old.approved = true; old.tick(); await until(() => old.browsers.length === 2);
-  assert.deepEqual(old.browsers, [`${old.origin}/cloud/desktop?code=ABCDE-FGHJK&next=checkout&plan=max&src=app_menu`, `${old.origin}/cloud?checkout=start&plan=max&src=app_menu`]);
+  assert.deepEqual(old.browsers, [`${old.origin}/cloud/desktop?code=ABCDE-FGHJK&next=checkout&plan=max&src=app_menu`, `${old.origin}/account/start?plan=cloud&src=app_menu`]);
   const payer = await fixture(t);
   payer.entitlement = { plan: "pro", tier: "pro", status: "active", expiresAt: payer.now + 30 * 86400_000, version: 1 };
   await payer.client.checkout("pro", "app_card");
@@ -784,7 +785,7 @@ test("usage meter: the session's usage reaches the state and the Cloud page's sn
   f.now += 600_001;
   assert.deepEqual(await f.client.upgrade("max", "app_usage"), { outcome: "refused", code: "confirmation_required" });
   assert.equal(upgrades().length, 1);
-  // The Admin's answers, in the app's words: a refusal by its code, Dodo still taking the payment, a declined card.
+  // The Admin's answers, in the app's words: a refusal by its code, Stripe still taking the payment, a declined card.
   f.upgradePreview = { status: 409, body: { cloudContractVersion: 1, error: "price_changed", errorDescription: "The price changed." } };
   assert.deepEqual(await f.client.upgradePreview("max", "app_settings"), { outcome: "refused", code: "price_changed" });
   f.upgradePreview = { status: 202, body: { cloudContractVersion: 1, status: "pending", tier: "pro", trial: false } };
@@ -808,7 +809,7 @@ test("usage meter: the session's usage reaches the state and the Cloud page's sn
     f.upgradePreview = answer;
     const opened = f.browsers.length;
     assert.deepEqual(await f.client.upgradePreview("max", "app_usage"), { outcome: "browser" });
-    assert.deepEqual(f.browsers.slice(opened), [`${f.origin}/cloud`]);
+    assert.deepEqual(f.browsers.slice(opened), [`${f.origin}/account`]);
   }
   // A preview that doesn't add up is never shown.
   f.upgradePreview = { status: 200, body: { cloudContractVersion: 1, tier: "pro", trial: false, price: 9900, chargeNow: 3300, tax: 0, currency: "USD", confirmation, expiresAt: f.now + 600_000 } };
@@ -900,7 +901,7 @@ test("Cancel plan sends the survey first, then the session's own Cloud's cancel;
   }
 });
 
-test("an Admin without the app's Cancel and Keep opens the Cloud page's billing; a refusal changes nothing and reads the session again", async t => {
+test("an Admin without the app's Cancel and Keep opens the website's billing page; a refusal changes nothing and reads the session again", async t => {
   const f = await fixture(t);
   f.entitlement = { plan: "pro", tier: "pro", status: "active", expiresAt: f.now + 30 * DAY, version: 2 };
   f.clouds = renewingClouds(f);
@@ -911,8 +912,8 @@ test("an Admin without the app's Cancel and Keep opens the Cloud page's billing;
     assert.deepEqual(await f.client.cancelPlan({ answer: "later" }), { outcome: "browser" });
     assert.deepEqual(await f.client.keepPlan(), { outcome: "browser" });
   }
-  assert.deepEqual(f.browsers, Array(6).fill(`${f.origin}/cloud/personal/billing`));
-  // The route is there, but refuses: the Cloud isn't this account's (anymore), or there's no plan to change, or Dodo can't be reached.
+  assert.deepEqual(f.browsers, Array(6).fill(`${f.origin}/account/billing`));
+  // The route is there, but refuses: the Cloud isn't this account's (anymore), or there's no plan to change, or Stripe can't be reached.
   for (const [status, error] of [[404, "not_found"], [403, "forbidden"], [409, "not_renewable"], [502, "provider_error"], [429, "rate_limited"]]) {
     f.renewal = () => ({ status, body: { error, errorDescription: "Refused." } });
     const reads = f.requests.filter(request => request.route === "/api/cloud/desktop/session").length;

@@ -290,7 +290,7 @@ it("while the bots move to My Cloud, says how the move goes, with nothing to ope
   vi.stubGlobal("window", { ogb: { cloudAccount: bridge, cloudSendPage: { notice: vi.fn(async () => ({ ready: true, bots: [], move })), onNotice: vi.fn(() => () => {}), dismiss: vi.fn() } } });
   const moving = async () => { await ready({ ...pro, machine: { status: "ready", origin } }); f.effects[2](); await flush(); return render(); };
   let view = await moving();
-  all(view.html, ["Moving your bots to My Cloud… 3 of 12 chats", "data-cloud-moving"]);
+  all(view.html, ["Moving your Desks to My Cloud… 3 of 12 chats", "data-cloud-moving"]);
   none(view.html, ["data-plan-open-cloud", "Switch back to This computer", "Sign in there with your AI account"]);
   move = { phase: "finishing" };
   f.values = []; view = await moving();
@@ -457,16 +457,16 @@ it("on the Cloud itself, the plan card has no phone button: pairing a phone is o
 it("on a Team Cloud, sends its admins to the invite box on the team's People page, its Owner to seats too, and tells anyone else to ask an admin", () => {
   const plan = { state: vi.fn().mockRejectedValue(new Error("cloud-plan:state is only available in this app's window")), manage: vi.fn() };
   vi.stubGlobal("window", { ogb: { cloudPlan: plan } });
-  const team = { id: "team-acme", name: "Acme", cloudPage: "https://cloud.example.com/cloud" };
+  const team = { id: "team-acme", name: "Acme", cloudPage: "https://cloud.example.com/account" };
   const onTeam = render({ cloudHome: true, teamHome: team }).nodes;
   expect(onTeam.some(node => node.type === CloudPlanOnCloud), "a team's people and plan are on its Overview, not Plan & billing").toBe(false);
   const html = renderToStaticMarkup(createElement(TeamPeopleCard, { team, admin: true }));
   all(html, ["People and plan", "Invite or remove people in Acme and change their roles on its People page on Corso Cloud.",
-    'href="https://cloud.example.com/cloud/team/team-acme/people?do=invite"', "Invite people"]);
+    'href="https://cloud.example.com/account/team/team-acme?do=invite"', "Invite people"]);
   none(html, ["managed in the Corso app on your computer", "Plan page", "seats"]);
   const owner = renderToStaticMarkup(createElement(TeamPeopleCard, { team, admin: true, owner: true }));
-  all(owner, ["Invite or remove people in Acme, add seats and change roles", 'href="https://cloud.example.com/cloud/team/team-acme/people?do=invite"',
-    'href="https://cloud.example.com/cloud/team/team-acme/people?do=seats"', "Add seats"]);
+  all(owner, ["Invite or remove people in Acme, add seats and change roles", 'href="https://cloud.example.com/account/team/team-acme?do=invite"',
+    'href="https://cloud.example.com/account/team/team-acme?do=seats"', "Add seats"]);
   expect(renderToStaticMarkup(createElement(TeamPeopleCard, { team: { id: "team-acme", name: "Acme" }, admin: true }))).not.toContain("href=");
   const member = renderToStaticMarkup(createElement(TeamPeopleCard, { team, admin: false }));
   all(member, ["Ask a team admin to invite people to Acme."]);
@@ -498,7 +498,7 @@ it("an ended trial is one message: what happens to the files, and Subscribe to k
     trial: onTrial("ended", { deleteAt: ENDS + 3 * DAY, keep: "checkout" }), credit: { grantedUsd: 5, remainingUsd: 0, state: "used_up" } });
   const html = render().html;
   all(html, ["Your free trial has ended", "The Cloud is stopped. Its files are kept until Oct 18, then deleted.", 'data-cloud-home="stopped"', ">The Cloud is stopped.</p>",
-    "Your $5 trial Claude credit is used up. To keep your bots working, sign in with your own Claude or ChatGPT account in the Cloud, or add an API key there."]);
+    "Your $5 trial Claude credit is used up. To keep your Desks working, sign in with your own Claude or ChatGPT account in the Cloud, or add an API key there."]);
   none(html, ["Subscribe again on your Plan page", "Your plan is not active right now", ...BUY]);
   expect(button("Subscribe to keep it")).toBeTruthy();
 });
@@ -551,7 +551,7 @@ it("a Team plan has no Cloud of its own: the team's Cloud under its name, Open {
   bridge.openTeam = vi.fn().mockResolvedValue(undefined);
   await ready(onTeam({ status: "ready", origin: "https://omb-t-2.fly.dev" }));
   let html = render().html;
-  all(html, ['data-cloud-team="true"', "Acme is ready. It keeps your team&#x27;s bots running 24/7", "Open Acme"]);
+  all(html, ['data-cloud-team="true"', "Acme is ready. It keeps your team&#x27;s Desks running 24/7", "Open Acme"]);
   none(html, ["Setting up", "Reserving your machine", "Open My Cloud", PHONE, "is not ready yet"]);
   click("Open Acme"); await flush();
   expect(bridge.openTeam).toHaveBeenCalledExactlyOnceWith("team-acme"); expect(bridge.connectHome).not.toHaveBeenCalled();

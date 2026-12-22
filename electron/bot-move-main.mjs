@@ -88,7 +88,7 @@ export function createBotMove({ journal, local, send, session, lease = null, rea
         if (!listed.ok) throw Object.assign(new Error("Corso on this computer did not answer."), { status: listed.status });
         const carried = new Set(list(listed.body?.items).filter((item) => item?.kind === "bot").map((item) => item.id));
         const bots = list(current().bots).filter((bot) => carried.has(bot.id));
-        if (!bots.length) throw Object.assign(new Error("These bots have nothing to move yet."), { final: true });
+        if (!bots.length) throw Object.assign(new Error("These Desks have nothing to move yet."), { final: true });
         return { bots };
       },
       team: {

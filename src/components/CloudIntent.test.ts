@@ -41,7 +41,7 @@ it("asks with /setup in front, offers ideas, and says plainly how to skip", () =
   const { html } = render();
   expect(html).toContain("What should the Cloud do while you&#x27;re away?");
   expect(html).toContain("/setup");
-  for (const idea of ["News digest", "Watch a page", "Research roundup", "Plan my day"]) expect(html).toContain(idea);
+  for (const idea of ["Mortgage rates", "Watch a listing", "Market news", "Plan my day"]) expect(html).toContain(idea);
   expect(html).toContain("Skip for now");
   expect(html).toContain("Esc");
   expect(html).toContain("You can come back to it any time");

@@ -22,7 +22,7 @@ function render(with_ = bridge) {
   return { html: tree ? renderToStaticMarkup(createElement(() => tree)) : "", nodes: nodes(tree) };
 }
 const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
-const toggle = () => render().nodes.find(node => node.props["aria-label"] === "Keep this computer's bots on this computer");
+const toggle = () => render().nodes.find(node => node.props["aria-label"] === "Keep this computer's Desks on this computer");
 const press = (label: string) => { const button = render().nodes.find(node => node.type === "button" && node.props.children === label); expect(button, label).toBeTruthy(); button!.props.onClick!(); };
 const before: KeepHereState = { shown: true, on: false, moved: false, coming: false };
 const moved: KeepHereState = { shown: true, on: false, moved: true, coming: false };
@@ -58,7 +58,7 @@ it("is never shown without a Cloud of one's own the move applies to, nor by a de
 it("in Advanced mode, before the move: one switch and one plain line; turning it on keeps this computer's bots here at once", async () => {
   await ready(before);
   const { html } = render();
-  expect(html).toContain("Keep this computer&#x27;s bots on this computer");
+  expect(html).toContain("Keep this computer&#x27;s Desks on this computer");
   expect(html).toContain("stay here instead of moving to My Cloud");
   expect(toggle()!.props.checked).toBe(false);
   toggle()!.props.onClick!();
@@ -71,7 +71,7 @@ it("after the move, turning it on first says what happens; only Bring them back 
   await ready(moved);
   toggle()!.props.onClick!();
   let html = render().html;
-  for (const text of ["Bring this computer&#x27;s bots back here?", "come back from My Cloud with what they did there", "Their automations run here again and stop on My Cloud",
+  for (const text of ["Bring this computer&#x27;s Desks back here?", "come back from My Cloud with what they did there", "Their automations run here again and stop on My Cloud",
     "Your other computers don&#x27;t change", "The app opens again once they&#x27;re here"]) expect(html).toContain(text);
   expect(bridge.setKeepHere).not.toHaveBeenCalled();
   press("Cancel");
@@ -98,7 +98,7 @@ it("follows the move's line, and says why when main refuses", async () => {
   vi.mocked(bridge.keepHere!).mockResolvedValue({ ...before, on: true });
   notify();
   await flush();
-  vi.mocked(bridge.setKeepHere!).mockRejectedValueOnce(new Error("Error invoking remote method 'one-home:keep-set': Error: This computer's bots are on their way back. Try again once they're here."));
+  vi.mocked(bridge.setKeepHere!).mockRejectedValueOnce(new Error("Error invoking remote method 'one-home:keep-set': Error: This computer's Desks are on their way back. Try again once they're here."));
   toggle()!.props.onClick!();
   await flush();
   expect(bridge.setKeepHere).toHaveBeenCalledWith(false);

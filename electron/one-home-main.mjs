@@ -23,7 +23,7 @@ import nativeText from "./native-text.cjs";
 
 const MOVE_LABEL = "Move to My Cloud";
 const HOME_LABEL = "Bring My Cloud home";
-const KEEP_LABEL = "Bring this computer's bots home";
+const KEEP_LABEL = "Bring this computer's Desks home";
 
 /** This computer as the Admin knows it, the same across sign-outs and sign-ins: a hash of its own server's identity, so
  * the identity itself never leaves it. */

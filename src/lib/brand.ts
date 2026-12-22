@@ -1,4 +1,4 @@
-import { CORSO_CLOUD_OFFERED } from "../../electron/corso-cloud.mjs";
+import { UPSTREAM_CARDS_SHOWN } from "../../electron/corso-cloud.mjs";
 
 export interface Brand {
   name: string;
@@ -35,9 +35,15 @@ export function brandStatus(): BrandStatus {
   return current;
 }
 
-/** No Cloud upsell, Team plan popup or sponsor's card: a white-label build, or Corso while its Cloud isn't offered. */
+/** The upstream project's own cards: its sponsors, its popups, its news feed and its community library. Corso shows none. */
 export function offersHidden(): boolean {
-  return !CORSO_CLOUD_OFFERED || current.source === "file";
+  return !UPSTREAM_CARDS_SHOWN || current.source === "file";
+}
+
+/** This desktop sells Corso Cloud: main gives the page the sign-in only once the service is open. Never on a white-label
+ * build. */
+export function cloudOffered(): boolean {
+  return current.source !== "file" && typeof window !== "undefined" && window.ogb?.remoteClient?.active !== true && Boolean(window.ogb?.cloudAccount);
 }
 
 const HEX = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;

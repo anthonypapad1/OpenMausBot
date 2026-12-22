@@ -79,19 +79,19 @@ describe("each screen of the sheet says one thing and offers one next step", () 
   it("Choose: Corso Cloud in a line, then one card per plan with only what sets it apart and its own button; Most popular on the Admin's recommended plan; the money and what every plan includes once", () => {
     const { html, tree, handlers } = panel({ kind: "offer", offer: TRIAL, signedOut: true, notice: null });
     const card = (hours: number, max: number, voice: string, cpus: number, swap: number) => [`${hours} cloud desktop hours a month`, `10 GB storage, grows to ${max} GB`,
-      `Voice replies: ${voice}`, "Always on, around the clock", "Cloud desktops: as many as your bots need", "Fair use: up to 15 at once", `${cpus} shared CPUs · ${cpus} GB memory`,
+      `Voice replies: ${voice}`, "Always on, around the clock", "Cloud desktops: as many as your Desks need", "Fair use: up to 15 at once", `${cpus} shared CPUs · ${cpus} GB memory`,
       `Plus ${swap} GB of swap`, "Daily backups, kept 14 days", "Start free trial"];
-    inOrder(text(html), ["Corso Cloud", "Your bots, always on.", "Runs your bots 24/7 in the cloud, even when this computer is off.", "Compare plans", "Choose your plan",
-      "Starter", "$15", "/month", "Your bots keep working with your laptop closed, at the lowest price.", ...card(100, 20, "about 30 minutes of speech a month", 2, 3),
+    inOrder(text(html), ["Corso Cloud", "Your Desks, always on.", "Runs your Desks 24/7 in the cloud, even when this computer is off.", "Compare plans", "Choose your plan",
+      "Starter", "$15", "/month", "Your Desks keep working with your laptop closed, at the lowest price.", ...card(100, 20, "about 30 minutes of speech a month", 2, 3),
       "Free for 7 days, then $15/month + tax",
-      "Pro", "Most popular", "$49", "/month", "Your bots keep working 24/7, even when your laptop is closed.", ...card(300, 100, "about an hour of speech a month", 4, 4),
+      "Pro", "Most popular", "$49", "/month", "Your Desks keep working 24/7, even when your laptop is closed.", ...card(300, 100, "about an hour of speech a month", 4, 4),
       "Free for 7 days, then $49/month + tax",
-      "Max", "$99", "/month", "The biggest cloud machine, for bots that use computers all day.", ...card(800, 100, "about 3 hours of speech a month", 8, 4),
+      "Max", "$99", "/month", "The biggest cloud machine, for Desks that use computers all day.", ...card(800, 100, "about 3 hours of speech a month", 8, 4),
       "Free for 7 days, then $99/month + tax",
       "Today", "Trial starts, with $5 of Claude credit", "Oct 13", "Reminder email", "Oct 15", "First payment",
       "Card needed, nothing charged until your trial ends. Cancel in the app any time.", "14-day money-back",
       "Every plan includes", "Works while you're away", "Routines, long jobs and replies keep going around the clock.", "Private to you", "Reach it from anywhere",
-      "A real browser and desktop", "Bring everything over", "Your bots, chats and memory move across in about a minute.",
+      "A real browser", "Bring everything over", "Your Desks, chats and memory move across in about a minute.",
       "Secure checkout in your browser", "Apple Pay", "G Pay", "Card", "Cancel in two clicks", "Already have a plan? Sign in"]);
     expect(html, "the night card holds the title, the line and Compare plans").toMatch(/<div data-night-card=""><h2 id="cloud-add-title"[^]*Compare plans[^]*<\/div><\/div><section/);
     expect(html.match(/data-plan-row="(hours|storage|voice)"/g), "what sets the cards apart, three rows on each").toHaveLength(9);
@@ -173,16 +173,15 @@ describe("each screen of the sheet says one thing and offers one next step", () 
     expect(text(panel({ kind: "error", reason: "rate-limited" }).html)).toContain("You've opened several checkouts in the last hour.");
   });
 
-  it("Sign in, email: create the account with a code, the profile's email filled in, and single sign-on in the browser", () => {
+  it("Sign in, email: create the account with a code, the profile's email filled in", () => {
     const { html, tree, handlers } = panel({ kind: "sign-in", phase: { step: "email", intent: true, problem: null } });
     inOrder(text(html), ["Plans", "Create your Corso account", "We'll email you a code. No password to remember.", "Email", "Send code",
-      "Uses the email from your profile. You can change it.", "Work account with single sign-on? Continue in browser"]);
+      "Uses the email from your profile. You can change it."]);
     const field = tree.find(node => node.props.id === "cloud-add-email")!;
     expect([field.props.value, field.props.type, field.props.autoComplete]).toEqual([EMAIL, "email", "email"]);
     field.props.onChange({ target: { value: "other@example.test" } }); expect(handlers.email).toHaveBeenCalledWith("other@example.test");
     tree.find(node => node.type === "form")!.props.onSubmit({ preventDefault() {} }); expect(handlers.sendCode).toHaveBeenCalledOnce();
     button(tree, "Plans")!.props.onClick(); expect(handlers.back).toHaveBeenCalledOnce();
-    button(tree, "Continue in browser")!.props.onClick(); expect(handlers.browser).toHaveBeenCalledOnce();
     expect(text(panel({ kind: "sign-in", phase: { step: "email", intent: false, problem: null } }, { email: "else@example.test" }).html))
       .toMatch(/^Plans Sign in to Corso Cloud(?!.*from your profile)/);
     expect(text(panel({ kind: "sign-in", phase: { step: "email", intent: true, problem: null } }, { profileEmail: null }).html)).not.toContain("from your profile");
@@ -286,7 +285,7 @@ describe("each screen of the sheet says one thing and offers one next step", () 
   it("Ready: it opens by itself in 3 seconds unless Not now; otherwise Open {name}", () => {
     const view: CloudAddView = { kind: "ready", tier: "pro", trial: trial(), credit };
     const { html, tree, handlers } = panel(view, { counting: 3 });
-    inOrder(text(html), ["Studio is ready", "It keeps your bots running 24/7, even when this computer is off.", "Opening in 3…", "Not now", "Open Studio"]);
+    inOrder(text(html), ["Studio is ready", "It keeps your Desks running 24/7, even when this computer is off.", "Opening in 3…", "Not now", "Open Studio"]);
     expect(html).toContain('aria-valuenow="100"');
     button(tree, "Not now")!.props.onClick(); expect(handlers.notNow).toHaveBeenCalledOnce();
     button(tree, "Open Studio")!.props.onClick(); expect(handlers.openCloud).toHaveBeenCalledOnce();
@@ -314,7 +313,7 @@ describe("each screen of the sheet says one thing and offers one next step", () 
     const unnamed = text(panel({ kind: "team-starting", team: null, step: null, slow: true }).html);
     inOrder(unnamed, ["Reserving your machine", "Starting your team's Cloud", "This is taking longer than usual."]);
     const { html, tree, handlers } = panel({ kind: "team-ready", team: { id: "team-acme", name: "Acme" } });
-    inOrder(text(html), ["Your team's Cloud is ready", "Acme keeps your team's bots running 24/7, even when this computer is off.",
+    inOrder(text(html), ["Your team's Cloud is ready", "Acme keeps your team's Desks running 24/7, even when this computer is off.",
       "Switch between This computer and Acme from the menu at the top of the sidebar.", "Open Acme"]);
     button(tree, "Open Acme")!.props.onClick();
     expect(handlers.openTeam).toHaveBeenCalledExactlyOnceWith("team-acme"); expect(handlers.openCloud).not.toHaveBeenCalled();
@@ -380,7 +379,7 @@ describe("the sheet", () => {
   });
 
   it("signed out, Start free trial signs in inside the sheet: the code, then straight to checkout, with no browser until payment", async () => {
-    expect(await settle()).toContain("Your bots, always on.");
+    expect(await settle()).toContain("Your Desks, always on.");
     expect(track).toHaveBeenCalledWith("cloud_dialog_shown", { source: "app_menu", view: "offer" });
     expect(bridge.sheet).toHaveBeenCalledWith(true);
     expect(await buy("max")).toContain("Create your Corso account");

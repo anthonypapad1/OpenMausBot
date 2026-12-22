@@ -260,8 +260,8 @@ test("the bridge: either page gets only the move's line and the switch that keep
   await assert.rejects(page.bridge.cloudSendPage.teamRetry(), /Try again/);
   await assert.rejects(page.bridge.cloudSendPage.teamBringMove("scout"), /Choose Move/);
   await assert.rejects(page.bridge.cloudSendPage.setKeepHere(true), /Turn the switch/);
-  await assert.rejects(page.bridge.cloudSendPage.moveBots(["scout"]), /Choose which bots/);
-  await assert.rejects(page.bridge.cloudSendPage.moveEverything(), /Choose which bots/);
+  await assert.rejects(page.bridge.cloudSendPage.moveBots(["scout"]), /Choose which Desks/);
+  await assert.rejects(page.bridge.cloudSendPage.moveEverything(), /Choose which Desks/);
   await page.bridge.cloudSendPage.keepHere();
   assert.deepEqual(page.invoked.filter(([channel]) => channel.startsWith("cloud-send") || channel === "one-home:keep-set"), []);
   assert.deepEqual(page.invoked, [["one-home:keep"]], "reading the switch needs no click");
