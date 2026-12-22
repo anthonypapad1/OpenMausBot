@@ -8,12 +8,12 @@ import { t } from "@/lib/i18n";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { useStore, type Bot } from "@/state/store";
 import type { ApprovalMode } from "../../../shared/approval-mode";
-import { DEFAULT_OUTBOUND_POLICY, type OutboundPolicy } from "../../../shared/outbound";
 import { ApprovalModeSelector } from "../ApprovalModeSelector";
 import { CommandAllowlistDialog } from "../CommandAllowlistDialog";
 import { LocalComputerAutoWarning } from "../LocalComputerAutoWarning";
 import { Switch } from "../SettingsPrimitives";
 import { ManagedTeamsSettings } from "./ManagedTeamsSettings";
+import { OutboundControl } from "./OutboundControl";
 import { ProposalStatus } from "./ProposalStatus";
 import type { useBotSettingsDerived } from "./useBotSettingsDerived";
 import { useBotEditor } from "./BotEditorContext";
@@ -153,43 +153,6 @@ export function PermissionsSection({
           dispatch({ type: "updateBot", botId: target, patch: { approvalMode: "auto", acknowledgeLocalAuto: true } });
         }}
       />
-    </div>
-  );
-}
-
-function OutboundControl({ bot, onChange }: { bot: Bot; onChange: (policy: OutboundPolicy) => void }) {
-  const policy = bot.outbound ?? DEFAULT_OUTBOUND_POLICY;
-
-  return (
-    <div className="rounded-xl bg-card p-4">
-      <div className="text-[15px] font-medium text-ink">{t("permissions.outbound.title")}</div>
-      <div className="mt-0.5 text-[13px] text-ink-secondary">
-        {t("permissions.outbound.help")}
-      </div>
-      <div className="mt-3 flex gap-1 rounded-lg bg-inset p-0.5">
-        {(
-          [
-            ["ask", t("permissions.outbound.ask"), t("permissions.outbound.askHint")],
-            ["allow", t("permissions.outbound.allow"), t("permissions.outbound.allowHint")],
-          ] as const
-        ).map(([value, label, hint]) => (
-          <button
-            key={value}
-            title={hint}
-            type="button"
-            aria-pressed={policy.policy === value}
-            onClick={() => {
-              if (value !== policy.policy) onChange({ policy: value });
-            }}
-            className={cn(
-              "flex-1 rounded-md px-2.5 py-1.5 text-[13px] font-medium",
-              policy.policy === value ? "bg-raised text-ink" : "text-ink-secondary hover:text-ink",
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

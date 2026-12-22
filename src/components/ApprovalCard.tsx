@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { activeLocale, t, tFromServer } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { SkillRequestPreview } from "@/components/SkillRequestPreview";
-import { approvalDetailText, composioActionPhrase, outboundSummary } from "@/lib/approval-summary";
+import { approvalDetailText, composioActionPhrase, limitNote, outboundSummary } from "@/lib/approval-summary";
 import { niceDate, niceTime, scheduleLabel } from "@/lib/schedule-label";
 import { cronPresetText, cronText } from "@/lib/cron-text";
 import { PROFILE_REQUEST_FIELDS, type ProfileRequestField } from "../../shared/profile-request";
@@ -476,7 +476,7 @@ export function ApprovalCard({
   const titled = titledCard(card);
   const routineAction = card.routineRequest?.operation.action;
   const skillAction = card.skillRequest?.action;
-  const heldNote = tFromServer(card.heldCode, card.held);
+  const heldNote = limitNote(card) ?? tFromServer(card.heldCode, card.held);
   const outcome = approvalCardOutcome(card);
   const outbound = outboundSummary(card);
   const displayTool = isRoutineRequest

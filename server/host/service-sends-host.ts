@@ -5,6 +5,7 @@
 import type { ServerResponse } from "node:http";
 
 import type { HeldRefusal } from "../held-refusal.ts";
+import { sendsThroughService } from "../../shared/service-sends.ts";
 import { SERVICE_SEND_PATH } from "../mcp-send-hold.ts";
 import type { OutboundHold, OutboundHoldBot } from "../outbound-hold.ts";
 import { PASS } from "../routes/table.ts";
@@ -44,7 +45,10 @@ export function createServiceSendsHost<Grant extends Turn>(deps: ServiceSendsDep
     const bot = deps.bot(botId);
     if (!bot) return refused("This bot no longer exists.");
     const tool = `mcp__${server}__${name}`;
-    const calls = [{ slug: tool, arguments: args ?? {}, service: true as const }];
+    const deletes = !sendsThroughService(name, args ?? {});
+    // A service's other changes follow the bot's approval level; only a daily limit promises that deleting asks.
+    if (deletes && bot.outbound?.policy !== "limit") return { ok: true };
+    const calls = [{ slug: tool, arguments: args ?? {}, service: true as const, ...(deletes ? { deletes: true as const } : {}) }];
     const fullAccess = deps.sendsFreely(botId, threadId);
     const held = await deps.outbound().hold({ bot, threadId, tool, calls, opaque: false, fullAccess, active: () => deps.active(turn), signal });
     if (!held.ok) return held;
@@ -52,7 +56,7 @@ export function createServiceSendsHost<Grant extends Turn>(deps: ServiceSendsDep
     const fresh = deps.bot(botId);
     if (!fresh || signal.aborted || !deps.active(turn)) return refused("Corso did not send this: this turn has ended.");
     try {
-      deps.outbound().beforeDispatch({ bot: fresh, threadId, tool, calls, opaque: false, fullAccess: fullAccess && deps.sendsFreely(botId, threadId), approved: held.approved });
+      deps.outbound().beforeDispatch({ bot: fresh, threadId, tool, calls, opaque: false, fullAccess: fullAccess && deps.sendsFreely(botId, threadId), approved: held.approved, counted: held.counted });
     } catch (error) {
       return refused(error instanceof Error ? error.message : String(error));
     }

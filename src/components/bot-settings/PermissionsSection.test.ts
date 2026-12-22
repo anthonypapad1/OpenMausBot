@@ -142,4 +142,52 @@ describe("Sending on your behalf", () => {
     flushSync(() => option("Ask every time")!.click());
     expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: "updateBot", botId: "pepper", patch: { outbound: { policy: "ask" } } });
   });
+
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const number = () => host.querySelector<HTMLInputElement>("[data-daily-limit-number]")!;
+  const type = (value: string) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(number(), value);
+    flushSync(() => number().dispatchEvent(new Event("input", { bubbles: true })));
+    flushSync(() => number().dispatchEvent(new Event("focusout", { bubbles: true })));
+  };
+  const answering = (today: object) => {
+    const fetched = vi.fn(async (_url: string) => new Response(JSON.stringify(today), { headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetched);
+    return fetched;
+  };
+
+  it("offers a daily limit that starts at 10, and shows what today has used of it", async () => {
+    const fetched = answering({ used: 4 });
+    render(base);
+    flushSync(() => option("Daily limit")!.click());
+    expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: "updateBot", botId: "pepper", patch: { outbound: { policy: "limit", perDay: 10 } } });
+    render({ ...base, outbound: { policy: "limit", perDay: 10 } });
+    await vi.waitFor(() => expect(host.querySelector('[role="status"]')?.textContent).toBe("4 of 10 sent today"));
+    expect(String(fetched.mock.calls[0]![0])).toContain("/api/bots/pepper/sends-today");
+    expect(option("Daily limit")?.getAttribute("aria-pressed")).toBe("true");
+    expect(host.textContent).toContain(t("permissions.outbound.limitCounts"));
+    expect(host.textContent).toContain(t("permissions.outbound.limitAsks"));
+  });
+
+  it("saves the number on leaving the field, kept between 1 and 500, and drops what isn't one", async () => {
+    answering({ used: 0 });
+    render({ ...base, outbound: { policy: "limit", perDay: 10 } });
+    for (const text of ["", "2.5", "10"]) type(text);
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(number().value).toBe("10");
+    for (const [text, perDay] of [["25", 25], ["0", 1], ["9000", 500]] as const) {
+      type(text);
+      expect(dispatch).toHaveBeenLastCalledWith({ type: "updateBot", botId: "pepper", patch: { outbound: { policy: "limit", perDay } } });
+    }
+    await settle();
+  });
+
+  it("says when today's count is lost, and lets the person bring back a count from a later day", async () => {
+    answering({ used: null, clockBehind: true });
+    render({ ...base, outbound: { policy: "limit", perDay: 10 } });
+    await vi.waitFor(() => expect(host.textContent).toContain(t("permissions.outbound.usedUnknown")));
+    flushSync(() => option("Count from today")!.click());
+    expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: "updateBot", botId: "pepper", patch: { outbound: { policy: "limit", perDay: 10 } } });
+    await settle();
+  });
 });

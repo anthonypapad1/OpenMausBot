@@ -8,6 +8,8 @@ import { setConversationLanguage } from "../server-lines.ts";
 import { boxUploadsDir } from "../bot-box/plan.ts";
 import { EmailError, openGuard, sendingError, SendingError } from "./client.ts";
 import { outsideRouteRefused } from "../host/outside-fence.ts";
+import type { OutboundPolicy } from "../../shared/outbound.ts";
+import { createSendLimit } from "../send-limit.ts";
 import { createOutboundHold, type OutboundHoldDeps } from "../outbound-hold.ts";
 import { OutboundRequestService } from "../outbound-requests.ts";
 import { allowedSends, mailBot } from "../testing/allowed-sends.ts";
@@ -218,8 +220,10 @@ describe("a send waits on the person's OK", () => {
   const message = { to: ["ana@b.example"], cc: ["lee@b.example"], subject: "Friday", text: "Hi Ana,\n\nThe inspection is Friday at nine." };
 
   /** An Email host whose sends go through the real hold (server/outbound-hold.ts), its cards kept here. `person.bot` is the bot as it is now. */
-  async function asking(outbound?: { policy: "ask" | "allow" }) {
+  async function asking(outbound?: OutboundPolicy) {
     const dataDir = mkdtempSync(join(tmpdir(), "omb-mail-hold-")); dirs.push(dataDir);
+    const sendLimit = createSendLimit(dataDir);
+    if (outbound?.policy === "limit") sendLimit.chosen(mailBot.id);
     const cards: Array<Record<string, unknown>> = [];
     const sent: unknown[] = [];
     const requests = new OutboundRequestService();
@@ -228,7 +232,7 @@ describe("a send waits on the person's OK", () => {
       appendMessage: (_threadId: string, row: { card: Record<string, unknown> }) => { cards.push(row.card); return { ...row, id: `card-${cards.length}` }; },
       bot: () => person.bot, messagesFor: () => [], patchMessage: () => null, setActivity: () => null, setTaskActivity: () => null, taskByThread: () => undefined,
     };
-    const hold = createOutboundHold({ store: store as unknown as OutboundHoldDeps["store"], dataDir, outboundRequests: requests, holdMs: 5_000, connectorThread: () => ({}), activeGroupTurnForBot: () => null, notify: () => {} });
+    const hold = createOutboundHold({ store: store as unknown as OutboundHoldDeps["store"], dataDir, outboundRequests: requests, sendLimit, holdMs: 5_000, connectorThread: () => ({}), activeGroupTurnForBot: () => null, notify: () => {} });
     const mail = await fixture({ sendMessage: (async (_account: unknown, _guard: unknown, input: unknown) => { sent.push(input); return { messageId: "<1@x>", accepted: message.to, rejected: [], filed: true }; }) as never },
       mailBot, true, { bot: () => person.bot, outbound: () => hold, sendsFreely: () => true });
     const send = () => mail.host.handle({ method: "tools/call", params: { name: "EMAIL_SEND_MESSAGE", arguments: message } }, { botId: "b1", threadId: "t1" }, () => { if (!person.turnActive) throw new Error("this turn ended"); }) as Promise<EmailToolResult>;
@@ -238,6 +242,22 @@ describe("a send waits on the person's OK", () => {
     };
     return { ...mail, hold, cards, sent, person, requests, send, answer };
   }
+
+  it("under a daily limit counts everyone the email goes to, and asks once the limit is reached", async () => {
+    const { send, answer, cards, sent, person } = await asking({ policy: "limit", perDay: 3 });
+    expect((await send()).isError).toBeUndefined();
+    expect(sent).toHaveLength(1);
+    expect(cards, "two people, inside the limit").toEqual([]);
+    const over = send();
+    await vi.waitFor(() => expect(cards).toHaveLength(1));
+    expect(cards[0]).toMatchObject({ outboundRequest: { limit: { reason: "short", perDay: 3 } } });
+    expect(sent, "nothing goes out while the card waits").toHaveLength(1);
+    await answer("allow");
+    expect((await over).isError).toBeUndefined();
+    person.bot = { ...mailBot, outbound: { policy: "limit", perDay: 4 } } as HostBot;
+    expect((await send()).isError, "the one the person approved used none of it").toBeUndefined();
+    expect(sent).toHaveLength(3);
+  });
 
   it("at Full access with no sending rule it shows who it goes to and all it says, and sends only what they allowed", async () => {
     const { send, answer, cards, sent, rows, requests } = await asking();

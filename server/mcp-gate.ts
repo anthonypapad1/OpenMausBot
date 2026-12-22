@@ -4,7 +4,7 @@ import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { redactSecretsInText } from "../shared/redact.ts";
-import { sendsThroughService } from "../shared/service-sends.ts";
+import { asksTheAppFirst } from "../shared/service-sends.ts";
 import { allowsTool, parseToolScope, type ToolScope } from "../shared/tool-scope.ts";
 
 import { bridgedCallTarget } from "./drivers/agents-bridge.ts";
@@ -382,7 +382,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
   if (sends && message?.method === "tools/call") {
     if (!id || typeof params?.name !== "string") return rejectRequest(message.id, -32602, "Invalid tool call");
     if (asking.has(id)) return rejectRequest(message.id, -32600, "Duplicate request ID");
-    if (sendsThroughService(params.name, params.arguments)) {
+    if (asksTheAppFirst(params.name, params.arguments)) {
       const call = message, held = new AbortController();
       asking.set(id, held);
       void askToSend(sends, { tool: params.name, arguments: params.arguments }, held.signal).then((refusal) => {

@@ -107,3 +107,18 @@ export function sendsThroughService(tool: string, args?: unknown): boolean {
     || (word === "TOP" && words[index + 1] === "UP") || (word === "SIGN" && !["IN", "UP", "OUT", "OFF", "ON"].includes(words[index + 1] ?? "")))
     || (words.some((word) => STARTS.has(word)) && has(SENT));
 }
+
+const DELETES: ReadonlySet<string> = new Set(["DELETE", "REMOVE", "TRASH", "PURGE", "ERASE", "WIPE", "DESTROY", "DISCARD", "DROP", "EMPTY", "CLEAR", "VOID", "CANCEL"]);
+
+/** Does this call, through a service the person added, delete something? It asks only under a daily sending limit. */
+export function deletesThroughService(tool: string, args?: unknown): boolean {
+  const words = wordsOf(tool);
+  if (words.some((word) => DELETES.has(singular(word)))) return !reads(words) || DELETES.has(words[0]!);
+  const method = isRecord(args) && typeof args.method === "string" ? args.method.trim().toUpperCase() : "";
+  if (method === "DELETE") return true;
+  if (!words.some((word) => RUNS.has(word)) || !words.some((word) => RUNNABLE.has(singular(word)))) return false;
+  return toldToRun(args).some((one) => wordsOf(one).some((word) => DELETES.has(singular(word))));
+}
+
+/** The calls Corso's pass-through asks the app about before the service hears of them; the app knows the bot's rule. */
+export const asksTheAppFirst = (tool: string, args?: unknown): boolean => sendsThroughService(tool, args) || deletesThroughService(tool, args);

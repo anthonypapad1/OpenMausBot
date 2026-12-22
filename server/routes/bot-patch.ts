@@ -33,6 +33,7 @@ import { memberBotPatchViolation, requestSource, type RequestAuth } from "../req
 import type { RoutineManager } from "../routines.ts";
 import type { SessionRegistry } from "../sessions.ts";
 import { parseConnectorTools } from "../connector-tools.ts";
+import { sendsMoreFreely, type SendLimit } from "../send-limit.ts";
 import { sectionKey, type BotRecord, type GroupRecord, type Store, type TaskRecord } from "../store.ts";
 import * as vps from "../vps-computer.ts";
 import { vpsSshAliasForBot } from "../vps-hosts.ts";
@@ -50,6 +51,7 @@ export interface BotPatchRouteDeps {
   browserLive: Pick<BrowserLive, "closeForBot">;
   memoryUpkeep: Pick<MemoryUpkeep, "dropBot">;
   cacheKeepWarm: Pick<CacheKeepWarm, "refresh">;
+  sendLimit: Pick<SendLimit, "chosen" | "today">;
   hostedModels: ReturnType<typeof hostedModelPolicy>;
   supportsApprovalMode: ReturnType<typeof createApprovalModeSupport>;
   routines(): RoutineManager | null;
@@ -105,6 +107,11 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
     let m: RegExpMatchArray | null = null;
     const routines = deps.routines();
     const requirePinnedClientThread = pinnedClientThread(auth, req);
+    m = path.match(/^\/api\/bots\/([\w-]+)\/sends-today$/);
+    if (m && method === "GET") {
+      if (!store.bot(m[1])) return json(res, 404, userError("serverError.bot.missing"));
+      return json(res, 200, deps.sendLimit.today(m[1]));
+    }
     m = path.match(/^\/api\/bots\/([\w-]+)$/);
     if (m && method === "PATCH") {
       const body = await readBody(req);
@@ -280,7 +287,7 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
       }
       if (body.outbound !== undefined) {
         const policy = normalizeOutboundPolicy(body.outbound);
-        if (!policy) return json(res, 400, { error: "outbound must be { policy: ask | allow }" });
+        if (!policy) return json(res, 400, { error: "outbound must be { policy: ask | allow } or { policy: limit, perDay: 1 to 500 }" });
         patch.outbound = policy;
       }
       if (body.composio !== undefined) {
@@ -595,7 +602,7 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
       // the bot they constrain. An originless, session-less loopback caller may loosen only while every bot is idle.
       const loosened: string[] = [];
       const trustPatch = patch as Pick<Partial<BotRecord>, "outbound" | "connectorScopes" | "fallback">;
-      if (body.outbound !== undefined && trustPatch.outbound?.policy === "allow" && existingBot?.outbound?.policy !== "allow") loosened.push("outbound");
+      if (body.outbound !== undefined && sendsMoreFreely(existingBot?.outbound, trustPatch.outbound)) loosened.push("outbound");
       if (body.connectorScopes !== undefined && widensConnectorScopes(existingBot?.connectorScopes, trustPatch.connectorScopes)) loosened.push("connectorScopes");
       if (body.phoneApps !== undefined && existingBot) {
         // Compare effective grants: clearing falls back to every app.
@@ -706,6 +713,10 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
         bot = store.patchBot(m[1], patch);
       }
       if (!bot) return json(res, 404, { error: "no such bot" });
+      if (body.outbound !== undefined && bot.outbound?.policy === "limit") {
+        // Without a count the bot asks every time, so a full disk leaves the choice in place and safe.
+        try { deps.sendLimit.chosen(bot.id); } catch (error) { console.warn(`daily sending limit: could not start ${bot.id}'s count: ${error instanceof Error ? error.message : String(error)}`); }
+      }
       if (body.applyToAllThreads === true && requestedApprovalMode !== "custom") store.setAllThreadApprovalMode(bot.id, requestedApprovalMode);
       if (body.memoryUpkeep === false || body.memoryEnabled === false) memoryUpkeep.dropBot(bot.id);
       if (body.cacheKeepWarm !== undefined) cacheKeepWarm.refresh();

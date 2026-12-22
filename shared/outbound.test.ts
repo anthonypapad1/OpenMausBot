@@ -119,6 +119,11 @@ describe("normalizeOutboundPolicy", () => {
     expect(normalizeOutboundPolicy({ policy: "ask", dailyCap: 25 })).toEqual({ policy: "ask" });
   });
 
+  it("keeps a daily limit from 1 to 500, whole numbers only", () => {
+    expect(normalizeOutboundPolicy({ policy: "limit", perDay: 10, dailyCap: 5 })).toEqual({ policy: "limit", perDay: 10 });
+    for (const perDay of [0, -1, 501, 1.5, "10", null, undefined, NaN]) expect(normalizeOutboundPolicy({ policy: "limit", perDay })).toBeNull();
+  });
+
   it("refuses anything else", () => {
     expect(normalizeOutboundPolicy({ policy: "yes" })).toBeNull();
     expect(normalizeOutboundPolicy({ dailyCap: 10 })).toBeNull();

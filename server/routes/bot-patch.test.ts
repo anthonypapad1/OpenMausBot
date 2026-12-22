@@ -520,3 +520,36 @@ describe("PATCH /api/bots/:id mainThreadChoice", () => {
     expect(store.bot(bot.id)?.mainThreadChoice).toBeUndefined();
   });
 });
+
+describe("PATCH /api/bots/:id daily sending limit", () => {
+  const limit = (perDay: unknown) => ({ outbound: { policy: "limit", perDay } });
+
+  it("keeps a whole number from 1 to 500 and starts the bot's count; anything else is refused", async () => {
+    const chosen = vi.fn();
+    const { store, bot, patch } = fixture({ sendLimit: { chosen, today: () => ({ used: 0 }) } });
+    for (const perDay of [0, 501, 2.5, "10", null, undefined]) expect((await patch(bot.id, limit(perDay))).status).toBe(400);
+    expect(chosen).not.toHaveBeenCalled();
+    expect((await patch(bot.id, limit(10))).status).toBe(200);
+    expect(store.bot(bot.id)?.outbound).toEqual({ policy: "limit", perDay: 10 });
+    expect(new Store(() => sonnet).bot(bot.id)?.outbound, "and a restart keeps it").toEqual({ policy: "limit", perDay: 10 });
+    await patch(bot.id, { outbound: { policy: "ask" } });
+    expect(chosen).toHaveBeenCalledExactlyOnceWith(bot.id);
+  });
+
+  it("saves the choice even when the count can't be started: the bot then asks", async () => {
+    vi.spyOn(console, "warn").mockImplementationOnce(() => {});
+    const { store, bot, patch } = fixture({ sendLimit: { chosen: () => { throw new Error("disk full"); }, today: () => ({ used: null }) } });
+    expect((await patch(bot.id, limit(3))).status).toBe(200);
+    expect(store.bot(bot.id)?.outbound).toEqual({ policy: "limit", perDay: 3 });
+  });
+
+  it("lets a script on this computer lower the limit but not raise it while a bot works", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { store, bot, patch } = fixture({ sendLimit: { chosen: () => {}, today: () => ({ used: 0 }) }, desktopManaged: false });
+    store.patchBot(bot.id, { outbound: { policy: "limit", perDay: 5 }, busy: true });
+    expect((await patch(bot.id, limit(6))).status).toBe(409);
+    expect((await patch(bot.id, { outbound: { policy: "allow" } })).status).toBe(409);
+    expect((await patch(bot.id, limit(4))).status).toBe(200);
+    expect(store.bot(bot.id)?.outbound).toEqual({ policy: "limit", perDay: 4 });
+  });
+});

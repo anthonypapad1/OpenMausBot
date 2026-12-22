@@ -23,7 +23,8 @@ Composio at a loopback stand-in. It verifies:
 - Spanish, Hindi, French, Japanese and English requests need consent before
   the first send, with no draft write or request-wording classification.
 - A Full-access bot with no setting asks before a send, exactly as under Ask
-  every time. Send without asking permits 35 sends in a row at Full access
+  every time. Daily limit is covered by `server/outbound-hold.test.ts`,
+  `server/send-limit.test.ts` and `server/send-weight.test.ts`. Send without asking permits 35 sends in a row at Full access
   without a refusal or a card. Explicit draft-and-send requests follow the same
   policy. Sending a draft after a draft write also uses the configured policy.
 - The draft tools create one reply draft and update its existing ID while

@@ -249,6 +249,12 @@ Grants are enforced on the real tool names at call time (including batches insid
 Connected-app calls also follow the bot's **Permissions → Sending on your behalf** setting at every access level, including Full access:
 
 - **Ask every time** is what every bot does until you change it, including a bot at Full access with no setting. Each send, and each other change in the app (an event, a contact, a file, a setting), waits for your OK. Several actions in one call are one card. Reading an app and writing a draft in it don't ask.
+- **Daily limit** lets up to a number you choose (1 to 500, 10 to start with) go out each day without asking, then asks for each one. The card says why it asks.
+  - Each address or phone number a message, call or invitation goes to counts as one. So does a post, and so does any other change in an app. A message to four people counts as four, and goes out whole or asks.
+  - Payments, signatures and deletions always ask. So does anything whose reach the call doesn't spell out: a group, a channel, a mailing list or campaign, a reply that names nobody, a change to an event that already has guests, a saved draft, a call the app can't read. An address that is itself a mailing list looks like one person and counts as one.
+  - A send is counted before it goes out, so one that fails or whose outcome isn't known still counts. What you approve on a card doesn't.
+  - Each bot has its own count, wherever it works: its chats, rooms, routines, and work another bot handed it. The count starts again at midnight on your computer's clock, survives a restart, and never gets bigger by setting the clock or time zone back. If the count can't be read or saved, the bot asks.
+  - The rule is in `server/send-weight.ts` and the count in `server/send-limit.ts` (`sends-today.json` in the data folder). It covers connected apps, Email, meeting chat and services you added. It doesn't cover what a bot does by hand in a browser, on a computer or in a shell, which follows its approval level.
 - **Send without asking** lets them go out on their own, with no daily limit. Below Full access, a call the app can't read still asks.
 - Two kinds of call ask every time whatever the level or the rule: code run in the apps' sandbox, and a tool that fetches a file (see the two sections above).
 
