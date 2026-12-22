@@ -27,7 +27,7 @@ thread limit, or in a room turn — waits in the incidents thread's queue and
 runs the moment the Chief is free, together with any other reports that
 waited; it is never dropped silently. It does not wait for work the Chief
 handed on from an earlier report. If the Chief's turn is refused even then
-(the spend limit, say), the thread says so and the person is told of the
+(a usage cap, say), the thread says so and the person is told of the
 failure, as for a report refused at once. Handling reports that waited adds
 no notification: a turn that answers only waiting reports about failures the
 person was already told of (a run that could not start, a failed routine)

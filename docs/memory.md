@@ -289,7 +289,7 @@ job falls back exactly as it does with no helper (an excerpt summary, no
 capture, no review), and the server log says once why the helper is not
 used. The one job a turn waits for is the compaction summary, and a helper
 that hangs holds it for at most the summary's usual 20 seconds. Helper calls
-count toward the monthly spend limit and stop at it. Each is its own row in
+count toward the usage caps and stop at them. Each is its own row in
 **Settings → Usage → History**, for the bot it wrote for, with the helper's
 engine and model: group by **Person** to see them together as *Helper
 model*, which is also what the CSV's `triggered_by` column says.

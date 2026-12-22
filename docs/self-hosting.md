@@ -842,8 +842,7 @@ client:
 
 ```sh
 openmausbot fleet create acme --admin owner@acme.test --member @acme.test \
-  --brand /root/acme-brand.json --anthropic-key-file /root/acme-anthropic.key \
-  --cap 50 --memory 1G
+  --anthropic-key-file /root/acme-anthropic.key --cap 50 --memory 1G
 openmausbot fleet users acme add bob@acme.test --chat-only
 openmausbot fleet list
 openmausbot fleet suspend acme      # 503 page, service stopped; resume undoes it
@@ -853,16 +852,14 @@ openmausbot fleet delete acme --yes # add --keep-data to keep the home folder
 
 Give `init` `--operator USER` (the Unix user your own workspace runs as; the
 user behind `sudo` by default) and it also installs the **fleet agent**: a
-root service on a Unix socket only that user may open. Your workspace then
-shows **Settings → Installations** (with the enterprise `admin` feature): create
-an installation, add or remove who may sign in, suspend, resume, delete, upgrade
-all, and see each one's spend this month. Every action goes through the
-agent's audit log at `/var/log/openmausbot/fleet.jsonl`.
+root service on a Unix socket only that user may open. A program running as that
+user can then create an installation, add or remove who may sign in, suspend,
+resume, delete, upgrade all, and read each one's spend this month without root.
+Every action goes through the agent's audit log at `/var/log/openmausbot/fleet.jsonl`.
 
 `https://acme.example.com` is up when `create` returns; the first admin signs
-in with an emailed code. `OMB_LICENSE_KEY` in the environment (or
-`--license-key`) is carried into every workspace so a partner's white-label
-key covers them all. Not root? Every command prints the exact steps to run as
+in with an emailed code. `--cap 50` saves a [usage cap](usage-caps.md) of $50 a
+month that stops all new work. Not root? Every command prints the exact steps to run as
 root instead, and `--dry-run` always prints.
 
 ## Signing the engines in without a terminal
@@ -1073,7 +1070,7 @@ local requests: service trust (hosted workspace); without a session, loopback ma
 | Trust | Default for | A session-less loopback request may |
 |---|---|---|
 | `owner` | a self-hosted server, the desktop app | do everything, as today |
-| `service` | a hosted workspace: any of `OMB_ADMIN_URL`, `OMB_ADMIN_WORKSPACE` or `OMB_ADMIN_MEMBERSHIP` set (shared-workspace Full access only works there, so it is covered too) | read health, who-am-I, the bot list, a thread's messages and a bot's picture; open a thread; send through the guarded route; watch and stop its exact request; withdraw a queued line; **decline** a card; use the bots' own capability routes (`/api/internal/*`, which check their own per-turn token) |
+| `service` | a hosted workspace: any of `OMB_ADMIN_URL`, `OMB_ADMIN_WORKSPACE` or `OMB_ADMIN_MEMBERSHIP` set | read health, who-am-I, the bot list, a thread's messages and a bot's picture; open a thread; send through the guarded route; watch and stop its exact request; withdraw a queued line; **decline** a card; use the bots' own capability routes (`/api/internal/*`, which check their own per-turn token) |
 
 Under `service`, everything else from loopback needs a real session and
 answers 403: settings and keys (`/api/config`), instances, MCP servers,
@@ -1628,7 +1625,7 @@ quiet server prunes on a timer, and pending rows are written out at
 shutdown): settings
 (which keys changed), sign-in lists and people, pairing codes and revoked
 sessions, webhooks, MCP servers, engines and keys, bots created, deleted or
-given different permissions, spend limits and prices, and who can see a bot.
+given different permissions, usage caps, and who can see a bot.
 Each row names who acted — the session's email or device label, `This
 computer` for the owner, `Command line` for `openmausbot` commands such as
 `openmausbot access add` — and the values before and after. Values are
@@ -1660,33 +1657,19 @@ curl -H "Authorization: Bearer $TOKEN" -o activity.csv \
 starts 30 days ago. Nothing here is sent to your organization's cloud Admin,
 which keeps its own activity log.
 
-## Spend limits and sell prices (enterprise)
+## What a turn costs
 
-With the `budgets` entitlement, **Settings → Usage → Monthly spend limit**
-caps the workspace: once the month's cost reaches it, no bot starts a turn,
-whether a person wrote, a routine fired, a peer asked or a webhook arrived,
-until an admin raises it. A warning shows at a configurable percentage, and
-admins get one in-app notification the first time each month crosses the
-warning and one when it reaches the limit (a new month or a new limit starts
-over).
-
-The figure is every cost in the usage ledger. Claude reports its own cost
-(real on your keys, an equivalent on personal subscriptions). Codex, the
-OpenAI-compatible/OpenRouter engine, Grok, MiniMax and the ACP engines report
-tokens but no price, so the server books an **estimate** from a built-in list
-of vendor list prices (`server/model-prices.ts`, each entry with its source
-and the date it was read) and marks the row `costSource: "estimated"`. A model
-that is not in the list is unpriced and not counted; Usage says how many
-turns that was. Estimates use each vendor's standard short-context rate, so
-long prompts, cache writes and priority tiers cost more than estimated.
-
-With the `billing` entitlement, **Sell prices** takes your own price per
-million tokens by model id, `driver/model`, or `default`, and History and the
-CSV export gain a **billable** column next to the provider's cost. For an
-engine that reports no cost, a price you set for that exact model also
-replaces the list price in its estimate; `default` is used only for models
-the list does not know. Both are plain settings in `config.json` (`budgets`,
-`billing`) and through `PUT /api/config`.
+[Usage caps](usage-caps.md) stop new work once a day's or a month's use reaches
+a limit you set. The figure is every cost in the usage ledger. Claude reports
+its own cost (real on your keys, an equivalent on personal subscriptions).
+Codex, the OpenAI-compatible/OpenRouter engine, Grok, MiniMax and the ACP
+engines report tokens but no price, so the server books an **estimate** from a
+built-in list of vendor list prices (`server/model-prices.ts`, each entry with
+its source and the date it was read) and marks the row
+`costSource: "estimated"`. A model that is not in the list is unpriced and not
+counted; Usage says how many turns that was. Estimates use each vendor's
+standard short-context rate, so long prompts, cache writes and priority tiers
+cost more than estimated.
 
 ## A bot that also runs outside the server
 
