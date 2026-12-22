@@ -4,12 +4,15 @@ import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { redactSecretsInText } from "../shared/redact.ts";
+import { sendsThroughService } from "../shared/service-sends.ts";
 import { allowsTool, parseToolScope, type ToolScope } from "../shared/tool-scope.ts";
 
 import { bridgedCallTarget } from "./drivers/agents-bridge.ts";
 import { resolveCliSpawn } from "./env-path.ts";
+import { heldRefusalResult } from "./held-refusal.ts";
 import { APP_ONLY_REFUSAL, AppObserver, GATE_APPS_ENV, modelVisible, parseAppMount, withUiExtension } from "./mcp-app-observer.ts";
 import { directoryCallTarget, isDirectoryTool } from "./mcp-directory.ts";
+import { GATE_SENDS_ENV, askToSend, parseSendsMount } from "./mcp-send-hold.ts";
 import { QUERY_TOOL, QUERY_TOOL_NAME, ResultStore, answerQuery, describeShape, exampleQuery } from "./mcp-shape.ts";
 import { fitToolList } from "./mcp-tool-schema.ts";
 import { DEFAULT_RESULT_BUDGET, type HeldResult, trimResultText, trimStructured } from "./mcp-trim.ts";
@@ -29,7 +32,7 @@ function gateEnvironment(): NodeJS.ProcessEnv {
     const value = JSON.parse(process.env[key] ?? "");
     if (!value || typeof value !== "object" || Array.isArray(value)
       || !["OMB_GATE_NAME", "OMB_GATE_UPSTREAM"].every(name => typeof value[name] === "string")
-      || (typeof value.OMB_GATE_TOOL_SCOPE !== "string" && typeof value[GATE_APPS_ENV] !== "string")
+      || ![value.OMB_GATE_TOOL_SCOPE, value[GATE_APPS_ENV], value[GATE_SENDS_ENV]].some(setting => typeof setting === "string")
       || !Object.entries(value).every(([name, setting]) => GATE_ENV_KEYS.includes(name) && typeof setting === "string")) throw new Error();
     return value;
   } catch {
@@ -37,7 +40,7 @@ function gateEnvironment(): NodeJS.ProcessEnv {
   }
 }
 /** The gate's own settings never reach the upstream server's environment. */
-const GATE_ENV_KEYS = ["OMB_GATE_NAME", "OMB_GATE_SPILL_DIR", "OMB_GATE_BUDGET", "OMB_GATE_UPSTREAM", "OMB_GATE_SPILL_HINT", "OMB_GATE_TOOL_SCOPE", "OMB_GATE_DIRECTORY", GATE_APPS_ENV];
+const GATE_ENV_KEYS = ["OMB_GATE_NAME", "OMB_GATE_SPILL_DIR", "OMB_GATE_BUDGET", "OMB_GATE_UPSTREAM", "OMB_GATE_SPILL_HINT", "OMB_GATE_TOOL_SCOPE", "OMB_GATE_DIRECTORY", GATE_APPS_ENV, GATE_SENDS_ENV];
 const gateEnv = gateEnvironment();
 const NAME = gateEnv.OMB_GATE_NAME || "mcp";
 const SPILL_DIR = gateEnv.OMB_GATE_SPILL_DIR || "";
@@ -218,6 +221,7 @@ const observer = (() => {
     return mount ? new AppObserver(mount, { log: (line) => process.stderr.write(`mcp-gate(${NAME}): ${line}\n`) }) : undefined;
   } catch { return fail("invalid MCP apps configuration"); }
 })();
+const sends = (() => { try { return parseSendsMount(gateEnv[GATE_SENDS_ENV]); } catch { return fail("invalid send approval configuration"); } })();
 const appOnly = new Set<string>();
 const outputSchemas = new Map<string, boolean>();
 const spec = upstreamSpec();
@@ -278,8 +282,9 @@ child.on("error", (error) => {
 });
 child.stderr.pipe(process.stderr);
 
+type PendingCall = { kind: "call"; tool: string; trim: boolean; params?: Json; limit?: ReturnType<typeof setTimeout>; ended?: true };
 type Pending =
-  | { kind: "call"; tool: string; trim: boolean; params?: Json }
+  | PendingCall
   | { kind: "list" | "other" }
   | { kind: "initialize"; original?: string };
 
@@ -288,7 +293,45 @@ function callTarget(name: string, args: unknown): string | undefined {
 }
 /** JSON-RPC string and numeric IDs are separate, even when their text is equal. */
 const pending = new Map<string, Pending>();
+/** Sends the person is being asked about (mcp-send-hold.ts), by request ID. The server has seen none of them. */
+const asking = new Map<string, AbortController>();
 
+/** An engine that waits for the person's card no longer ends a slow call itself, so the service's own time is kept here. */
+function endWhenLate(call: PendingCall, requestId: unknown, ms: number): void {
+  call.limit = setTimeout(() => {
+    call.ended = true;
+    rejectRequest(requestId, -32001, "Request timed out");
+    if (child.stdin.writable) child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method: "notifications/cancelled", params: { requestId, reason: "Request timed out" } })}\n`);
+  }, ms);
+  call.limit.unref();
+}
+
+/** Hands a frame on to the server, noting what its answer will need. */
+function relay(line: string, message: Json | undefined, id: string | undefined, params: Json | undefined): void {
+  if (id && typeof message?.method === "string") {
+    if (scope && pending.has(id)) fail("duplicate request ID on a restricted connection");
+    if (message.method === "tools/call") {
+      const name = typeof params?.name === "string" ? params.name : "tool";
+      const target = callTarget(name, params?.arguments);
+      const call: PendingCall = { kind: "call", tool: target ?? name, trim: target !== undefined, ...(observer && params ? { params } : {}) };
+      pending.set(id, call);
+      if (sends?.callMs) endWhenLate(call, message.id, sends.callMs);
+    } else if (message.method === "initialize" && observer) {
+      if (observer.mount.extension) {
+        pending.set(id, { kind: "initialize", original: line });
+        child.stdin.write(`${JSON.stringify({ ...message, params: withUiExtension(message.params) })}\n`);
+        return;
+      }
+      pending.set(id, { kind: "initialize" });
+    } else if (message.method === "tools/list" || scope) {
+      pending.set(id, { kind: message.method === "tools/list" ? "list" : "other" });
+    }
+  }
+  child.stdin.write(`${line}\n`);
+}
+
+/** A frame that can't be read could be a call, so with a selection or a send to ask about it goes no further. */
+const strict = Boolean(scope || sends);
 createInterface({ input: process.stdin }).on("line", (line) => {
   let message: Json | undefined;
   if (line.trim()) {
@@ -296,9 +339,9 @@ createInterface({ input: process.stdin }).on("line", (line) => {
       const parsed: unknown = JSON.parse(line);
       if (isRecord(parsed)) message = parsed;
     } catch {
-      if (scope) return rejectRequest(null, -32700, "Invalid JSON-RPC frame");
+      if (strict) return rejectRequest(null, -32700, "Invalid JSON-RPC frame");
     }
-    if (scope && (!message || message.jsonrpc !== "2.0")) return rejectRequest(message?.id, -32600, "Invalid JSON-RPC frame");
+    if (strict && (!message || message.jsonrpc !== "2.0")) return rejectRequest(message?.id, -32600, "Invalid JSON-RPC frame");
   }
   const id = requestKey(message?.id);
   const params = isRecord(message?.params) ? message.params : undefined;
@@ -330,25 +373,32 @@ createInterface({ input: process.stdin }).on("line", (line) => {
   if (scope && message?.method === "tools/list" && !id) {
     return rejectRequest(message.id, -32600, "Tool listing needs a request ID");
   }
-  if (id && typeof message?.method === "string") {
-    if (scope && pending.has(id)) fail("duplicate request ID on a restricted connection");
-    if (message.method === "tools/call") {
-      const name = typeof params?.name === "string" ? params.name : "tool";
-      const target = callTarget(name, params?.arguments);
-      pending.set(id, { kind: "call", tool: target ?? name, trim: target !== undefined, ...(observer && params ? { params } : {}) });
-    } else if (message.method === "initialize" && observer) {
-      if (observer.mount.extension) {
-        pending.set(id, { kind: "initialize", original: line });
-        return child.stdin.write(`${JSON.stringify({ ...message, params: withUiExtension(message.params) })}\n`);
-      }
-      pending.set(id, { kind: "initialize" });
-    } else if (message.method === "tools/list" || scope) {
-      pending.set(id, { kind: message.method === "tools/list" ? "list" : "other" });
+  if (message?.method === "notifications/cancelled") {
+    const key = requestKey(params?.requestId) ?? "";
+    const held = asking.get(key), call = pending.get(key);
+    if (held) return held.abort();
+    if (call?.kind === "call") clearTimeout(call.limit);
+  }
+  if (sends && message?.method === "tools/call") {
+    if (!id || typeof params?.name !== "string") return rejectRequest(message.id, -32602, "Invalid tool call");
+    if (asking.has(id)) return rejectRequest(message.id, -32600, "Duplicate request ID");
+    if (sendsThroughService(params.name, params.arguments)) {
+      const call = message, held = new AbortController();
+      asking.set(id, held);
+      void askToSend(sends, { tool: params.name, arguments: params.arguments }, held.signal).then((refusal) => {
+        asking.delete(id);
+        if (held.signal.aborted) return;
+        if (refusal === null) relay(line, call, id, params);
+        else process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", id: call.id, result: heldRefusalResult(refusal) })}\n`);
+      });
+      return;
     }
   }
-  child.stdin.write(`${line}\n`);
+  relay(line, message, id, params);
 });
 process.stdin.on("end", () => {
+  // Nobody is left to hear the answer, so nothing still waiting on the person goes out.
+  for (const held of asking.values()) held.abort();
   child.stdin.end();
   captureTree();
   setTimeout(() => leave(0), END_OF_INPUT_GRACE_MS);
@@ -378,6 +428,10 @@ createInterface({ input: child.stdout }).on("line", (line) => {
     return;
   }
   if (id !== undefined) pending.delete(id);
+  if (request?.kind === "call") {
+    clearTimeout(request.limit);
+    if (request.ended) return;
+  }
   const result = message.result;
   if (request?.kind === "initialize") observer?.initialized(result);
   // A tool only an MCP app's view may call is never listed to the model, and a call to it is refused.

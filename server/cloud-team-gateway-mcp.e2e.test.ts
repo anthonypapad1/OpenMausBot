@@ -2,8 +2,8 @@
 // Cloudflare Access does. An admin pastes the `claude mcp add` command into Add MCP server and fills in the two values
 // its variables stood for; the server is added for the whole team through the panel's own routes. A member's turn on
 // the synthetic Claude CLI then lists and calls its tool, and neither value reaches the engine's environment, the logs or
-// anything a route answers. The bot box is Linux-only, so here the engine is the MCP client and its MCP config holds
-// the headers, as Claude Code's own `claude mcp add --header` keeps them.
+// anything a route answers. The bot box is Linux-only, so here the engine starts Corso's connector to the server itself
+// (server/mcp-remote-proxy.ts), and its MCP config holds the headers, as Claude Code's own `claude mcp add --header` keeps them.
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,6 +13,7 @@ import { launchCloudSendFixture, type CloudSendFixture, type CloudTeamFixture } 
 import { readMcpPaste } from "../src/lib/mcp-paste.ts";
 import { startFakeHttpMcp, type FakeHttpMcp } from "./testing/fake-http-mcp-server.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
+import { remoteMount } from "./testing/remote-mount.ts";
 
 const TOKEN = `ops_fake-team-${randomBytes(8).toString("hex")}`;
 const ADMIN = { email: "ben@acme.test", role: "admin" as const };
@@ -93,7 +94,7 @@ it("adds the pasted command for the whole team, tests it through the gateway and
   expect((await as(ada, "POST", "/api/mcp/servers", { name: "mine", type: "http", url: gateway.url })).status).toBe(403);
 }, hostTimeout(60_000));
 
-type Engine = { env: Record<string, string>; argv: string[]; mcpConfig: { mcpServers: Record<string, unknown> } };
+type Engine = { env: Record<string, string>; argv: string[]; mcpConfig: { mcpServers: Record<string, { args: string[]; env: Record<string, string> }> } };
 
 /** One turn in `token`'s own chat with Scout, with these scripted tool calls; what the engine was launched with. */
 async function turn(token: string, text: string, calls: unknown[], until: string): Promise<Engine> {
@@ -116,7 +117,7 @@ it("lets a member's turn list and call the gateway's tool, with both values sent
 
   expect(gateway.calls.slice(calledBefore)).toEqual([{ name: "lookup_order", arguments: { id: "1042" } }]);
   expect(gateway.toolsLists).toBeGreaterThan(0);
-  expect(engine.mcpConfig.mcpServers.orders).toEqual({ type: "http", url: gateway.url, headers: { "CF-Access-Client-Id": CLIENT_ID, "CF-Access-Client-Secret": CLIENT_SECRET } });
+  expect(remoteMount(engine.mcpConfig.mcpServers.orders)).toEqual({ type: "http", url: gateway.url, headers: { "CF-Access-Client-Id": CLIENT_ID, "CF-Access-Client-Secret": CLIENT_SECRET } });
 
   for (const secret of [CLIENT_ID, CLIENT_SECRET]) {
     expect(JSON.stringify(engine.env), "the engine's environment").not.toContain(secret);
@@ -214,7 +215,7 @@ it("keeps a one-key server Only for me: the admin's own chat gets it with their 
     expect(saved().mcpServers.mail.headers).toEqual({ Authorization: "" });
 
     const bens = await turn(admin, "Check my inbox.", [{ name: "read_inbox", server: "mail", input: {} }], "remote execution recorded");
-    expect(bens.mcpConfig.mcpServers.mail).toMatchObject({ url: mail.url, headers: { Authorization: own } });
+    expect(remoteMount(bens.mcpConfig.mcpServers.mail)).toMatchObject({ url: mail.url, headers: { Authorization: own } });
     expect(mail.calls).toHaveLength(1);
     const adas = await turn(ada, "Check the inbox.", [{ name: "read_inbox", server: "mail", input: {} }], "no mail MCP server was launched for this turn");
     expect(Object.keys(adas.mcpConfig.mcpServers)).not.toContain("mail");

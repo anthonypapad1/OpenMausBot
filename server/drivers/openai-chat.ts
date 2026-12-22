@@ -524,7 +524,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     const retainImages = chatImageBudget();
     let model = turn.model || options.models().default;
     const maskable = (value: unknown): value is string => typeof value === "string" && value.length >= 8; // a short placeholder key ("1") would redact every match
-    const secrets = [options.apiKey].filter(maskable);
+    const secrets = [options.apiKey, turn.integrations?.serviceSends?.token].filter(maskable);
     for (const integration of Object.values(turn.integrations ?? {})) {
       const entries = object(integration);
       const specs = entries && "command" in entries ? [entries] : Object.values(entries ?? {}).map(object);
@@ -590,7 +590,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
       let failureText: ReturnType<typeof runtimeErrorText>;
       let toolFailed = false;
       let correctiveRounds = 0;
-      const denials: string[] = [], failedCalls: string[] = [];
+      const denials: string[] = [], declined: string[] = [], failedCalls: string[] = [];
       const seenCalls = new Set<string>();
       let nudges = 0;
       let unread: string[] = [];
@@ -758,13 +758,13 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             }
             if (toolFailed) {
               // A person's "no" is never answered with another attempt; a failure may first get the configured corrective rounds.
-              if (!denials.length && correctiveRounds < Math.max(turn.toolErrorCorrectiveRounds ?? 0, options.localModel ? LOCAL_CORRECTIVE_ROUNDS : 0)) {
+              if (!denials.length && !declined.length && correctiveRounds < Math.max(turn.toolErrorCorrectiveRounds ?? 0, options.localModel ? LOCAL_CORRECTIVE_ROUNDS : 0)) {
                 correctiveRounds += 1;
                 messages.push({ role: "user", content: CORRECTIVE_ROUND });
                 continue;
               }
               stopReason = "tool_error";
-              throw new ChatProtocolError(toolFailureMessage(failedCalls, denials.filter((name) => name !== ASK_USER_TOOL)));
+              throw new ChatProtocolError(toolFailureMessage(failedCalls, [...denials.filter((name) => name !== ASK_USER_TOOL), ...declined]));
             }
             if (options.nudgeAnnouncedAction && tools.definitions.length && announcesAction(completion.text)) {
               if (nudges >= MAX_ANNOUNCEMENT_NUDGES) {
@@ -797,7 +797,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
           messages.push(assistantReply(model, completion, completion.text || null, replayableToolCalls(completion.toolCalls)));
           // A failure stays pending only until the bot runs tools again: one that went on to use more tools has read the error
           // and reacted (a wrong guess, a bad query, then the right call), so its turn is not failed for it, on any model. The
-          // failed step still shows as failed; a failure in the last calls before the answer, or a person's no, still ends it.
+          // failed step still shows as failed; a failure in the last calls before the answer, or a no on this runtime's card, still ends it.
           if (!denials.length) { toolFailed = false; failedCalls.length = 0; }
           const screenshotParts: ChatContentPart[] = [];
           for (const call of completion.toolCalls) {
@@ -875,7 +875,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             const text = safeText(result.text);
             const output = preview({ ok: result.ok, result: text });
             emit({ ...base(turn.threadId, turnId), type: "item.completed", itemType: "tool", itemId: call.id, ok: result.ok, output });
-            if (!result.ok) { toolFailed = true; failedCalls.push(title); }
+            if (!result.ok) { toolFailed = true; failedCalls.push(title); if (result.declined) declined.push(title); }
             messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ ok: result.ok, result: repeatNote ? `${text}\n\n${repeatNote}` : text }) });
             screenshotParts.push(...chatToolImages(call.id, result.images));
             abort.signal.throwIfAborted();

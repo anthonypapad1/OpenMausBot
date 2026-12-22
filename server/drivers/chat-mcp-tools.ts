@@ -18,8 +18,10 @@ import { bridgedCallTarget, unbridgedServer } from "./agents-bridge.ts";
 import { chatImage, type ChatImagePart } from "./chat-images.ts";
 import { CALL_TOOL, DESCRIBE_TOOL, SEARCH_TOOL, ToolDirectory, directoryCallTarget, isDirectoryTool, type CatalogTool, type DirectoryResult } from "../mcp-directory.ts";
 import { AppObserver, modelVisible, withUiExtension } from "../mcp-app-observer.ts";
-import { appMountFor, mcpStdioServer } from "../mcp-gate-config.ts";
+import { appMountFor, mcpStdioServer, sendsMountFor } from "../mcp-gate-config.ts";
 import { REMOTE_MCP_STARTUP_MS, remoteMcpSpec } from "../mcp-http.ts";
+import { isSettledRefusal } from "../held-refusal.ts";
+import { askToSend, type SendsMount } from "../mcp-send-hold.ts";
 import { compileToolSchema, schemaProblems, serverToolValidator, type ServerToolCheck } from "../mcp-schema-validator.ts";
 import { fitToolList, withoutDanglingReferences } from "../mcp-tool-schema.ts";
 import { listsComputerTool } from "../computer-tool-list.ts";
@@ -30,6 +32,7 @@ import { READ_OPEN_PAGE_ONLY, readsAroundBrowser } from "../browser-tool-shape.t
 import { capToolList, learnToolCountLimit, shareToolBudget, toolCountLimitFromError } from "../tool-count-limit.ts";
 import type { ToolSchemaProfile } from "../tool-schema-profile.ts";
 import type { ServerText } from "../../shared/server-text.ts";
+import { sendsThroughService } from "../../shared/service-sends.ts";
 import { allowsTool, canUseMcpServer, parseToolScope, type ToolScope } from "../../shared/tool-scope.ts";
 import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
 import { CHAT_TOOL_LIMIT, type ToolBudget } from "../../shared/tool-budget.ts";
@@ -38,7 +41,8 @@ export interface ChatToolDefinition {
   type: "function";
   function: { name: string; description: string; parameters: Record<string, unknown> };
 }
-export interface ChatToolResult { text: string; ok: boolean; images?: ChatImagePart[] }
+/** `declined`: Corso held the call for the person, who did not let it go (server/held-refusal.ts). */
+export interface ChatToolResult { text: string; ok: boolean; images?: ChatImagePart[]; declined?: true }
 /** How a call is shown and granted. A grant names the exact tool on the server as launched; the
  * person's own computer never gets a session-wide one. */
 export interface ChatToolCallView { title: string; input: Record<string, unknown>; ask: boolean; grant?: string }
@@ -61,7 +65,8 @@ export interface ChatToolSession {
    * skipped and what the tool limit did; undefined when none finished. */
   join(): Promise<string[] | undefined>;
   validate(name: string, args: unknown): void;
-  /** Directory reads and Corso's own agents server need no card; call_tool shows the tool it runs. */
+  /** Directory reads, Corso's own agents server and a send that Corso's own card asks about need no card of the runtime's;
+   * call_tool shows the tool it runs. */
   view(name: string, args: Record<string, unknown>): ChatToolCallView;
   execute(name: string, args: Record<string, unknown>, signal: AbortSignal): Promise<ChatToolResult>;
   close(): Promise<void>;
@@ -70,7 +75,8 @@ export interface ChatToolSession {
 type Server = { command: string; args: string[]; env: Record<string, string> };
 /** `required`: a server the turn must not run without (see `mustHave` in mountChatTools). */
 type RegisteredTool = { client: ChatMcpClient; server: string; launch: string; builtInBrowser: boolean; agents: boolean; hostComputer: boolean; required: boolean; name: string; schema: ValidateFunction; searched: boolean;
-  /** Listed from this computer's last start while this one finishes: a call waits for it. */ ready?: Promise<void> };
+  /** Listed from this computer's last start while this one finishes: a call waits for it. */ ready?: Promise<void>;
+  /** A server the person added: how a send through it asks them first. */ sends?: SendsMount };
 function chatToolName(server: string, tool: string): string {
   return `${server}_${tool}`.toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 64) || "mcp_tool";
 }
@@ -786,7 +792,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       // hashes the descriptor (no credential kept); machine bridges mint a bearer per turn, so theirs last a turn.
       const launch = createHash("sha256").update(JSON.stringify(descriptor)).digest("hex");
       const origin: ToolOrigin = { client, server: name, launch, builtInBrowser: descriptor === integrations?.browser, agents: descriptor === agentsServer,
-        hostComputer, required: index < builtIns && mustHave(descriptor), searched: searchable.has(name), ...(host?.state === "pending" ? { ready: host.ready } : {}) };
+        hostComputer, required: index < builtIns && mustHave(descriptor), searched: searchable.has(name), ...(host?.state === "pending" ? { ready: host.ready } : {}),
+        ...(index >= builtIns ? { sends: sendsMountFor(name, { integrations }) } : {}) };
       return { origin, tools, host };
     });
     const settled = mounts.map((mount, index) => mount.then((value) => { outcomes[index] = { status: "fulfilled", value }; },
@@ -837,12 +844,21 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       throw new Error(readsAddressOnly(tool, args) ? readOpenPageOnly(tool.server) : ARGUMENTS_MISFIT);
     }
   };
+  /** The call as its server gets it, when it sends something through a server the person added. Corso's own card asks about
+   * it at every approval level (mcp-send-hold.ts), here rather than in the server's own proxy, so the call's time starts
+   * once the person has answered. */
+  const sendOf = (tool: RegisteredTool, args: Record<string, unknown>) => {
+    const runs = target(tool, args);
+    const given = tool.searched && tool.name === CALL_TOOL ? args.arguments : args;
+    return tool.sends && runs !== undefined && sendsThroughService(runs, given) ? { mount: tool.sends, tool: runs, arguments: given } : undefined;
+  };
   const viewOf = (tool: RegisteredTool, args: Record<string, unknown>, title: string): ChatToolCallView => {
     const runs = target(tool, args);
     if (runs === undefined || tool.agents) return { title, input: args, ask: false };
+    const ask = sendOf(tool, args) === undefined;
     const grant = !tool.hostComputer ? JSON.stringify([tool.server, tool.launch, runs]) : undefined;
-    if (!tool.searched || tool.name !== CALL_TOOL) return { title, input: args, ask: true, ...(grant ? { grant } : {}) };
-    return { title: chatToolName(tool.server, runs), input: object(args.arguments) ? args.arguments : {}, ask: true, ...(grant ? { grant } : {}) };
+    if (!tool.searched || tool.name !== CALL_TOOL) return { title, input: args, ask, ...(grant ? { grant } : {}) };
+    return { title: chatToolName(tool.server, runs), input: object(args.arguments) ? args.arguments : {}, ask, ...(grant ? { grant } : {}) };
   };
   const view = (name: string, args: Record<string, unknown>): ChatToolCallView => {
     if (name === standIn?.definition.function.name) return { title: name, input: args, ask: false };
@@ -857,6 +873,10 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     try {
       const failure = tool.ready && await hostComputerFailure(tool.ready, AbortSignal.any([signal, callSignal]));
       if (failure !== undefined) return { ok: false, text: hostComputerDidNotStart(failure) };
+      const send = sendOf(tool, args);
+      const refusal = send ? await askToSend(send.mount, send, AbortSignal.any([signal, callSignal])) : null;
+      if (signal.aborted || callSignal.aborted) throw aborted();
+      if (refusal !== null) return { ok: false, text: refusal.text, ...(refusal.settled ? { declined: true } : {}) };
       const result = await tool.client.call("tools/call", { name: tool.name, arguments: args }, AbortSignal.any([signal, callSignal]), callTimeoutMs, true);
       if (signal.aborted || callSignal.aborted) throw aborted();
       if (!object(result) || !Array.isArray(result.content) || (result.isError !== undefined && typeof result.isError !== "boolean")) throw new Error("MCP tool returned an invalid result; execution outcome may be uncertain");
@@ -875,7 +895,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const body = parts.join("\n") || (images.length ? "Screenshot captured." : "(empty result)");
       const hint = tool.builtInBrowser ? loopbackNavigationHint(tool.name, args, body) : "";
       return { text: await savedOrBounded(body, chatToolName(tool.server, tool.name), resultFolder, scrub) + hint, ok: result.isError !== true && unsupported === 0,
-        ...(images.length ? { images } : {}) };
+        ...(images.length ? { images } : {}), ...(isSettledRefusal(result) ? { declined: true } : {}) };
     } catch (error) {
       const reason = error instanceof Error ? error.message : "MCP transport failed; execution outcome may be uncertain";
       if (signal.aborted || callSignal.aborted || tool.required) {

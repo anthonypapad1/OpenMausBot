@@ -9,7 +9,8 @@
 //   and nothing about the person or their work;
 // - what it says never reaches the person's other conversations, and its problems are no report to a Chief, whose turn has
 //   tools and would read its words.
-export const BOT_API_TOOLS: ReadonlySet<string> = new Set(["hooks"]);
+/** `serviceSends` is no tool: it holds back a send by any service the bot's own project mounts, and its route is refused. */
+export const BOT_API_TOOLS: ReadonlySet<string> = new Set(["hooks", "serviceSends"]);
 export const BOT_API_PARTS: ReadonlySet<string> = new Set(["memory", "webhook", "coordination"]);
 const ROUTES: ReadonlySet<string> = new Set([
   "GET /api/internal/tool-result",

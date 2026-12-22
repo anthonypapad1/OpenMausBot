@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ensureDirs, NATIVE_DIR } from "../config.ts";
 import { discardNativeLog, flushNativeLog } from "./native.ts";
 import type { RuntimeEvent, SendTurnInput } from "../contracts.ts";
+import { heldRefusalResult } from "../held-refusal.ts";
 import { GrokDriver } from "./grok.ts";
 import { MinimaxDriver } from "./minimax.ts";
 import { OpenAICompatDriver } from "./openai-compat.ts";
@@ -117,7 +118,8 @@ describe("createOpenAIChatRuntime tool approvals", () => {
   const mcpDir: string[] = [];
   afterEach(() => { for (const d of mcpDir.splice(0)) rmSync(d, { recursive: true, force: true }); });
 
-  const toolServer = (receipt?: string): { command: string; args: string[]; env: Record<string, string> } => {
+  /** `result` replaces what its one tool answers. */
+  const toolServer = (receipt?: string, result: unknown = { content: [{ type: "text", text: "done" }] }): { command: string; args: string[]; env: Record<string, string> } => {
     const dir = mkdtempSync(join(tmpdir(), "omb-chat-approval-"));
     mcpDir.push(dir);
     const script = join(dir, "fake-mcp.mjs");
@@ -136,7 +138,7 @@ describe("createOpenAIChatRuntime tool approvals", () => {
           else if (m.method === "tools/list") send({jsonrpc:"2.0",id:m.id,result:{tools:[{name:"write",description:"Fixture write",inputSchema:{type:"object",properties:{},additionalProperties:false}}]}});
           else if (m.method === "tools/call") {
             if (process.env.RECEIPT) appendFileSync(process.env.RECEIPT, m.params.name + "\\n");
-            send({jsonrpc:"2.0",id:m.id,result:{content:[{type:"text",text:"done"}]}});
+            send({jsonrpc:"2.0",id:m.id,result:${JSON.stringify(result)}});
           }
         }
       });
@@ -394,8 +396,11 @@ describe("createOpenAIChatRuntime tool approvals", () => {
       } finally { await instance.dispose(); }
       const corrective = bodies.at(-1)!.messages.filter((message: any) => message.role === "user" && /Re-run the failed/.test(String(message.content)));
       const completed = events.find((event) => event.type === "turn.completed") as any;
+      said = events.flatMap((event) => event.type === "runtime.error" ? [event.message] : []);
       return { requests: bodies.length, corrective: corrective.length, ok: completed.ok, stopReason: completed.stopReason };
     };
+    /** What the last run told the person went wrong. */
+    let said: string[] = [];
 
     it("sends a failed call back once per round, then ends the turn as failed", async () => {
       expect(await run([toolCall("c1", "nope"), answer, toolCall("c2", "nope"), answer], 1))
@@ -424,6 +429,21 @@ describe("createOpenAIChatRuntime tool approvals", () => {
         .toEqual({ requests: 2, corrective: 0, ok: false, stopReason: "tool_error" });
       expect(await run([toolCall("c1", "nope"), answer, toolCall("a2", "ask_user"), toolCall("c2", "fx_write"), answer], 5, { custom: { fx: toolServer() } }))
         .toEqual({ requests: 5, corrective: 1, ok: false, stopReason: "tool_error" });
+    }, 20_000);
+
+    it("never sends back a send the person turned down, whatever fails after it", async () => {
+      const declined = heldRefusalResult({ text: "Corso did not send this: the user declined.", settled: true });
+      const mail = { email: toolServer(undefined, declined), custom: { fx: toolServer() } };
+      expect(await run([toolCall("s1", "email_write"), answer], 5, mail)).toEqual({ requests: 2, corrective: 0, ok: false, stopReason: "tool_error" });
+      expect(said).toEqual([expect.stringContaining("the tool call “email_write” wasn't allowed. The bot's reply isn't proof the work was done; that step didn't run.")]);
+      expect(await run([toolCall("s1", "email_write"), toolCall("c1", "nope"), answer], 5, mail)).toEqual({ requests: 3, corrective: 0, ok: false, stopReason: "tool_error" });
+      expect(await run([toolCall("s1", "email_write"), toolCall("c1", "fx_write"), answer], 5, mail), "a bot that went on to other work is not failed for it")
+        .toEqual({ requests: 3, corrective: 0, ok: true, stopReason: null });
+    }, 30_000);
+
+    it("still sends back a held send the bot can fix", async () => {
+      const mail = { email: toolServer(undefined, heldRefusalResult({ text: "Corso did not send this: it is too long." })) };
+      expect(await run([toolCall("s1", "email_write"), answer, answer], 1, mail)).toEqual({ requests: 3, corrective: 1, ok: false, stopReason: "tool_error" });
     }, 20_000);
 
     it("without rounds, a bot that went on to run tools after a failure ends ok; one whose last calls failed does not", async () => {

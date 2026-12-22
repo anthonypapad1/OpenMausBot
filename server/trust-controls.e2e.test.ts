@@ -203,7 +203,7 @@ it("honors outbound approval and Send without asking at Full access, and still r
   const deniedCard = await pending(b.threadId);
   expect(relayed).toHaveLength(before);
   await api("POST", `/api/threads/${b.threadId}/respond`, { requestId: deniedCard.card.requestId, behavior: "deny" });
-  expect((await denied).body.result.isError).toBe(true);
+  expect((await denied).body.result, "marked, so the bot is never sent back to run it again").toMatchObject({ isError: true, _meta: { "corso/settled": true } });
   const allowed = relay(token, "GMAIL_SEND_EMAIL", { to: "first@fixture.test" });
   const allowedCard = await pending(b.threadId);
   expect(relayed).toHaveLength(before);

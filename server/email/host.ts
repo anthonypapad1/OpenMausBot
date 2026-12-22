@@ -9,6 +9,7 @@ import { connectorAccessDecision, describeConnectorScopes, type ConnectorScopes 
 import type { ConnectorToolGrant } from "../../shared/wire.ts";
 import { connectorRefusalText, connectorScopeRefusalText, evaluateConnectorTools } from "../connector-verdict.ts";
 import { appendDecision } from "../decision-log.ts";
+import { heldRefusalResult } from "../held-refusal.ts";
 import type { OutboundHold, OutboundHoldBot } from "../outbound-hold.ts";
 import { conversationLanguage, serverLine } from "../server-lines.ts";
 import { boxUploadsDir } from "../bot-box/plan.ts";
@@ -174,7 +175,7 @@ export function createEmailHost(deps: EmailHostDeps) {
         const active = () => { try { assertActive(); return true; } catch { return false; } };
         const { account: _named, ...message } = args;
         const held = await deps.outbound().hold({ bot, threadId, tool: name, calls: [{ slug: name, arguments: { from: mailbox.address, ...message } }], opaque: false, fullAccess, active });
-        if (!held.ok) return emailError(held.text);
+        if (!held.ok) return heldRefusalResult(held);
         // The person may have taken minutes: the bot, its access and the mailbox are read again as they are now.
         assertActive();
         const fresh = deps.bot(capability.botId);

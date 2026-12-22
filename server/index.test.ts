@@ -9412,12 +9412,10 @@ describe("harness HTTP API", () => {
       expect(otherCard.allowKey).toBe(asked.allowKey!.replace(":list_entries:", ":list_accounts:"));
       expect((await api("POST", `/api/bots/${bot.id}/respond`, { requestId: otherCard.requestId, behavior: "deny" })).status).toBe(200);
       await expect(other).resolves.toMatchObject({ behavior: "deny" });
-      // A tool that sends has no saved grant to offer at all, restart or not.
-      const send = raise("ask-send", "send the ledger", "mcp__ledger__send_email");
-      const sendCard = await card("send the ledger");
-      expect(sendCard.allowKey).toBeUndefined();
-      expect((await api("POST", `/api/bots/${bot.id}/respond`, { requestId: sendCard.requestId, behavior: "deny" })).status).toBe(200);
-      await expect(send).resolves.toMatchObject({ behavior: "deny" });
+      // A send is asked about where it leaves, by the pass-through in front of the server (server/service-sends.e2e.test.ts):
+      // this question about it is answered at once, with no second card and nothing saved.
+      await expect(raise("ask-send", "send the ledger", "mcp__ledger__send_email")).resolves.toMatchObject({ behavior: "allow" });
+      expect((await cards()).some((shown) => shown.subtitle === "send the ledger")).toBe(false);
       expect((await api("GET", "/api/bots")).body.bots.find((candidate: { id: string }) => candidate.id === bot.id).alwaysAllow).toEqual([asked.allowKey]);
 
       // Removed in Settings → Access: the thread it was given in and the turn now running stop allowing it too.

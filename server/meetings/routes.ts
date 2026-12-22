@@ -58,7 +58,7 @@ type Action = keyof typeof schemas;
 const PREFIX = "/api/internal/meetings/";
 
 export function createMeetingRoutes(deps: MeetingRouteDeps) {
-  async function answer(action: Action, body: Record<string, unknown>, ctx: MeetingRouteContext): Promise<{ status: number; text?: string; error?: string }> {
+  async function answer(action: Action, body: Record<string, unknown>, ctx: MeetingRouteContext): Promise<{ status: number; text?: string; error?: string; settled?: true }> {
     const parsed = schemas[action].safeParse(body);
     if (!parsed.success) return { status: 400, error: "Those arguments don't match the tool's fields." };
     const meetings = deps.meetings();
@@ -99,7 +99,7 @@ export function createMeetingRoutes(deps: MeetingRouteDeps) {
         const tool = "post_in_meeting_chat";
         const fullAccess = deps.sendsFreely(botId, ctx.threadId);
         const held = await deps.outbound().hold({ bot: ctx.bot, threadId: ctx.threadId, tool, calls: [{ slug: tool, arguments: { text: input.text } }], opaque: false, fullAccess, active: ctx.active });
-        if (!held.ok) return { status: 403, error: held.text };
+        if (!held.ok) return { status: 403, error: held.text, settled: held.settled };
         try {
           deps.outbound().beforeDispatch({ bot: ctx.bot, threadId: ctx.threadId, tool, opaque: false, fullAccess: fullAccess && deps.sendsFreely(botId, ctx.threadId), approved: held.approved });
         } catch (error) {
@@ -142,7 +142,7 @@ export function createMeetingRoutes(deps: MeetingRouteDeps) {
       if (!(action in schemas)) return PASS;
       try {
         const out = await answer(action as Action, await ctx.readBody(), ctx);
-        ctx.json(ctx.res, out.status, out.error ? { error: out.error } : { text: out.text });
+        ctx.json(ctx.res, out.status, out.error ? { error: out.error, settled: out.settled } : { text: out.text });
       } catch (error) {
         if (error instanceof MeetingError) return void ctx.json(ctx.res, 404, { error: error.message });
         throw error;

@@ -3,7 +3,8 @@
 import type { SendTurnInput } from "../contracts.ts";
 import { canUseMcpServer } from "../../shared/tool-scope.ts";
 import { harnessMcpTokenEnv } from "../harness-mcp-token.ts";
-import { appMountFor, gateServer, mcpStdioServer, type AppMount } from "../mcp-gate-config.ts";
+import { appMountFor, gateServer, mcpStdioServer, sendsMountFor, type AppMount } from "../mcp-gate-config.ts";
+import type { SendsMount } from "../mcp-send-hold.ts";
 import { AGENTS_ENV_HEADER, OWN_MCP_HTTP_PATH } from "../routes/own-mcp-http-path.ts";
 import { TOOL_SCHEMA_PROFILE_ENV, toolSchemaProfileFor, type ToolSchemaProfileId } from "../tool-schema-profile.ts";
 import { AGENTS_MCP_ENV } from "./agents-mcp-env.ts";
@@ -20,11 +21,13 @@ export interface TurnStdioMcpServer {
 
 /** URL servers always go through Corso's remote proxy: agents' own MCP clients add capability
  * fields strict servers refuse. Under a schema profile Corso fits every tool list: its own proxies and gates read
- * the profile, and the person's stdio servers go through a gate. */
+ * the profile, and the person's stdio servers go through a gate, as they do to ask about a send. At a level where the
+ * agent asks about a call itself, a send asks twice: an agent's question does not say which tool of which server it is. */
 export function turnStdioMcpServers(turn: SendTurnInput, options: { schemaProfile?: ToolSchemaProfileId; toolBudget?: number } = {}): TurnStdioMcpServer[] {
   const { schemaProfile, toolBudget } = options;
   const servers: TurnStdioMcpServer[] = [];
-  const observedCommands = new Map<string, AppMount>();
+  /** What the gate in front of a person's stdio server does for it, when a tool selection puts that gate there below. */
+  const commandMounts = new Map<string, { apps?: AppMount; sends?: SendsMount }>();
   const add = (name: string, server: { command: string; args: string[]; env?: Record<string, string> } | undefined) => {
     if (server) servers.push({ name, command: server.command, args: server.args, env: server.env ?? {} });
   };
@@ -40,11 +43,12 @@ export function turnStdioMcpServers(turn: SendTurnInput, options: { schemaProfil
   // User servers after the built-ins: a residual name collision keeps the built-in.
   for (const [name, server] of Object.entries(turn.integrations?.custom ?? {})) {
     if (servers.some((existing) => existing.name === name)) continue;
-    const apps = appMountFor(name, turn);
-    if (apps && !("url" in server)) observedCommands.set(name, apps);
-    const stdio = "url" in server ? mcpStdioServer(server, { nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...(apps ? { apps } : {}) })
-      : (apps || schemaProfile) && turn.toolScope === undefined
-        ? gateServer({ name, server, threadId: turn.threadId, budget: 0, nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...(apps ? { apps } : {}), schemaProfile })
+    const apps = appMountFor(name, turn), sends = sendsMountFor(name, turn);
+    const mounts = { ...(apps ? { apps } : {}), ...(sends ? { sends } : {}) };
+    if (!("url" in server)) commandMounts.set(name, mounts);
+    const stdio = "url" in server ? mcpStdioServer(server, { nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...mounts })
+      : (apps || sends || schemaProfile) && turn.toolScope === undefined
+        ? gateServer({ name, server, threadId: turn.threadId, budget: 0, nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...mounts, schemaProfile })
       : server;
     if (!stdio) continue;
     servers.push({ name, command: stdio.command, args: stdio.args ?? [], env: stdio.env ?? {} });
@@ -52,9 +56,8 @@ export function turnStdioMcpServers(turn: SendTurnInput, options: { schemaProfil
   const profiled = (server: TurnStdioMcpServer) =>
     schemaProfile ? { ...server, env: { ...server.env, [TOOL_SCHEMA_PROFILE_ENV]: schemaProfile } } : server;
   const fitted = turn.toolScope === undefined ? servers.map(profiled) : servers.filter((server) => canUseMcpServer(turn.toolScope, server.name)).map((server) => {
-    const apps = observedCommands.get(server.name);
     const gated = gateServer({ name: server.name, server: { command: server.command, args: server.args, env: server.env },
-      threadId: turn.threadId, budget: 0, toolScope: turn.toolScope, nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...(apps ? { apps } : {}), schemaProfile });
+      threadId: turn.threadId, budget: 0, toolScope: turn.toolScope, nodeEnv: { ELECTRON_RUN_AS_NODE: "1" }, ...commandMounts.get(server.name), schemaProfile });
     if (!gated) throw new Error("Tool selection requires an MCP gate.");
     return profiled({ name: server.name, command: gated.command, args: gated.args, env: gated.env });
   });

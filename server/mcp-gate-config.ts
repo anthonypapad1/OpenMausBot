@@ -7,6 +7,7 @@ import { unbridgedServer } from "./drivers/agents-bridge.ts";
 import { GATE_APPS_ENV, REMOTE_MCP_APPS_ENV, type AppMount } from "./mcp-app-observer.ts";
 import { DEFAULT_RESULT_BUDGET, QUERY_TOOL_NAME } from "./mcp-trim.ts";
 import { REMOTE_MCP_CONFIG_ENV, remoteMcpSpec } from "./mcp-http.ts";
+import { GATE_SENDS_ENV, REMOTE_MCP_SENDS_ENV, type SendsMount } from "./mcp-send-hold.ts";
 import { SPAWNED_PROXIES } from "./proxy-paths.ts";
 import { TOOL_SCHEMA_PROFILE_ENV, type ToolSchemaProfileId } from "./tool-schema-profile.ts";
 
@@ -18,6 +19,13 @@ export function appMountFor(name: string, turn: Pick<SendTurnInput, "integration
   if (!app || !Object.hasOwn(turn.integrations?.custom ?? {}, name)) return undefined;
   if (!agents?.OMB_HARNESS_URL || !agents.OMB_COMMS_TOKEN) return undefined;
   return { server: name, harnessUrl: agents.OMB_HARNESS_URL, token: agents.OMB_COMMS_TOKEN, extension: app.extension };
+}
+
+/** What a service the person added needs to ask them before it sends (mcp-send-hold.ts). `callMs` is the service's own
+ * time to answer, for an engine whose limit on a call was raised to outlast the card. */
+export function sendsMountFor(name: string, turn: Pick<SendTurnInput, "integrations">, callMs?: number): SendsMount | undefined {
+  const app = turn.integrations?.serviceSends;
+  return app && { server: name, harnessUrl: app.harnessUrl, token: app.token, ...(callMs === undefined ? {} : { callMs }) };
 }
 
 /** `OMB_MCP_RESULT_BUDGET=0` mounts bot servers directly, for a bot that needs whole payloads. */
@@ -44,7 +52,8 @@ export function hasOwnResultBudget(name: string, perServer: Readonly<Record<stri
   return typeof own === "number" && Number.isFinite(own) && own >= 1;
 }
 
-/** A URL server keeps its native connection (and Claude Code's tool search) unless it has a limit of its own, which must then hold. */
+/** A URL server is trimmed only for a limit of its own, which must then hold. Otherwise at most the remote proxy stands in
+ * front of it, for an MCP app or a send to ask about, and passes its results on whole. */
 export function customServerGate(
   name: string,
   owned: boolean,
@@ -61,7 +70,7 @@ export function customServerGate(
  * a file the bot reads in parts. Above the browser's 32k-character budget (about 8k tokens), so harness results stay inline. */
 export const UNGATED_MCP_OUTPUT_TOKENS = 10_000;
 
-/** A bot server the gate leaves untrimmed (a URL server keeps its native connection) has the CLI save big results to a file
+/** A bot server the gate leaves untrimmed (a URL server with no limit of its own) has the CLI save big results to a file
  * instead of filling the thread. The limit is process-wide, so it stays unset when any untrimmed server asks for whole
  * payloads (a limit of 0), and an explicit MAX_MCP_OUTPUT_TOKENS (the process's or the bot settings file's) wins. */
 export function limitUngatedOutput(
@@ -130,6 +139,7 @@ export interface StdioServerOptions {
   directory?: { name: string; toolScope?: ToolScope };
   configEnvName?: string;
   apps?: AppMount;
+  sends?: SendsMount;
 }
 
 export function mcpStdioServer(server: unknown, options: StdioServerOptions = {}): StdioServer | null {
@@ -151,6 +161,7 @@ export function mcpStdioServer(server: unknown, options: StdioServerOptions = {}
     OMB_REMOTE_MCP_SERVER: JSON.stringify(remote),
     ...(directory ? { OMB_REMOTE_MCP_DIRECTORY: directory } : {}),
     ...(options.apps ? { [REMOTE_MCP_APPS_ENV]: JSON.stringify(options.apps) } : {}),
+    ...(options.sends ? { [REMOTE_MCP_SENDS_ENV]: JSON.stringify(options.sends) } : {}),
   };
   return {
     command: options.execPath ?? process.execPath,
@@ -177,27 +188,29 @@ export function gateServer(input: {
   sourceEnv?: NodeJS.ProcessEnv | Record<string, string | undefined>;
   gateRemote?: boolean;
   apps?: AppMount;
+  /** Asks the person before a send. Whichever pass-through stands next to the server does, so a call asks once. */
+  sends?: SendsMount;
   /** The engine's provider limits each listed tool schema, so the gate fits them to its profile. */
   schemaProfile?: ToolSchemaProfileId;
   /** The engine's provider limits how many tools a request carries: the gate lists at most OMB_TOOL_LIMIT of them. */
   limitsTools?: boolean;
 }): { command: string; args: string[]; env: Record<string, string> } | null {
-  const { name, server, budget, apps, schemaProfile, limitsTools } = input;
+  const { name, server, budget, apps, sends, schemaProfile, limitsTools } = input;
   const parsed = parseToolScope(input.toolScope);
   if (!parsed.ok) throw new Error(parsed.error);
   const scoped = parsed.scope !== undefined;
   const remote = remoteMcpSpec(server) !== undefined;
-  if (budget <= 0 && !scoped && !apps && !schemaProfile && !limitsTools) return null;
+  if (budget <= 0 && !scoped && !apps && !sends && !schemaProfile && !limitsTools) return null;
   const directory = input.directory === true && remote;
   const proxyOptions = {
     nodeEnv: input.nodeEnv,
     execPath: input.execPath,
     sourceEnv: input.sourceEnv,
     ...(directory ? { directory: { name, ...(scoped ? { toolScope: parsed.scope } : {}) } } : {}),
-    ...(apps && remote ? { apps } : {}),
+    ...(remote ? { apps, sends } : {}),
   };
   if (!scoped && remote && !(input.gateRemote === true && budget > 0)) {
-    if (!apps && !limitsTools) return null;
+    if (!apps && !sends && !limitsTools) return null;
     const proxy = mcpStdioServer(server, proxyOptions);
     return proxy ? { command: proxy.command, args: proxy.args ?? [], env: proxy.env ?? {} } : null;
   }
@@ -217,8 +230,9 @@ export function gateServer(input: {
     ...(scoped ? { OMB_GATE_TOOL_SCOPE: JSON.stringify(parsed.scope) } : {}),
     ...(directory ? { OMB_GATE_DIRECTORY: "1" } : {}),
     ...(apps && !remote ? { [GATE_APPS_ENV]: JSON.stringify(apps) } : {}),
+    ...(sends && !remote ? { [GATE_SENDS_ENV]: JSON.stringify(sends) } : {}),
   };
-  if (input.configEnvName && ((!scoped && !(apps && !remote)) || !/^OMB_GATE_CONFIG_[a-f0-9]{64}$/.test(input.configEnvName))) {
+  if (input.configEnvName && ((!scoped && !((apps || sends) && !remote)) || !/^OMB_GATE_CONFIG_[a-f0-9]{64}$/.test(input.configEnvName))) {
     throw new Error("Invalid private MCP gate configuration.");
   }
   return {

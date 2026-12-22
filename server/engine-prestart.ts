@@ -61,7 +61,7 @@ interface Launch {
 }
 
 /** The tool servers Corso runs itself: starting them early starts nothing of the person's. */
-const OWN_SERVERS = new Set(["agents", "phone", "data", "device", "email", "hooks", "custom", "customResultBudgets", "mcpApps"]);
+const OWN_SERVERS = new Set(["agents", "phone", "data", "device", "email", "hooks", "custom", "customResultBudgets", "mcpApps", "serviceSends"]);
 
 function startsOnlyOwnServers(input: SendTurnInput): boolean {
   const mounted = input.integrations ?? {};

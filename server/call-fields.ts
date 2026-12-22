@@ -23,6 +23,7 @@ const MESSAGE = new Set(["body", "message_body", "message", "text", "markdown_te
 const IS_HTML = new Set(["is_html", "ishtml"]);
 /** Bytes written as text (an inline picture): nobody reads these, and they push what matters off the card. */
 const DATA = /^[A-Za-z0-9+/_-]{1000,}={0,2}$/;
+export const dataNote = (text: string): string | null => (DATA.test(text) ? `(${text.length.toLocaleString("en-US")} characters of data)` : null);
 /** Characters that reorder or hide what is shown. */
 // eslint-disable-next-line no-control-regex
 const TRICKS = /[\u0000-\u0008\u000b-\u001f\u007f\u061c\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g;
@@ -31,7 +32,7 @@ const snake = (key: string) => key.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowe
 const named = (key: string) => { const words = snake(key).replace(/_/g, " "); return words ? words[0]!.toUpperCase() + words.slice(1) : key; };
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
-function cut(text: string, max: number): string {
+export function cut(text: string, max: number): string {
   if (text.length <= max) return text;
   return `${text.slice(0, max).trimEnd()}… (${(text.length - max).toLocaleString("en-US")} more characters not shown)`;
 }
@@ -39,7 +40,7 @@ function cut(text: string, max: number): string {
 function plain(value: unknown, depth = 0): string {
   if (value === null || value === undefined || value === "") return "(empty)";
   if (typeof value === "boolean") return value ? "Yes" : "No";
-  if (typeof value === "string") return DATA.test(value) ? `(${value.length.toLocaleString("en-US")} characters of data)` : value;
+  if (typeof value === "string") return dataNote(value) ?? value;
   if (typeof value !== "object") return String(value);
   if (depth === NESTED_MAX) return JSON.stringify(value);
   const list = Array.isArray(value) ? value.map((one) => plain(one, depth + 1)) : Object.entries(value).map(([key, one]) => `${named(key)}: ${plain(one, depth + 1)}`);

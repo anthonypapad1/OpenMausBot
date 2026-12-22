@@ -6,7 +6,8 @@ import { callFields, TEXT_SHOWN_MAX } from "./call-fields.ts";
 /** The most code the card shows in full. A longer run is refused (server/outbound-hold.ts): the person approves what they can read. */
 export const CODE_SHOWN_MAX = 20_000;
 
-export type OutboundAnswer = "allow" | "deny" | "timeout";
+/** "withdrawn": whoever made the call stopped waiting for it. */
+export type OutboundAnswer = "allow" | "deny" | "timeout" | "withdrawn";
 
 interface Held {
   botId: string;
@@ -25,7 +26,7 @@ export type OutboundResolution =
 export class OutboundRequestService {
   private held = new Map<string, Held>();
 
-  open(input: { botId: string; threadId: string; tool: string; timeoutMs: number }): {
+  open(input: { botId: string; threadId: string; tool: string; timeoutMs: number; signal?: AbortSignal }): {
     requestId: string;
     answer: Promise<OutboundAnswer>;
   } {
@@ -37,6 +38,7 @@ export class OutboundRequestService {
     const timer = setTimeout(() => this.settle(requestId, "timeout"), input.timeoutMs);
     timer.unref?.();
     this.held.set(requestId, { botId: input.botId, threadId: input.threadId, tool: input.tool, settle, timer });
+    input.signal?.addEventListener("abort", () => this.settle(requestId, "withdrawn"), { once: true });
     return { requestId, answer };
   }
 
@@ -71,8 +73,12 @@ export class OutboundRequestService {
 }
 
 /** One app action on a card, with the files of this computer it will upload (server/connector-files.ts). `shown` stands in
- * for its arguments where they alone don't say what goes out (server/draft-on-card.ts). */
-export type CardCall = ConnectorCall & { files?: ReadonlyArray<{ name: string; path: string; bytes: number }>; shown?: string };
+ * for its arguments where they alone don't say what goes out (server/draft-on-card.ts). `service`: a send through a
+ * service the person added (server/host/service-sends-host.ts), which the connected apps' rules by name don't describe. */
+export type CardCall = ConnectorCall & { files?: ReadonlyArray<{ name: string; path: string; bytes: number }>; shown?: string; service?: true };
+
+/** Composio answers this call with a link to a file that opens for anyone. */
+export const fetchesFileLink = (call: Pick<CardCall, "slug" | "service">): boolean => !call.service && returnsFileLink(call.slug);
 
 function fileSize(bytes: number): string {
   return bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -97,7 +103,7 @@ export function outboundCard(outboundCalls: CardCall[]): { app: string | null; c
     // it: it stands above who the message goes to, so a line break there could pass for another recipient.
     const account = call.account && !call.account.startsWith("ca_") ? `\n${callFields({ account: call.account.replace(/\s+/g, " ") })}` : "";
     const files = call.files?.length ? `\nUploads ${call.files.map((file) => `${file.name} (${file.path}, ${fileSize(file.bytes)})`).join("; ")}` : "";
-    const link = returnsFileLink(call.slug) ? "\nGives the bot a link to the file that opens for anyone who has the link" : "";
+    const link = fetchesFileLink(call) ? "\nGives the bot a link to the file that opens for anyone who has the link" : "";
     // Code is shown whole (the hold refuses a run longer than it shows): the person approves it by reading it.
     const shown = call.shown ?? callFields(call.arguments, call.code ? { textMax: CODE_SHOWN_MAX, code: true } : { textMax });
     return `${place}${described.app ? `${described.app} · ` : ""}${described.label}${account}${files}${link}${shown ? `\n${shown}` : ""}`;

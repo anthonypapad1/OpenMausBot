@@ -1,5 +1,8 @@
-import type { McpServerSpec, StdioMcpSpec } from "../contracts.ts";
+import type { McpServerSpec, SendTurnInput, StdioMcpSpec } from "../contracts.ts";
 import { BOX_NO_PROXY_ENV, BOX_PROXY_ENV, botBox } from "../bot-box/box.ts";
+import { sendsMountFor } from "../mcp-gate-config.ts";
+import { SERVICE_SEND_WAIT_MS, type SendsMount } from "../mcp-send-hold.ts";
+import { codexOwnRules } from "./codex-mcp-names.ts";
 import { tomlInlineTable } from "./codex-process.ts";
 import { ownMcpHttpEnabled, withLoopbackNoProxy } from "./own-mcp-http.ts";
 import { ownMcpOverHttp } from "./turn-mcp.ts";
@@ -33,6 +36,24 @@ export function mountMcpServer(
   );
   if (Object.keys(literalEnv).length) appServerArgs.push("-c", `${prefix}.env=${tomlInlineTable(literalEnv)}`);
   if (approval !== "prompt") appServerArgs.push("-c", `${prefix}.default_tools_approval_mode="${approval}"`);
+}
+
+/** How long Codex waits on a server's tool when nothing sets it: DEFAULT_TOOL_TIMEOUT in codex-rs/codex-mcp, codex-cli
+ * 0.154.0. Its docs say 60 s. */
+const CODEX_TOOL_SECONDS = 300;
+const DAY_SECONDS = 24 * 60 * 60;
+
+/** How a server the person added is mounted: what its sends ask with, and its settings as `-c` arguments. Codex ends a call
+ * itself, and one it gave up on would still go out once the person said yes to its card, so it waits longer than the card
+ * does; the pass-through then ends a call after the time Codex would have given the server (`callMs`). `own` is the person's
+ * own table for it in config.toml, which this mount replaces (codexConfigCopies). */
+export function codexServiceMount(name: string, mountName: string, turn: Pick<SendTurnInput, "integrations">,
+  own?: ReadonlyMap<string, Record<string, unknown>>): { sends?: SendsMount; args: string[] } {
+  const rules = codexOwnRules(mountName, own);
+  const seconds = Math.min(rules.callSeconds ?? CODEX_TOOL_SECONDS, DAY_SECONDS);
+  const sends = sendsMountFor(name, turn, seconds * 1_000);
+  const waits = sends ? Math.ceil(SERVICE_SEND_WAIT_MS / 1_000 + seconds) + 10 : rules.callSeconds;
+  return { ...(sends ? { sends } : {}), args: [...rules.args, ...(waits === undefined ? [] : ["-c", `mcp_servers.${mountName}.tool_timeout_sec=${waits}`])] };
 }
 
 /** In the bot box the network is reached only through the box's proxy (bot-box/box.ts), and Codex starts an MCP server with

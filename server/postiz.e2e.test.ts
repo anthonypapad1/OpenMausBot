@@ -1,6 +1,6 @@
 // A real server with two stand-in Postiz backends (Postiz Cloud, and a person's own Postiz) and the fake Claude engine:
 // both ways of connecting end to end, the bot's turn gets the postiz tools and calls one, the token and the key reach
-// Postiz and nothing else (no answer, transcript, prompt, log or data file), a refused key or address is said plainly,
+// Postiz and nothing else (no answer, transcript, prompt, log or data file), a draft asks nobody, a refused key or address is said plainly,
 // a revoked credential shows as such, and disconnecting takes the tools away.
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,8 +10,9 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb, type VerificationServer } from "../scripts/control-omb.ts";
 import { CONFIG_BACKUP_PREFIX } from "./config-backup.ts";
 import { FAKE_POSTIZ_KEY, startFakePostiz, type FakePostiz } from "./testing/fake-postiz.ts";
+import { remoteMount } from "./testing/remote-mount.ts";
 
-type Dump = { prompt?: string; systemPrompt: string | null; mcpConfig: { mcpServers: Record<string, { url?: string; alwaysLoad?: boolean }> } };
+type Dump = { prompt?: string; systemPrompt: string | null; mcpConfig: { mcpServers: Record<string, { args?: string[]; env?: Record<string, string>; alwaysLoad?: boolean }> } };
 
 let cloud: FakePostiz;
 let own: FakePostiz;
@@ -108,7 +109,7 @@ it("signs in with Postiz Cloud, gives the bot the postiz tools behind a hidden t
 
   const bot = await newBot("Buzz");
   const mounted = await turn(bot.id, [{ server: "postiz", name: "schedulePostTool", input: draft }]);
-  expect(mounted.mcpConfig.mcpServers.postiz).toMatchObject({ url: signInUrl });
+  expect(remoteMount(mounted.mcpConfig.mcpServers.postiz)).toMatchObject({ url: signInUrl });
   // A third-party server: Claude Code loads its tools on demand through tool search.
   expect(mounted.mcpConfig.mcpServers.postiz?.alwaysLoad).toBeUndefined();
   expect(cloud.calls).toEqual([{ name: "schedulePostTool", arguments: draft, authorization: `Bearer ${token}` }]);
@@ -158,7 +159,7 @@ it("connects a person's own Postiz with an API key, refuses a wrong key or addre
 
   const bot = await newBot("Buzz with a key");
   const mounted = await turn(bot.id, [{ server: "postiz", name: "schedulePostTool", input: draft }]);
-  expect(mounted.mcpConfig.mcpServers.postiz).toMatchObject({ url: `${own.url}/mcp` });
+  expect(remoteMount(mounted.mcpConfig.mcpServers.postiz)).toMatchObject({ url: `${own.url}/mcp` });
   expect(own.calls).toEqual([{ name: "schedulePostTool", arguments: draft, authorization: `Bearer ${FAKE_POSTIZ_KEY}` }]);
   expect(cloud.calls.length).toBe(1);
   const messages = JSON.stringify((await api("GET", `/api/threads/${bot.threadId}/messages?limit=50`)).body);

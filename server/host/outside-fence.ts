@@ -69,6 +69,8 @@ const EXACT: ReadonlySet<string> = new Set([
   "POST /api/internal/connectors/request",
   "POST /api/internal/data/mcp",
   "POST /api/internal/email/mcp",
+  // Only asks the person about a send; what it answers starts nothing here.
+  "POST /api/internal/service-send",
 ]);
 const ASKED_MCP_PREFIX = "/api/internal/mcp-http/";
 

@@ -59,8 +59,8 @@ describe("meeting routes", () => {
     expect(allowed.meetings.chat).toHaveBeenCalledWith("m-1", "b1", "We launch on the 20th.");
 
     const refused = setup(record());
-    refused.hold.mockResolvedValueOnce({ ok: false, text: "The person said no." } as never);
-    expect(await refused.call("chat", { meeting_id: "m-1", text: "hi" })).toEqual({ status: 403, body: { error: "The person said no." } });
+    refused.hold.mockResolvedValueOnce({ ok: false, text: "The person said no.", settled: true } as never);
+    expect(await refused.call("chat", { meeting_id: "m-1", text: "hi" })).toEqual({ status: 403, body: { error: "The person said no.", settled: true } });
     expect(refused.meetings.chat).not.toHaveBeenCalled();
   });
 

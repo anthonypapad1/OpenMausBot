@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  customServerGate, gateQueryTools, gateServer, hasOwnResultBudget, limitUngatedOutput, mcpStdioServer, resultBudget, serverResultBudget,
+  customServerGate, gateQueryTools, gateServer, hasOwnResultBudget, limitUngatedOutput, mcpStdioServer, resultBudget, sendsMountFor, serverResultBudget,
   UNGATED_MCP_OUTPUT_TOKENS,
 } from "./mcp-gate-config.ts";
 import { DEFAULT_RESULT_BUDGET } from "./mcp-trim.ts";
@@ -152,6 +152,42 @@ describe("tool directory configuration", () => {
     expect(customServerGate("whop", true, { whop: 0 }, env)).toEqual({ budget: 0, gateRemote: false });
     expect(customServerGate("notes", true, { whop: 40_000 }, env)).toEqual({ budget: 12_000, gateRemote: false });
     expect(customServerGate("whop", false, { whop: 40_000 }, env)).toEqual({ budget: 0, gateRemote: false });
+  });
+});
+
+describe("asking about a send", () => {
+  const app = { harnessUrl: "http://127.0.0.1:8799", token: "disposable-sends-token" };
+  const sends = { server: "notes", ...app };
+  const whop = { name: "whop", server: remote, threadId: "disposable-thread", budget: 0, sends };
+
+  it("names the service, and is there only on a turn that can ask", () => {
+    expect(sendsMountFor("notes", { integrations: { serviceSends: app } })).toEqual(sends);
+    expect(sendsMountFor("notes", { integrations: { serviceSends: app } }, 300_000)).toEqual({ ...sends, callMs: 300_000 });
+    expect(sendsMountFor("notes", { integrations: { custom: { notes: server } } })).toBeUndefined();
+  });
+
+  it("puts a pass-through in front of a server that needs none otherwise, with nothing in its arguments", () => {
+    const local = gateServer({ ...input, sends })!;
+    expect(local.args[0]).toContain("mcp-gate");
+    expect(JSON.parse(local.env.OMB_GATE_SENDS!)).toEqual(sends);
+    const address = gateServer(whop)!;
+    expect(address.args[0]).toContain("mcp-remote-proxy");
+    expect(JSON.parse(address.env.OMB_REMOTE_MCP_SENDS!)).toEqual(sends);
+    expect(JSON.stringify([local.args, address.args])).not.toContain("disposable-sends-token");
+  });
+
+  it("keeps it in a shared environment's one private record", () => {
+    const configEnvName = `OMB_GATE_CONFIG_${"b".repeat(64)}`;
+    const { args, env } = gateServer({ ...input, sends, configEnvName })!;
+    expect(args.slice(1)).toEqual(["--config-env", configEnvName]);
+    expect(Object.keys(env)).toEqual([configEnvName]);
+    expect(JSON.parse(JSON.parse(env[configEnvName]!).OMB_GATE_SENDS)).toEqual(sends);
+  });
+
+  it.each([["a tool selection", { toolScope: { allow: ["mcp:whop:*"] } }], ["a result limit of its own", { budget: 40_000, gateRemote: true }]])("asks once when %s stands in front as well", (_what, extra) => {
+    const { env } = gateServer({ ...whop, ...extra })!;
+    expect(env).not.toHaveProperty("OMB_GATE_SENDS");
+    expect(JSON.parse(JSON.parse(env.OMB_GATE_UPSTREAM!).env.OMB_REMOTE_MCP_SENDS)).toEqual(sends);
   });
 });
 

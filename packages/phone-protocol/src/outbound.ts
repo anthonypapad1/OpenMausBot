@@ -3,6 +3,8 @@
 // the person's OK at every access level, Full included, unless the bot's own rule
 // says not to ask. A read-and-draft routine run never reaches them: the relay
 // refuses every send there. Shared by the harness (which enforces it) and the app.
+// Sends through a service the person added themselves are told apart in
+// shared/service-sends.ts, which builds on the words here.
 import { isConnectedAppsServer } from "./own-apps.ts";
 
 export type OutboundPolicy = {
@@ -11,7 +13,7 @@ export type OutboundPolicy = {
 };
 
 /** Tools whose action is one of these words send something somewhere. */
-const SEND_VERBS = new Set([
+export const SEND_VERBS: ReadonlySet<string> = new Set([
   "SEND",
   "SENDS",
   "REPLY",
@@ -36,8 +38,8 @@ const SEND_VERBS = new Set([
 
 /** Creating one of these is sending it: a created comment is a comment
  * someone reads, a created invoice is one someone receives, a created call rings someone. */
-const CREATE_VERBS = new Set(["CREATE", "CREATION", "ADD", "NEW", "MAKE"]);
-const SENT_NOUNS = new Set(["MESSAGE", "COMMENT", "POST", "EMAIL", "MAIL", "INVOICE", "PAYMENT", "REFUND", "REPLY", "TWEET", "DM", "CALL"]);
+export const CREATE_VERBS: ReadonlySet<string> = new Set(["CREATE", "CREATION", "ADD", "NEW", "MAKE"]);
+export const SENT_NOUNS: ReadonlySet<string> = new Set(["MESSAGE", "COMMENT", "POST", "EMAIL", "MAIL", "INVOICE", "PAYMENT", "REFUND", "REPLY", "TWEET", "DM", "CALL"]);
 
 /** Telnyx's hosted server reaches its whole API through one tool, so any call of it may ring, text or buy. */
 const RAW_API_ACTION = /^mcp__.+__invoke_api_endpoint$/;
@@ -90,7 +92,7 @@ export function isReadOnlyTool(name: string): boolean {
 /** Writing a draft: nobody sees it until it is sent, so it is not a send whatever else its name says (a reply or
  * forward draft). Sending, publishing or deleting one is not writing it. */
 const DRAFT_VERBS = new Set(["CREATE", "UPDATE", "SAVE", "ADD", "NEW", "MAKE", "EDIT", "PATCH", "WRITE"]);
-function writesDraft(tokens: readonly string[]): boolean {
+export function writesDraft(tokens: readonly string[]): boolean {
   return DRAFT_VERBS.has(tokens[0] ?? "") && tokens.some((token) => token === "DRAFT" || token === "DRAFTS")
     && !tokens.some((token) => token === "SEND" || token === "PUBLISH" || token === "SUBMIT" || token === "SCHEDULE");
 }
@@ -213,9 +215,9 @@ export function returnsFileLink(name: string): boolean {
 // its tools (outbound-app-tools.test.ts keeps the ones agents use most).
 
 /** Read words no change starts with. */
-const APP_READ_VERBS = new Set([...READ_VERBS, "QUERY", "WHO", "SHOW", "DESCRIBE", "INSPECT", "VALIDATE", "RETRIEVES", "SCRAPE", "CRAWL", "EXTRACT"]);
+export const APP_READ_VERBS: ReadonlySet<string> = new Set([...READ_VERBS, "QUERY", "WHO", "SHOW", "DESCRIBE", "INSPECT", "VALIDATE", "RETRIEVES", "SCRAPE", "CRAWL", "EXTRACT"]);
 /** Read words that read wherever they stand (SETTINGS_GET_IMAP, NEARBY_SEARCH); a LIST or a VIEW can be the thing changed. */
-const PLAIN_READ_VERBS = new Set(["GET", "FETCH", "RETRIEVE", "SEARCH"]);
+export const PLAIN_READ_VERBS: ReadonlySet<string> = new Set(["GET", "FETCH", "RETRIEVE", "SEARCH"]);
 /** Apps that only look things up: maps and web search. */
 const LOOKUP_APPS = ["GOOGLE_MAPS_", "SERPAPI_", "TAVILY_", "COMPOSIO_SEARCH_"];
 /** Words that change something even beside a read word (CALENDAR_LIST_DELETE, FIND_OR_CREATE_CONTACT). */

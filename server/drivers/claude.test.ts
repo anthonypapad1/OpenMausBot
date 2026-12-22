@@ -374,6 +374,27 @@ describe("ClaudeDriver.decodeConfig", () => {
     },
   );
 
+  it.skipIf(process.platform === "win32")("allows at once what another card asks about, but never answers a question", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "omb-broker-covered-"));
+    const asks: Array<{ id: string }> = [];
+    const covered = vi.fn(() => true);
+    const broker = await createPermissionBroker({ socketPaths: [join(dir, "broker.sock")], onAsk: (ask) => asks.push(ask), onResolve: () => {}, covered });
+    try {
+      const conn = await connectSocket(broker.socketPath);
+      const answered = new Promise<unknown>((resolve) => conn.once("data", (chunk: Buffer) => resolve(JSON.parse(chunk.toString()))));
+      conn.write(`${JSON.stringify({ t: "ask", id: "send", tool: "mcp__mail__send_message", input: { to: "ana@example.com" } })}\n`);
+      expect(await answered).toEqual({ t: "answer", id: "send", behavior: "allow" });
+      expect(asks).toEqual([]);
+      expect(covered).toHaveBeenCalledWith(expect.objectContaining({ tool: "mcp__mail__send_message", input: { to: "ana@example.com" } }));
+      conn.write(`${JSON.stringify({ t: "ask", id: "question", kind: "question", tool: "ask_user", input: { question: "Which one?" } })}\n`);
+      await expect.poll(() => asks.map((ask) => ask.id)).toEqual(["question"]);
+      conn.destroy();
+    } finally {
+      broker.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it.skipIf(process.platform === "win32")(
     "keeps a large non-ASCII ask whole across socket reads",
     async () => {
@@ -4118,6 +4139,37 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     await instance.adapter.interruptTurn(threadId);
     await recorder.until((event) => event.type === "turn.completed");
   });
+
+  it("leaves a send through a service the person added to Corso's own card, except in a guest's turn", async () => {
+    await create("hang", { FAKE_CLAUDE_VERSION: "2.1.284" }, { permissionMode: "bypassPermissions" });
+    const agentmail = { command: "npx", args: ["agentmail-mcp"], env: {} };
+    const serviceSends = { harnessUrl: "http://127.0.0.1:9", token: "sends-fixture" };
+    /** What becomes of Claude's own question about a call: "allowed" at once, or "asked" on a card of its own. */
+    const claudeAsks = async (threadId: string, turn: Partial<SendTurnInput>) => {
+      await instance.adapter.sendTurn({ threadId, text: "go", approvalMode: "ask", ...turn });
+      await recorder.until((event) => event.type === "session.started" && event.threadId === threadId);
+      const conn = await connectSocket(permissionSocketPath(threadId));
+      const answers: string[] = [];
+      let text = "";
+      conn.on("data", (chunk: Buffer) => { text += chunk.toString(); answers.splice(0, answers.length, ...text.split("\n").filter(Boolean).map((line) => (JSON.parse(line) as { id: string }).id)); });
+      const outcomes: string[] = [];
+      for (const [tool, input] of [["send_message", { to: ["ana@example.com"], text: "Hi" }], ["list_messages", {}]] as const) {
+        const id = `${threadId}-${tool}`;
+        const asked = () => recorder.events.some((event) => event.type === "request.opened" && event.requestId === id);
+        conn.write(`${JSON.stringify({ t: "ask", id, tool: `mcp__agentmail__${tool}`, input })}\n`);
+        await expect.poll(() => answers.includes(id) || asked()).toBe(true);
+        outcomes.push(asked() ? "asked" : "allowed");
+        if (asked()) await instance.adapter.respondToRequest(threadId, id, { behavior: "deny" });
+      }
+      conn.destroy();
+      await instance.adapter.interruptTurn(threadId);
+      return outcomes;
+    };
+    const integrations = { custom: { agentmail }, serviceSends };
+    expect(await claudeAsks("t-held-own", { integrations })).toEqual(["allowed", "asked"]);
+    expect(await claudeAsks("t-held-none", { integrations: { custom: { agentmail } } }), "nothing stands in front of it to ask").toEqual(["asked", "asked"]);
+    expect(await claudeAsks("t-held-guest", { integrations, guestConfined: true })).toEqual(["asked", "asked"]);
+  }, 20_000);
 
   it("brokers a permission ask into request.opened and answers over the socket", async () => {
     await create("hang", {}, { permissionMode: "bypassPermissions" });

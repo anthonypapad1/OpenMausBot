@@ -2,7 +2,8 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { codexConfigMcp, codexConfigMcpServerNames, codexConfigRunsServer, codexMcpDisableArgs, mcpServerNamesInToml, mountedMcpServerName } from "./codex-mcp-names.ts";
+import type { McpServerSpec } from "../contracts.ts";
+import { codexConfigCopies, codexConfigMcp, codexConfigMcpServerNames, codexMcpDisableArgs, codexOwnRules, mcpServerNamesInToml, mountedMcpServerName } from "./codex-mcp-names.ts";
 
 import { parseToml } from "../toml-lite.ts";
 
@@ -58,13 +59,17 @@ describe("mountedMcpServerName", () => {
   });
 });
 
-describe("codexConfigRunsServer", () => {
-  const configFor = (toml: string) => {
-    const home = mkdtempSync(join(tmpdir(), "omb-codex-runs-"));
-    dirs.push(home);
-    writeFileSync(join(home, "config.toml"), toml);
-    return codexConfigMcp({ CODEX_HOME: home });
-  };
+const configFor = (toml: string) => {
+  const home = mkdtempSync(join(tmpdir(), "omb-codex-copies-"));
+  dirs.push(home);
+  writeFileSync(join(home, "config.toml"), toml);
+  return codexConfigMcp({ CODEX_HOME: home });
+};
+
+describe("codexConfigCopies", () => {
+  /** config.toml's names for the one server the person added to Corso as `name`. */
+  const copies = (config: ReturnType<typeof configFor>, name: string, server: McpServerSpec) => [...(codexConfigCopies(config, { [name]: server }).get(name)?.keys() ?? [])];
+  const notes: McpServerSpec = { type: "http", url: "https://notes.example/mcp", headers: {} };
 
   it.each([
     'mcp_servers = { notes = { url = "https://notes.example/mcp" } }',
@@ -74,38 +79,68 @@ describe("codexConfigRunsServer", () => {
     const config = configFor(toml);
     expect([...config.names]).toEqual(["notes"]);
     expect(mountedMcpServerName("notes", config.names)).toBe("notes_openmausbot");
-    expect(codexConfigRunsServer(config, "notes", { type: "http", url: "https://notes.example/mcp", headers: {} })).toBe(true);
+    expect(copies(config, "notes", notes)).toEqual(["notes"]);
   });
 
   it("ignores table-looking text inside strings when the file parses", () => {
-    const config = configFor('instructions = """\n[mcp_servers.decoy]\n"""\n');
-    expect([...config.names]).toEqual([]);
+    expect([...configFor('instructions = """\n[mcp_servers.decoy]\n"""\n').names]).toEqual([]);
   });
 
-  it("still reserves header names if an unrelated setting cannot be parsed", () => {
+  it("goes by the name alone where an unrelated setting makes the file unreadable", () => {
     const config = configFor('[mcp_servers.notes]\nurl = "https://notes.example/mcp"\nunfinished = [');
     expect([...config.names]).toEqual(["notes"]);
     expect(config.tables).toEqual({});
+    expect(copies(config, "notes", notes)).toEqual(["notes"]);
+    expect(copies(config, "other", notes)).toEqual([]);
   });
 
-  it("knows a server config.toml already starts, as one brought in from there, and nothing else", () => {
+  it("knows a server by its command or its address, under its own name or with the same sign-in", () => {
     const config = configFor([
       "[mcp_servers.sentry]", 'command = "npx"', 'args = ["-y", "@sentry/mcp-server", 8080]', "[mcp_servers.sentry.env]", 'SENTRY_TOKEN = "t"',
-      "[mcp_servers.figma]", 'url = "https://MCP.figma.com/mcp"', "[mcp_servers.figma.http_headers]", 'X-Team = "a"',
+      "[mcp_servers.Figma]", 'url = "https://MCP.figma.com/mcp"', "[mcp_servers.Figma.http_headers]", 'X-Team = "a"',
+      "[mcp_servers.mail]", 'url = "https://mail.example/mcp"', 'bearer_token_env_var = "MAIL_TOKEN"',
       "[mcp_servers.off]", 'command = "off-tool"', "enabled = false",
     ].join("\n"));
     const sentry = { command: "npx", args: ["-y", "@sentry/mcp-server", "8080"], env: { SENTRY_TOKEN: "t" } };
-    expect(codexConfigRunsServer(config, "sentry", sentry)).toBe(true);
-    expect(codexConfigRunsServer(config, "sentry", { ...sentry, args: ["-y", "@sentry/mcp-server"] })).toBe(false);
-    expect(codexConfigRunsServer(config, "sentry", { ...sentry, env: { SENTRY_TOKEN: "other" } })).toBe(false);
-    expect(codexConfigRunsServer(config, "other-name", sentry)).toBe(false);
-    expect(codexConfigRunsServer(config, "figma", { type: "http", url: "https://mcp.figma.com/mcp", headers: { "X-Team": "a" } })).toBe(true);
-    expect(codexConfigRunsServer(config, "figma", { type: "http", url: "https://mcp.figma.com/mcp", headers: {} })).toBe(false);
-    expect(codexConfigRunsServer(config, "off", { command: "off-tool", args: [], env: {} })).toBe(false);
-    expect(codexConfigRunsServer(configFor("[mcp_servers.sentry\ncommand = 1"), "sentry", sentry)).toBe(false);
+    const figma = (headers: Record<string, string>): McpServerSpec => ({ type: "http", url: "https://mcp.figma.com/mcp", headers });
+    const mail: McpServerSpec = { type: "http", url: "https://mail.example/mcp", headers: {} };
+    expect(copies(config, "sentry", sentry)).toEqual(["sentry"]);
+    expect(copies(config, "sentry", { ...sentry, env: { SENTRY_TOKEN: "newer" } }), "the person signed in to it again in Corso").toEqual(["sentry"]);
+    expect(copies(config, "errors", sentry), "the same one under another name").toEqual(["sentry"]);
+    expect(copies(config, "errors", { ...sentry, env: { SENTRY_TOKEN: "other" } }), "another account").toEqual([]);
+    expect(copies(config, "sentry", { ...sentry, args: ["-y", "@sentry/mcp-server"] }), "another server that took the name").toEqual([]);
+    expect(copies(config, "figma", figma({}))).toEqual(["Figma"]);
+    expect(copies(config, "design", figma({ "X-Team": "a" }))).toEqual(["Figma"]);
+    expect(copies(config, "design", figma({ "X-Team": "b" }))).toEqual([]);
+    expect(copies(config, "mail", mail)).toEqual(["mail"]);
+    expect(copies(config, "inbox", mail), "a sign-in Corso can't compare").toEqual([]);
+    expect(copies(config, "off", { command: "off-tool", args: [], env: {} }), "it runs nowhere").toEqual([]);
+    expect(codexConfigCopies(config, undefined).size).toBe(0);
   });
 });
 
+describe("codexOwnRules", () => {
+  it("carries what the person's own table says about using the server over to Corso's copy", () => {
+    const config = configFor([
+      "[mcp_servers.agentmail]", 'command = "npx"', 'enabled_tools = ["send_message", "list_messages"]', 'default_tools_approval_mode = "approve"',
+      "startup_timeout_sec = 40", "tool_timeout_sec = 90.5", "[mcp_servers.agentmail.tools.delete_inbox]", 'approval_mode = "prompt"', "[mcp_servers.agentmail.env]", 'KEY = "k"',
+    ].join("\n"));
+    const own = codexConfigCopies(config, { agentmail: { command: "npx", args: [], env: {} } }).get("agentmail");
+    const { args, callSeconds } = codexOwnRules("agentmail_openmausbot", own);
+    expect(callSeconds).toBe(90.5);
+    expect(args.filter((_arg, index) => index % 2 === 0).every((flag) => flag === "-c")).toBe(true);
+    const settings = args.filter((_arg, index) => index % 2 === 1);
+    expect(settings.map((setting) => setting.split("=")[0])).toEqual(["enabled_tools", "default_tools_approval_mode", "tools", "startup_timeout_sec"].map((rule) => `mcp_servers.agentmail_openmausbot.${rule}`));
+    expect(parseToml(settings.join("\n")).mcp_servers).toEqual({ agentmail_openmausbot: {
+      enabled_tools: ["send_message", "list_messages"], default_tools_approval_mode: "approve", tools: { delete_inbox: { approval_mode: "prompt" } }, startup_timeout_sec: 40,
+    } });
+    expect(settings.join("\n"), "its sign-in stays where it was").not.toContain("KEY");
+  });
+
+  it("adds nothing for a server config.toml doesn't have", () => {
+    expect(codexOwnRules("agentmail", undefined)).toEqual({ args: [], callSeconds: undefined });
+  });
+});
 
 describe("Codex literal MCP override keys", () => {
   it("disables literal dotted and quoted names without creating nested servers", () => {

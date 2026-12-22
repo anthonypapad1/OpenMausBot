@@ -209,6 +209,9 @@ export interface SendTurnInput {
     mcpApps?: Record<string, { extension: boolean }>;
     /** Characters of one tool result per `custom` server; 0 = never trim, a missing name = the app default. */
     customResultBudgets?: Record<string, number>;
+    /** Where the pass-through in front of a `custom` server (and of one the bot's project declares) asks the person before
+     * a send, and the turn's bearer for it (server/host/service-sends-host.ts). */
+    serviceSends?: { harnessUrl: string; token: string };
   };
   cwd?: string;
   /** Engines with no working folder (the chat drivers): where an MCP result too big for the model is saved whole; a folder attach_file can deliver from. */
