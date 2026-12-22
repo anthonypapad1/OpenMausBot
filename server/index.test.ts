@@ -12911,19 +12911,20 @@ describe("harness HTTP API", () => {
         params: { name: "COMPOSIO_MULTI_EXECUTE_TOOL", arguments: { sync_response_to_workbench: true } },
       });
       expect(missing.body.result.isError).toBe(true);
-      const lowercase = await call({ jsonrpc: "2.0", id: 33, method: "tools/call", params: { name: "gmail_send_email", arguments: {} } });
+      // Read as SLACK_POST_MESSAGE, the way Composio reads it, so another letter case is no way around the grants.
+      const lowercase = await call({ jsonrpc: "2.0", id: 33, method: "tools/call", params: { name: "slack_post_message", arguments: {} } });
       expect(lowercase.body.result.isError).toBe(true);
 
       expect(connectorRelayCalls).toHaveLength(0);
       expect(malformed.body.result.content[0].text).toContain("Ask the person");
 
       const rows = await waitForConnectorRows(
-        (row) => row.botId === bot.id && row.source === "connector-scope" && row.decision === "auto-denied" && row.tool === "gmail_send_email",
+        (row) => row.botId === bot.id && row.source === "connector-scope" && row.decision === "auto-denied" && row.tool === "SLACK_POST_MESSAGE",
       );
       const denyRows = rows.filter((row) => row.botId === bot.id && row.source === "connector-scope" && row.decision === "auto-denied");
       expect(denyRows.some((row) => row.tool === "COMPOSIO_MULTI_EXECUTE_TOOL" && (row.summary ?? "").includes("tool_slug"))).toBe(true);
       expect(denyRows.some((row) => row.tool === "COMPOSIO_MULTI_EXECUTE_TOOL" && (row.summary ?? "").includes("no tools"))).toBe(true);
-      expect(denyRows.some((row) => row.tool === "gmail_send_email")).toBe(true);
+      expect(denyRows.some((row) => row.tool === "SLACK_POST_MESSAGE")).toBe(true);
     } finally {
       await api("DELETE", `/api/bots/${bot.id}`);
     }
