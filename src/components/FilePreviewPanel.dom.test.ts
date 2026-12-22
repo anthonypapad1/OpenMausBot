@@ -14,9 +14,10 @@ const { HtmlFileButton } = await import("./HtmlFilePreview");
 const line = (id: string, extra: Partial<Message> = {}): Message => ({ id, role: "bot", kind: "text", text: "See page.html", at: 1, ...extra });
 const chat = (messages: Message[], extra = {}) => ({ id: "b1", threadId: "t", name: "Listing Desk", busy: true, messages, ...extra });
 let host: HTMLDivElement, root: Root, wide = true, text = "one";
-let requests: string[] = [];
+let requests: string[] = [], file = "page.html";
 
 beforeEach(() => {
+  file = "page.html";
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   wide = true; text = "one"; requests = [];
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: wide, media: query, addEventListener() {}, removeEventListener() {} }));
@@ -27,7 +28,7 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => { closeFilePreview(); root.unmount(); }); document.body.innerHTML = ""; vi.unstubAllGlobals(); });
 
 const draw = () => act(async () => root.render(createElement(Fragment, null,
-  createElement(HtmlFileButton, { path: "/w/page.html", name: "page.html", message: { threadId: "t", messageId: "m1" } }), createElement(FilePreviewPanel))));
+  createElement(HtmlFileButton, { path: `/w/${file}`, name: file, message: { threadId: "t", messageId: "m1" } }), createElement(FilePreviewPanel))));
 const settle = (ms = 30) => act(async () => { await new Promise((resolve) => setTimeout(resolve, ms)); });
 const open = async () => { await draw(); await act(async () => host.querySelector<HTMLButtonElement>("button")!.click()); await settle(); };
 const panel = () => document.querySelector("[data-file-preview]");
@@ -53,14 +54,28 @@ describe("a file beside the chat", () => {
     expect(requests).toHaveLength(2);
   });
 
-  it("keeps what it shows when reading it again fails", async () => {
+  it.each(["html", "md"])("keeps what it shows when reading it again fails, and says it is from before until it can: %s", async (kind) => {
+    const name = `page.${kind}`;
+    const show = () => (kind === "html" ? page() : panel()!.querySelector("[data-markdown-file]")?.textContent ?? "");
+    const said = () => panel()!.querySelector("p[role=status]")?.textContent;
+    const edited = (count: number) => Array.from({ length: count }, (_, step) => line(`edit-${step}`, { kind: "activity", tool: { name: "Edit", ok: true } }));
+    file = name;
     await open();
+    await settle(300);
+    expect(show()).toContain("one");
+    expect(said()).toBeUndefined();
     text = "gone";
-    await move([line("m1"), line("m2", { kind: "activity", tool: { name: "Edit", ok: true } })]);
+    await move([line("m1"), ...edited(1)]);
     await settle(700);
     expect(requests).toHaveLength(2);
-    expect(page()).toContain("one");
+    expect(show()).toContain("one");
     expect(panel()!.querySelector("[role=alert]")).toBeNull();
+    expect(said()).toBe("This is an earlier version: the file couldn't be read again. Press Reload to try once more.");
+    text = "two";
+    await move([line("m1"), ...edited(2)]);
+    await settle(700);
+    expect(show()).toContain("two");
+    expect(said()).toBeUndefined();
   });
 
   it("closes when another panel takes that side, and gives the focus back on Close", async () => {
