@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { isReadOnlyAgentTool } from "../agent-tool-policy.ts";
+import { isSettledRefusal } from "../held-refusal.ts";
 import { callTool, type ToolCallContext } from "./agents-call.ts";
 import { availableTools } from "./agents-catalog.ts";
 import { catalogProfileFromEnv } from "./agents-catalog-profile.ts";
@@ -26,5 +27,12 @@ describe("the deal tools", () => {
     expect(asked.client.apiResponse).toHaveBeenCalledWith("/api/internal/deals/deal_save", { method: "POST", body: JSON.stringify({ address: "1847 Larkspur Ln" }) });
     const refused = context({ ok: false, body: { error: "deal_get was not run: deal_id is needed." } });
     await expect(callTool("deal_get", {}, refused)).resolves.toEqual({ text: "deal_get was not run: deal_id is needed.", isError: true });
+  });
+
+  it("mark the person's no to a contact change, so the bot is never sent back to save it again", async () => {
+    const text = "Corso did not change this contact: the user declined.";
+    const result = await callTool("deal_party_save", { deal_id: "deal-0123456789ab", party_id: "pty-0123456789ab", email: "new@title.example" }, context({ ok: false, body: { error: text, settled: true } }));
+    expect(result).toMatchObject({ text, isError: true });
+    expect(isSettledRefusal(result.passthrough!)).toBe(true);
   });
 });

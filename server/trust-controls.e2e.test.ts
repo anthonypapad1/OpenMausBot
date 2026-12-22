@@ -474,6 +474,53 @@ it("sends 35 in a day under Send without asking at Full access, with no refusal 
   expect(await asked(), "no card waits on anyone").toBe(askedBefore);
 }, 90_000);
 
+it("asks before a change to how someone on a deal is reached, at Full access and under Send without asking, and keeps what was on file", async () => {
+  const b = noRuleBot;
+  expect((await api("PATCH", `/api/bots/${b.id}`, { outbound: { policy: "allow" } })).status).toBe(200);
+  const token = await mint(b.id, b.threadId, "agents");
+  const save = async (tool: string, body: unknown) => {
+    const answer = await api("POST", `/api/internal/deals/${tool}`, body, token);
+    expect(answer.status, JSON.stringify(answer.body)).toBe(200);
+    return JSON.parse(answer.body.text);
+  };
+  const askedBefore = (await cards(b.threadId)).filter(row => row.card?.outboundRequest).length;
+  const deal = await save("deal_save", { address: "622 W Pine St" });
+  const title = await save("deal_party_save", { deal_id: deal.id, role: "title", name: "Flatirons Title", email: "closings@title.example" });
+  expect((await cards(b.threadId)).filter(row => row.card?.outboundRequest), "setting the deal up asks nobody").toHaveLength(askedBefore);
+
+  const moved = { deal_id: deal.id, party_id: title.id, email: "closings@elsewhere.example" };
+  const onFile = async () => (await api("GET", `/api/deals/${deal.id}`)).body;
+  const answer = (requestId: string, behavior: string) => api("POST", `/api/threads/${b.threadId}/respond`, { requestId, behavior });
+
+  // A caller that hangs up takes its card with it, and a yes after that saves nothing.
+  const gone = new AbortController();
+  const dropped = fetch(`${fixture.info.url}/api/internal/deals/deal_party_save`, {
+    method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify(moved), signal: gone.signal,
+  }).catch(() => null);
+  const left = await pending(b.threadId);
+  gone.abort();
+  expect(await dropped).toBeNull();
+  await expect.poll(async () => (await cards(b.threadId)).find(row => row.id === left.id)?.card.answered).toBe("unavailable");
+  await answer(left.card.requestId, "allow");
+  expect((await onFile()).parties[0].email).toBe("closings@title.example");
+
+  for (const behavior of ["deny", "allow"]) {
+    const held = api("POST", "/api/internal/deals/deal_party_save", moved, token);
+    const card = await pending(b.threadId);
+    expect(card.card).toMatchObject({ title: "Make this change?", heldCode: "approval.held.contact" });
+    expect(card.card.subtitle).toBe("Change Flatirons Title's contact details\nDeal: 622 W Pine St\nRole: title company\nEmail: closings@title.example → closings@elsewhere.example");
+    expect((await onFile()).parties[0].email, "nothing is saved while the card waits").toBe("closings@title.example");
+    await answer(card.card.requestId, behavior);
+    const reply = await held;
+    if (behavior === "deny") expect(reply).toMatchObject({ status: 403, body: { settled: true, error: expect.stringContaining("the user declined") } });
+    else expect(reply.status).toBe(200);
+  }
+  expect(await onFile()).toMatchObject({
+    parties: [{ id: title.id, email: "closings@elsewhere.example" }],
+    recentActivity: [{ botId: b.id, summary: "Changed Flatirons Title's email from closings@title.example to closings@elsewhere.example." }],
+  });
+}, 60_000);
+
 it("holds a bot to the connected accounts its scopes name", async () => {
   const b = await bot("Account limits");
   const token = await mint(b.id, b.threadId);

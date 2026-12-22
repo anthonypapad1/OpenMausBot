@@ -42,7 +42,7 @@ export const UNATTENDED_CANNOT_FETCH = "Corso did not fetch this file: this run 
 
 export type OutboundHoldAnswer = { ok: true; approved: boolean } | ({ ok: false } & HeldRefusal);
 
-type HeldCall = Pick<CardCall, "slug" | "code" | "service">;
+type HeldCall = Pick<CardCall, "slug" | "code" | "service" | "contact">;
 
 /** The rule a send or a change goes out under without the card, or null when it waits on the card. Only the person's own
  * "Send without asking" lets one go: no access level stands in for it, Full included.
@@ -53,22 +53,25 @@ export function sendsWithoutAsking(rule: OutboundPolicy | undefined, fullAccess:
   return (rule ?? DEFAULT_OUTBOUND_POLICY).policy === "allow" && (!opaque || fullAccess) ? "allow" : null;
 }
 
-/** Calls that can leave a file behind a link anyone can open: code run on Composio's servers, which can put a file in its
- * storage, and a tool that fetches a file, which Composio answers with such a link. The person approves each one. */
+/** Calls the person approves one by one. Two can leave a file behind a link anyone can open: code run on Composio's
+ * servers, which can put a file in its storage, and a tool that fetches a file, which Composio answers with such a link.
+ * The third changes how someone on a deal is reached, which is where a closing's money and papers go. */
 export function asksEveryTime(calls: readonly HeldCall[]): boolean {
-  return calls.some((call) => call.code === true || fetchesFileLink(call));
+  return calls.some((call) => call.code === true || call.contact !== undefined || fetchesFileLink(call));
 }
 
-/** What a held call is, for its card and its refusals. Code comes first, since nothing here can tell what it sends; then
- * a send anywhere in the batch, then any other change. Fetching files is none of these. */
-type HeldKind = "send" | "code" | "change" | "file";
+/** What a held call is, for its card and its refusals. A deal's contact is a call of its own. Of the apps' calls, code
+ * comes first, since nothing here can tell what it sends; then a send anywhere in the batch, then any other change.
+ * Fetching files is none of these. */
+type HeldKind = "send" | "code" | "change" | "file" | "contact";
 function heldKind(calls: readonly HeldCall[]): HeldKind {
+  if (calls.some((call) => call.contact !== undefined)) return "contact";
   if (calls.some((call) => call.code === true)) return "code";
   if (calls.some((call) => call.service || isOutboundTool(call.slug))) return "send";
   return calls.length > 0 && calls.every(fetchesFileLink) ? "file" : "change";
 }
-const DID: Record<HeldKind, string> = { send: "send this", code: "run this", change: "make this change", file: "fetch this file" };
-const HELD_CODE = { send: "approval.held.outbound", code: "approval.held.outbound", change: "approval.held.change", file: "approval.held.fileLink" } as const satisfies Record<HeldKind, keyof typeof HELD_NOTE>;
+const DID: Record<HeldKind, string> = { send: "send this", code: "run this", change: "make this change", file: "fetch this file", contact: "change this contact" };
+const HELD_CODE = { send: "approval.held.outbound", code: "approval.held.outbound", change: "approval.held.change", file: "approval.held.fileLink", contact: "approval.held.contact" } as const satisfies Record<HeldKind, keyof typeof HELD_NOTE>;
 
 /** What the bot does about a card nobody answered: the work is kept where the person will find it. */
 const KEEP_IT = "Put exactly what you would have sent or changed in your reply (an email can also be saved as a draft), so the person can say yes to it in this chat";
@@ -118,7 +121,7 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
           ...(owner?.group ? { from: { botId: currentSender.id, name: currentSender.name, color: currentSender.color } } : {}),
           card: {
             title: kind === "file" ? serverLine(deps.threadLanguage?.(threadId), "server.outbound.getFile")
-              : kind === "change" ? serverLine(deps.threadLanguage?.(threadId), "server.outbound.change") : "Send on your behalf?",
+              : kind === "change" || kind === "contact" ? serverLine(deps.threadLanguage?.(threadId), "server.outbound.change") : "Send on your behalf?",
             subtitle: summary,
             options: ["Allow", "Deny"],
             requestId: held.requestId,

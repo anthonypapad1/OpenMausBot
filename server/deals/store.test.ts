@@ -95,6 +95,28 @@ describe("the deal list's rows", () => {
     expect(store.get("deal-000000000000")).toBeNull();
   });
 
+  it("says what a save would change of how someone is reached, and keeps the old email in the deal's activity once saved", () => {
+    let clock = 10;
+    const store = open(() => clock++);
+    const deal = store.saveDeal({ address: "1847 Larkspur Ln" });
+    const lender = store.saveParty({ deal_id: deal.id, role: "lender", name: "Front Range Lending", email: "loans@lender.example" }, { id: "b1", name: "Deal Desk" });
+    const moved = { deal_id: deal.id, party_id: lender.id, email: "loans@elsewhere.example" };
+    expect(store.partyContactChange(moved)).toMatchObject({ address: "1847 Larkspur Ln", was: { email: "loans@lender.example" }, next: { name: "Front Range Lending", email: "loans@elsewhere.example" } });
+    expect(store.partyContactChange({ deal_id: deal.id, role: "lender", name: "Avery Loans", phone: "303-555-0110" })?.beside).toMatchObject({ id: lender.id });
+    expect(store.partyContactChange({ deal_id: deal.id, party_id: lender.id, name: "Front Range Lending LLC" })).toBeNull();
+    expect(store.get(deal.id)!.parties[0]!.email, "asking changes nothing").toBe("loans@lender.example");
+    // A refused save is refused here as well, before anyone is asked about it.
+    expect(() => store.partyContactChange({ ...moved, party_id: "pty-000000000000" })).toThrow(DealStoreError);
+    expect(() => store.partyContactChange({ ...moved, deal_id: "deal-000000000000" })).toThrow(DealStoreError);
+
+    store.saveParty(moved, { id: "b1", name: "Deal Desk" });
+    store.saveParty({ deal_id: deal.id, party_id: lender.id, clear: ["email"] }, { id: "b2", name: "Inbox Desk" });
+    expect(store.get(deal.id)!.recentActivity.map((row) => [row.botName, row.summary])).toEqual([
+      ["Inbox Desk", "Removed Front Range Lending's email (loans@elsewhere.example)."],
+      ["Deal Desk", "Changed Front Range Lending's email from loans@lender.example to loans@elsewhere.example."],
+    ]);
+  });
+
   it("lists open deals by default, soonest closing first, each with its next open deadline", () => {
     const store = open();
     const later = store.saveDeal({ address: "Later", closing_date: "2026-05-01" });

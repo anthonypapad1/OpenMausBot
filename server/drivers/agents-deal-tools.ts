@@ -3,6 +3,7 @@
 import {
   DEADLINE_CLEARABLE, DEADLINE_KINDS, DEADLINE_STATUSES, DEAL_CLEARABLE, DEAL_LIST_FILTERS, DEAL_SIDES, DEAL_STATUSES, DOCUMENT_STATUSES, PARTY_CLEARABLE, PARTY_ROLES,
 } from "../../shared/deals.ts";
+import { heldRefusalResult } from "../held-refusal.ts";
 import type { ToolCallContext, ToolCallResult } from "./agents-call.ts";
 import type { Json } from "./agents-client.ts";
 
@@ -12,7 +13,9 @@ export const DEAL_TOOL_NAMES: ReadonlySet<string> = new Set([
 
 export async function callDealTool(name: string, args: Json, context: ToolCallContext): Promise<ToolCallResult> {
   const { ok, body } = await context.client.apiResponse(`/api/internal/deals/${name}`, { method: "POST", body: JSON.stringify(args) });
-  return ok ? { text: String(body.text ?? "") } : { text: String(body.error ?? "The deal list could not be reached. Try again shortly."), isError: true };
+  if (ok) return { text: String(body.text ?? "") };
+  const text = String(body.error ?? "The deal list could not be reached. Try again shortly.");
+  return { text, isError: true, ...(body.settled === true ? { passthrough: heldRefusalResult({ text, settled: true }) } : {}) };
 }
 
 const DATE = { type: "string", description: "YYYY-MM-DD" };
@@ -90,7 +93,7 @@ export const DEAL_TOOL_DEFINITIONS = [
   },
   {
     name: "deal_party_save",
-    description: "Add or change a person on a deal.",
+    description: "Add or change a person on a deal. Replacing or removing an email or phone, or adding one for whoever handles the closing money, shows a card and waits for the person's OK.",
     inputSchema: {
       type: "object",
       additionalProperties: false,

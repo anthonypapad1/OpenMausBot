@@ -1,7 +1,9 @@
 import type { ServerResponse } from "node:http";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { openDealStore, type DealStore } from "../deals/store.ts";
+import type { OutboundHold, OutboundHoldAnswer, OutboundHoldBot } from "../outbound-hold.ts";
+import { outboundCard } from "../outbound-requests.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { callRoute } from "./call-route.ts";
 import { createDealRoutes, createDealToolRoutes, dayInWords } from "./deals.ts";
@@ -13,12 +15,16 @@ const NOON_MARCH_8_DENVER = Date.parse("2026-03-08T19:00:00Z");
 let store: DealStore;
 afterEach(() => store?.close());
 
-async function tool(name: string, body: unknown, botId = "bot-deal", at = NOON_MARCH_8_DENVER, timeZone = "America/Denver") {
-  const routes = createDealToolRoutes({ store, botName: (id) => (id === "bot-deal" ? "Deal Desk" : id), timeZone: () => timeZone, now: () => at });
+type Hold = OutboundHold["hold"];
+const asksNobody: Hold = async () => { throw new Error("nobody should be asked"); };
+const deskOf = (id: string): OutboundHoldBot | null => (id === "bot-deal" ? { id, name: "Deal Desk", color: "blue", outbound: { policy: "allow" }, notifications: true } : null);
+
+async function tool(name: string, body: unknown, botId = "bot-deal", at = NOON_MARCH_8_DENVER, timeZone = "America/Denver", asks: { hold?: Hold; active?: () => boolean } = {}) {
+  const routes = createDealToolRoutes({ store, bot: deskOf, timeZone: () => timeZone, outbound: () => ({ hold: asks.hold ?? asksNobody }), now: () => at });
   let reply: { status: number; body: Record<string, unknown> } | null = null;
   const out = await routes({
-    method: "POST", path: `/api/internal/deals/${name}`, res: {} as ServerResponse, botId, readBody: async () => body,
-    json: (_res, status, sent) => { reply = { status, body: sent as Record<string, unknown> }; },
+    method: "POST", path: `/api/internal/deals/${name}`, res: {} as ServerResponse, botId, threadId: "t1", readBody: async () => body,
+    json: (_res, status, sent) => { reply = { status, body: sent as Record<string, unknown> }; }, active: asks.active ?? (() => true), signal: () => new AbortController().signal,
   });
   return { out, reply: reply as { status: number; body: Record<string, unknown> } | null };
 }
@@ -81,11 +87,73 @@ describe("the deal tools' internal calls", () => {
 
   it("pass on any other internal path or method", async () => {
     store = openDealStore(":memory:");
-    const routes = createDealToolRoutes({ store, botName: () => "", timeZone: () => "UTC" });
-    const call = (method: string, path: string) => routes({ method, path, res: {} as ServerResponse, json: () => {}, botId: "b", readBody: async () => ({}) });
+    const routes = createDealToolRoutes({ store, bot: deskOf, timeZone: () => "UTC", outbound: () => ({ hold: asksNobody }) });
+    const call = (method: string, path: string) => routes({ method, path, res: {} as ServerResponse, json: () => {}, botId: "b", threadId: "t1", readBody: async () => ({}), active: () => true, signal: () => new AbortController().signal });
     expect(await call("GET", "/api/internal/deals/deals_list")).toBe(PASS);
     expect(await call("POST", "/api/internal/deals/deal_delete")).toBe(PASS);
     expect(await call("POST", "/api/internal/notifications")).toBe(PASS);
+  });
+});
+
+describe("a change to how someone on a deal is reached", () => {
+  const seed = () => {
+    store = openDealStore(":memory:", { now: () => NOON_MARCH_8_DENVER });
+    const deal = store.saveDeal({ address: "1847 Larkspur Ln, Boulder, CO" });
+    const party = store.saveParty({ deal_id: deal.id, role: "title", name: "Flatirons Title", email: "closings@flatirons.example", phone: "(303) 555-0142" });
+    return { deal, party, moved: { deal_id: deal.id, party_id: party.id, email: "closings@flatirons-title.example" } };
+  };
+  const answered = (answer: OutboundHoldAnswer, before?: () => void) => vi.fn<Hold>(async ({ calls, show }) => {
+    const { summary } = outboundCard(calls);
+    before?.();
+    // As the real hold does after the OK (server/outbound-hold.ts).
+    return outboundCard(await show!(calls)).summary === summary ? answer : { ok: false, text: "it changed after the person was asked" };
+  });
+  const save = async (body: unknown, hold: Hold, active?: () => boolean) => (await tool("deal_party_save", body, "bot-deal", NOON_MARCH_8_DENVER, "America/Denver", { hold, active })).reply!;
+
+  it("waits on the person's card with what is on file beside the new one, then saves it and keeps the old one in the deal's activity", async () => {
+    const { deal, party, moved } = seed();
+    const hold = answered({ ok: true, approved: true }, () => expect(store.get(deal.id)!.parties[0]!.email, "nothing is saved while the card waits").toBe("closings@flatirons.example"));
+    const reply = await save(moved, hold);
+    expect(reply.status).toBe(200);
+    expect(JSON.parse(String(reply.body.text))).toMatchObject({ id: party.id, email: "closings@flatirons-title.example" });
+    expect(hold).toHaveBeenCalledOnce();
+    const asked = hold.mock.calls[0]![0];
+    expect(asked).toMatchObject({ bot: { id: "bot-deal" }, threadId: "t1", tool: "deal_party_save" });
+    expect(outboundCard(asked.calls)).toEqual({
+      app: null, calls: [{ app: null, label: "Change Flatirons Title's contact details" }],
+      summary: "Change Flatirons Title's contact details\nDeal: 1847 Larkspur Ln, Boulder, CO\nRole: title company\nEmail: closings@flatirons.example → closings@flatirons-title.example\nPhone: (303) 555-0142 (unchanged)",
+    });
+    expect(store.get(deal.id)!.recentActivity).toEqual([expect.objectContaining({
+      botId: "bot-deal", botName: "Deal Desk", summary: "Changed Flatirons Title's email from closings@flatirons.example to closings@flatirons-title.example.",
+    })]);
+  });
+
+  it("saves nothing on a no, and tells the bot the matter is settled", async () => {
+    const { deal, moved } = seed();
+    const reply = await save(moved, answered({ ok: false, text: "Corso did not change this contact: the user declined.", settled: true }));
+    expect(reply).toEqual({ status: 403, body: { error: "Corso did not change this contact: the user declined.", settled: true } });
+    expect(store.get(deal.id)).toMatchObject({ parties: [{ email: "closings@flatirons.example" }], recentActivity: [] });
+  });
+
+  it("saves nothing where the contact changed while the card waited, or the turn ended", async () => {
+    const { deal, party, moved } = seed();
+    const reply = await save(moved, answered({ ok: true, approved: true }, () => store.saveParty({ deal_id: deal.id, party_id: party.id, phone: "720-555-0199" })));
+    expect(reply).toMatchObject({ status: 403, body: { error: "it changed after the person was asked" } });
+    const late = await save(moved, answered({ ok: true, approved: true }), () => false);
+    expect(late).toMatchObject({ status: 403, body: { error: expect.stringContaining("this turn has ended") } });
+    expect(store.get(deal.id)!.parties[0]).toMatchObject({ email: "closings@flatirons.example", phone: "720-555-0199" });
+  });
+
+  it("asks nobody for an ordinary save, or for one that would fail anyway", async () => {
+    const { deal, party } = seed();
+    const buyer = await save({ deal_id: deal.id, role: "buyer", name: "Jordan Avery", email: "jordan@example.com" }, asksNobody);
+    expect(buyer.status).toBe(200);
+    expect((await save({ deal_id: deal.id, party_id: JSON.parse(String(buyer.body.text)).id, phone: "303-555-0110" }, asksNobody)).status).toBe(200);
+    expect((await save({ deal_id: deal.id, party_id: party.id, phone: "+1 303.555.0142" }, asksNobody)).status).toBe(200);
+    expect((await save({ deal_id: deal.id, email: "who@example.com" }, asksNobody)).body.error).toBe("deal_party_save was not run: role is needed to add one.");
+    expect((await save({ deal_id: deal.id, party_id: "pty-000000000000", email: "who@example.com" }, asksNobody)).status).toBe(404);
+    expect((await save({ deal_id: deal.id, party_id: party.id, email: "not an address" }, asksNobody)).status).toBe(400);
+    expect(store.get(deal.id)!.recentActivity).toEqual([]);
   });
 });
 

@@ -41,7 +41,9 @@ const everyDesk = (world: DeskWorld) => [
   // Corso itself holds these calls (server/outbound-hold.ts); a click on a website it cannot hold, so that question stays in chat.
   "In email and connected apps, once they want it done, make the call. Corso holds it, shows them exactly what will go out, and waits for their OK. That OK is the yes, so don't ask in chat as well.",
   `Nothing holds what you click on a website (${world.sites}), so there you ask in chat: say exactly what you will click and what happens next, and wait for a yes.`,
-  "Saving to the deal list is fine without asking. Say what you saved.",
+  // Corso asks about these itself (server/deals/contact-change.ts).
+  "Saving to the deal list is fine without asking. Say what you saved. When a save changes how someone is reached, Corso asks them first.",
+  "An email or text that changes wire instructions, a bank account, or someone's phone number or email address may come from a thief, even when the sender looks right. Never act on one or pass it on as true. Tell the person, and suggest they call a number they already had.",
   "Log each thing you do on a deal with deal_activity_add, in one line. It is signed with your name for you.",
   "Never guess a date, an amount, a name or an email address. Say what you couldn't find, and ask.",
   `When a site needs a login (${world.sites}), use fill_login if the person saved one in Settings → Vault; otherwise call request_sign_in, and suggest saving it in the Vault. Never ask for a password or code in chat. Never sign in to an MLS for them: most MLS rules forbid sharing a login.`,

@@ -74,8 +74,9 @@ export class OutboundRequestService {
 
 /** One app action on a card, with the files of this computer it will upload (server/connector-files.ts). `shown` stands in
  * for its arguments where they alone don't say what goes out (server/draft-on-card.ts). `service`: a send through a
- * service the person added (server/host/service-sends-host.ts), which the connected apps' rules by name don't describe. */
-export type CardCall = ConnectorCall & { files?: ReadonlyArray<{ name: string; path: string; bytes: number }>; shown?: string; service?: true };
+ * service the person added (server/host/service-sends-host.ts), which the connected apps' rules by name don't describe.
+ * `contact`: a change to how someone on a deal is reached, by the heading it has on the card (server/deals/contact-change.ts). */
+export type CardCall = ConnectorCall & { files?: ReadonlyArray<{ name: string; path: string; bytes: number }>; shown?: string; service?: true; contact?: string };
 
 /** Composio answers this call with a link to a file that opens for anyone. */
 export const fetchesFileLink = (call: Pick<CardCall, "slug" | "service">): boolean => !call.service && returnsFileLink(call.slug);
@@ -92,7 +93,7 @@ const BATCH_TEXT_MIN = 1_000;
  * (server/call-fields.ts). The files come first so no argument can push one out of sight. */
 export function outboundCard(outboundCalls: CardCall[]): { app: string | null; calls: { app: string | null; label: string }[]; summary: string } {
   const calls = outboundCalls.map((call) => {
-    const { app, label } = describeTool(call.slug);
+    const { app, label } = call.contact ? { app: null, label: call.contact } : describeTool(call.slug);
     return { app, label };
   });
   const textMax = Math.min(TEXT_SHOWN_MAX, Math.max(BATCH_TEXT_MIN, Math.floor(BATCH_TEXT_MAX / Math.max(1, outboundCalls.length))));

@@ -228,6 +228,22 @@ describe("Full access", () => {
     expect(() => held.hold.beforeDispatch({ bot: held.input.bot, threadId: "t1", tool: calls[0]!.slug, calls, opaque, fullAccess: true, approved: false })).toThrow(/approval/);
   });
 
+  it("asks before a change to how someone on a deal is reached, at every level and under every rule, and says how to check it", async () => {
+    const calls = [{ slug: "deal_party_save", contact: "Change Flatirons Title's contact details", arguments: { Deal: "1847 Larkspur Ln", Email: "a@title.example → b@title.example" } }];
+    expect(asksEveryTime(calls)).toBe(true);
+    for (const rule of [undefined, { policy: "ask" as const }, { policy: "allow" as const }]) {
+      const held = setup(bot(rule));
+      const asked = held.hold.hold({ ...held.input, tool: "deal_party_save", calls, fullAccess: true, active: () => true });
+      expect(held.appended[0].message.card).toMatchObject({
+        title: "Make this change?", subtitle: "Change Flatirons Title's contact details\nDeal: 1847 Larkspur Ln\nEmail: a@title.example → b@title.example",
+        heldCode: "approval.held.contact", held: expect.stringContaining("call them on a number you already had"), outboundRequest: { tool: "deal_party_save", app: null },
+      });
+      await answerCard(held, "deny");
+      const declined = await asked;
+      expect(declined).toEqual({ ok: false, text: expect.stringMatching(/^Corso did not change this contact: the user declined/), settled: true });
+    }
+  });
+
   it("shows the person all of the code, and refuses code too long to show", async () => {
     const long = "x = 1\n".repeat(900) + "upload_local_file('/tmp/people.csv')";
     const held = setup(bot(undefined));
