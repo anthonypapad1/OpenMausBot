@@ -541,7 +541,7 @@ describe("files on this computer while the bot works elsewhere", () => {
     expect(text).toBe("This bot works on its Private desktop, not on this computer. To use files on this computer, switch it to This computer: "
       + "say so in one line, call select_computer with surface \"local\", then end your turn; the request continues on this computer by itself, "
       + "and the person allows it with one tap unless they gave you Full access. "
-      + "If select_computer refuses, ask the person to open Bot's screen in this chat and choose This computer under “Where Ada works”. "
+      + "If select_computer refuses, ask the person to open the Desk's screen in this chat and choose This computer under “Where Ada works”. "
       + "No other setting or menu does this, so never name one.");
   });
 
@@ -559,7 +559,7 @@ describe("files on this computer while the bot works elsewhere", () => {
   it("gives a bot that cannot switch only the person's control, never a tool it lacks", () => {
     const text = thisComputerSwitch({ place: "cloud", bot: "Ada", canSelect: false });
     expect(text).toContain("This bot works on its Cloud desktop, not on this computer.");
-    expect(text).toContain("switch it to This computer: ask the person to open Bot's screen in this chat and choose This computer under “Where Ada works”.");
+    expect(text).toContain("switch it to This computer: ask the person to open the Desk's screen in this chat and choose This computer under “Where Ada works”.");
     expect(text).not.toContain("select_computer");
     expect(thisComputerSwitch({ place: null, bot: "Ada", canSelect: false })).toMatch(/^This bot does not work on this computer this turn\./);
   });
@@ -574,7 +574,7 @@ describe("files on this computer while the bot works elsewhere", () => {
     expect(text).not.toMatch(/Settings →/);
     const browserOnly = surfacePrompt({ computer: null, browser: true }, { canSelect: false, thisComputer: { bot: "Ada", platform: "darwin" } });
     expect(browserOnly).toContain("a path such as /Users/…");
-    expect(browserOnly).toContain("ask the person to open Bot's screen in this chat and choose This computer under “Where Ada works”");
+    expect(browserOnly).toContain("ask the person to open the Desk's screen in this chat and choose This computer under “Where Ada works”");
     expect(browserOnly).not.toContain("select_computer with surface");
   });
 

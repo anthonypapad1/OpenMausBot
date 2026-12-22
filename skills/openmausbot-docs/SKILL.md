@@ -21,7 +21,7 @@ describe a setting from memory: read the setting, the file, or the page.
   check the value the running process actually loaded, and after a restart for
   what is read at boot: reading the file back alone proves nothing.
 - **The docs.** One page per area: in a repo checkout under `docs/`, otherwise
-  at `https://github.com/anthonypapad1/OpenMausBot/blob/main/docs/<page>.md`. A
+  at `https://github.com/runcorso/corso/blob/main/docs/<page>.md`. A
   page explains why something is built that way and what happens if. The guides
   written for the person, the only ones to send them to, are at
   `https://runcorso.ai/docs`.

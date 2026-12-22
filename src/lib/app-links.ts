@@ -1,5 +1,5 @@
 export const APP_NAME = "Corso";
-export const APP_REPOSITORY = "https://github.com/anthonypapad1/OpenMausBot";
+export const APP_REPOSITORY = "https://github.com/runcorso/corso";
 /** The public website, for the people who use Corso. The repository's docs are for the people who build it. */
 export const SITE_URL = "https://runcorso.ai";
 export const DOCS_URL = `${SITE_URL}/docs`;
