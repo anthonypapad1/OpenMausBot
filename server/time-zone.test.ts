@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RoutineManager, type RoutineManagerOptions } from "./routines.ts";
-import { adoptSavedTimeZone, currentTimeZone, knownTimeZone, TIME_ZONE_FILE, useTimeZone } from "./time-zone.ts";
+import { adoptSavedTimeZone, currentTimeZone, knownTimeZone, TIME_ZONE_FILE, useTimeZone, zoneNow } from "./time-zone.ts";
 
 const dirs: string[] = [];
 const tempDir = () => {
@@ -82,5 +82,18 @@ describe("the zone a Cloud home tells time in", () => {
     // Saved: a restart keeps the moved times.
     expect(manager(dataDir, () => now).listRoutines().find((routine) => routine.id === daily.id)?.nextRunAt).toBe(Date.parse("2026-10-18T13:05:00Z"));
     expect(routines.rescheduleLocalTimes()).toBe(0);
+  });
+});
+
+describe("the zone the person is in now", () => {
+  const link = (target: string) => () => target;
+  it.skipIf(process.platform === "win32")("is the computer's own when nothing set one, so a laptop that travels is followed", () => {
+    expect(zoneNow({}, link("/var/db/timezone/zoneinfo/America/Denver"))).toBe("America/Denver");
+    expect(zoneNow({}, link("/usr/share/zoneinfo/Pacific/Honolulu"))).toBe("Pacific/Honolulu");
+  });
+  it("is the one this process was given, else Node's", () => {
+    expect(zoneNow({ TZ: "Asia/Kolkata" }, link("/usr/share/zoneinfo/America/Denver"))).toBe("Asia/Kolkata");
+    expect(zoneNow({}, () => { throw new Error("no such link"); })).toBe(currentTimeZone({}));
+    expect(zoneNow({}, link("/etc/nowhere"))).toBe(currentTimeZone({}));
   });
 });

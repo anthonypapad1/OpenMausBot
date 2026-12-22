@@ -6,7 +6,7 @@ import { SharedItemsDialog } from "../../SharedItemsDialog";
 import { InertRow } from "../inert";
 import { useSettingsShell } from "../settings-shell";
 
-export const SHARING_DOC_URL = "https://github.com/runcorso/corso/blob/main/docs/analytics.md";
+export const SHARING_DOC_URL = "https://github.com/runcorso/corso/blob/corso/rebrand/docs/analytics.md";
 
 export function PrivacyPage() {
   const { ctx } = useSettingsShell();

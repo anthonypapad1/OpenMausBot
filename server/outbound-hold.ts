@@ -1,5 +1,5 @@
-import type { OutboundPolicy } from "../shared/outbound.ts";
-import { DEFAULT_OUTBOUND_POLICY, isOutboundTool } from "../shared/outbound.ts";
+import type { OutboundPolicy, SendLimitReason } from "../shared/outbound.ts";
+import { DEFAULT_OUTBOUND_POLICY, isOutboundTool, normalizeOutboundPolicy } from "../shared/outbound.ts";
 import type { Notification } from "../shared/notification.ts";
 import { HELD_NOTE } from "./auto-approve.ts";
 import { appendDecision } from "./decision-log.ts";
@@ -7,6 +7,8 @@ import type { HeldRefusal } from "./held-refusal.ts";
 import { buildNotification } from "./notify.ts";
 import type { OutboundRequestService } from "./outbound-requests.ts";
 import { CODE_SHOWN_MAX, fetchesFileLink, outboundCard, type CardCall } from "./outbound-requests.ts";
+import type { SendLimit } from "./send-limit.ts";
+import { sendWeight } from "./send-weight.ts";
 import type { BotRecord, GroupRecord, Store } from "./store.ts";
 import { turnWaitedOnPerson } from "./waiting-on-person.ts";
 import { serverLine } from "./server-lines.ts";
@@ -24,6 +26,8 @@ export interface OutboundHoldDeps {
   store: Pick<Store, "appendMessage" | "bot" | "messagesFor" | "patchMessage" | "setActivity" | "setTaskActivity" | "taskByThread">;
   dataDir: string;
   outboundRequests: OutboundRequestService;
+  /** Today's counts, for a bot that may send up to a number a day. */
+  sendLimit: Pick<SendLimit, "take">;
   /** How long a card waits before it times out. */
   holdMs: number;
   connectorThread: (botId: string, threadId: string) => { group?: GroupRecord } | null;
@@ -40,9 +44,18 @@ export const UNATTENDED_CANNOT_FETCH = "Corso did not fetch this file: this run 
   + "file that opens for anyone, which needs the person's OK each time. Do not retry it in this run. Say which file is needed, so the "
   + "person can ask for it in a chat.";
 
-export type OutboundHoldAnswer = { ok: true; approved: boolean } | ({ ok: false } & HeldRefusal);
+export type OutboundHoldAnswer = { ok: true; approved: boolean; /** What today counts now, this call included, when it goes under the daily limit. */ counted?: number } | ({ ok: false } & HeldRefusal);
 
-type HeldCall = Pick<CardCall, "slug" | "code" | "service" | "contact">;
+type HeldCall = Pick<CardCall, "slug" | "code" | "service" | "deletes" | "contact">;
+
+/** On the card of a bot with a daily limit: why this one asks. Older apps and phones show this English. */
+export const LIMIT_NOTE: Record<SendLimitReason, string> = {
+  reached: "It has used today's limit for sending without asking, so it asks you first.",
+  short: "This would go over today's limit for sending without asking, so it asks you first.",
+  always: "Payments, signatures and deletions always ask you first.",
+  unknown: "Corso can't tell how many people this reaches, so it asks you first.",
+  unreadable: "Corso can't tell how many it has sent today, so it asks you first.",
+};
 
 /** The rule a send or a change goes out under without the card, or null when it waits on the card. Only the person's own
  * "Send without asking" lets one go: no access level stands in for it, Full included.
@@ -60,6 +73,12 @@ export function asksEveryTime(calls: readonly HeldCall[]): boolean {
   return calls.some((call) => call.code === true || call.contact !== undefined || fetchesFileLink(call));
 }
 
+/** The daily limit a bot sends under, or null. */
+function dailyLimit(rule: OutboundPolicy | undefined): number | null {
+  const kept = normalizeOutboundPolicy(rule);
+  return kept?.policy === "limit" ? kept.perDay : null;
+}
+
 /** What a held call is, for its card and its refusals. A deal's contact is a call of its own. Of the apps' calls, code
  * comes first, since nothing here can tell what it sends; then a send anywhere in the batch, then any other change.
  * Fetching files is none of these. */
@@ -67,7 +86,7 @@ type HeldKind = "send" | "code" | "change" | "file" | "contact";
 function heldKind(calls: readonly HeldCall[]): HeldKind {
   if (calls.some((call) => call.contact !== undefined)) return "contact";
   if (calls.some((call) => call.code === true)) return "code";
-  if (calls.some((call) => call.service || isOutboundTool(call.slug))) return "send";
+  if (calls.some((call) => call.service ? !call.deletes : isOutboundTool(call.slug))) return "send";
   return calls.length > 0 && calls.every(fetchesFileLink) ? "file" : "change";
 }
 const DID: Record<HeldKind, string> = { send: "send this", code: "run this", change: "make this change", file: "fetch this file", contact: "change this contact" };
@@ -83,12 +102,13 @@ const CODE_TOO_LONG = "Corso did not run this: the code is too long to show the 
   + `by reading it. Run it in smaller parts (under ${CODE_SHOWN_MAX.toLocaleString("en-US")} characters each).`;
 
 export interface OutboundHold {
-  /** A send or a change goes out without asking (the bot's rule is "allow") or waits on the person's card. `fullAccess`: the turn
+  /** A send or a change goes out without asking (the bot's rule is "allow", or "limit" with room left today, which this
+   * counts at once, before it can go out) or waits on the person's card. `fullAccess`: the turn
    * runs at Full access. `show`: what the card says of a call whose arguments don't (server/draft-on-card.ts), read
    * before the card and again after the OK. `signal`: whoever made the call stopped waiting, so its card goes too. */
   hold(input: { bot: OutboundHoldBot; threadId: string; tool: string; calls: CardCall[]; opaque: boolean; fullAccess: boolean; active: () => boolean; show?: (calls: CardCall[]) => Promise<CardCall[]>; signal?: AbortSignal }): Promise<OutboundHoldAnswer>;
-  /** At dispatch time, against the bot as it is now: a call that needs no card is recorded; otherwise the hold must have been approved. Throws the refusal text. */
-  beforeDispatch(input: { bot: OutboundHoldBot; threadId: string; tool: string; calls?: readonly HeldCall[]; opaque: boolean; fullAccess: boolean; approved: boolean }): void;
+  /** At dispatch time, against the bot as it is now: a call that needs no card is recorded; otherwise the hold must have been approved, or have `counted` it under a limit the bot still has. Throws the refusal text. */
+  beforeDispatch(input: { bot: OutboundHoldBot; threadId: string; tool: string; calls?: readonly HeldCall[]; opaque: boolean; fullAccess: boolean; approved: boolean; counted?: number }): void;
 }
 
 export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
@@ -104,6 +124,14 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
       const settled = (text: string): OutboundHoldAnswer => ({ ok: false, text, settled: true });
       if (outboundCalls.some((call) => call.code === true && (JSON.stringify(call.arguments) ?? "").length > CODE_SHOWN_MAX)) return refuseOutbound(CODE_TOO_LONG);
       if (!sendsWithoutAsking(currentSender.outbound, fullAccess, opaque, asksEveryTime(outboundCalls))) {
+        const perDay = dailyLimit(currentSender.outbound);
+        let limit: { reason: SendLimitReason; perDay: number } | undefined;
+        if (perDay !== null && !asksEveryTime(outboundCalls)) {
+          const weight = sendWeight(outboundCalls, opaque);
+          const taken = "count" in weight ? deps.sendLimit.take(currentSender.id, weight.count, perDay) : null;
+          if (taken?.ok) return { ok: true, approved: false, counted: taken.used };
+          limit = { reason: taken ? taken.why : (weight as { asks: "always" | "unknown" }).asks, perDay };
+        }
         const fetchesFile = outboundCalls.some(fetchesFileLink);
         const kind = heldKind(outboundCalls);
         const did = DID[kind];
@@ -126,9 +154,9 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
             options: ["Allow", "Deny"],
             requestId: held.requestId,
             tool: outboundTool,
-            held: HELD_NOTE[HELD_CODE[kind]],
+            held: limit ? LIMIT_NOTE[limit.reason] : HELD_NOTE[HELD_CODE[kind]],
             heldCode: HELD_CODE[kind],
-            outboundRequest: { tool: outboundTool, app, calls },
+            outboundRequest: { tool: outboundTool, app, calls, ...(limit ? { limit } : {}) },
           },
         });
         appendDecision(DATA_DIR, {
@@ -170,8 +198,10 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
       }
       return { ok: true, approved: false };
     },
-    beforeDispatch({ bot: fresh, threadId, tool: outboundTool, calls = [], opaque, fullAccess, approved }) {
-      const rule = sendsWithoutAsking(fresh.outbound, fullAccess, opaque, asksEveryTime(calls));
+    beforeDispatch({ bot: fresh, threadId, tool: outboundTool, calls = [], opaque, fullAccess, approved, counted }) {
+      const perDay = dailyLimit(fresh.outbound);
+      const rule = sendsWithoutAsking(fresh.outbound, fullAccess, opaque, asksEveryTime(calls))
+        ?? (counted !== undefined && perDay !== null && counted <= perDay ? "limit" : null);
       if (rule) {
         appendDecision(DATA_DIR, { threadId, botId: fresh.id, botName: fresh.name, tool: outboundTool, decision: "auto-approved", source: "outbound", rule });
       } else if (!approved) {

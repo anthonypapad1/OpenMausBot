@@ -327,9 +327,10 @@ a send waits for your OK at every one of them.
 A server can send an email or a text, place a call, invite someone, place an
 order or pay. When a bot goes to do that through a server you added, a card
 shows in the chat, and the server hears nothing until you say yes. That holds at
-every approval level, Full access too. Only **Send without asking**, the bot's
-own choice under **Permissions → Sending on your behalf**, lets sends go out
-with no card. The card says who it goes to, the subject and the whole message,
+every approval level, Full access too. Only the bot's own choice under
+**Permissions → Sending on your behalf** lets sends go out with no card: **Send
+without asking**, or **Daily limit** until the day's number is used
+([what counts](composio.md)). The card says who it goes to, the subject and the whole message,
 the way it does for a [connected app](composio.md).
 
 - **What asks.** OpenMausBot goes by the tool's name, and by what the bot gave
@@ -340,7 +341,8 @@ the way it does for a [connected app](composio.md).
   (that one only reads, say) does not count here. A name the rules misjudge is
   likelier to ask once too often than to send.
 - **What doesn't.** Reading, and saving a draft. Any other change (a record, a
-  file, a setting) follows the bot's approval level as before.
+  file, a setting) follows the bot's approval level as before. Under **Daily
+  limit** a deletion asks too.
 - **A no is final.** If you decline, or nobody answers within nine minutes,
   nothing is sent and the bot is told not to try again. Stopping the bot takes
   its card back.

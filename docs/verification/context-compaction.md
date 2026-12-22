@@ -403,3 +403,15 @@ This slice covers direct threads. It does not add channel compaction, change
 provider-native compaction, prove live-model summary quality, or ship native
 iOS/Android compaction controls. The renderer test checks note markup and escaping,
 not a real browser click. Native mobile indicators remain separate PR work.
+
+## Fresh start by itself
+
+A bot's **Fresh start** setting ([memory](../memory.md#fresh-start)) writes the
+same divider as **Start fresh**, with `by: "harness"`. The first test covers its
+times and what holds it back; the second moves the fixture's clock on, as waking
+a sleeping computer does, and reads what the engine was sent.
+
+```sh
+pnpm exec vitest run server/host/auto-fresh-start.test.ts
+pnpm exec vitest run server/fresh-start.e2e.test.ts
+```

@@ -182,7 +182,7 @@ export function createEmailHost(deps: EmailHostDeps) {
         const still = verdict(name);
         if (!fresh || !still.ok) return emailError(still.ok ? "This bot no longer exists." : still.text);
         try {
-          deps.outbound().beforeDispatch({ bot: fresh, threadId, tool: name, opaque: false, fullAccess: fullAccess && deps.sendsFreely(bot.id, threadId), approved: held.approved });
+          deps.outbound().beforeDispatch({ bot: fresh, threadId, tool: name, opaque: false, fullAccess: fullAccess && deps.sendsFreely(bot.id, threadId), approved: held.approved, counted: held.counted });
         } catch (error) {
           return emailError(error instanceof Error ? error.message : String(error));
         }

@@ -43,8 +43,8 @@ of a real provider's planning quality or authentication.
 
 Connected-app sends and changes, and sends through a service the person added,
 follow **Sending on your behalf** at Full access: **Ask every time**, or no
-setting at all, waits for consent, and **Send without asking** lets them go with
-no daily limit. `server/service-sends.e2e.test.ts` drives the added services. The
+setting at all, waits for consent, **Daily limit** lets that many go each day and
+then waits, and **Send without asking** lets them go with no daily limit. `server/service-sends.e2e.test.ts` drives the added services. The
 [Gmail and outbound fixture](gmail-drafts.md) verifies both policies, opaque
 execution, delegation and changes before dispatch.
 

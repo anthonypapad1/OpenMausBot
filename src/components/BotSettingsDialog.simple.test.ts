@@ -745,14 +745,15 @@ describe("the Bot settings page", () => {
     expect(has(settingsPage(makeBot()), "data-panel-page", "visibility")).toBe(false);
   });
 
-  it("says Sending on your behalf and app access live in Advanced mode, and opens them there", () => {
+  it("offers Sending on your behalf, and says app access lives in Advanced mode and opens it there", () => {
     const html = settingsPage(makeBot()).html;
     expect(html).toContain('data-panel-row="advanced"');
-    expect(html).toContain("Sending on your behalf and app access are set there.");
+    expect(html).toContain('data-panel-row="outbound"');
+    expect(html).toContain("App access is set there.");
     expect(html.indexOf('data-panel-row="advanced"')).toBeGreaterThan(html.indexOf('data-panel-row="job"'));
     click(find(capture(() => AdvancedSettingsRow()), "data-panel-row", "advanced"));
     expect(fixture.setAdvanced).toHaveBeenCalledExactlyOnceWith(true);
-    expect(fixture.dispatch).toHaveBeenCalledExactlyOnceWith({ type: "toggleSettings", open: true, section: "permissions" });
+    expect(fixture.dispatch).toHaveBeenCalledExactlyOnceWith({ type: "toggleSettings", open: true, section: "access" });
   });
 
   it("shows the first line of the instructions, or how to start, and edits them in place with Done", () => {
