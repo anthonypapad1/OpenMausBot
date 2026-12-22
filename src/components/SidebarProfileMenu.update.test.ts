@@ -14,7 +14,7 @@ beforeEach(() => { vi.stubGlobal("window", { ogb: { updater: {} } }); });
 afterEach(() => { vi.unstubAllGlobals(); });
 
 it.each([false, true])("keeps update progress on the separate button, iconOnly=%s", (iconOnly) => {
-  for (const status of ["idle", "checking", "downloading", "preparing", "downloaded", "installing"] as const) {
+  for (const status of ["idle", "checking", "available", "downloading", "preparing", "downloaded", "installing"] as const) {
     fixture.update = { status };
     const html = renderToStaticMarkup(createElement<{ iconOnly: boolean }>(SidebarProfileMenu, { iconOnly }));
     expect(html).toContain('aria-haspopup="menu"');

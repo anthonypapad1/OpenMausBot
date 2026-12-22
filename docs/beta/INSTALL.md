@@ -59,14 +59,18 @@ mind later in **System Settings > Privacy & Security**.
 | **Local Network** | When you connect your phone or another computer | So Corso can find your own devices on your Wi-Fi. |
 | **Downloads folder** | Only if you move bots over from another app | To pick up the file that app saved. |
 
-## 5. Getting a new beta version
+## 5. Getting a new version
 
-Corso won't update itself during the beta. When Anthony sends a new version:
+Corso can't update itself yet, but it tells you when a new version is out: a
+round button with a down arrow appears at the bottom of the sidebar, and
+Settings > This app says the same. You can also ask it to look, with
+**Check for updates** there.
 
-1. Quit Corso (Corso menu > **Quit Corso**).
-2. Download and open the new .dmg and drag Corso to Applications again. Choose
-   **Replace** when asked.
-3. Open Corso. You may need to do step 3 above again.
+1. Click the button, then **Download**. Your browser opens runcorso.ai/download.
+2. Click **Download for Mac**, then quit Corso (Corso menu > **Quit Corso**).
+3. Open the new .dmg and drag Corso to Applications again. Choose **Replace**
+   when asked.
+4. Open Corso. You may need to do step 3 above again.
 
 Your deals, bots and settings stay where they are.
 

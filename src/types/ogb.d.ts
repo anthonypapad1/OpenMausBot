@@ -527,6 +527,8 @@ export interface UpdaterState {
   status:
     | "idle"
     | "checking"
+    /** a newer version the person downloads from the website; only with installMode "download" */
+    | "available"
     | "downloading"
     /** downloaded bytes are being staged by the native macOS updater */
     | "preparing"
@@ -552,9 +554,11 @@ export interface UpdaterState {
    * Ubuntu .deb asks for the password once, installs and reopens);
    * "handoff" copies the install command and opens a terminal so the user
    * can finish — rpm/pacman builds, and a .deb where no password prompt
-   * can be shown, use this.
+   * can be shown, use this. "download" only opens the download page: a Mac
+   * build that isn't signed with an Apple account can't replace itself
+   * (electron/release-check.mjs).
    */
-  installMode?: "restart" | "handoff";
+  installMode?: "restart" | "handoff" | "download";
   /** hand-off only: the install command, already on the clipboard */
   command?: string;
   /** hand-off only: whether a terminal was opened to paste it into */

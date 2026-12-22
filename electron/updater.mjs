@@ -1,6 +1,6 @@
 // macOS auto-update requires a signed app, so this runs only when packaged. electron-updater is vendored
 // because the packaged app ships no node_modules.
-import { app, clipboard, ipcMain } from "electron";
+import { app, clipboard, ipcMain, net, shell } from "electron";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -11,6 +11,7 @@ import {
   stagedInstallFile,
 } from "./package-install-command.mjs";
 import { canInstallElevated, installPackageElevated } from "./elevated-install.mjs";
+import { askLatestRelease, createReleaseCheck } from "./release-check.mjs";
 import { releaseSingleInstanceLock } from "./single-instance.mjs";
 import { openBlankTerminal } from "./terminal-launch.mjs";
 import { UPDATE_TEXT } from "./update-errors.mjs";
@@ -129,7 +130,7 @@ export const SERVER_PAGE_ASK_COOLDOWN_MS = 10_000;
 let serverPageAsk = null;
 
 async function askForServerPage(confirmRestart, server) {
-  if (!updaterCoordinator) return "unavailable";
+  if (!updaterCoordinator || state.installMode === "download") return "unavailable";
   if (state.status !== "downloaded") await updaterCoordinator.check(true);
   if (state.status === "downloaded") {
     if (!(await confirmRestart(state.version ?? "", server))) return "later";
@@ -178,7 +179,7 @@ export function registerUpdaterIpc({ pageAllowed: allowed, serverPage = () => nu
 /** How an update reaches this computer with nobody at it: installed at a quiet moment ("by-itself"), on the person's
  * Restart ("restart"), through their package manager ("package"), or not at all from this app ("none"). */
 export function unattendedUpdates() {
-  if (!updaterCoordinator) return "none";
+  if (!updaterCoordinator || state.installMode === "download") return "none";
   if (quiet) return "by-itself";
   return state.installMode === "handoff" ? "package" : "restart";
 }
@@ -188,11 +189,23 @@ export function attachUpdaterWindow(mainWindow) {
   win = mainWindow;
 }
 
+function lookHourly() {
+  setTimeout(() => void updaterCoordinator?.check(), 15_000).unref?.();
+  setInterval(() => void updaterCoordinator?.check(), 60 * 60 * 1000).unref?.();
+}
+
 /** `signals` (quietSignals): what tells a quiet moment; without them a downloaded update installs only on Restart or quit. */
 export function startUpdater(signals = null) {
   // A package built with no publish target (electron-builder.beta.yml, `pnpm package:mac:beta`) carries no app-update.yml:
-  // an ad-hoc signed beta can't install an update over itself, so it never looks for one.
+  // an ad-hoc signed beta can't install an update over itself, so it only says when there is one to download.
   const noFeed = process.resourcesPath && !existsSync(join(process.resourcesPath, "app-update.yml"));
+  if (app.isPackaged && noFeed && process.platform === "darwin") {
+    const { warn } = updaterLogger();
+    setState({ status: "idle", installMode: "download" });
+    updaterCoordinator = createReleaseCheck({ current: app.getVersion(), ask: () => askLatestRelease(net.fetch), open: (url) => shell.openExternal(url), setState, log: warn });
+    lookHourly();
+    return;
+  }
   if (!app.isPackaged || noFeed) {
     updaterCoordinator = null;
     setState({ status: "idle" });
@@ -231,6 +244,5 @@ export function startUpdater(signals = null) {
     setState({});
   }
 
-  setTimeout(() => void updaterCoordinator?.check(), 15_000).unref?.();
-  setInterval(() => void updaterCoordinator?.check(), 60 * 60 * 1000).unref?.();
+  lookHourly();
 }

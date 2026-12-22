@@ -35,6 +35,8 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
         ? s.percent == null
           ? t("settings.updates.startingDownload")
           : t("settings.updates.downloading", { percent: Math.round(s.percent) })
+        : s.status === "available"
+          ? t("update.banner.available", { app: productName(), version: s.version ?? "" })
         : s.status === "preparing"
           ? t("settings.updates.preparing")
           : s.status === "downloaded"
@@ -49,13 +51,15 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
               : s.status === "handed-off"
                 ? t("settings.updates.handedOff")
                 : s.status === "error"
-                  ? t("settings.updates.failed", { message: updaterMessage(s) ?? t("settings.updates.unknownError") })
+                  ? s.installMode === "download"
+                    ? updaterMessage(s)
+                    : t("settings.updates.failed", { message: updaterMessage(s) ?? t("settings.updates.unknownError") })
                   : t("settings.updates.latest");
   return (
     <SettingRow title={title} subtitle={label}>
       <button
         onClick={() => {
-          if (s.status === "downloaded") return void updater.install();
+          if (s.status === "downloaded" || s.status === "available") return void updater.install();
           void updater.check();
         }}
         disabled={
@@ -66,6 +70,8 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
       >
         {s.retryable === false
           ? t("settings.updates.quitReopen")
+          : s.status === "available"
+            ? t("update.card.download")
           : s.status === "downloaded"
             ? s.installMode === "handoff"
               ? t("settings.updates.install")

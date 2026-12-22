@@ -23,7 +23,7 @@ import {
   updateLabel,
   updatePhase,
 } from "./SidebarProfileMenu";
-import { DOCS_URL, FEEDBACK_URL, HELP_CENTER_URL, platformLabel } from "@/lib/app-links";
+import { APPROVAL_LEVELS_URL, DOCS_URL, FEEDBACK_URL, HELP_CENTER_URL, RELEASES_URL, platformLabel } from "@/lib/app-links";
 import { profileForSession } from "@/lib/session";
 import {
   cloudPhoneDestination,
@@ -195,13 +195,12 @@ describe("updateNoteworthy", () => {
 });
 
 describe("outward links", () => {
-  it("sends Help Center to Corso's own docs", () => {
-    expect(HELP_CENTER_URL).toBe(DOCS_URL);
-    expect(DOCS_URL).toBe("https://github.com/anthonypapad1/OpenMausBot/tree/main/docs");
-  });
-
-  it("sends Send Feedback to Corso's own issues", () => {
-    expect(FEEDBACK_URL).toBe("https://github.com/anthonypapad1/OpenMausBot/issues");
+  it("sends help, feedback, docs and what's new to Corso's website, not to the developers' pages on GitHub", () => {
+    expect(HELP_CENTER_URL).toBe("https://runcorso.ai/support");
+    expect(FEEDBACK_URL).toBe("https://runcorso.ai/support");
+    expect(DOCS_URL).toBe("https://runcorso.ai/docs");
+    expect(RELEASES_URL).toBe("https://runcorso.ai/changelog");
+    expect(APPROVAL_LEVELS_URL).toBe("https://runcorso.ai/docs/approvals");
   });
 });
 
@@ -420,9 +419,10 @@ describe("Simple mode's account menu", () => {
     expect(items.find((item) => item.key === "support")!.submenu!.map((item) => item.key)).not.toContain("update");
   });
 
-  it("raises a downloaded or failed app update and a newer server, and nothing else", () => {
+  it("raises a downloaded, downloadable or failed app update and a newer server, and nothing else", () => {
     expect(simpleUpdateTop({ source: "desktop", phase: "downloaded" })).toEqual({ label: "Update ready", action: "Restart" });
     expect(simpleUpdateTop({ source: "desktop", phase: "downloaded", installMode: "handoff" })).toEqual({ label: "Update ready", action: "Install" });
+    expect(simpleUpdateTop({ source: "desktop", phase: "available", installMode: "download" })).toEqual({ label: "Update available", action: "Download" });
     expect(simpleUpdateTop({ source: "desktop", phase: "error" })).toEqual({ label: "Update failed", action: "Retry" });
     expect(simpleUpdateTop({ source: "server", phase: "available" })).toEqual({ label: "Update ready", action: "Install" });
     expect(simpleUpdateTop({ source: "server", phase: "reload" })).toEqual({ label: "Update ready", action: "Restart" });
