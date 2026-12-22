@@ -5,7 +5,8 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { botCountSettled, introStaged, stageIntro, useChiefStepOpen } from "@/lib/default-bot";
-import { EMPTY_INTAKE } from "@/lib/corso-intake";
+import { EMPTY_INTAKE, type IntakeAnswers } from "@/lib/corso-intake";
+import { pathDesks } from "@/lib/desks/path-desks";
 import { setLocale } from "@/lib/i18n";
 import { clearSetupImport } from "@/lib/setup-import-run";
 import { WHATS_NEW_NOTICE } from "@/lib/notices";
@@ -320,7 +321,7 @@ describe("the kind of work the person does", () => {
     await tick(100);
     await on("Open Today");
   };
-  const made = () => (f.desks.mock.calls[0]?.[0] as Array<{ name: string; notes?: Record<string, string> }> | undefined);
+  const made = () => { const answers = f.desks.mock.calls[0]?.[0] as IntakeAnswers | undefined; return answers && pathDesks(answers); };
 
   it("asks a commercial broker their own questions, offers their first jobs, and makes their Desks once the Chief is in", async () => {
     await show();
