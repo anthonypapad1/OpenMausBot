@@ -6,7 +6,6 @@ import { join } from "node:path";
 import type { TraceParent, TraceStatus, TraceUsageStatus } from "../shared/usage-trace.ts";
 import type { ResolvedSender } from "../shared/wire.ts";
 import type { CostSource } from "./model-prices.ts";
-import { billableFor, type PriceList } from "./prices.ts";
 import type { RequestAuth } from "./request-auth.ts";
 
 /** `helper`: a job the helper model wrote for `botId`, kept apart from `bot` so its cost reads on its own. */
@@ -70,7 +69,6 @@ export interface UsageGroup {
   costUsd: number | null;
   estimatedUsd: number | null;
   unpriced: number;
-  billableUsd: number | null;
   /** The additive tokens the bar shows: fresh input plus output, summed row by row. */
   barTokens?: number;
   /** The group broken down by the requested split, largest first. */
@@ -286,7 +284,7 @@ export function usageGroupOf(row: UsageRow, groupBy: UsageGroupBy): { key: strin
 
 /** An empty group before any ledger row is booked into it. */
 function emptyGroup(key: string, label: string): UsageGroup {
-  return { key, label, turns: 0, input: 0, output: 0, cachedInput: 0, costUsd: null, estimatedUsd: null, unpriced: 0, billableUsd: null, barTokens: 0 };
+  return { key, label, turns: 0, input: 0, output: 0, cachedInput: 0, costUsd: null, estimatedUsd: null, unpriced: 0, barTokens: 0 };
 }
 
 export function costSourceOf(row: Pick<UsageRow, "costUsd" | "costSource">): CostSource | null {
@@ -295,7 +293,7 @@ export function costSourceOf(row: Pick<UsageRow, "costUsd" | "costSource">): Cos
 }
 
 /** Books one row into a group, keeping its raw aggregates and its additive bar total. */
-function add(group: UsageGroup, row: UsageRow, prices: PriceList | null): void {
+function add(group: UsageGroup, row: UsageRow): void {
   const input = clean(row.input);
   const output = clean(row.output);
   const cachedInput = clean(row.cachedInput);
@@ -310,8 +308,6 @@ function add(group: UsageGroup, row: UsageRow, prices: PriceList | null): void {
     group.costUsd = (group.costUsd ?? 0) + cost;
     if (costSourceOf(row) === "estimated") group.estimatedUsd = (group.estimatedUsd ?? 0) + cost;
   }
-  const billable = prices ? billableFor(row, prices) : null;
-  if (billable !== null) group.billableUsd = (group.billableUsd ?? 0) + billable;
 }
 
 /** The tokens a bar shows: the row-by-row sum when the ledger has it, or the old aggregate for older callers. */
@@ -323,7 +319,6 @@ function barTokensOf(group: UsageGroup): number {
 export function summarizeUsage(
   rows: UsageRow[],
   groupBy: UsageGroupBy,
-  prices: PriceList | null = null,
   splitBy: UsageSplitBy | null = null,
 ): UsageSummary {
   const groups = new Map<string, UsageGroup>();
@@ -337,8 +332,8 @@ export function summarizeUsage(
       group = emptyGroup(key, label);
       groups.set(key, group);
     }
-    add(group, row, prices);
-    add(total, row, prices);
+    add(group, row);
+    add(total, row);
     if (!split) continue;
     let inside = splits.get(key);
     if (!inside) {
@@ -351,7 +346,7 @@ export function summarizeUsage(
       piece = emptyGroup(pieceOf.key, pieceOf.label);
       inside.set(pieceOf.key, piece);
     }
-    add(piece, row, prices);
+    add(piece, row);
   }
   for (const [key, inside] of splits) {
     groups.get(key)!.segments = [...inside.values()].sort((a, b) => barTokensOf(b) - barTokensOf(a));
@@ -376,8 +371,8 @@ export function csvCell(value: string | number | null): string {
   return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
-export function usageCsv(rows: UsageRow[], prices: PriceList | null = null): string {
-  const header = ["time", "bot", "model", "engine", "triggered_by", "input_tokens", "output_tokens", "cached_input_tokens", "cost_usd", "cost_source", ...(prices ? ["billable_usd"] : []), "thread", "department", "person"];
+export function usageCsv(rows: UsageRow[]): string {
+  const header = ["time", "bot", "model", "engine", "triggered_by", "input_tokens", "output_tokens", "cached_input_tokens", "cost_usd", "cost_source", "thread", "department", "person"];
   const lines = [header.join(",")];
   for (const row of rows) {
     lines.push([
@@ -391,7 +386,6 @@ export function usageCsv(rows: UsageRow[], prices: PriceList | null = null): str
       clean(row.cachedInput),
       finiteOrNull(row.costUsd),
       costSourceOf(row),
-      ...(prices ? [billableFor(row, prices)] : []),
       row.threadId,
       row.section ?? "",
       personOf(row.trigger) ?? "",

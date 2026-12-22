@@ -56,12 +56,12 @@ describe("what a row records", () => {
     expect(auditValues(rows[1]!.before!)).toEqual({ "decisions.retentionDays": null, "features.browser": true });
   });
 
-  it("files people, budgets and MCP servers under their own heading, headers and env hidden", () => {
+  it("files people, usage caps and MCP servers under their own heading, headers and env hidden", () => {
     const rows = configChangeRows(
-      { signIn: { admins: ["boss@example.test"], members: [] }, budgets: { monthlyUsd: 100 } },
+      { signIn: { admins: ["boss@example.test"], members: [] }, usageCaps: { server: { monthlyUsd: 100 } } },
       {
         signIn: { admins: ["boss@example.test"], members: ["ada@example.test"] },
-        budgets: { monthlyUsd: 250 },
+        usageCaps: { server: { monthlyUsd: 250 } },
         mcpServers: { github: { url: "https://mcp.example.test", headers: { Authorization: "Bearer ghp_abcdefghijklmnopqrstuvwxyz0123456789" }, env: { TEAM: "ops" } } },
       },
     );

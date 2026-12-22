@@ -9,7 +9,6 @@ import { useAdvancedMode } from "@/lib/interface-mode";
 import { railShown, usePlaces, type RailPlace } from "@/lib/places";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { useStore } from "@/state/store";
-import { workspacesAvailable } from "../WorkspacesSection";
 import type { SettingsContext } from "./settings-index";
 
 export function useSettingsContext(): SettingsContext {
@@ -36,7 +35,6 @@ export function useSettingsContext(): SettingsContext {
     organization: Boolean(ogb?.organization) && !client,
     phone: CORSO_CLOUD_OFFERED,
     environments: Boolean(ogb?.environments),
-    installations: workspacesAvailable(state.config),
     skills: skillsLibraryEnabled(state.config),
     advanced,
   };

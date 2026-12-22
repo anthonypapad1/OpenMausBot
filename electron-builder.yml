@@ -93,6 +93,28 @@ extraResources:
   # carries its license text, so the upstream file travels here.
   - from: third_party/onepassword-sdk/LICENSE
     to: licenses/1password-sdk-LICENSE.txt
+  # Other code and icons NOTICE names, whose terms ask for their license text in every copy.
+  - from: third_party/cache-tax/LICENSE
+    to: licenses/cache-tax-LICENSE.txt
+  - from: third_party/playwright-injected/LICENSE
+    to: licenses/playwright-LICENSE.txt
+  - from: third_party/provider-icons/LICENSE-Lobe-Icons.txt
+    to: licenses/lobe-icons-LICENSE.txt
+  - from: third_party/puppeteer/LICENSE
+    to: licenses/puppeteer-LICENSE.txt
+  - from: third_party/vexa/LICENSE
+    to: licenses/vexa-LICENSE.txt
+  # The fonts in the UI: SIL OFL 1.1, and MIT for KaTeX.
+  - from: node_modules/@fontsource-variable/geist/LICENSE
+    to: licenses/geist-LICENSE.txt
+  - from: node_modules/@fontsource-variable/geist-mono/LICENSE
+    to: licenses/geist-mono-LICENSE.txt
+  - from: node_modules/@fontsource-variable/instrument-sans/LICENSE
+    to: licenses/instrument-sans-LICENSE.txt
+  - from: node_modules/@fontsource-variable/inter/LICENSE
+    to: licenses/inter-LICENSE.txt
+  - from: node_modules/katex/LICENSE
+    to: licenses/katex-LICENSE.txt
   - from: dist
     to: ui
   - from: dist-server
@@ -135,6 +157,8 @@ mac:
       to: cua-driver
     - from: dist-native/${arch}/cua-sdk
       to: cua-sdk
+    - from: third_party/cua-driver
+      to: licenses/cua-driver
     - from: dist-native/cloudflared/darwin-${arch}/cloudflared
       to: cloudflared/cloudflared
     - from: dist-native/browser/darwin-${arch}
@@ -198,6 +222,8 @@ win:
       to: cua-driver-background.exe
     - from: dist-native/cua-win32-x64/cua-sdk
       to: cua-sdk
+    - from: third_party/cua-driver
+      to: licenses/cua-driver
   # No signing config yet (would go under win.signtoolOptions or
   # win.azureSignOptions — eb 26 nests it, there is no top-level
   # win.certificateFile). The installer is unsigned, so SmartScreen shows

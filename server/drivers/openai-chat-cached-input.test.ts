@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 
-import { ledgerCost } from "../model-prices.ts";
+import { costAt } from "../prices.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
 import { recordEvents } from "../testing/events.ts";
 import { startFakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
@@ -19,7 +19,7 @@ const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 
 const MODEL = "fixture-cached-model";
-const prices = { [MODEL]: { inputPerMillion: 10, cachedInputPerMillion: 1, outputPerMillion: 20 } };
+const PRICE = { inputPerMillion: 10, cachedInputPerMillion: 1, outputPerMillion: 20 };
 const cases = [
   { name: "JSON cache hits across rounds", stream: false, cached: [800, 400], expected: 1_200, cost: 0.0132, tokens: 1_000 },
   { name: "SSE cache hits across rounds", stream: true, cached: [800, 400], expected: 1_200, cost: 0.0132, tokens: 1_000 },
@@ -82,7 +82,7 @@ it.each(cases)("books $name through runtime events into the ledger and caps", as
   const now = new Date();
   const row = { at: now.toISOString(), botId: "bot", botName: "Bot", threadId, instanceId: instance.instanceId,
     driverKind: "openai-compat", model: MODEL, ...completed.usage, costUsd: null, trigger: { kind: "owner" as const } };
-  const priced = { ...row, ...ledgerCost(row, prices), ...trace.settle(threadId) };
+  const priced = { ...row, costUsd: costAt(PRICE, row), costSource: "estimated" as const, ...trace.settle(threadId) };
   expect(await appendUsage(dataDir, priced)).toBe(true);
   const booked = readUsage(dataDir, { from: new Date(now.getTime() - 1), to: new Date(now.getTime() + 1) });
   expect(booked).toHaveLength(1);

@@ -12,7 +12,6 @@ export interface FleetAgentOptions {
   group?: string;
   node: string;
   script: string;
-  licenseKey?: string;
   root?: string;
   deps?: FleetDeps;
   auditFile?: string;
@@ -21,7 +20,7 @@ export interface FleetAgentOptions {
 
 export interface FleetWorkspaceView extends FleetWorkspace {
   live: string;
-  usage: { month: string; turns: number | null; costUsd: number | null; billableUsd: number | null; unavailable?: true };
+  usage: { month: string; turns: number | null; costUsd: number | null; unavailable?: true };
 }
 
 const MAX_BODY = 256 * 1024;
@@ -70,7 +69,7 @@ const models = (value: unknown): string[] => {
 export function workspaceUsage(layout: FleetLayout, slug: string, now: Date, deps: FleetDeps): FleetWorkspaceView["usage"] {
   const month = now.toISOString().slice(0, 7);
   try { return { month, ...deps.usage(workspaceDataDir(layout, slug), fleetUser(slug), now) }; }
-  catch { return { month, turns: null, costUsd: null, billableUsd: null, unavailable: true }; }
+  catch { return { month, turns: null, costUsd: null, unavailable: true }; }
 }
 
 export function createFleetAgent(options: FleetAgentOptions): Server {
@@ -80,7 +79,7 @@ export function createFleetAgent(options: FleetAgentOptions): Server {
   const auditFile = options.auditFile ?? layout.auditFile;
   const base = (): FleetInput => ({
     action: "list", admins: [], members: [], dryRun: false, yes: false, keepData: false,
-    node: options.node, script: options.script, root: options.root, ...(options.licenseKey ? { licenseKey: options.licenseKey } : {}),
+    node: options.node, script: options.script, root: options.root,
   });
 
   const audit = (entry: Record<string, unknown>) => {
@@ -152,7 +151,7 @@ export function createFleetAgent(options: FleetAgentOptions): Server {
         const body = await readBody(req);
         const result = await act({
           ...base(), action: "create", slug: text(body.slug), admins: strings(body.admins), members: strings(body.members),
-          cap: number(body.cap), memory: text(body.memory), brandJson: text(body.brandJson), anthropicKey: text(body.anthropicKey),
+          cap: number(body.cap), memory: text(body.memory), anthropicKey: text(body.anthropicKey),
           portalUrl: text(body.portalUrl), anthropicUrl: text(body.anthropicUrl),
           openrouterKey: text(body.openrouterKey), openrouterUrl: text(body.openrouterUrl),
           openrouterModels: body.openrouterModels === undefined ? undefined : models(body.openrouterModels), openrouterDefault: body.openrouterDefault === true,

@@ -87,7 +87,7 @@ beforeAll(async () => {
     res.end(frame({ tool_calls: [{ index: 0, id: `call-${asked.length}`, type: "function", function: { name, arguments: JSON.stringify(turn.arguments) } }] }, "tool_calls"));
   });
   await new Promise<void>((resolve) => model.listen(0, "127.0.0.1", resolve));
-  fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, { scripted: true });
+  fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, { scripted: true });
 
   const toolsFile = join(scratch, "tools.json");
   writeFileSync(toolsFile, JSON.stringify([

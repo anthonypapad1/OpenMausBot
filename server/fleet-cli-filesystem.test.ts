@@ -167,8 +167,8 @@ describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)("fleet
     writeFileSync(monthly, rows.map((row) => JSON.stringify(row)).join("\n") + "\n");
     const reference = summarizeUsage(readUsage(data, { from: new Date("2026-09-01T00:00:00Z"), to: now }), "bot").total;
     const result = deps.usage(data, "omb-acme", now);
-    expect(result).toEqual({ turns: reference.turns, costUsd: reference.costUsd, billableUsd: reference.billableUsd });
-    expect(result).toEqual({ turns: 4, costUsd: 1.75, billableUsd: null });
+    expect(result).toEqual({ turns: reference.turns, costUsd: reference.costUsd });
+    expect(result).toEqual({ turns: 4, costUsd: 1.75 });
     expect(JSON.stringify(result)).not.toContain("fixture-private");
     const child = fixture.calls.findLast((call) => call.command === process.execPath)!;
     expect(child.options).toMatchObject({ maxBuffer: 8192, timeout: 5000, killSignal: "SIGKILL", env: { PATH: "/usr/bin:/bin" } });
@@ -193,21 +193,21 @@ describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)("fleet
     symlinkSync("/dev/zero", join(data, "usage", "2026-08.jsonl"));
     symlinkSync("/dev/zero", join(data, "usage", "2026-10.jsonl"));
     const reference = summarizeUsage(readUsage(data, { from: new Date("2026-09-01T00:00:00Z"), to: now }), "bot").total;
-    expect(deps.usage(data, "omb-acme", now)).toEqual({ turns: reference.turns, costUsd: reference.costUsd, billableUsd: null });
-    expect(deps.usage(data, "omb-acme", now)).toEqual({ turns: 2, costUsd: 0.75, billableUsd: null });
+    expect(deps.usage(data, "omb-acme", now)).toEqual({ turns: reference.turns, costUsd: reference.costUsd });
+    expect(deps.usage(data, "omb-acme", now)).toEqual({ turns: 2, costUsd: 0.75 });
   });
 
   it("keeps turns without valid prices unpriced and rejects numeric overflow without exposing rows", () => {
     const monthly = usageFile();
     const rows = [usageRow({ costUsd: null }), usageRow({ costUsd: -5 }), { ...usageRow(), costUsd: "fixture-private-secret" }];
     writeFileSync(monthly, rows.map((row) => JSON.stringify(row)).join("\n"));
-    expect(deps.usage(data, "omb-acme", now)).toEqual({ turns: 3, costUsd: null, billableUsd: null });
+    expect(deps.usage(data, "omb-acme", now)).toEqual({ turns: 3, costUsd: null });
     writeFileSync(monthly, [usageRow({ costUsd: Number.MAX_VALUE }), usageRow({ costUsd: Number.MAX_VALUE })].map((row) => JSON.stringify(row)).join("\n"));
     expect(() => deps.usage(data, "omb-acme", now)).toThrow(/^could not usage workspace file as omb-acme: check ownership, links, file size and permissions$/);
   });
 
   it("returns empty totals for missing nested data, missing usage directory and missing month", () => {
-    const empty = { turns: 0, costUsd: null, billableUsd: null };
+    const empty = { turns: 0, costUsd: null };
     expect(deps.usage(join(fixture.home, "absent", "nested", ".openmausbot"), "omb-acme", now)).toEqual(empty);
     expect(deps.usage(data, "omb-acme", now)).toEqual(empty);
     mkdirSync(data);
