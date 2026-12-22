@@ -6,6 +6,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { allowsTool, canUseMcpServer, parseToolScope, type ToolIdentity } from "../../shared/tool-scope.ts";
 import { ASK_USER_TOOL, formatQuestionAnswers, MAX_OPTIONS, MAX_QUESTIONS, parseAskQuestions } from "../../shared/ask-question.ts";
+import { sendsThroughService } from "../../shared/service-sends.ts";
 import { CALL_TOOL, directoryCallTarget, isDirectoryTool } from "../mcp-directory.ts";
 import { REMOTE_MCP_STARTUP_MS } from "../mcp-http.ts";
 import { AGENTS_TOOL_TIMEOUT_SECONDS } from "./agents-tool-limit.ts";
@@ -17,6 +18,8 @@ interface McpServerDef {
   /** "local-computer" marks the user's real desktop: every tool on it is gated behind a permission card. */
   scope?: string;
   directory?: boolean;
+  /** Corso's own card asks about a send through this server (server/mcp-send-hold.ts), so pi's doesn't. */
+  holdsSends?: boolean;
 }
 
 interface McpConfig {
@@ -695,15 +698,15 @@ export default async function (pi: PiExtensionApi): Promise<void> {
           parameters,
           async execute(_toolCallId, params, signal, _onUpdate, ctx) {
             const target = directoryTool ? directoryCallTarget(toolName, params) : toolName;
+            const given = directoryTool && toolName === CALL_TOOL ? (params as { arguments?: unknown } | undefined)?.arguments : params;
             if (scope !== undefined && (enforcementFailed
-              || (target !== undefined && !allowsTool(scope, { kind: "mcp", server: serverName, name: target },
-                (directoryTool && toolName === CALL_TOOL ? (params as { arguments?: unknown } | undefined)?.arguments : params) ?? {})))) {
+              || (target !== undefined && !allowsTool(scope, { kind: "mcp", server: serverName, name: target }, given ?? {})))) {
               throw new Error("Tool selection excludes this tool");
             }
             // Host tools ask first through pi's native card (ctx.ui.confirm → extension_ui_request).
-            if (gated && target !== undefined) {
+            if (gated && target !== undefined && !(def.holdsSends === true && sendsThroughService(target, given))) {
               const shown = target;
-              const detail = summarizeParams(directoryTool && toolName === CALL_TOOL ? (params as { arguments?: unknown } | undefined)?.arguments : params);
+              const detail = summarizeParams(given);
               const allowed = await ctx.ui.confirm(
                 def.scope === "local-computer" ? `Allow ${shown} on your computer?` : `Allow ${serverName}:${shown}?`,
                 detail || `Run ${serverName}:${shown}`,

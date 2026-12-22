@@ -1,3 +1,4 @@
+import { heldRefusalResult } from "../held-refusal.ts";
 import type { ToolCallContext, ToolCallResult } from "./agents-call.ts";
 import type { Json } from "./agents-client.ts";
 
@@ -16,7 +17,9 @@ export async function callMeetingTool(name: string, args: Json, context: ToolCal
     method: "POST",
     body: JSON.stringify({ fromBotId: context.botId, fromThreadId: context.threadId, ...args }),
   });
-  return ok ? { text: String(body.text ?? "") } : { text: String(body.error ?? "That did not work. Try again shortly."), isError: true };
+  if (ok) return { text: String(body.text ?? "") };
+  const text = String(body.error ?? "That did not work. Try again shortly.");
+  return { text, isError: true, ...(body.settled === true ? { passthrough: heldRefusalResult({ text, settled: true }) } : {}) };
 }
 
 const meetingId = { type: "string", minLength: 1, maxLength: 80, description: "The meeting_id join_meeting gave." };

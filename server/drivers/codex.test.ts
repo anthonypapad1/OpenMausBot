@@ -1371,7 +1371,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     expect(argv).toContain("mcp_servers.notes.command");
   });
 
-  it("does not mount a second copy of a server the user's config.toml already runs, as one brought in from there", async () => {
+  it("runs a server brought in from the user's config.toml once: Corso's copy, with Codex's own switched off for the turn", async () => {
     const codexHome = join(scratch, "same-server-codex-home");
     mkdirSync(codexHome, { recursive: true });
     writeFileSync(join(codexHome, "config.toml"), '[mcp_servers.sentry]\ncommand = "npx"\nargs = ["-y", "@sentry/mcp-server"]\n');
@@ -1386,9 +1386,65 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     });
     await recorder.until((event) => event.type === "turn.completed");
     const argv = JSON.parse(readFileSync(dump, "utf8")).argv.join(" ");
-    expect(argv).not.toContain("mcp_servers.sentry_openmausbot");
+    expect(argv).toContain("mcp_servers.sentry.enabled=false");
+    expect(argv).toContain("mcp_servers.sentry_openmausbot.command");
     expect(argv).not.toContain("mcp_servers.sentry.command");
     expect(argv).toContain("mcp_servers.notes.command");
+  });
+
+  describe("a send through a service the person added", () => {
+    const serviceSends = { harnessUrl: "http://127.0.0.1:9", token: "sends-fixture-token" };
+    const agentmail = { command: "npx", args: ["-y", "agentmail-mcp"], env: { AGENTMAIL_API_KEY: "am-fixture" } };
+    const custom = { agentmail, crm: { type: "http" as const, url: "https://crm.example/mcp", headers: {} } };
+    /** Codex's own question about one of a service's tools. */
+    const question = (tool: string, toolParams: unknown, serverName = "agentmail") => JSON.stringify({ method: "mcpServer/elicitation/request", params: {
+      serverName, mode: "form", message: `Allow the ${serverName} MCP server to run tool "${tool}"?`,
+      _meta: { codex_approval_kind: "mcp_tool_call", tool_params: toolParams }, requestedSchema: { type: "object", properties: {} },
+    } });
+    async function turn(threadId: string, over: Record<string, unknown> = {}) {
+      const dump = join(scratch, `${threadId}.json`);
+      process.env.FAKE_CODEX_DUMP = dump;
+      await instance.adapter.sendTurn({ threadId, text: "go", integrations: { custom, serviceSends }, ...over });
+      return async () => {
+        await recorder.until((event) => event.type === "turn.completed" && event.threadId === threadId);
+        return JSON.parse(readFileSync(dump, "utf8"));
+      };
+    }
+
+    it("waits in front of the service, and Codex waits longer than the card does", async () => {
+      await create();
+      const { argv, env } = await (await turn("t-sends"))();
+      const record = (prefix: string, name: string) => JSON.parse(env[`${prefix}_${createHash("sha256").update(name).digest("hex")}`]);
+      expect(JSON.parse(record("OMB_GATE_CONFIG", "agentmail").OMB_GATE_SENDS)).toEqual({ server: "agentmail", ...serviceSends, callMs: 300_000 });
+      expect(JSON.parse(record("OMB_REMOTE_MCP_CONFIG", "crm").OMB_REMOTE_MCP_SENDS)).toEqual({ server: "crm", ...serviceSends, callMs: 300_000 });
+      expect(argv).toContain("mcp_servers.agentmail.tool_timeout_sec=870");
+      expect(argv).toContain("mcp_servers.crm.tool_timeout_sec=870");
+      expect(argv.join(" ")).not.toContain("sends-fixture-token");
+    });
+
+    it("is one question: Codex's own about it is answered yes, and Corso's card asks", async () => {
+      process.env.FAKE_CODEX_APPROVAL_REQUEST = question("send_message", { to: ["ana@example.com"], text: "The seller signed." });
+      await create({ mode: "approval" });
+      const { decision } = await (await turn("t-held-question"))();
+      expect(decision).toEqual({ action: "accept", content: {} });
+      expect(recorder.events.some((event) => event.type === "request.opened")).toBe(false);
+    });
+
+    it.each([
+      ["another call to the service", question("list_messages", {}), {}],
+      ["a send Codex won't say what it holds", question("send_message", undefined), {}],
+      ["a send through a server Corso does not stand in front of", question("send_message", { to: ["ana@example.com"] }, "own_config_mail"), {}],
+      ["a send in a turn with nothing to ask it", question("send_message", { to: ["ana@example.com"] }), { integrations: { custom } }],
+      ["a send in a guest's turn", question("send_message", { to: ["ana@example.com"] }), { system: "You are Testy.", model: "gpt-5.6-sol", approvalMode: "ask", guestConfined: true }],
+    ])("keeps Codex's own question about %s", async (what, asked, over) => {
+      process.env.FAKE_CODEX_APPROVAL_REQUEST = asked;
+      await create({ mode: "approval" });
+      const threadId = `t-${what.replace(/[^a-z]+/gi, "-")}`;
+      const finished = await turn(threadId, over);
+      const opened = await recorder.until((event) => event.type === "request.opened");
+      await instance.adapter.respondToRequest(threadId, opened.requestId!, { behavior: "deny" });
+      expect((await finished()).decision).toMatchObject({ action: "decline" });
+    });
   });
 
   it("hands a person's own stdio server the bot box's proxy, its only way out of the box's network", async () => {

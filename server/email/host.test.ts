@@ -249,7 +249,7 @@ describe("a send waits on the person's OK", () => {
     });
     expect(sent, "nothing goes out while the card waits").toEqual([]);
     await answer("deny");
-    expect(await refused).toMatchObject({ isError: true });
+    expect(await refused, "marked, so the bot is never sent back to run it again").toMatchObject({ isError: true, _meta: { "corso/settled": true } });
     expect((await refused).content[0]!.text).toContain("Corso did not send this: the user declined.");
     expect(sent).toEqual([]);
     expect(rows, "and no line says it was sent").toEqual([]);

@@ -25,8 +25,9 @@ type Bot = { id: string; name: string; modelSelection: { instanceId: string } };
  * routine run is. No memory, recent work, team notes, skills or tool guides: less to leak, and a smaller turn. */
 export const READ_AND_DRAFT_PARTS: ReadonlySet<string> = new Set(["user-profile", "files", "composio", "routine-execution", "automation-reply", "webhook"]);
 /** The integrations a read-and-draft run keeps: Corso's own tools (fenced by route), the connected apps (fenced
- * by call) and the engine's hooks. */
-export const READ_AND_DRAFT_TOOLS: ReadonlySet<string> = new Set(["agents", "composio", "hooks"]);
+ * by call) and the engine's hooks. `serviceSends` is no tool: it holds back a send by any service the bot's own project
+ * mounts, and the route it asks on is refused here. */
+export const READ_AND_DRAFT_TOOLS: ReadonlySet<string> = new Set(["agents", "composio", "hooks", "serviceSends"]);
 
 export const READ_AND_DRAFT_REFUSAL = "This work reads and drafts only: Corso refused this. Do not try another way.";
 const RULE = "read-and-draft";

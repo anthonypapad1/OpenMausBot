@@ -141,14 +141,14 @@ describe("createOutboundHold", () => {
     const pending = denied.hold.hold({ ...denied.input, active: () => true });
     const requestId = denied.appended[0].message.card!.requestId as string;
     denied.outboundRequests.resolve({ threadId: "t1", requestId, behavior: "deny" });
-    await expect(pending).resolves.toEqual({ ok: false, text: expect.stringMatching(/the user declined/) });
+    await expect(pending).resolves.toEqual({ ok: false, text: expect.stringMatching(/the user declined/), settled: true });
     expect(denied.patches).toEqual([]);
 
     vi.useFakeTimers();
     const timed = setup(bot(undefined));
     const waiting = timed.hold.hold({ ...timed.input, active: () => true });
     await vi.advanceTimersByTimeAsync(1_000);
-    await expect(waiting).resolves.toEqual({ ok: false, text: expect.stringMatching(/nobody answered/) });
+    await expect(waiting).resolves.toEqual({ ok: false, text: expect.stringMatching(/nobody answered/), settled: true });
     expect(timed.patches).toHaveLength(1);
     expect(timed.patches[0]).toMatchObject({ threadId: "t1", messageId: timed.appended[0].message.id, patch: { card: { answered: "unavailable", dismissed: true, title: "Send on your behalf?" } } });
   });
@@ -241,7 +241,7 @@ describe("Full access", () => {
 
     const tooLong = [{ slug: "COMPOSIO_PROXY_EXECUTE", code: true as const, arguments: { code_to_execute: "y".repeat(CODE_SHOWN_MAX + 1) } }];
     const refused = await held.hold.hold({ ...held.input, tool: "COMPOSIO_PROXY_EXECUTE", calls: tooLong, opaque: true, fullAccess: true, active: () => true });
-    expect(refused).toMatchObject({ ok: false, text: expect.stringContaining("too long to show") });
+    expect(refused, "not settled: smaller parts can still run").toEqual({ ok: false, text: expect.stringContaining("too long to show") });
     expect(held.appended, "no card for it").toHaveLength(1);
   });
 
@@ -252,7 +252,7 @@ describe("Full access", () => {
     expect(held.appended[0].message.card).toMatchObject({ title: "Get a file?", heldCode: "approval.held.fileLink" });
     held.outboundRequests.resolve({ threadId: "t1", requestId: held.appended[0].message.card!.requestId as string, behavior: "deny" });
     const declined = await pending;
-    expect(declined).toEqual({ ok: false, text: expect.stringMatching(/^Corso did not fetch this file: the user declined/) });
+    expect(declined).toEqual({ ok: false, text: expect.stringMatching(/^Corso did not fetch this file: the user declined/), settled: true });
     expect(JSON.stringify([declined, held.appended[0].message.card!.title, held.appended[0].message.card!.held])).not.toMatch(/\bsend/i);
   });
 
@@ -264,7 +264,7 @@ describe("Full access", () => {
         const watched: string[] = [];
         const hold = createOutboundHold({ ...held.deps, isUnattended: (botId, threadId) => (watched.push(`${botId}/${threadId}`), true) });
         const answer = await hold.hold({ ...held.input, ...attachment, fullAccess, active: () => true });
-        expect(answer).toEqual({ ok: false, text: UNATTENDED_CANNOT_FETCH });
+        expect(answer).toEqual({ ok: false, text: UNATTENDED_CANNOT_FETCH, settled: true });
         expect(watched).toEqual(["b1/t1"]);
         expect(held.appended).toEqual([]);
         expect(held.notified).toEqual([]);
@@ -298,7 +298,7 @@ describe("a change that sends nothing", () => {
     expect(card!.subtitle).toBe("Google Calendar · Create event\nSummary: Closing: 1248 Magnolia Blvd\nStart datetime: 2027-01-14T10:00:00");
     await answerCard(held, "deny");
     const declined = await pending;
-    expect(declined).toEqual({ ok: false, text: "Corso did not make this change: the user declined. Do not retry it; ask the user what they would like instead." });
+    expect(declined).toEqual({ ok: false, text: "Corso did not make this change: the user declined. Do not retry it; ask the user what they would like instead.", settled: true });
     expect(JSON.stringify([declined, card!.title, card!.held])).not.toMatch(/\bsend/i);
   });
 
@@ -309,6 +309,58 @@ describe("a change that sends nothing", () => {
     await answerCard(held, "allow");
     await expect(pending, "one card for the batch").resolves.toEqual({ ok: true, approved: true });
     expect(held.appended).toHaveLength(1);
+  });
+});
+
+describe("a send through a service the person added", () => {
+  const service = { tool: "mcp__agentmail__send_message", calls: [{ slug: "mcp__agentmail__send_message", service: true as const, arguments: { to: ["ana@example.com"], text: "See you at nine." } }] };
+
+  it("asks on the same card, at Full access too, naming the service", async () => {
+    const held = setup(bot(undefined));
+    const pending = held.hold.hold({ ...held.input, ...service, fullAccess: true, active: () => true });
+    const { card } = held.appended[0]!.message;
+    expect(card).toMatchObject({ title: "Send on your behalf?", heldCode: "approval.held.outbound", tool: service.tool });
+    expect(card!.subtitle).toMatch(/agentmail/i);
+    expect(card!.subtitle).toContain("To: ana@example.com\n\nSee you at nine.");
+    await answerCard(held, "allow");
+    await expect(pending).resolves.toEqual({ ok: true, approved: true });
+  });
+
+  it("is always a send, whatever the service calls it: only one that sends is ever asked about", async () => {
+    for (const tool of ["mcp__agentmail__create_draft", "mcp__files__download_and_forward", "mcp__crm__update_deal"]) {
+      const held = setup(bot(undefined));
+      const pending = held.hold.hold({ ...held.input, tool, calls: [{ slug: tool, service: true, arguments: {} }], active: () => true });
+      expect(held.appended[0]!.message.card).toMatchObject({ title: "Send on your behalf?" });
+      expect(held.appended[0]!.message.card!.subtitle).not.toContain("opens for anyone who has the link");
+      await answerCard(held, "deny");
+      await expect(pending).resolves.toEqual({ ok: false, text: "Corso did not send this: the user declined. Do not retry it; ask the user what they would like instead.", settled: true });
+    }
+  });
+
+  it("goes without the card under Send without asking, at every access level, and is logged", async () => {
+    for (const fullAccess of [false, true]) {
+      const held = setup(bot({ policy: "allow" }));
+      await expect(held.hold.hold({ ...held.input, ...service, fullAccess, active: () => true })).resolves.toEqual({ ok: true, approved: false });
+      held.hold.beforeDispatch({ ...held.input, ...service, fullAccess, approved: false });
+      expect(held.appended).toEqual([]);
+      await flushDecisionLog(held.dataDir);
+      expect(readDecisions(held.dataDir, 10)).toMatchObject([{ decision: "auto-approved", tool: service.tool, rule: "allow" }]);
+    }
+  });
+
+  it("takes its card down when whoever made the call stops waiting, and a late yes sends nothing", async () => {
+    const held = setup(bot(undefined));
+    const stopped = new AbortController();
+    const pending = held.hold.hold({ ...held.input, ...service, active: () => true, signal: stopped.signal });
+    const { requestId } = held.appended[0]!.message.card as { requestId: string };
+    stopped.abort();
+    await expect(pending).resolves.toEqual({ ok: false, text: "Corso did not send this: the call was stopped before the person answered.", settled: true });
+    expect(held.patches).toMatchObject([{ patch: { card: { answered: "unavailable", dismissed: true } } }]);
+    expect(held.outboundRequests.resolve({ threadId: "t1", requestId, behavior: "allow" })).toEqual({ claimed: false });
+
+    const gone = setup(bot(undefined));
+    await expect(gone.hold.hold({ ...gone.input, ...service, active: () => true, signal: AbortSignal.abort() })).resolves.toMatchObject({ ok: false });
+    expect(gone.appended, "no card for a call that is already over").toEqual([]);
   });
 });
 
@@ -324,8 +376,8 @@ describe("a run with nobody watching", () => {
     const first = run();
     expect(held.appended, "the card is there for whoever comes back in time").toHaveLength(1);
     await vi.advanceTimersByTimeAsync(1_000);
-    await expect(first).resolves.toEqual({ ok: false, text: expect.stringMatching(/nobody answered the approval in time\. Put exactly what you would have sent or changed in your reply/) });
-    await expect(run()).resolves.toEqual({ ok: false, text: expect.stringMatching(/nobody answered this run's earlier approval/) });
+    await expect(first).resolves.toEqual({ ok: false, text: expect.stringMatching(/nobody answered the approval in time\. Put exactly what you would have sent or changed in your reply/), settled: true });
+    await expect(run()).resolves.toEqual({ ok: false, text: expect.stringMatching(/nobody answered this run's earlier approval/), settled: true });
     expect(held.appended, "no second card").toHaveLength(1);
     expect(held.notified, "and no second notification").toHaveLength(1);
 

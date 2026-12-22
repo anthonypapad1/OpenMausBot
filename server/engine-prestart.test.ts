@@ -64,6 +64,16 @@ describe("starting a new conversation's engine from the bot's last launch", () =
     expect(credentials.get(FIRST)!.get("bot agents")!.token).toBe("a".repeat(48));
   });
 
+  it("gives it a bearer of its own to ask about sends with", () => {
+    const { prestart, credentials, started } = host();
+    credentials.get(FIRST)!.set("bot sends", { grants: grantsOf(FIRST, "sends", "full"), token: "s".repeat(48) });
+    prestart.note("claude", firstTurn({ integrations: { serviceSends: { harnessUrl: "http://127.0.0.1:8799", token: "s".repeat(48) } } }), true);
+    prestart.threadMade("bot", NEXT);
+    const { token } = credentials.get(NEXT)!.get("bot sends")!;
+    expect(token).not.toBe("s".repeat(48));
+    expect(started[0]!.integrations!.serviceSends).toEqual({ harnessUrl: "http://127.0.0.1:8799", token });
+  });
+
   it("keeps a bearer the conversation already holds for the same grants", () => {
     const { prestart, credentials, started } = host();
     credentials.set(NEXT, new Map([["bot agents", { grants: grantsOf(NEXT, "agents", "full"), token: "n".repeat(48) }]]));

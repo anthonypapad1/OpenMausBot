@@ -41,9 +41,10 @@ of a real provider's planning quality or authentication.
 - An expired turn token is refused, and Full does not authorize changes to
   an existing bot outside the Chief's team scope.
 
-Connected-app sends and changes follow **Sending on your behalf** at Full
-access: **Ask every time**, or no setting at all, waits for consent, and
-**Send without asking** lets them go with no daily limit. The
+Connected-app sends and changes, and sends through a service the person added,
+follow **Sending on your behalf** at Full access: **Ask every time**, or no
+setting at all, waits for consent, and **Send without asking** lets them go with
+no daily limit. `server/service-sends.e2e.test.ts` drives the added services. The
 [Gmail and outbound fixture](gmail-drafts.md) verifies both policies, opaque
 execution, delegation and changes before dispatch.
 

@@ -1,11 +1,12 @@
 import type { OutboundPolicy } from "../shared/outbound.ts";
-import { DEFAULT_OUTBOUND_POLICY, isOutboundTool, returnsFileLink } from "../shared/outbound.ts";
+import { DEFAULT_OUTBOUND_POLICY, isOutboundTool } from "../shared/outbound.ts";
 import type { Notification } from "../shared/notification.ts";
 import { HELD_NOTE } from "./auto-approve.ts";
 import { appendDecision } from "./decision-log.ts";
+import type { HeldRefusal } from "./held-refusal.ts";
 import { buildNotification } from "./notify.ts";
 import type { OutboundRequestService } from "./outbound-requests.ts";
-import { CODE_SHOWN_MAX, outboundCard, type CardCall } from "./outbound-requests.ts";
+import { CODE_SHOWN_MAX, fetchesFileLink, outboundCard, type CardCall } from "./outbound-requests.ts";
 import type { BotRecord, GroupRecord, Store } from "./store.ts";
 import { turnWaitedOnPerson } from "./waiting-on-person.ts";
 import { serverLine } from "./server-lines.ts";
@@ -39,7 +40,9 @@ export const UNATTENDED_CANNOT_FETCH = "Corso did not fetch this file: this run 
   + "file that opens for anyone, which needs the person's OK each time. Do not retry it in this run. Say which file is needed, so the "
   + "person can ask for it in a chat.";
 
-export type OutboundHoldAnswer = { ok: true; approved: boolean } | { ok: false; text: string };
+export type OutboundHoldAnswer = { ok: true; approved: boolean } | ({ ok: false } & HeldRefusal);
+
+type HeldCall = Pick<CardCall, "slug" | "code" | "service">;
 
 /** The rule a send or a change goes out under without the card, or null when it waits on the card. Only the person's own
  * "Send without asking" lets one go: no access level stands in for it, Full included.
@@ -52,17 +55,17 @@ export function sendsWithoutAsking(rule: OutboundPolicy | undefined, fullAccess:
 
 /** Calls that can leave a file behind a link anyone can open: code run on Composio's servers, which can put a file in its
  * storage, and a tool that fetches a file, which Composio answers with such a link. The person approves each one. */
-export function asksEveryTime(calls: ReadonlyArray<{ slug: string; code?: true }>): boolean {
-  return calls.some((call) => call.code === true || returnsFileLink(call.slug));
+export function asksEveryTime(calls: readonly HeldCall[]): boolean {
+  return calls.some((call) => call.code === true || fetchesFileLink(call));
 }
 
 /** What a held call is, for its card and its refusals. Code comes first, since nothing here can tell what it sends; then
  * a send anywhere in the batch, then any other change. Fetching files is none of these. */
 type HeldKind = "send" | "code" | "change" | "file";
-function heldKind(calls: ReadonlyArray<{ slug: string; code?: true }>): HeldKind {
+function heldKind(calls: readonly HeldCall[]): HeldKind {
   if (calls.some((call) => call.code === true)) return "code";
-  if (calls.some((call) => isOutboundTool(call.slug))) return "send";
-  return calls.length > 0 && calls.every((call) => returnsFileLink(call.slug)) ? "file" : "change";
+  if (calls.some((call) => call.service || isOutboundTool(call.slug))) return "send";
+  return calls.length > 0 && calls.every(fetchesFileLink) ? "file" : "change";
 }
 const DID: Record<HeldKind, string> = { send: "send this", code: "run this", change: "make this change", file: "fetch this file" };
 const HELD_CODE = { send: "approval.held.outbound", code: "approval.held.outbound", change: "approval.held.change", file: "approval.held.fileLink" } as const satisfies Record<HeldKind, keyof typeof HELD_NOTE>;
@@ -79,10 +82,10 @@ const CODE_TOO_LONG = "Corso did not run this: the code is too long to show the 
 export interface OutboundHold {
   /** A send or a change goes out without asking (the bot's rule is "allow") or waits on the person's card. `fullAccess`: the turn
    * runs at Full access. `show`: what the card says of a call whose arguments don't (server/draft-on-card.ts), read
-   * before the card and again after the OK. */
-  hold(input: { bot: OutboundHoldBot; threadId: string; tool: string; calls: CardCall[]; opaque: boolean; fullAccess: boolean; active: () => boolean; show?: (calls: CardCall[]) => Promise<CardCall[]> }): Promise<OutboundHoldAnswer>;
+   * before the card and again after the OK. `signal`: whoever made the call stopped waiting, so its card goes too. */
+  hold(input: { bot: OutboundHoldBot; threadId: string; tool: string; calls: CardCall[]; opaque: boolean; fullAccess: boolean; active: () => boolean; show?: (calls: CardCall[]) => Promise<CardCall[]>; signal?: AbortSignal }): Promise<OutboundHoldAnswer>;
   /** At dispatch time, against the bot as it is now: a call that needs no card is recorded; otherwise the hold must have been approved. Throws the refusal text. */
-  beforeDispatch(input: { bot: OutboundHoldBot; threadId: string; tool: string; calls?: ReadonlyArray<{ slug: string; code?: true }>; opaque: boolean; fullAccess: boolean; approved: boolean }): void;
+  beforeDispatch(input: { bot: OutboundHoldBot; threadId: string; tool: string; calls?: readonly HeldCall[]; opaque: boolean; fullAccess: boolean; approved: boolean }): void;
 }
 
 export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
@@ -93,21 +96,22 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
   const unanswered = new Map<string, () => boolean>();
 
   return {
-    async hold({ bot: currentSender, threadId, tool: outboundTool, calls: outboundCalls, opaque, fullAccess, active, show }) {
+    async hold({ bot: currentSender, threadId, tool: outboundTool, calls: outboundCalls, opaque, fullAccess, active, show, signal }) {
       const refuseOutbound = (text: string): OutboundHoldAnswer => ({ ok: false, text });
+      const settled = (text: string): OutboundHoldAnswer => ({ ok: false, text, settled: true });
       if (outboundCalls.some((call) => call.code === true && (JSON.stringify(call.arguments) ?? "").length > CODE_SHOWN_MAX)) return refuseOutbound(CODE_TOO_LONG);
       if (!sendsWithoutAsking(currentSender.outbound, fullAccess, opaque, asksEveryTime(outboundCalls))) {
-        const fetchesFile = outboundCalls.some((call) => returnsFileLink(call.slug));
+        const fetchesFile = outboundCalls.some(fetchesFileLink);
         const kind = heldKind(outboundCalls);
         const did = DID[kind];
         // Nobody is watching a routine's run: no rule lets a file fetch go by itself, so it is refused now rather than after the card times out.
-        if (fetchesFile && deps.isUnattended?.(currentSender.id, threadId)) return refuseOutbound(UNATTENDED_CANNOT_FETCH);
+        if (fetchesFile && deps.isUnattended?.(currentSender.id, threadId)) return settled(UNATTENDED_CANNOT_FETCH);
         const run = `${currentSender.id}/${threadId}`;
-        if (unanswered.get(run)?.()) return refuseOutbound(`Corso did not ${did}: ${NOBODY_THERE}`);
+        if (unanswered.get(run)?.()) return settled(`Corso did not ${did}: ${NOBODY_THERE}`);
         const { app, calls, summary } = outboundCard(show ? await show(outboundCalls) : outboundCalls);
-        if (!active()) return refuseOutbound(`Corso did not ${did}: this turn has ended.`);
+        if (!active() || signal?.aborted) return refuseOutbound(`Corso did not ${did}: this turn has ended.`);
         const owner = connectorThread(currentSender.id, threadId);
-        const held = outboundRequests.open({ botId: currentSender.id, threadId, tool: outboundTool, timeoutMs: holdMs });
+        const held = outboundRequests.open({ botId: currentSender.id, threadId, tool: outboundTool, timeoutMs: holdMs, signal });
         const card = store.appendMessage(threadId, {
           role: "bot",
           kind: "options",
@@ -145,19 +149,17 @@ export function createOutboundHold(deps: OutboundHoldDeps): OutboundHold {
           }
         }
         if (answer !== "allow") {
-          if (answer === "timeout") {
+          if (answer !== "deny") {
             const stale = store.messagesFor(threadId).find((message) => message.id === card.id);
             if (stale?.card && !stale.card.answered) {
               store.patchMessage(threadId, stale.id, { card: { ...stale.card, answered: "unavailable", dismissed: true } });
             }
             // Nobody is there to answer the next one either, and each would hold the run for as long again.
-            if (deps.isUnattended?.(currentSender.id, threadId)) unanswered.set(run, active);
+            if (answer === "timeout" && deps.isUnattended?.(currentSender.id, threadId)) unanswered.set(run, active);
           }
-          return refuseOutbound(
-            answer === "timeout"
-              ? `Corso did not ${did}: ${NOBODY_ANSWERED}`
-              : `Corso did not ${did}: the user declined. Do not retry it; ask the user what they would like instead.`,
-          );
+          return settled(`Corso did not ${did}: ${answer === "timeout" ? NOBODY_ANSWERED
+            : answer === "withdrawn" ? "the call was stopped before the person answered."
+              : "the user declined. Do not retry it; ask the user what they would like instead."}`);
         }
         // Security: the person allowed what the card said. A draft edited while it waited says something else.
         if (show && outboundCard(await show(outboundCalls)).summary !== summary) return refuseOutbound(`Corso did not ${did}: it changed after the person was asked, so they did not see what it says now. Try it once more, so they are asked about it as it is.`);

@@ -13,7 +13,7 @@ import { augmentedPath, findCliCandidates } from "../env-path.ts"; import { BASH
 import { boxAudienceKey, brokerSocketPath, describeSpawnFailure, execCli, killCliTree, spawnCli } from "../procs.ts"; import { stopEngineTree, stopEngineTrees } from "../engine-stop.ts";
 import { cliToLaunch, cliVersionProbe } from "../cli-version-probe.ts";
 import { claudeAuthStatus } from "./claude-auth-status.ts";
-import { projectMcpServers } from "./claude-project-mcp.ts";
+import { mountBotServers } from "./claude-project-mcp.ts"; import { claudeAsksAboutHeldSend } from "./held-sends.ts";
 import { botSettingsFor, folderSettingsEnv, withBotSettings } from "./claude-bot-settings.ts"; import { claudeHookSettings } from "./claude-hooks.ts";
 import { claudeBilling, claudeCallUsage } from "./claude-billing.ts";
 import { claudeAuthFailure, claudeAuthRecovery, claudeOAuthExpired } from "./claude-auth-recovery.ts"; import { AWS_CREDENTIAL_ENV_KEYS, bedrockResultError, withBedrockCredentialError } from "./claude-bedrock-aws.ts";
@@ -35,8 +35,7 @@ import type {
   SteerOutcome,
   TextGenerationOptions,
 } from "../contracts.ts";
-import { appMountFor, customServerGate, gateQueryTools, gateServer, limitUngatedOutput } from "../mcp-gate-config.ts";
-import { canUseMcpServer } from "../../shared/tool-scope.ts";
+import { gateQueryTools, limitUngatedOutput } from "../mcp-gate-config.ts";
 import { assertToolScopeSupported } from "../../shared/tool-scope-support.ts";
 import { newEventId, newId } from "../contracts.ts";
 import { askInputSummary, commandSummary, toolDetailPreview } from "../tool-summary.ts";
@@ -442,6 +441,8 @@ export async function createPermissionBroker(opts: {
   onAsk: (ask: Ask) => void;
   onResolve: (resolved: Ask & { behavior: AskBehavior; source: AskResolutionSource }) => void;
   isActive?: () => boolean;
+  /** An ask that another card of Corso's covers: allowed at once, with none here. */
+  covered?: (ask: Ask) => boolean;
   timeoutMs?: number;
 }) {
   const timeoutMs = opts.timeoutMs ?? 15 * 60_000;
@@ -495,6 +496,12 @@ export async function createPermissionBroker(opts: {
           continue;
         }
         const ask: Ask = { id: askId, kind, tool: msg.tool ?? "tool", input: msg.input ?? {}, at: Date.now() };
+        if (kind === "permission" && opts.covered?.(ask)) {
+          try {
+            conn.write(JSON.stringify({ t: "answer", id: askId, behavior: "allow" }) + "\n");
+          } catch {}
+          continue;
+        }
         const finish = (behavior: AskBehavior, message: string | undefined, source: AskResolutionSource, always?: boolean) => {
           if (!pending.delete(askId)) return;
           clearTimeout(timer);
@@ -1107,30 +1114,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
         };
         allowed.push("mcp__dweb");
       }
-      // User servers are not pre-allowed, so acceptEdits routes each call to the broker. Remote
-      // entries are already in the CLI's shape and it connects itself: Claude Code 2.1.292 sends only
-      // spec-defined initialize fields (2025-11-25), so strict servers accept it, and it keeps its MCP
-      // tool search for big catalogs.
-      const botOwned = new Set<string>();
-      for (const [name, server] of Object.entries(turn.integrations?.custom ?? {})) {
-        if (Object.hasOwn(mcpServers, name)) continue;
-        mcpServers[name] = { ...server };
-        botOwned.add(name);
-      }
-      // --strict-mcp-config makes this the CLI's only MCP source, so the bot project's servers merge
-      // last, never shadowing a harness mount. Never for a guest: its folder could declare a command.
-      if (isolated && turn.cwd && !turn.guestConfined) {
-        for (const [name, server] of Object.entries(projectMcpServers(turn.cwd))) {
-          if (Object.hasOwn(mcpServers, name)) continue;
-          mcpServers[name] = server;
-          botOwned.add(name);
-        }
-      }
-      for (const name of turn.toolScope === undefined ? botOwned : Object.keys(mcpServers)) {
-        if (!canUseMcpServer(turn.toolScope, name)) { delete mcpServers[name]; continue; }
-        const gated = gateServer({ name, server: mcpServers[name], threadId, nodeEnv: NODE_ENV_FLAG, toolScope: turn.toolScope, ...customServerGate(name, botOwned.has(name), turn.integrations?.customResultBudgets, turnEnvironment), apps: appMountFor(name, turn) });
-        if (gated) mcpServers[name] = { ...gated, ...((mcpServers[name] as { alwaysLoad?: unknown })?.alwaysLoad === true ? { alwaysLoad: true } : {}) };
-      }
+      const { owned: botOwned, held } = mountBotServers(mcpServers, turn, { isolated, nodeEnv: NODE_ENV_FLAG, env: turnEnvironment });
       allowed.splice(0, allowed.length, ...allowed.filter((name) => Object.hasOwn(mcpServers, name.slice("mcp__".length).split("__")[0]!)));
       const ownHttp = claudeOwnMcpOverHttp(mcpServers); // Corso's own servers by URL where that setting is on: no proxy process each
       // Full access keeps ask_user: native bypass skips permission prompts, not questions.
@@ -1267,6 +1251,8 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
           broker = await createPermissionBroker({
             socketPaths: brokerSocketCandidates(threadId, botId),
             isActive: () => Boolean(sessions.get(threadId)?.turn),
+            // Only while Corso's mounts are the CLI's only servers, and never for a guest, who keeps both questions.
+            covered: (ask) => !turn.guestConfined && args.includes("--strict-mcp-config") && claudeAsksAboutHeldSend(ask.tool, ask.input, Object.keys(mcpServers), held),
             onAsk: (ask) => {
               const eventTurnId = sessions.get(threadId)?.turn?.turnId ?? turnId;
               askTools.set(ask.id, typeof ask.tool === "string" ? ask.tool : undefined);

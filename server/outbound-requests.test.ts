@@ -53,6 +53,19 @@ describe("OutboundRequestService", () => {
       behavior: "timeout",
     });
   });
+
+  it("is withdrawn when whoever made the call stops waiting, but not once it was answered", async () => {
+    const service = new OutboundRequestService();
+    const stopped = new AbortController();
+    const held = service.open({ botId: "b1", threadId: "t1", tool: "mcp__agentmail__send_message", timeoutMs: 60_000, signal: stopped.signal });
+    const answered = service.open({ botId: "b1", threadId: "t1", tool: "mcp__agentmail__send_message", timeoutMs: 60_000, signal: stopped.signal });
+    service.resolve({ threadId: "t1", requestId: answered.requestId, behavior: "allow" });
+    stopped.abort();
+    await expect(held.answer).resolves.toBe("withdrawn");
+    await expect(answered.answer).resolves.toBe("allow");
+    expect(service.pending("t1")).toEqual([]);
+    expect(service.resolve({ threadId: "t1", requestId: held.requestId, behavior: "allow" })).toEqual({ claimed: true, state: "already_settled", behavior: "withdrawn" });
+  });
 });
 
 describe("outboundCard", () => {

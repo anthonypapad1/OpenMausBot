@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { BOT_API_PARTS, BOT_API_TOOLS, botApiRouteRefused } from "./bot-api-fence.ts";
+import { SERVICE_SEND_PATH } from "./mcp-send-hold.ts";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const sources = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -29,8 +30,9 @@ describe("what a Bot API turn may reach", () => {
     expect(botApiRouteRefused("POST", "/api/internal/threads")).toBe(true);
   });
 
-  it("mounts only the engine's hooks and keeps only the bot's memory, where the message came from and how to read that", () => {
-    expect([...BOT_API_TOOLS]).toEqual(["hooks"]);
+  it("mounts only the engine's hooks and what holds back a send, and keeps only the bot's memory, where the message came from and how to read that", () => {
+    expect([...BOT_API_TOOLS]).toEqual(["hooks", "serviceSends"]);
+    expect(botApiRouteRefused("POST", SERVICE_SEND_PATH), "nobody is asked, so nothing is sent").toBe(true);
     expect([...BOT_API_PARTS].sort()).toEqual(["coordination", "memory", "webhook"]);
   });
 });

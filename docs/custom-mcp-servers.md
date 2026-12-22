@@ -104,9 +104,10 @@ shown again. **Disconnect** on a key card deletes the server and its key.
 
 Placing a call, buying a number and every Telnyx action (Telnyx reaches its
 whole API through one tool) follow **Sending on your behalf**, the same as
-sending a message. Choose which bots get each card under **Bot access**. To
-have a bot answer new mail, texts or calls, add a webhook for that bot in
-**Automations** and paste its address into the service.
+sending a message: see [Sends wait for your OK](#sends-wait-for-your-ok).
+Choose which bots get each card under **Bot access**. To have a bot answer new
+mail, texts or calls, add a webhook for that bot in **Automations** and paste
+its address into the service.
 
 ### BubblaV
 
@@ -318,7 +319,47 @@ choose a subset; switching them all off means none. **Use every enabled server**
 restores the default, including future additions. Stop all of that bot’s running
 turns before changing this selection; the next direct or channel turn gets the
 new list. The list does not filter project-local `.mcp.json` files and is not a
-shell sandbox. Individual tool approvals depend on the engine and approval mode.
+shell sandbox. Individual tool approvals depend on the engine and approval mode;
+a send waits for your OK at every one of them.
+
+### Sends wait for your OK
+
+A server can send an email or a text, place a call, invite someone, place an
+order or pay. When a bot goes to do that through a server you added, a card
+shows in the chat, and the server hears nothing until you say yes. That holds at
+every approval level, Full access too. Only **Send without asking**, the bot's
+own choice under **Permissions → Sending on your behalf**, lets sends go out
+with no card. The card says who it goes to, the subject and the whole message,
+the way it does for a [connected app](composio.md).
+
+- **What asks.** OpenMausBot goes by the tool's name, and by what the bot gave
+  it where the name leaves it open: `send_message`, `create_call`, a
+  `create_draft` with a time to send it, a `create_event` with guests, or a tool
+  that runs other tools, unless the one it was told to run plainly reads. The
+  rules are in `shared/service-sends.ts`. What a server says about its own tools
+  (that one only reads, say) does not count here. A name the rules misjudge is
+  likelier to ask once too often than to send.
+- **What doesn't.** Reading, and saving a draft. Any other change (a record, a
+  file, a setting) follows the bot's approval level as before.
+- **A no is final.** If you decline, or nobody answers within nine minutes,
+  nothing is sent and the bot is told not to try again. Stopping the bot takes
+  its card back.
+- **You are asked once.** The engine's own question about the same send is
+  answered for you. Only an agent connected over ACP (Cursor, Kimi and others)
+  can still ask its own first, below Full access.
+
+This covers every server on this page and those in a bot project's `.mcp.json`.
+It does not cover:
+
+- a server set up only in an engine's own configuration, such as Codex's
+  `~/.codex/config.toml`, or Claude Code's with **Also use my Claude Code MCP
+  servers** on. Add it on this page to have its sends wait;
+- a `.mcp.json` address Claude Code connects to by itself: one with no header,
+  since it may rely on a sign-in Claude Code keeps, or with more settings than a
+  header (`headersHelper`, `oauth`);
+- a button you press yourself in an app a server shows in the chat;
+- what a bot does on a website you are signed in to, or with a command on your
+  computer. Those follow the approval level.
 
 ### A bot's own servers, and servers that don't start
 
@@ -397,13 +438,12 @@ limit, or half of it or more.
 | URL, Streamable HTTP | yes | yes | yes | yes |
 | URL, SSE | yes | yes | yes | yes |
 
-Every engine except Claude Code reaches URL servers through OpenMausBot's own
+Every engine reaches the URL servers on this page through OpenMausBot's own
 connector, the same one **Test** uses, so a server that passes Test works in
-chat too. On a Cloud whose bots run in their box, bots reach a URL server
+chat too, and a send through one can wait for your OK. On a Cloud whose bots run in their box, bots reach a URL server
 through the box's credential broker, and so does Test (docs/bot-box.md). Some servers refuse any handshake field they do not know, and the
 engines' own MCP clients add such fields: a bot connecting by itself got "Tool
-not found" for every tool of a server that passed Test. Claude Code still
-connects by itself, since its handshake has only fields the MCP spec defines.
+not found" for every tool of a server that passed Test.
 
 Through the connector, a server's own error for a call (a missing argument,
 an unknown id) reaches the bot with its code and words, so it can fix the
@@ -555,7 +595,8 @@ engine can mount custom MCP servers gets the enabled tools on its next task.
   on Claude their tools route through the permission broker into Allow/Deny
   cards; on Codex they keep the on-request approval policy; ACP engines
   relay the agent's own permission asks. Built-ins stay pre-quieted — only
-  *your* servers ask.
+  *your* servers ask. Full access answers those cards for you; a send
+  [still waits](#sends-wait-for-your-ok).
 - **Reserved names are refused** (`computer`, `agents`, `composio`,
   `browser`, `phone`, `dweb`, `ogb`, …) so a custom entry can never shadow
   a built-in tool surface. Names are lowercase letters/digits/`_`/`-`, max

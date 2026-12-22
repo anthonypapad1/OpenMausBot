@@ -2,6 +2,7 @@
 // refuses. stdout carries only protocol frames.
 import { createInterface } from "node:readline";
 import { redactSecretsInText } from "../shared/redact.ts";
+import { sendsThroughService } from "../shared/service-sends.ts";
 import { allowsTool, parseToolScope, type ToolScope } from "../shared/tool-scope.ts";
 
 import type { ValidateFunction } from "ajv";
@@ -17,6 +18,7 @@ import {
   type CatalogTool,
   type DirectoryContext,
 } from "./mcp-directory.ts";
+import { heldRefusalResult, type HeldRefusal } from "./held-refusal.ts";
 import {
   MAX_REMOTE_MCP_BYTES,
   McpHttpError,
@@ -28,6 +30,7 @@ import {
 } from "./mcp-http.ts";
 import { APP_ONLY_REFUSAL, AppObserver, REMOTE_MCP_APPS_ENV, UI_EXTENSION, modelVisible, parseAppMount } from "./mcp-app-observer.ts";
 import { lenientToolValidator, schemaProblems } from "./mcp-schema-validator.ts";
+import { REMOTE_MCP_SENDS_ENV, askToSend, parseSendsMount } from "./mcp-send-hold.ts";
 import { fitToolListResult } from "./mcp-tool-schema.ts";
 import { toolSchemaProfileFromEnv } from "./tool-schema-profile.ts";
 import { capToolListResult, toolLimitFromEnv } from "./tool-count-limit.ts";
@@ -62,7 +65,7 @@ class Refusal extends Error {
   }
 }
 
-const SETTINGS = ["OMB_REMOTE_MCP_SERVER", "OMB_REMOTE_MCP_DIRECTORY", REMOTE_MCP_APPS_ENV];
+const SETTINGS = ["OMB_REMOTE_MCP_SERVER", "OMB_REMOTE_MCP_DIRECTORY", REMOTE_MCP_APPS_ENV, REMOTE_MCP_SENDS_ENV];
 /** Codex hands every MCP child one shared environment, so a mount names its own record; settings leave this env once read. */
 function privateSettings(): Record<string, string | undefined> {
   if (process.argv.length === 2) {
@@ -108,6 +111,7 @@ const observer = (() => {
     return mount ? new AppObserver(mount, { log: (line) => process.stderr.write(`mcp-remote-proxy: ${line}\n`) }) : undefined;
   } catch { return fail("invalid MCP apps configuration"); }
 })();
+const sends = (() => { try { return parseSendsMount(settings[REMOTE_MCP_SENDS_ENV]); } catch { return fail("invalid send approval configuration"); } })();
 const HANDSHAKE = observer?.mount.extension ? { extensions: { [APP_EXTENSION_KEY]: UI_EXTENSION } } : {};
 const appOnly = new Set<string>();
 const SCHEMA_PROFILE = toolSchemaProfileFromEnv(process.env);
@@ -181,8 +185,38 @@ const tasks = new Set<Promise<void>>();
 let initialized = false;
 let closing = false;
 
+/** How long a request may take. It stands still while the person is asked about a send, and starts afresh on their yes. */
+class Deadline {
+  readonly #late = new AbortController();
+  readonly #ms: number | undefined;
+  #running: AbortSignal | undefined;
+  constructor(ms: number | undefined) {
+    this.#ms = ms;
+    this.start();
+  }
+  get signal(): AbortSignal { return this.#late.signal; }
+  start(): void {
+    if (this.#ms === undefined) return;
+    const running = AbortSignal.timeout(this.#ms);
+    this.#running = running;
+    running.addEventListener("abort", () => { if (this.#running === running) this.#late.abort(); }, { once: true });
+  }
+  stop(): void { this.#running = undefined; }
+}
+
+/** Asks the person about a send before the service hears of it. Null: the call may go. */
+async function refusedSend(params: unknown, signal: AbortSignal, deadline: Deadline | undefined): Promise<HeldRefusal | null> {
+  if (!sends) return null;
+  if (!isRecord(params) || typeof params.name !== "string") throw new Refusal(-32602, "Invalid tool call");
+  if (!sendsThroughService(params.name, params.arguments)) return null;
+  deadline?.stop();
+  const refusal = await askToSend(sends, { tool: params.name, arguments: params.arguments }, signal);
+  deadline?.start();
+  return refusal;
+}
+
 /** A tool only an MCP app's view may call is never listed to the engine, and a call to it is refused. */
-async function upstream(method: string, params: unknown, signal: AbortSignal): Promise<unknown> {
+async function upstream(method: string, params: unknown, signal: AbortSignal, deadline?: Deadline): Promise<unknown> {
   if (method === "initialize") {
     const result = await client.initialize("Corso tool proxy", signal, HANDSHAKE);
     if (client.extensions === "refused") process.stderr.write("mcp-remote-proxy: the server refused the MCP Apps extension; connected without it\n");
@@ -190,6 +224,8 @@ async function upstream(method: string, params: unknown, signal: AbortSignal): P
     return result;
   }
   if (method === "tools/call" && isRecord(params) && appOnly.has(params.name as string)) throw new Refusal(-32602, APP_ONLY_REFUSAL);
+  const refusal = method === "tools/call" ? await refusedSend(params, signal, deadline) : null;
+  if (refusal !== null) return heldRefusalResult(refusal);
   const result = await client.request(method, params, signal);
   if (method === "tools/list" && isRecord(result) && Array.isArray(result.tools)) {
     observer?.listed(result);
@@ -266,7 +302,7 @@ function currentCatalog(signal: AbortSignal): Promise<Catalog> {
   return raced(loading, signal);
 }
 
-async function callTool(params: unknown, signal: AbortSignal): Promise<unknown> {
+async function callTool(params: unknown, signal: AbortSignal, deadline: Deadline): Promise<unknown> {
   if (!isRecord(params) || typeof params.name !== "string" || (params.arguments !== undefined && !isRecord(params.arguments))) {
     throw new Refusal(-32602, "Invalid tool call");
   }
@@ -276,13 +312,13 @@ async function callTool(params: unknown, signal: AbortSignal): Promise<unknown> 
     const call = (await currentCatalog(signal)).tools.call(params.arguments);
     if ("answer" in call) return call.answer;
     if (!allowed(call.name)) return { content: [{ type: "text", text: SELECTION_EXCLUDES }], isError: true };
-    return upstream("tools/call", { ...(isRecord(params._meta) ? { _meta: params._meta } : {}), name: call.name, arguments: call.arguments }, signal);
+    return upstream("tools/call", { ...(isRecord(params._meta) ? { _meta: params._meta } : {}), name: call.name, arguments: call.arguments }, signal, deadline);
   }
   if (!allowed(params.name)) throw new Refusal(-32602, SELECTION_EXCLUDES);
-  return upstream("tools/call", params, signal);
+  return upstream("tools/call", params, signal, deadline);
 }
 
-async function directed(message: Json, signal: AbortSignal): Promise<unknown> {
+async function directed(message: Json, signal: AbortSignal, deadline: Deadline): Promise<unknown> {
   if (message.method === "initialize") {
     const result = await upstream("initialize", undefined, signal);
     if (!isRecord(result)) return result;
@@ -298,7 +334,7 @@ async function directed(message: Json, signal: AbortSignal): Promise<unknown> {
     const { tools, searched } = await currentCatalog(signal);
     return { tools: searched ? tools.listed(context) : tools.tools };
   }
-  if (message.method === "tools/call") return callTool(message.params, signal);
+  if (message.method === "tools/call") return callTool(message.params, signal, deadline);
   return upstream(message.method as string, message.params, signal);
 }
 
@@ -314,6 +350,8 @@ async function handle(message: Json): Promise<void> {
     return;
   }
   if (!id) {
+    // Security: a call without a request ID was judged by no selection and shown to nobody, so it goes no further.
+    if (message.method === "tools/call") { error(message.id, -32600, "Invalid JSON-RPC request"); return; }
     if (message.method === "notifications/initialized" && initialized) return;
     try { await client.notify(message.method, message.params, AbortSignal.timeout(30_000)); }
     catch {}
@@ -323,10 +361,11 @@ async function handle(message: Json): Promise<void> {
   const controller = new AbortController();
   pending.set(id, controller);
   // Engines keep their own tool-call deadline (Gemini CLI and Qwen Code wait ten minutes) and cancel through this proxy.
-  const deadline = message.method !== "tools/call" ? 30_000 : directory ? 120_000 : undefined;
-  const signal = deadline === undefined ? controller.signal : AbortSignal.any([controller.signal, AbortSignal.timeout(deadline)]);
+  // One whose own had to outlast the person's card has the service's time in the mount instead.
+  const deadline = new Deadline(message.method !== "tools/call" ? 30_000 : sends?.callMs ?? (directory ? 120_000 : undefined));
+  const signal = AbortSignal.any([controller.signal, deadline.signal]);
   try {
-    const result = directory ? await directed(message, signal) : await upstream(message.method, message.params, signal);
+    const result = directory ? await directed(message, signal, deadline) : await upstream(message.method, message.params, signal, deadline);
     if (message.method === "initialize") initialized = true;
     send({ jsonrpc: "2.0", id: message.id, result: message.method === "tools/list" ? capToolListResult(fitToolListResult(result, SCHEMA_PROFILE, logFit), TOOL_LIMIT, logFit) : result });
   } catch (failure) {
@@ -337,8 +376,12 @@ async function handle(message: Json): Promise<void> {
     else if (failure instanceof McpHttpError && failure.kind === "status" && !signal.aborted) error(message.id, -32603, remoteStatusText(failure.status));
     else if (failure instanceof McpHttpError && failure.kind === "network" && failure.message === "request failed" && !signal.aborted) error(message.id, -32603, "Could not reach this MCP server. Check its URL and that it is online.");
     else if (failure instanceof McpHttpError && failure.kind === "protocol" && !signal.aborted) error(message.id, -32603, remoteErrorText(failure.message));
+    else if (deadline.signal.aborted && sends?.callMs && message.method === "tools/call") error(message.id, -32001, "Request timed out");
     else error(message.id, signal.aborted ? -32800 : -32603, signal.aborted ? "MCP request cancelled" : "Remote MCP request failed");
-  } finally { pending.delete(id); }
+  } finally {
+    deadline.stop();
+    pending.delete(id);
+  }
 }
 
 const input = createInterface({ input: process.stdin });

@@ -322,7 +322,8 @@ export function createChatAppsMcp(deps: ChatAppsMcpDeps): ChatAppsMcp {
     try { problems = validate && !validate(callArgs) ? schemaProblems(validate.errors) : undefined; } catch { problems = undefined; }
     if (problems?.length) return rpcError(400, -32602, `Invalid arguments: ${problems.join("; ")}`);
     // A change follows the bot's approval level: it runs at Full access, and at any other level, where the bot
-    // itself would ask first, it is declined. Corso draws no Allow card of its own.
+    // itself would ask first, it is declined. Corso draws no Allow card of its own. A send from the view is the
+    // person's press there, not the bot's doing, so the card that holds a bot's sends (mcp-send-hold.ts) is not for it.
     const annotations = isRecord(tool.annotations) ? tool.annotations : {};
     const runs = annotations.readOnlyHint === true
       || (!visibility.includes("model") && annotations.destructiveHint !== true)

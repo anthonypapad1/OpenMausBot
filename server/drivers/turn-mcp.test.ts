@@ -92,6 +92,38 @@ describe("the MCP servers a Kimi Code turn gets", () => {
   });
 });
 
+describe("the services a person added, on a turn that can ask about a send", () => {
+  const serviceSends = { harnessUrl: HARNESS, token: "sends-capability" };
+  const env = (server: ReturnType<typeof acpMcpServers>[number]) =>
+    Object.fromEntries(("env" in server ? server.env : []).map(({ name, value }) => [name, value]));
+  const servers = (extra: Partial<SendTurnInput> = {}, options: Parameters<typeof acpMcpServers>[1] = {}) => {
+    const base = turn(extra);
+    const custom = { ...base.integrations!.custom, crm: { type: "http" as const, url: "https://crm.example/mcp", headers: {} } };
+    const list = acpMcpServers({ ...base, integrations: { ...base.integrations, custom, serviceSends } }, options);
+    return Object.fromEntries(list.map((server) => [server.name, { ...server, env: env(server) }])) as unknown as Record<string, { args: string[]; env: Record<string, string> }>;
+  };
+
+  it.each([["at any level", {}], ["with a schema profile", { engine: "kimiAgent" }], ["with a limited number of tools", { toolBudget: 200 }]])("get Corso's pass-through in front to ask (%s)", (_when, options) => {
+    const { notes, crm, browser } = servers({}, options);
+    expect(notes!.args).toEqual([SPAWNED_PROXIES.mcpGate]);
+    expect(JSON.parse(notes!.env.OMB_GATE_SENDS!)).toEqual({ server: "notes", ...serviceSends });
+    expect(crm!.args).toEqual([SPAWNED_PROXIES.mcpRemote]);
+    expect(JSON.parse(crm!.env.OMB_REMOTE_MCP_SENDS!)).toEqual({ server: "crm", ...serviceSends });
+    expect(JSON.stringify(browser), "Corso's own servers ask in the app itself").not.toContain("sends-capability");
+  });
+
+  it("ask once behind a tool selection, through the one next to the server", () => {
+    const { notes, crm, browser } = servers({ toolScope: { allow: ["mcp:notes:*", "mcp:crm:*", "mcp:browser:*"] } });
+    expect(JSON.parse(notes!.env.OMB_GATE_SENDS!)).toEqual({ server: "notes", ...serviceSends });
+    expect(JSON.parse(notes!.env.OMB_GATE_UPSTREAM!)).toEqual({ command: "npx", args: ["-y", "notes-mcp"], env: { NOTES_KEY: "k" } });
+    expect(crm!.args).toEqual([SPAWNED_PROXIES.mcpGate]);
+    expect(crm!.env).not.toHaveProperty("OMB_GATE_SENDS");
+    expect(JSON.parse(JSON.parse(crm!.env.OMB_GATE_UPSTREAM!).env.OMB_REMOTE_MCP_SENDS)).toEqual({ server: "crm", ...serviceSends });
+    expect(browser!.args).toEqual([SPAWNED_PROXIES.mcpGate]);
+    expect(JSON.stringify(browser)).not.toContain("sends-capability");
+  });
+});
+
 describe("the MCP servers of a turn whose model takes a limited number of tools", () => {
   const env = (server: ReturnType<typeof acpMcpServers>[number]) =>
     Object.fromEntries(("env" in server ? server.env : []).map(({ name, value }) => [name, value]));

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { removeTempDir } from "../testing/cleanup.ts";
 import { startFakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
+import { startFakeSendApproval } from "../testing/fake-send-approval.ts";
 import { whopLikeCatalog } from "../testing/whop-like-catalog.ts";
 import { buildMcpServers } from "./pi-mcp-servers.ts";
 import { mcpStdioServer } from "../mcp-gate-config.ts";
@@ -397,6 +398,37 @@ describe("Pi MCP extension registration", () => {
         expect(remote.calls).toEqual([{ name: "payments_list", arguments: { company_id: "biz_1" } }]);
       } finally { await handlers.get("session_shutdown")?.(); }
     } finally { await remote.close(); }
+  });
+
+  it("leaves a send through a service the person added to Corso's own card, except in a guest's turn", async () => {
+    const app = await startFakeSendApproval();
+    const remote = await startFakeHttpMcp({ tools: [{ name: "send_message", inputSchema: { type: "object" } }, { name: "list_messages", inputSchema: { type: "object" } }] });
+    const { harnessUrl, token } = app.mount("agentmail");
+    const message = { to: ["ana@example.com"], text: "The seller signed." };
+    try {
+      for (const guestConfined of [false, true]) {
+        const integrations = { custom: { agentmail: { type: "http" as const, url: remote.url, headers: {} } }, serviceSends: { harnessUrl, token } };
+        scopeConfig(undefined, { mcpServers: buildMcpServers({ threadId: "pi-sends", text: "Go", guestConfined, integrations }), approvalMode: "ask" });
+        const f = scopedApi(["read"]);
+        await extension(f.api);
+        try {
+          const asked: string[] = [];
+          const ui = { confirm: async (title: string) => { asked.push(title); return true; } };
+          const run = (name: string, args: unknown) => f.tools.find((tool) => tool.name === name)!.execute(name, args, undefined, undefined, { ui });
+          await run("agentmail_list_messages", {});
+          const before = remote.calls.length;
+          const sent = run("agentmail_send_message", message);
+          const held = await app.next();
+          expect(held.body).toEqual({ server: "agentmail", tool: "send_message", arguments: message });
+          expect(remote.calls).toHaveLength(before);
+          expect(asked).toEqual(["Allow agentmail:list_messages?", ...(guestConfined ? ["Allow agentmail:send_message?"] : [])]);
+          held.answer({ ok: true });
+          await sent;
+          expect(remote.calls.at(-1)).toEqual({ name: "send_message", arguments: message });
+        } finally { await f.handlers.get("session_shutdown")?.(); }
+      }
+      expect(app.count()).toBe(2);
+    } finally { await remote.close(); await app.close(); }
   });
 
   it("keeps a searched URL server to the bot's selection", async () => {
