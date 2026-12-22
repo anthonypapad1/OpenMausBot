@@ -134,9 +134,14 @@ describe("who gets the welcome flow", () => {
     expect(tree?.props.hosted).toBe(true);
   });
 
-  it("leaves an OMB Cloud home's first run to its engine sign-in", () => {
+  it("gives whoever sets up a new Cloud the whole first run, once", () => {
     vi.stubGlobal("window", REMOTE_PAGE);
-    expect(gate({ hosted: false, canSave: true, cloudHome: true }).tree).toBeNull();
+    const { tree } = gate({ hosted: false, canSave: true, cloudHome: true });
+    expect(tree?.type).toBe(WelcomeFlow);
+    expect(tree?.props.hosted).toBe(false);
+    expect(gate({ hosted: false, canSave: true, cloudHome: true, teamRole: "admin" }).tree, "a team's Owner alone sets it up").toBeNull();
+    store.state = { ...store.state, config: { onboarding: { ...EMPTY_ONBOARDING, firstTurnAt: "2026-12-22T00:00:00.000Z" } } };
+    expect(gate({ hosted: false, canSave: true, cloudHome: true }).tree, "a Cloud already in use").toBeNull();
     store.state = { ...store.state, welcomeOpen: true };
     expect(gate({ hosted: false, canSave: true, cloudHome: true }).tree?.type).toBe(WelcomeFlow);
   });

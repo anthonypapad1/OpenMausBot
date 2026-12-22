@@ -82,9 +82,9 @@ describe("first run on an OMB Cloud home", () => {
   const ready = (instance: ReturnType<typeof engine>) => instance.state === "available" && instance.authenticated !== false;
   const signedOut = [engine("claude", false), engine("codex", false), engine("opencodeGo", undefined, "unavailable")];
 
-  it("routes the connected app to the engine sign-in, not the welcome flow", () => {
+  it("gives a new Cloud's owner the welcome flow, over the engine sign-in", () => {
     expect(cloudSignInDue(connected, { connected: true, instances: signedOut }, ready)).toBe(true);
-    expect(welcomeDue({ onboarding: EMPTY_ONBOARDING }, { remoteClient: false, legacyDone: false, ...connected })).toBe(false);
+    expect(welcomeDue({ onboarding: EMPTY_ONBOARDING }, { remoteClient: false, legacyDone: false, ...connected })).toBe(true);
   });
 
   it("hands over to the chat once any engine can run", () => {

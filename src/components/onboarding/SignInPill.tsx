@@ -25,7 +25,7 @@ type Slot =
   | { kind: "start" }
   | { kind: "busy" }
   | { kind: "waiting"; flowId: string; link: string | null }
-  | { kind: "paste"; flowId: string }
+  | { kind: "paste"; flowId: string; link: string | null }
   | { kind: "code"; flowId: string; code: string; link: string | null };
 
 /** How the first screen's pill connects `instance`: in place for a website sign-in or an install the app does itself,
@@ -87,7 +87,7 @@ export function useSignInPill(instance: InstanceInfo | undefined, place: Connect
       if (method === "paste-code") {
         const link = claudeSignInLink(auth.authorizationUrl);
         if (link) await openExternalLink(link).catch(() => {});
-        setSlot({ kind: "paste", flowId: auth.flowId });
+        setSlot({ kind: "paste", flowId: auth.flowId, link });
       } else if (method === "browser-pkce") {
         const link = chatgptPlanLink(auth.authorizationUrl);
         if (link) await openExternalLink(link).catch(() => {});
@@ -190,6 +190,13 @@ function PasteSlot({ name, onSubmit }: { name: string; onSubmit: (code: string) 
   );
 }
 
+/** The way to the provider's page while its code is due: a browser may have blocked the tab that was opened for it. */
+function OpenPage({ name, link }: { name: string; link: string | null }) {
+  if (!link) return null;
+  return <button type="button" data-sign-in-page="" onClick={() => void openExternalLink(link).catch(() => {})}
+    className="mt-1.5 rounded text-[13px] leading-[18px] text-accent-text hover:underline">{t("onboarding.meet.openPage", { name })}</button>;
+}
+
 /** The first screen's 288×36 slot while an AI is still to connect: its one button, the field for the code a provider
  * shows, or the code to enter on the provider's page. A `quiet` pill is one of the choices under the first, and one
  * that already works (OpenCode's free backup) is used as it is once picked. */
@@ -218,8 +225,8 @@ export function SignInPill({ pill, instance, name = instance?.displayName ?? "",
       </button>
     );
   }
-  if (slot.kind === "paste") return <PasteSlot name={name} onSubmit={(code) => void submit(code)} />;
-  if (slot.kind === "code") return <CodeSlot code={slot.code} />;
+  if (slot.kind === "paste") return <div className="[&>:first-child]:w-full"><PasteSlot name={name} onSubmit={(code) => void submit(code)} /><OpenPage name={name} link={slot.link} /></div>;
+  if (slot.kind === "code") return <div className="[&>:first-child]:w-full"><CodeSlot code={slot.code} /><OpenPage name={name} link={slot.link} /></div>;
   const way = instance && engineReady(instance) ? "use" : pillWay(instance);
   const label = setUp && (way === "install" || way === "dialog") ? t("onboarding.meet.setUp", { name })
     : way === "install" ? t("onboarding.meet.install", { name })
