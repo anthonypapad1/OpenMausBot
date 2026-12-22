@@ -90,9 +90,7 @@ export function profileLabel(profile?: { name?: string; email?: string }): strin
 export type UpdatePhase =
   | UpdaterState["status"]
   | "up-to-date"
-  // only a self-hosted server's check reports a release it cannot install itself
-  | "available"
-  // or that it already runs a newer version than this page
+  // a self-hosted server already runs a newer version than this page
   | "reload";
 
 export function updatePhase(state: UpdaterState | null, upToDate: boolean): UpdatePhase {
@@ -107,6 +105,8 @@ export function updateLabel(phase: UpdatePhase, state: UpdaterState | null): str
       return state?.percent == null
         ? t("sidebar.update.startingDownload")
         : t("sidebar.update.downloading", { percent: Math.round(state.percent) });
+    case "available":
+      return t("sidebar.update.available", { app: productName(), version: state?.version ?? "" });
     case "preparing":
       return t("sidebar.update.preparing");
     case "downloaded":
@@ -142,12 +142,13 @@ export function updateBusy(phase: UpdatePhase, pending = false): boolean {
 function UpdateIcon({ phase, pending, size = 18 }: { phase: UpdatePhase; pending: boolean; size?: number }) {
   if (updateBusy(phase, pending)) return <Loader2 size={size} className="animate-spin" />;
   if (phase === "up-to-date") return <Check size={size} />;
-  if (phase === "downloaded") return <ArrowDownToLine size={size} />;
+  if (phase === "downloaded" || phase === "available") return <ArrowDownToLine size={size} />;
   return <RefreshCw size={size} />;
 }
 
-export function updateHasButton(phase: UpdatePhase): boolean {
-  return phase === "downloading" || phase === "preparing" || phase === "downloaded" || phase === "installing";
+/** The round update button beside the account stands for this app's own update, never for a server's. */
+export function updateHasButton(phase: UpdatePhase, source: UpdateEntry["source"] = "desktop"): boolean {
+  return phase === "downloading" || phase === "preparing" || phase === "downloaded" || phase === "installing" || (phase === "available" && source === "desktop");
 }
 
 export function updateNoteworthy(phase: UpdatePhase, pending = false): boolean {
@@ -163,11 +164,12 @@ interface UpdateEntry {
   installMode?: string;
 }
 
-/** The update a Simple account menu raises to its top row: one waiting to be installed, or one that failed. */
+/** The update a Simple account menu raises to its top row: one waiting to be installed or downloaded, or one that failed. */
 export function simpleUpdateTop(entry: Pick<UpdateEntry, "phase" | "source" | "installMode"> | null): { label: string; action: string } | null {
   const ready = () => t("sidebar.update.readyShort");
   if (entry?.source === "desktop") {
     if (entry.phase === "downloaded") return { label: ready(), action: t(entry.installMode === "handoff" ? "sidebar.update.installAction" : "sidebar.update.restartAction") };
+    if (entry.phase === "available") return { label: t("update.card.title"), action: t("update.card.download") };
     if (entry.phase === "error") return { label: t("sidebar.update.failedShort"), action: t("sidebar.update.retryAction") };
   }
   if (entry?.source === "server") {
@@ -209,9 +211,10 @@ export function useUpdateItem(): UpdateEntry | null {
       icon: <UpdateIcon phase={phase} pending={pending} />,
       disabled: updateBusy(phase, pending) || state?.retryable === false,
       keepOpen: true,
-      attention: phase === "downloaded" || phase === "error",
+      attention: phase === "downloaded" || phase === "available" || phase === "error",
       attentionTone: phase === "error" ? "danger" : "accent",
       onSelect: () => {
+        if (phase === "available") return void updater.install();
         if (phase === "downloaded") {
           setPending(true);
           return void updater.install();
@@ -632,7 +635,7 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
     signOutElsewhere: desktop && !remote && !here && !window.ogb?.cloudAccount && summary.signedIn && openComputer
       ? { place: t("rail.thisComputer"), open: () => void openComputer("account").catch(() => {}) } : null,
   });
-  const noteworthy = update && updateNoteworthy(update.phase, update.pending) && !updateHasButton(update.phase);
+  const noteworthy = update && updateNoteworthy(update.phase, update.pending) && !updateHasButton(update.phase, update.source);
   const needsYou = account?.automationsNeedYou === true;
   const initials = profileInitials(profile);
   const nameless = simple && initials === "?" ? <UserRound size={18} strokeWidth={1.75} aria-hidden /> : undefined;

@@ -1,10 +1,14 @@
 export const APP_NAME = "Corso";
 export const APP_REPOSITORY = "https://github.com/anthonypapad1/OpenMausBot";
-export const DOCS_URL = `${APP_REPOSITORY}/tree/main/docs`;
-export const HELP_CENTER_URL = DOCS_URL;
-export const APPROVAL_LEVELS_URL = `${APP_REPOSITORY}/blob/main/docs/approval-levels.md`;
-export const FEEDBACK_URL = `${APP_REPOSITORY}/issues`;
-export const RELEASES_URL = `${APP_REPOSITORY}/releases`;
+/** The public website, for the people who use Corso. The repository's docs are for the people who build it. */
+export const SITE_URL = "https://runcorso.ai";
+export const DOCS_URL = `${SITE_URL}/docs`;
+/** The website decides which page answers this address (corso/next.config.ts in its repo), so installed copies keep
+ * opening the right one when help moves. */
+export const HELP_CENTER_URL = `${SITE_URL}/support`;
+export const APPROVAL_LEVELS_URL = `${SITE_URL}/docs/approvals`;
+export const FEEDBACK_URL = HELP_CENTER_URL;
+export const RELEASES_URL = `${SITE_URL}/changelog`;
 export const PRICING_URL = "https://www.openmausbot.com/pricing";
 /** The website's Team plans: `#teams` opens the pricing page on its Team tab. */
 export const TEAM_PLANS_URL = `${PRICING_URL}#teams`;

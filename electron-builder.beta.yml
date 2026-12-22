@@ -6,8 +6,9 @@ extends: ./electron-builder.yml
 
 # No update feed: Squirrel.Mac only installs an update whose signature matches
 # the running app, which an ad-hoc signature never does. Without publish the
-# package carries no app-update.yml, and electron/updater.mjs then leaves the
-# updater off instead of downloading releases it can't install.
+# package carries no app-update.yml, and electron/updater.mjs then only says when
+# a newer version is out, with a button to its download page
+# (electron/release-check.mjs).
 publish: null
 
 mac:

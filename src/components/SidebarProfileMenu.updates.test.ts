@@ -26,3 +26,12 @@ it("offers the restart once an update has downloaded by itself", () => {
   expect(ready?.label).toBe("Restart to update to Corso 0.2.0");
   expect(ready?.item.attention).toBe(true);
 });
+
+it("opens the download of a version the app can't install itself, and stays ready to open it again", () => {
+  const offered = entry({ status: "available", version: "0.2.0", installMode: "download" });
+  expect(offered?.label).toBe("Download Corso 0.2.0");
+  expect(offered?.item).toMatchObject({ attention: true, attentionTone: "accent", disabled: false });
+  offered!.item.onSelect();
+  expect(window.ogb!.updater!.install).toHaveBeenCalledOnce();
+  expect(window.ogb!.updater!.check).not.toHaveBeenCalled();
+});

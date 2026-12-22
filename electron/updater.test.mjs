@@ -16,12 +16,14 @@ const CLOUD = "https://home-7f3k2.fly.dev";
 const OTHER = "https://bots.example.test";
 const OWN = "https://omb-c-a.fly.dev";
 
-const fixture = vi.hoisted(() => ({ autoUpdater: null, handlers: new Map(), home: "" }));
+const fixture = vi.hoisted(() => ({ autoUpdater: null, handlers: new Map(), home: "", site: vi.fn(), opened: vi.fn() }));
 
 vi.mock("electron", () => ({
   app: { isPackaged: true, getPath: () => fixture.home, getVersion: () => "1.0.0", hide: vi.fn() },
   clipboard: { writeText: vi.fn() },
   ipcMain: { handle: (name, handler) => fixture.handlers.set(name, handler) },
+  net: { fetch: fixture.site },
+  shell: { openExternal: fixture.opened },
 }));
 vi.mock("node:module", () => ({
   createRequire: () => () => ({ autoUpdater: fixture.autoUpdater }),
@@ -255,18 +257,62 @@ it("a downloaded update installs when the app quits, except a system package, wh
   }
 });
 
-it("a package built without an update feed (the unsigned beta) never looks for updates", async () => {
+it("a Mac package built without an update feed (the unsigned beta) says when a newer version is out, and only opens its download page", async () => {
+  const platform = Object.getOwnPropertyDescriptor(process, "platform");
   const resourcesPath = process.resourcesPath;
   const resources = mkdtempSync(join(tmpdir(), "omb-updater-nofeed-"));
+  fixture.site.mockReset().mockImplementation(async () => ({ ok: true, json: async () => ({ version: "1.0.1", notes: ["Faster start."] }) }));
+  fixture.opened.mockReset();
   try {
     process.resourcesPath = resources;
-    const { updater, autoUpdater, handlers } = await load(() => true);
-    updater.startUpdater();
+    Object.defineProperty(process, "platform", { ...platform, value: "darwin" });
+    const { updater, autoUpdater, handlers } = await load(() => true, () => "https://bots.example.test", async () => true);
+    const state = () => handlers.get("update:get-state")({});
+    updater.startUpdater({ watch: () => { throw new Error("nothing here installs at a quiet moment"); } });
+    expect(state()).toEqual({ status: "idle", installMode: "download" });
+    expect(updater.unattendedUpdates()).toBe("none");
+    expect(fixture.site).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(15_000);
     await settle();
+    expect(fixture.site.mock.calls.map(([url]) => url)).toEqual(["https://runcorso.ai/api/app/latest"]);
+    expect(state()).toMatchObject({ status: "available", version: "1.0.1", releaseNotes: "- Faster start.", installMode: "download" });
+    await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+    expect(fixture.site).toHaveBeenCalledTimes(2);
+
+    expect(fixture.opened).not.toHaveBeenCalled();
+    await handlers.get("update:install")({});
+    expect(fixture.opened.mock.calls).toEqual([["https://runcorso.ai/download"]]);
+    expect(await handlers.get("update:for-server-page")({}), "no server's page can start a download").toBe("unavailable");
+    expect(fixture.opened).toHaveBeenCalledTimes(1);
+    expect(updater.unattendedUpdates()).toBe("none");
     expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled();
-    expect((await handlers.get("update:get-state")({})).status).toBe("idle");
+    expect(autoUpdater.downloadUpdate).not.toHaveBeenCalled();
   } finally {
+    Object.defineProperty(process, "platform", platform);
+    process.resourcesPath = resourcesPath;
+    rmSync(resources, { recursive: true, force: true });
+  }
+});
+
+it("a package for another system built without an update feed never looks: the website has only the Mac app", async () => {
+  const platform = Object.getOwnPropertyDescriptor(process, "platform");
+  const resourcesPath = process.resourcesPath;
+  const resources = mkdtempSync(join(tmpdir(), "omb-updater-nofeed-"));
+  fixture.site.mockReset();
+  try {
+    process.resourcesPath = resources;
+    for (const os of ["linux", "win32"]) {
+      Object.defineProperty(process, "platform", { ...platform, value: os });
+      const { updater, autoUpdater, handlers } = await load(() => true);
+      updater.startUpdater();
+      await vi.advanceTimersByTimeAsync(15_000);
+      await settle();
+      expect(fixture.site, os).not.toHaveBeenCalled();
+      expect(autoUpdater.checkForUpdates, os).not.toHaveBeenCalled();
+      expect(handlers.get("update:get-state")({}), os).toEqual({ status: "idle" });
+    }
+  } finally {
+    Object.defineProperty(process, "platform", platform);
     process.resourcesPath = resourcesPath;
     rmSync(resources, { recursive: true, force: true });
   }

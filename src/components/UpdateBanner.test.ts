@@ -61,6 +61,17 @@ describe("UpdateBanner", () => {
     expect(render(state)).toBe("");
   });
 
+  it("offers a version to download, unless the sidebar's update button does", () => {
+    const state = { status: "available", version: "0.2.0", installMode: "download" } as const;
+    const html = render(state);
+    expect(html).toContain("Corso 0.2.0 is available");
+    expect(html).toContain("Download it and replace the one you have.");
+    expect(html).toMatch(/Download<\/button>/);
+    expect(html).toContain("Later");
+    expect(html).not.toContain("Restart");
+    expect(render(state, undefined, true)).toBe("");
+  });
+
   it("says a ready update installs by itself the next time the person is away, beside its Restart", () => {
     const html = render({ status: "downloaded", version: "0.2.0", installsByItself: true });
     expect(html).toContain("Corso installs it by itself the next time you");

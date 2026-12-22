@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale } from "@/lib/i18n";
 import type { AppSettingsSection } from "@/state/store";
+import type { UpdaterState } from "@/lib/updater";
 import type { Switch } from "../SettingsPrimitives";
 
 const fixture = vi.hoisted(() => ({
@@ -13,6 +14,7 @@ const fixture = vi.hoisted(() => ({
   setAdvancedMode: vi.fn(),
   dispatch: vi.fn(),
   switches: [] as Array<{ "aria-labelledby"?: string; checked: boolean; onClick?: (event: never) => void }>,
+  update: null as UpdaterState | null,
 }));
 vi.mock("../../../electron/corso-cloud.mjs", () => ({ CORSO_CLOUD_OFFERED: true }));
 vi.mock("@/state/store", async (importOriginal) => ({
@@ -21,6 +23,7 @@ vi.mock("@/state/store", async (importOriginal) => ({
   useStore: () => ({ state: { appSettingsSection: fixture.section, appSettingsPhonePairing: 0, appSettingsCloudLink: 0, instances: [], bots: [], config: fixture.config, activeView: "chat" }, dispatch: fixture.dispatch }),
 }));
 vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => fixture.advanced, setAdvancedMode: fixture.setAdvancedMode }));
+vi.mock("@/lib/updater", async (importOriginal) => ({ ...await importOriginal<typeof import("@/lib/updater")>(), useUpdaterState: () => fixture.update }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => fixture.admin }));
 vi.mock("@/lib/analytics", () => ({ analyticsEnabled: () => false, setAnalyticsEnabled: vi.fn(), track: vi.fn() }));
 vi.mock("../DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({ capabilities: { host: { platform: "darwin" } } }), windowFramed: () => false }));
@@ -42,6 +45,7 @@ beforeEach(() => {
   fixture.admin = true;
   fixture.config = {};
   fixture.switches = [];
+  fixture.update = null;
   vi.stubGlobal("window", desktopHere());
   vi.stubGlobal("document", { documentElement: { dataset: {} } });
   vi.stubGlobal("location", { host: "studio.example.com" });
@@ -101,6 +105,22 @@ describe("the Settings window", () => {
     expect(app).toContain("Updates, language, notifications and help.");
     fixture.advanced = true;
     expect(render("app")).not.toContain('data-settings-block="typing"');
+  });
+
+  it("lets a Simple person export the file support asks for, wherever this computer's logs can be reached", () => {
+    expect(render("app"), "a page that can't reach them has no dead row").not.toContain("Logs and diagnostics");
+    vi.stubGlobal("window", desktopHere({ exportDiagnostics: () => Promise.resolve() }));
+    expect(render("app")).toContain("Logs and diagnostics");
+    expect(render("app")).toContain("Export diagnostics…");
+  });
+
+  it("says on This computer and This app that a newer version can be downloaded", () => {
+    vi.stubGlobal("window", desktopHere({ app: { version: "0.1.0" }, updater: { onState: () => () => {} } }));
+    fixture.update = { status: "available", version: "0.2.0", installMode: "download" };
+    const html = render("app");
+    expect(html).toContain("Corso 0.2.0 is available");
+    expect(html).toContain("0.1.0 · Update available");
+    expect(html).toMatch(/This computer<\/span><span[^>]*>Update available/);
   });
 
   it("turns Advanced on for a link to a page Simple doesn't show, and lands there", () => {

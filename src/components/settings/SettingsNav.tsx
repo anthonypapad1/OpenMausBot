@@ -59,6 +59,7 @@ export function usePlaceSubLine(place: SettingsPlace): string {
   const { state } = useStore();
   const update = useUpdaterState();
   if (update?.status === "downloaded" && place.kind === "computer") return t("sidebar.update.readyShort");
+  if (update?.status === "available" && place.kind === "computer") return t("update.card.title");
   if (place.kind === "computer") {
     const count = state.bots.length;
     return count === 0 ? t("settings.place.botsNone") : count === 1 ? t("settings.place.botsOne") : t("settings.place.botsMany", { count });
@@ -70,6 +71,7 @@ export function useAppSubLine(desktop: boolean): string {
   const update = useUpdaterState();
   if (!desktop) return t("settings.scope.browser");
   if (update?.status === "downloaded") return t("settings.app.updateReadyLine", { version: desktopAppVersion() });
+  if (update?.status === "available") return t("settings.app.updateAvailableLine", { version: desktopAppVersion() });
   return t("settings.app.upToDateLine", { version: desktopAppVersion() });
 }
 

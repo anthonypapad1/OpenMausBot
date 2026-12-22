@@ -48,9 +48,9 @@ afterEach(async () => {
 });
 
 describe("the update button", () => {
-  it("is shown only while an update downloads, prepares, waits or installs", () => {
+  it("is shown only while an update can be downloaded, downloads, prepares, waits or installs", () => {
     for (const status of ["idle", "checking", "error", "handed-off"] as const) expect(updateIndicatorShown({ status })).toBe(false);
-    for (const status of ["downloading", "preparing", "downloaded", "installing"] as const) expect(updateIndicatorShown({ status })).toBe(true);
+    for (const status of ["available", "downloading", "preparing", "downloaded", "installing"] as const) expect(updateIndicatorShown({ status })).toBe(true);
     expect(updateIndicatorShown(null)).toBe(false);
   });
 
@@ -58,6 +58,7 @@ describe("the update button", () => {
     expect(updateIndicatorLabel({ status: "downloaded", version: "0.2.0" })).toBe("Update ready: Corso 0.2.0");
     expect(updateIndicatorLabel({ status: "downloading", percent: 41.6 })).toBe("Downloading an update, 42%");
     expect(updateIndicatorLabel({ status: "downloading" })).toBe("Downloading an update");
+    expect(updateIndicatorLabel({ status: "available", version: "0.2.0" })).toBe("Corso 0.2.0 is available");
   });
 
   it("takes over the profile row's own update badge for those phases", () => {
@@ -65,6 +66,8 @@ describe("the update button", () => {
     expect(updateHasButton("downloading")).toBe(true);
     expect(updateHasButton("error")).toBe(false);
     expect(updateHasButton("handed-off")).toBe(false);
+    expect(updateHasButton("available", "desktop")).toBe(true);
+    expect(updateHasButton("available", "server"), "a server's update has no button of its own").toBe(false);
   });
 
   it("appears when an update arrives and goes when there is none", async () => {
@@ -127,6 +130,22 @@ describe("the update card", () => {
     await emit({ status: "downloaded", version: "0.2.0", installMode: "restart", installsByItself: false });
     expect(card()!.textContent).toContain("Corso closes and reopens in a moment.");
     expect(card()!.textContent).not.toContain("by itself");
+  });
+
+  it("offers Download where the app can't replace itself, says how to finish, and closes", async () => {
+    await emit({ status: "available", version: "0.2.0", releaseNotes: "- Faster start.", installMode: "download" });
+    expect(button()!.querySelector(".animate-pulse")).toBeNull();
+    await act(async () => button()!.click());
+    expect(card()!.textContent).toContain("Corso 0.2.0");
+    expect([...card()!.querySelectorAll("li")].map((item) => item.textContent)).toEqual(["Faster start."]);
+    expect(card()!.textContent).toContain("Download it, quit Corso, then drag the new one into Applications and choose Replace. Your chats and bots stay as they are.");
+    expect(card()!.textContent).not.toContain("Restart");
+    const download = [...card()!.querySelectorAll("button")].find((node) => node.textContent === "Download")!;
+    expect(document.activeElement).toBe(download);
+    await act(async () => download.click());
+    expect(install).toHaveBeenCalledOnce();
+    expect(card()).toBeNull();
+    expect(button(), "the way to it stays").not.toBeNull();
   });
 
   it("offers Install where a terminal finishes the update", async () => {
