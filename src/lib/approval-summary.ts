@@ -101,6 +101,8 @@ export function outboundSummary(card: Pick<OptionCardData, "outboundRequest" | "
       opaque: true,
     };
   }
+  // Its note stays in view: it says how to check a new number or address before saying yes.
+  if (card.heldCode === "approval.held.contact") return { headline: t("server.outbound.change"), ...shown };
   if (card.heldCode === "approval.held.change") {
     return { headline: app ? t("approval.outbound.changeIn", { app }) : t("server.outbound.change"), ...shown, waits: t("approval.outbound.notChangedYet") };
   }

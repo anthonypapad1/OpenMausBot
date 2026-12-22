@@ -98,6 +98,12 @@ describe("outboundSummary", () => {
     expect(JSON.stringify(both)).not.toMatch(/\bsend/i);
   });
 
+  it("asks about a deal's contact as a change, and leaves its note in view", () => {
+    const heading = "Change Flatirons Title's contact details";
+    const card = { ...outbound([{ app: null, label: heading }], `${heading}\nDeal: 1847 Larkspur Ln\nEmail: a@title.example → b@title.example`), heldCode: "approval.held.contact" };
+    expect(outboundSummary(card)).toEqual({ headline: "Make this change?", summary: heading, request: "Deal: 1847 Larkspur Ln\nEmail: a@title.example → b@title.example" });
+  });
+
   it("names a tool with no app by its label", () => {
     const card = outbound(undefined, "Send a message\nTo: x");
     expect(outboundCalls(card)).toEqual([{ app: null, label: "Send a message" }]);

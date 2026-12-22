@@ -38,6 +38,14 @@ from the operator's dedicated policy.
 | **Full access** | Enables the provider's permissive mode for commands, edits, and selected-computer actions, including potentially destructive or sensitive work. Residual native permission prompts are answered for you. OMB profile changes, routine actions, team setup, bot deletion, and enabled skill authoring apply without a second approval. Peer-review prompts are skipped within the bot's authorized scope. Sends and other changes in connected apps and by Email (a message, a payment, a calendar event, a contact), and sends through a service you added ([which ones](custom-mcp-servers.md#sends-wait-for-your-ok)), follow the bot's Sending on your behalf setting, not this level: a bot with no setting asks each time, the same as Ask every time, and only Send without asking lets them go, with no daily limit. Apps outside the bot's connected-app scope are still refused. Work handed on with `coordinate_bots` uses the receiving bot's setting, never the sender's — except from a Chief of Staff, whose level flows down (below). Actual questions and missing credentials still need your input. |
 | **Custom (`config.toml`)** | Codex only. OpenMausBot reads and reapplies the effective approval and sandbox settings from your Codex configuration. |
 
+**Contacts on a deal ask every time**, at every level and under Send without
+asking. You get a card when a bot changes or removes an email or phone number on
+a deal, gives the title company or lender a new one, or adds someone who could be
+taken for a person already there. It shows what is on file beside the new one,
+because an email saying "our address changed" is how closing money gets stolen.
+After your yes, the deal's activity keeps what was there before. Everything else
+a bot saves to the deal list goes in without asking.
+
 Full access applies the moment you pick it: no confirmation dialog, no second
 step. It can be turned on from any client that can reach the app's API: the
 desktop app, a browser, a paired phone or web client, or a bot or script

@@ -26,6 +26,7 @@ import {
   type DealToday,
   type DealTodayView,
 } from "../../shared/deals.ts";
+import { contactChange, contactChangeNote, type ContactChange, type DealContact } from "./contact-change.ts";
 import type { ActivityAddInput, DeadlineSaveInput, DealSaveInput, DocumentSaveInput, PartySaveInput } from "./inputs.ts";
 
 type DealClearable = (typeof DEAL_CLEARABLE)[number];
@@ -351,11 +352,31 @@ export function openDealStore(dataDir: string, options: { now?: () => number } =
     });
   }
 
-  function saveParty(input: PartySaveInput): DealParty {
+  /** The person as this save would leave them; null while it still lacks the role or the name a new one needs. */
+  const partyAfter = (was: DealParty | null, input: PartySaveInput): DealContact | null => {
+    const role = input.role ?? was?.role, name = input.name ?? was?.name;
+    const reached = (field: "email" | "phone") => (input.clear?.includes(field) ? null : input[field] ?? was?.[field] ?? null);
+    return role && name ? { role, name, email: reached("email"), phone: reached("phone") } : null;
+  };
+  const partyBefore = (input: PartySaveInput): DealParty | null =>
+    (input.party_id ? partyOf(childRow("deal_parties", "party", input.deal_id, input.party_id)) : null);
+
+  /** What this save changes of how the deal's people are reached, or null when it needs no asking (contact-change.ts). */
+  function partyContactChange(input: PartySaveInput): ContactChange | null {
+    const deal = dealRow(input.deal_id);
+    const was = partyBefore(input);
+    const next = partyAfter(was, input);
+    const others = all("SELECT * FROM deal_parties WHERE deal_id = ? AND id <> ? ORDER BY rowid", deal.id, was?.id ?? "").map(partyOf);
+    return next && contactChange(deal.address, was, next, others);
+  }
+
+  /** `by` signs what the deal's activity keeps of an email or a phone this save replaces. */
+  function saveParty(input: PartySaveInput, by?: { id: string; name: string }): DealParty {
     return transaction(() => {
       const at = now();
       dealRow(input.deal_id);
       let id = input.party_id;
+      const change = partyContactChange(input);
       if (!id) {
         needed(input.role, "role");
         needed(input.name, "name");
@@ -364,30 +385,27 @@ export function openDealStore(dataDir: string, options: { now?: () => number } =
           id, input.deal_id, input.role!, input.name!, input.email ?? null, input.phone ?? null, at,
         );
       } else {
-        const was = partyOf(childRow("deal_parties", "party", input.deal_id, id));
-        const cleared = new Set(input.clear ?? []);
-        db.prepare("UPDATE deal_parties SET role = ?, name = ?, email = ?, phone = ?, updated_at = ? WHERE id = ?").run(
-          input.role ?? was.role,
-          input.name ?? was.name,
-          cleared.has("email") ? null : input.email ?? was.email,
-          cleared.has("phone") ? null : input.phone ?? was.phone,
-          at,
-          id,
-        );
+        const next = partyAfter(partyBefore(input), input)!;
+        db.prepare("UPDATE deal_parties SET role = ?, name = ?, email = ?, phone = ?, updated_at = ? WHERE id = ?").run(next.role, next.name, next.email, next.phone, at, id);
       }
+      const note = change && contactChangeNote(change);
+      if (note && by) insertActivity(input.deal_id, by, note, at);
       touch(input.deal_id, at);
       return partyOf(one("SELECT * FROM deal_parties WHERE id = ?", id)!);
     });
+  }
+
+  function insertActivity(dealId: string, by: { id: string; name: string }, summary: string, at: number): string {
+    const id = newId("act");
+    db.prepare("INSERT INTO deal_activity (id, deal_id, bot_id, bot_name, summary, at) VALUES (?, ?, ?, ?, ?, ?)").run(id, dealId, by.id, by.name, summary, at);
+    return id;
   }
 
   function addActivity(input: ActivityAddInput & { botId: string; botName: string }): DealActivity {
     return transaction(() => {
       const at = now();
       dealRow(input.deal_id);
-      const id = newId("act");
-      db.prepare("INSERT INTO deal_activity (id, deal_id, bot_id, bot_name, summary, at) VALUES (?, ?, ?, ?, ?, ?)").run(
-        id, input.deal_id, input.botId, input.botName, input.summary, at,
-      );
+      const id = insertActivity(input.deal_id, { id: input.botId, name: input.botName }, input.summary, at);
       touch(input.deal_id, at);
       return activityOf(one("SELECT * FROM deal_activity WHERE id = ?", id)!);
     });
@@ -447,7 +465,7 @@ export function openDealStore(dataDir: string, options: { now?: () => number } =
     });
   }
 
-  return { list, get, saveDeal, saveDeadline, saveDocument, saveParty, addActivity, today, close: () => db.close() };
+  return { list, get, saveDeal, saveDeadline, saveDocument, saveParty, partyContactChange, addActivity, today, close: () => db.close() };
 }
 
 export type DealStore = ReturnType<typeof openDealStore>;

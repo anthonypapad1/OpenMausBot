@@ -894,6 +894,18 @@ describe("one approval, one card", () => {
     expect(html).not.toContain("until you allow it");
   });
 
+  it("shows a deal contact's old and new address, and how to check it before saying yes", () => {
+    const heading = "Change Flatirons Title's contact details";
+    const { html } = panelOf(held({
+      title: "Make this change?", subtitle: `${heading}\nDeal: 1847 Larkspur Ln\nEmail: a@title.example → b@title.example`, tool: "deal_party_save",
+      heldCode: "approval.held.contact", held: "An older server's words.", outboundRequest: { tool: "deal_party_save", app: null, calls: [{ app: null, label: heading }] },
+    }));
+    expect(html).toContain("Make this change?");
+    expect(html).toContain("Email: a@title.example → b@title.example");
+    expect(html).toContain("call them on a number you already had before you say yes.</span>");
+    expect(html).not.toContain("deal_party_save");
+  });
+
   it("reads out who a send goes to and how it starts, not a whole email", () => {
     const { pending } = panelOf(email("A long message about the closing. ".repeat(60)));
     const spoken = spokenApprovalPrompt(pending, "Deal Desk");

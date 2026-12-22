@@ -37,6 +37,9 @@ export function cut(text: string, max: number): string {
   return `${text.slice(0, max).trimEnd()}… (${(text.length - max).toLocaleString("en-US")} more characters not shown)`;
 }
 
+/** Text as one line of the card, with nothing in it that hides or reorders the rest. */
+export const shownLine = (text: string): string => cut(oneLine(text.replace(TRICKS, "")), FIELD_SHOWN_MAX);
+
 function plain(value: unknown, depth = 0): string {
   if (value === null || value === undefined || value === "") return "(empty)";
   if (typeof value === "boolean") return value ? "Yes" : "No";
@@ -119,7 +122,7 @@ export function callFields(args: unknown, options: { textMax?: number; code?: bo
   const html = [...left].some(([key, value]) => IS_HTML.has(snake(key)) && value === true);
   const lines: string[] = [];
   const messages: Array<{ name: string; text: string; html: boolean }> = [];
-  const line = (name: string, value: string) => lines.push(`${name}: ${cut(oneLine(value.replace(TRICKS, "")), FIELD_SHOWN_MAX)}`);
+  const line = (name: string, value: string) => lines.push(`${name}: ${shownLine(value)}`);
 
   if (!options.code) {
     for (const [name, keys] of FIRST) {

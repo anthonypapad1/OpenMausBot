@@ -2604,7 +2604,7 @@
     },
     {
       "name": "deal_party_save",
-      "description": "Add or change a person on a deal.",
+      "description": "Add or change a person on a deal. Replacing or removing an email or phone, or adding one for whoever handles the closing money, shows a card and waits for the person's OK.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
