@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import { joinLateChatTools, mountChatTools, type ChatToolDefinition, type ChatToolSession } from "./chat-mcp-tools.ts";
+import { WAIT_FOR_APPS_TOOL } from "./chat-wait-for-apps.ts";
 import type { SendTurnInput } from "../contracts.ts";
 import { HOST_COMPUTER_READY, HOST_COMPUTER_STAND_IN, hostComputerKey, hostComputerStartupMs } from "./chat-host-computer.ts";
 
@@ -172,7 +173,7 @@ describe("this desktop's own computer in a chat turn", () => {
       controller.signal, true, undefined, undefined, undefined, undefined, undefined, undefined,
       { startupMs: 5_000, hostComputerMs: 20_000, background: true, onSettled: (server) => settled.push(server) });
     sessions.push(session);
-    expect(names(session)).toEqual(["agents_write", HOST_COMPUTER_STAND_IN]);
+    expect(names(session)).toEqual(["agents_write", HOST_COMPUTER_STAND_IN, WAIT_FOR_APPS_TOOL]);
     expect(settled).not.toContain("notes");
     session.definitions.push(ask);
 
