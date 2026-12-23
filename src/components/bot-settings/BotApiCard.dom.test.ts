@@ -79,7 +79,7 @@ describe("the Bot API card", () => {
     fixture.starter = false;
     await mount({ className: "x" });
     expect(find("bot-api-switch")).not.toBeNull();
-    expect(find("bot-api-password")!.textContent).toBe("A key is like a password: whoever holds it can read what this bot can read.");
+    expect(find("bot-api-password")!.textContent).toBe("A key is like a password: whoever holds it can read what this Desk can read.");
   });
 
   it("says in one plain line when this bot's AI can't take calls", async () => {
@@ -88,7 +88,7 @@ describe("the Bot API card", () => {
     unmount();
     Object.assign(fixture.view!, { canTakeCalls: false });
     await mount();
-    expect(find("bot-api-cant-take")!.textContent).toBe("This bot's AI can't take Bot API calls. Choose another AI to use them.");
+    expect(find("bot-api-cant-take")!.textContent).toBe("This Desk's AI can't take Bot API calls. Choose another AI to use them.");
   });
 
   it("keeps Copy off the command, so nothing in it is hidden", async () => {
@@ -97,6 +97,21 @@ describe("the Bot API card", () => {
     expect(find("bot-api-curl")!.contains(find("bot-api-copy"))).toBe(false);
     expect(find("bot-api-copy")!.className).not.toContain("absolute");
     expect(find("bot-api-curl")!.className).toContain("whitespace-pre-wrap");
+  });
+
+  it("shows in Simple mode only for a bot that has it on, and stays while it is turned off there", async () => {
+    await mount({ inUseOnly: true });
+    expect(find("bot-api")).toBeNull();
+    unmount();
+    Object.assign(fixture.view!, { enabled: true });
+    await mount({ inUseOnly: true });
+    expect(find("bot-api-switch")!.getAttribute("aria-checked")).toBe("true");
+    await click("bot-api-switch");
+    expect(find("bot-api-switch")).not.toBeNull();
+    unmount();
+    fixture.starter = true;
+    await mount({ inUseOnly: true });
+    expect(find("bot-api-starter")).toBeNull();
   });
 
   it("is off with no command until switched on", async () => {

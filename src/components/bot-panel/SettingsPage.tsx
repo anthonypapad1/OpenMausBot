@@ -273,7 +273,7 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
 
       <AdvancedSettingsRow />
 
-      <BotApiCard bot={bot} webhooksLink className="mt-3.5" />
+      <BotApiCard bot={bot} webhooksLink inUseOnly className="mt-3.5" />
 
       <DefaultBotHideRow bot={bot} />
       {approval.dialogs}

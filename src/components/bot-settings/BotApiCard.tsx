@@ -87,15 +87,19 @@ function BotApiStarter({ className }: { className?: string }) {
   );
 }
 
-/** The Bot API, the same in the bot panel and in Bot settings: a switch, the key once, the command to paste. */
-export function BotApiCard(props: { bot: Bot; webhooksLink?: boolean; className?: string }) {
+/** The Bot API, the same in the bot panel and in Bot settings: a switch, the key once, the command to paste. `inUseOnly` is
+ * Simple mode's: people who aren't technical see it only for a bot that has it on. */
+export function BotApiCard({ inUseOnly = false, ...props }: { bot: Bot; webhooksLink?: boolean; className?: string; inUseOnly?: boolean }) {
   const { state } = useStore();
-  return state.config?.cloudStarter === true ? <BotApiStarter className={props.className} /> : <BotApiSection {...props} />;
+  if (state.config?.cloudStarter === true && inUseOnly) return null;
+  return state.config?.cloudStarter === true ? <BotApiStarter className={props.className} /> : <BotApiSection {...props} inUseOnly={inUseOnly} />;
 }
 
-function BotApiSection({ bot, webhooksLink = false, className }: { bot: Bot; webhooksLink?: boolean; className?: string }) {
+function BotApiSection({ bot, webhooksLink = false, className, inUseOnly }: { bot: Bot; webhooksLink?: boolean; className?: string; inUseOnly: boolean }) {
   const { state, dispatch } = useStore();
   const [view, setView] = useState<BotApiView | null>(null);
+  // The bot it was on for when this page opened: turning it off here keeps the switch in view.
+  const [inUse, setInUse] = useState<string | null>(null);
   const [freshKey, setFreshKey] = useState<string | null>(null);
   const [confirmingNewKey, setConfirmingNewKey] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -107,7 +111,7 @@ function BotApiSection({ bot, webhooksLink = false, className }: { bot: Bot; web
     let cancelled = false;
     setFreshKey(null);
     setView(null);
-    api<BotApiView>(path).then((loaded) => { if (!cancelled) setView(loaded); }).catch(() => { if (!cancelled) setError(t("botApi.error")); });
+    api<BotApiView>(path).then((loaded) => { if (cancelled) return; setView(loaded); if (loaded.enabled) setInUse(bot.id); }).catch(() => { if (!cancelled) setError(t("botApi.error")); });
     return () => { cancelled = true; };
   }, [path]);
 
@@ -138,6 +142,7 @@ function BotApiSection({ bot, webhooksLink = false, className }: { bot: Bot; web
   const webhookCount = state.webhooks.filter((webhook) => webhook.botId === bot.id).length;
   const canManage = view?.canManage ?? false;
 
+  if (inUseOnly && inUse !== bot.id) return null;
   return (
     <div className={cn("rounded-xl bg-card p-4", className)} data-testid="bot-api">
       <div className="flex items-start justify-between gap-4">

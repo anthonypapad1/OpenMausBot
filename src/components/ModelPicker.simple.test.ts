@@ -237,6 +237,11 @@ describe("the model picker in Simple mode", () => {
     expect(renderToStaticMarkup(chip)).toContain(">Claude Sonnet 5</span>");
   });
 
+  it("says a bot has no AI yet instead of an empty chip", () => {
+    const html = render({ ...bot(), modelSelection: { instanceId: "", model: "" } }).html;
+    expect(html).toContain(">No AI yet<");
+  });
+
   it("names models without a second line or a ranking claim, in the row and its tooltip", () => {
     const html = menu(open(bot()).html);
     expect(html).not.toContain("Fast and smart. Good for most work.");
