@@ -95,7 +95,8 @@ describe("today's count", () => {
     expect(limit.take("b", 1, 5)).toEqual({ ok: true, used: 1 });
   });
 
-  it("asks when the count can't be saved, and has counted nothing", () => {
+  // Windows has no folder permission bits: the count would still be saved there.
+  it.skipIf(process.platform === "win32")("asks when the count can't be saved, and has counted nothing", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const { dir, limit } = fixture("2026-12-22T12:00:00-07:00");
     limit.chosen("b");

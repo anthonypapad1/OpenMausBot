@@ -487,6 +487,17 @@ export async function launchUi(
     opened = { binary, env };
     await agentBrowser(binary, env, ["open", preview.previewUrl], 120_000);
     checkpoint();
+    // The app opens on Today. What drives it wants the seeded bot's chat, so open that, as a person would.
+    if (values.entry === undefined) {
+      const opensChat = `(async () => {
+        const row = () => document.querySelector('[data-sidebar-bot-row="${created.bot.id}"]');
+        for (let tries = 0; tries < 300 && !row(); tries += 1) await new Promise((next) => setTimeout(next, 100));
+        row()?.click();
+        return Boolean(row());
+      })()`;
+      await agentBrowser(binary, env, ["eval", opensChat], 60_000);
+      checkpoint();
+    }
     const handle: UiHandle = {
       url: fixture.info.url,
       previewUrl: preview.previewUrl,

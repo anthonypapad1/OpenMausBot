@@ -122,6 +122,8 @@ async function connect(url: string) {
     // The notices (the Boat card and the like) are not this test's subject, and on a phone one covers the last block.
     await request("Page.addScriptToEvaluateOnNewDocument", { source: `try { for (const notice of ${JSON.stringify(NOTICES)}) localStorage.setItem(notice, "1"); } catch {}` });
     await request("Page.navigate", { url: preview.previewUrl });
+    // The app opens on Today: open Pepper's chat from the sidebar.
+    await expect.poll(() => evaluate(`(() => { const row = document.querySelector('[data-sidebar-bot-row="${created.bot.id}"]'); row?.click(); return Boolean(row); })()`), { timeout: 120_000 }).toBe(true);
     await expect.poll(() => evaluate(`Boolean(document.querySelector('textarea[aria-label="Message Pepper"]'))`), { timeout: 120_000 }).toBe(true);
     await evaluate(`document.querySelector('textarea[aria-label="Message Pepper"]').focus()`);
     await request("Input.insertText", { text: "Show separate text and code examples" });
