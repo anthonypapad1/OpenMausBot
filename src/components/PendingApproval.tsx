@@ -7,7 +7,7 @@ import type { LocaleKey } from "@/locales";
 import { SkillRequestPreview } from "@/components/SkillRequestPreview";
 import { titledCard, titledCardAction, toolLabel } from "./ApprovalCard";
 import { ASK_QUIET_ANSWER, ASK_QUIET_BUTTON, ASK_SECONDARY_BUTTON, AskDetail, AskHeader, askPrimary, type Asker } from "./AskCard";
-import { approvalDetailText, outboundSummary } from "@/lib/approval-summary";
+import { approvalDetailText, limitNote, outboundSummary } from "@/lib/approval-summary";
 import { reviewedSkillSha256 } from "../../shared/skill-request";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { useInboxOrigin } from "./InboxLine";
@@ -181,6 +181,7 @@ export const PendingApprovalPanel = memo(function PendingApprovalPanel({
   const heldNote = outbound?.opaque && pending.heldCode === "approval.held.outbound"
     ? t("approval.opaqueCode")
     : tFromServer(pending.heldCode, pending.held);
+  const limited = pending.message.card && limitNote(pending.message.card);
   const { line, summary, inline, note, detail } = approvalWords(pending, botName ?? asker?.name);
   const detailsId = `approval-details-${pending.requestId}`;
   const hidden = detail && detail !== inline ? detail : "";
@@ -230,10 +231,11 @@ export const PendingApprovalPanel = memo(function PendingApprovalPanel({
       {summary && <p dir="auto" className="mt-1.5 break-words text-[15px] font-medium leading-[22px] text-ink">{summary}</p>}
       {inline && <AskDetail text={inline} mono={!outbound} tall={Boolean(outbound)} label={t("approval.aria.reviewDetails")} />}
       {note && <p dir="auto" data-computer-ask-reason className="mt-1 break-words text-[13px] leading-[18px] text-ink-secondary">{note}</p>}
+      {limited && <p dir="auto" data-daily-limit-reason className="mt-2 break-words text-[13px] leading-[18px] text-ink-secondary">{limited}</p>}
       {outbound?.waits ? (
         <p className="mt-2 flex items-center gap-1.5 text-[13px] leading-[18px] text-ink-secondary">
           <ShieldCheck size={13} aria-hidden="true" className="shrink-0" />
-          <span title={heldNote}>{outbound.waits}</span>
+          <span title={limited ? undefined : heldNote}>{outbound.waits}</span>
         </p>
       ) : heldNote && (
         <p className="mt-2 flex items-start gap-1.5 text-[13px] leading-[18px] text-warning">

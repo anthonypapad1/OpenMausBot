@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
@@ -126,3 +126,29 @@ it("refuses while a turn is running, and a repeat press adds nothing", async () 
     expect((await f.messages()).filter((m) => m.compaction?.fresh)).toHaveLength(1);
   } finally { await f.close(); }
 }, 90_000);
+
+it("starts the main chat fresh by itself after a computer slept past the bot's own time, at the person's next message, and once", async () => {
+  const f = await setup({ OMB_TEST_RESUME_CLOCK: "1" });
+  try {
+    await f.api(`/api/bots/${f.bot.id}`, { method: "PATCH", body: JSON.stringify({ freshStart: "idle6" }) });
+    await f.send("OLD_SECRET_ALPHA remember this");
+    const second = await f.send("OLD_GAMMA_MORE and this");
+    expect((await f.messages()).filter((m) => m.compaction?.fresh)).toEqual([]);
+
+    writeFileSync(join(f.fixture.info.dataDir, "resume-clock-ms"), String(7 * 60 * 60_000));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    f.guard();
+    const third = await f.send("good morning");
+    expect(third.prompt).toBe("good morning");
+    expect(third.argv).not.toContain("--resume");
+    expect(third.pid).not.toBe(second.pid);
+    expect((await f.send("and again")).pid).toBe(third.pid);
+
+    const shown = await f.messages();
+    const dividers = shown.filter((m) => m.compaction?.fresh);
+    expect(dividers).toHaveLength(1);
+    expect(dividers[0]!.compaction!.by).toBe("harness");
+    expect(shown.indexOf(dividers[0]!), "their words are on the new side").toBeLessThan(shown.findIndex((m) => m.text === "good morning"));
+    expect(shown.some((m) => m.text?.includes("OLD_SECRET_ALPHA"))).toBe(true);
+  } finally { await f.close(); }
+}, 120_000);

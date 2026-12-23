@@ -32,7 +32,7 @@ import { READ_OPEN_PAGE_ONLY, readsAroundBrowser } from "../browser-tool-shape.t
 import { capToolList, learnToolCountLimit, shareToolBudget, toolCountLimitFromError } from "../tool-count-limit.ts";
 import type { ToolSchemaProfile } from "../tool-schema-profile.ts";
 import type { ServerText } from "../../shared/server-text.ts";
-import { sendsThroughService } from "../../shared/service-sends.ts";
+import { asksTheAppFirst, sendsThroughService } from "../../shared/service-sends.ts";
 import { allowsTool, canUseMcpServer, parseToolScope, type ToolScope } from "../../shared/tool-scope.ts";
 import { OWN_APPS_SERVER } from "../../shared/own-apps.ts";
 import { CHAT_TOOL_LIMIT, type ToolBudget } from "../../shared/tool-budget.ts";
@@ -847,15 +847,15 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   /** The call as its server gets it, when it sends something through a server the person added. Corso's own card asks about
    * it at every approval level (mcp-send-hold.ts), here rather than in the server's own proxy, so the call's time starts
    * once the person has answered. */
-  const sendOf = (tool: RegisteredTool, args: Record<string, unknown>) => {
+  const heldOf = (tool: RegisteredTool, args: Record<string, unknown>, asks: typeof sendsThroughService) => {
     const runs = target(tool, args);
     const given = tool.searched && tool.name === CALL_TOOL ? args.arguments : args;
-    return tool.sends && runs !== undefined && sendsThroughService(runs, given) ? { mount: tool.sends, tool: runs, arguments: given } : undefined;
+    return tool.sends && runs !== undefined && asks(runs, given) ? { mount: tool.sends, tool: runs, arguments: given } : undefined;
   };
   const viewOf = (tool: RegisteredTool, args: Record<string, unknown>, title: string): ChatToolCallView => {
     const runs = target(tool, args);
     if (runs === undefined || tool.agents) return { title, input: args, ask: false };
-    const ask = sendOf(tool, args) === undefined;
+    const ask = heldOf(tool, args, sendsThroughService) === undefined;
     const grant = !tool.hostComputer ? JSON.stringify([tool.server, tool.launch, runs]) : undefined;
     if (!tool.searched || tool.name !== CALL_TOOL) return { title, input: args, ask, ...(grant ? { grant } : {}) };
     return { title: chatToolName(tool.server, runs), input: object(args.arguments) ? args.arguments : {}, ask, ...(grant ? { grant } : {}) };
@@ -873,7 +873,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     try {
       const failure = tool.ready && await hostComputerFailure(tool.ready, AbortSignal.any([signal, callSignal]));
       if (failure !== undefined) return { ok: false, text: hostComputerDidNotStart(failure) };
-      const send = sendOf(tool, args);
+      const send = heldOf(tool, args, asksTheAppFirst);
       const refusal = send ? await askToSend(send.mount, send, AbortSignal.any([signal, callSignal])) : null;
       if (signal.aborted || callSignal.aborted) throw aborted();
       if (refusal !== null) return { ok: false, text: refusal.text, ...(refusal.settled ? { declined: true } : {}) };

@@ -83,6 +83,12 @@ function requestText(card: Pick<OptionCardData, "subtitle">, calls: OutboundCall
   return end < 0 ? "" : text.slice(end).trim();
 }
 
+/** Why a bot with a daily sending limit asks about this one. */
+export function limitNote(card: Pick<OptionCardData, "outboundRequest">): string | undefined {
+  const limit = card.outboundRequest?.limit;
+  return limit && t(`approval.limit.${limit.reason}`, { limit: limit.perDay });
+}
+
 export function outboundSummary(card: Pick<OptionCardData, "outboundRequest" | "subtitle"> & Pick<Partial<OptionCardData>, "heldCode">): OutboundSummary | undefined {
   if (!card.outboundRequest) return undefined;
   const calls = outboundCalls(card);

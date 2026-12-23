@@ -2,7 +2,7 @@
 // refuses. stdout carries only protocol frames.
 import { createInterface } from "node:readline";
 import { redactSecretsInText } from "../shared/redact.ts";
-import { sendsThroughService } from "../shared/service-sends.ts";
+import { asksTheAppFirst } from "../shared/service-sends.ts";
 import { allowsTool, parseToolScope, type ToolScope } from "../shared/tool-scope.ts";
 
 import type { ValidateFunction } from "ajv";
@@ -208,7 +208,7 @@ class Deadline {
 async function refusedSend(params: unknown, signal: AbortSignal, deadline: Deadline | undefined): Promise<HeldRefusal | null> {
   if (!sends) return null;
   if (!isRecord(params) || typeof params.name !== "string") throw new Refusal(-32602, "Invalid tool call");
-  if (!sendsThroughService(params.name, params.arguments)) return null;
+  if (!asksTheAppFirst(params.name, params.arguments)) return null;
   deadline?.stop();
   const refusal = await askToSend(sends, { tool: params.name, arguments: params.arguments }, signal);
   deadline?.start();

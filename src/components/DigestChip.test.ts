@@ -62,6 +62,15 @@ describe("DigestChip", () => {
     expect(html).toContain("Messages above this line");
     expect(html).not.toContain("<details");
   });
+  it("says a fresh start was the bot's own setting when nobody pressed the button", () => {
+    const html = renderToStaticMarkup(createElement(CompactionChip, { message: {
+      id: "context", role: "bot", kind: "compaction", at: 1,
+      compaction: { summary: "", firstKeptId: "", foldedThroughId: "old", tokensBefore: 0, by: "harness", fresh: true },
+    } }));
+    expect(html).toContain('role="separator"');
+    expect(html).toContain("Set in this Desk&#x27;s settings.");
+    expect(html).not.toContain("Messages above this line");
+  });
   it("says one tool call and one file in the singular", () => {
     const one = { ...message.digest!, tools: [], toolsDropped: 0, toolCalls: 1, files: { changed: ["a.ts"], added: [], deleted: [] } };
     expect(renderToStaticMarkup(createElement(DigestChip, { message: { ...message, digest: one } }))).toContain("Did 1 tool call · 1 file changed");

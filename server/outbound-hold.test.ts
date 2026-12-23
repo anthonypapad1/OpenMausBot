@@ -1,13 +1,15 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { OutboundPolicy } from "../shared/outbound.ts";
 import type { Notification } from "../shared/notification.ts";
 import { flushDecisionLog, readDecisions } from "./decision-log.ts";
-import { asksEveryTime, createOutboundHold, LOGGED_SUMMARY_MAX, sendsWithoutAsking, UNATTENDED_CANNOT_FETCH, type OutboundHold, type OutboundHoldDeps } from "./outbound-hold.ts";
+import { asksEveryTime, createOutboundHold, LIMIT_NOTE, LOGGED_SUMMARY_MAX, sendsWithoutAsking, UNATTENDED_CANNOT_FETCH, type OutboundHold, type OutboundHoldDeps } from "./outbound-hold.ts";
 import { CODE_SHOWN_MAX, OutboundRequestService } from "./outbound-requests.ts";
+import { createSendLimit, SENDS_FILE } from "./send-limit.ts";
 
 type HoldBot = Parameters<OutboundHold["hold"]>[0]["bot"];
 
@@ -22,7 +24,7 @@ afterEach(async () => {
 
 const calls = [{ slug: "GMAIL_SEND_EMAIL", arguments: { to: "ana@example.com", subject: "Hello" } }];
 
-function setup(bot: HoldBot) {
+function setup(bot: HoldBot, clock: { now?: () => number; timeZone?: () => string } = {}) {
   const dataDir = mkdtempSync(join(tmpdir(), "outbound-hold-"));
   dirs.push(dataDir);
   const appended: Array<{ threadId: string; message: { id: string; card?: Record<string, unknown> } & Record<string, unknown> }> = [];
@@ -56,6 +58,7 @@ function setup(bot: HoldBot) {
     store: store as unknown as OutboundHoldDeps["store"],
     dataDir,
     outboundRequests,
+    sendLimit: createSendLimit(dataDir, clock),
     holdMs: 1_000,
     connectorThread: () => ({ group: undefined }),
     activeGroupTurnForBot: () => null,
@@ -459,4 +462,112 @@ it("logs the start of a long message, while the card keeps all of it", async () 
   await pending;
   await flushDecisionLog(held.dataDir);
   expect(readDecisions(held.dataDir, 10)[0]!.summary).toHaveLength(LOGGED_SUMMARY_MAX);
+});
+
+describe("up to a number a day", () => {
+  const limited: HoldBot = { id: "b1", name: "Ada", color: "blue", notifications: true, outbound: { policy: "limit", perDay: 2 } } as HoldBot;
+  const chosen = (bot = limited, clock?: Parameters<typeof setup>[1]) => {
+    const held = setup(bot, clock);
+    (held.deps.sendLimit as ReturnType<typeof createSendLimit>).chosen(bot.id);
+    return held;
+  };
+  const reason = (held: ReturnType<typeof setup>, at = 0) => (held.appended[at]?.message.card?.outboundRequest as { limit?: unknown } | undefined)?.limit;
+  const input = (held: ReturnType<typeof setup>, extra: Partial<Parameters<OutboundHold["hold"]>[0]> = {}) => ({ ...held.input, active: () => true, ...extra });
+  const answerAll = (held: ReturnType<typeof setup>, behavior: "allow" | "deny") => {
+    for (const requestId of held.outboundRequests.pending("t1")) held.outboundRequests.resolve({ threadId: "t1", requestId, behavior });
+  };
+
+  it("sends without asking up to the limit, then asks and says why", async () => {
+    const held = chosen();
+    expect(await held.hold.hold(input(held))).toEqual({ ok: true, approved: false, counted: 1 });
+    expect(await held.hold.hold(input(held))).toEqual({ ok: true, approved: false, counted: 2 });
+    expect(held.appended).toEqual([]);
+    const third = held.hold.hold(input(held));
+    await vi.waitFor(() => expect(held.appended).toHaveLength(1));
+    expect(reason(held)).toEqual({ reason: "reached", perDay: 2 });
+    expect(held.appended[0]!.message.card).toMatchObject({ heldCode: "approval.held.outbound", held: LIMIT_NOTE.reached });
+    answerAll(held, "allow");
+    expect(await third).toEqual({ ok: true, approved: true });
+  });
+
+  it("lets only as many through as are left when many turns send at once", async () => {
+    const held = chosen({ ...limited, outbound: { policy: "limit", perDay: 7 } });
+    const sends = Array.from({ length: 20 }, () => held.hold.hold(input(held)));
+    await vi.waitFor(() => expect(held.appended).toHaveLength(13));
+    answerAll(held, "deny");
+    expect((await Promise.all(sends)).filter((answer) => answer.ok)).toHaveLength(7);
+  });
+
+  it("keeps the count across a restart, and counts each bot by itself", async () => {
+    const held = chosen({ ...limited, outbound: { policy: "limit", perDay: 1 } });
+    expect((await held.hold.hold(input(held))).ok).toBe(true);
+    const again = createSendLimit(held.dataDir);
+    again.chosen("b2");
+    const restarted = createOutboundHold({ ...held.deps, sendLimit: again });
+    const second = restarted.hold(input(held));
+    await vi.waitFor(() => expect(held.appended).toHaveLength(1));
+    answerAll(held, "deny");
+    expect((await second).ok).toBe(false);
+    expect(await restarted.hold(input(held, { bot: { ...limited, id: "b2", outbound: { policy: "limit", perDay: 1 } } }))).toMatchObject({ ok: true, counted: 1 });
+  });
+
+  it("asks when the count can't be read, and when it can't be saved", async () => {
+    const held = chosen();
+    rmSync(join(held.dataDir, SENDS_FILE));
+    mkdirSync(join(held.dataDir, SENDS_FILE));
+    const send = held.hold.hold(input(held));
+    await vi.waitFor(() => expect(held.appended).toHaveLength(1));
+    expect(reason(held)).toEqual({ reason: "unreadable", perDay: 2 });
+    answerAll(held, "deny");
+    await send;
+  });
+
+  it("counts a message by the people it names, all or none", async () => {
+    const held = chosen({ ...limited, outbound: { policy: "limit", perDay: 4 } });
+    const to = (...people: string[]) => [{ slug: "GMAIL_SEND_EMAIL", arguments: { recipient_email: people[0], cc: people.slice(1), subject: "Hi", body: "Hello" } }];
+    expect(await held.hold.hold(input(held, { calls: to("a@example.com", "b@example.com", "c@example.com") }))).toMatchObject({ counted: 3 });
+    const two = held.hold.hold(input(held, { calls: to("a@example.com", "b@example.com") }));
+    await vi.waitFor(() => expect(held.appended).toHaveLength(1));
+    expect(reason(held)).toEqual({ reason: "short", perDay: 4 });
+    answerAll(held, "deny");
+    await two;
+    expect(await held.hold.hold(input(held, { calls: to("a@example.com") })), "the refused one used nothing").toMatchObject({ counted: 4 });
+  });
+
+  it.each([
+    ["a payment", "STRIPE_CREATE_REFUND", { charge: "ch_1" }, "always"],
+    ["a signature", "DOCUSIGN_CREATE_ENVELOPE", { email: "a@example.com" }, "always"],
+    ["a deletion", "GOOGLEDRIVE_DELETE_FILE", { file_id: "f1" }, "always"],
+    ["a list", "MAILCHIMP_SEND_CAMPAIGN", { campaign_id: "c1" }, "unknown"],
+    ["a channel", "SLACK_SEND_MESSAGE", { channel: "C01", text: "Hi" }, "unknown"],
+  ])("always asks for %s, at Full access too, and counts nothing", async (_what, slug, args, why) => {
+    const held = chosen();
+    const send = held.hold.hold(input(held, { tool: slug, calls: [{ slug, arguments: args }], fullAccess: true }));
+    await vi.waitFor(() => expect(held.appended).toHaveLength(1));
+    expect(reason(held)).toEqual({ reason: why, perDay: 2 });
+    answerAll(held, "deny");
+    expect((await send).ok).toBe(false);
+    expect((held.deps.sendLimit as ReturnType<typeof createSendLimit>).today("b1")).toEqual({ used: 0 });
+  });
+
+  it("holds for a routine nobody is watching: it counts, then asks", async () => {
+    const held = chosen({ ...limited, outbound: { policy: "limit", perDay: 1 } });
+    const routine = createOutboundHold({ ...held.deps, holdMs: 30, isUnattended: () => true });
+    expect(await routine.hold(input(held))).toMatchObject({ ok: true, counted: 1 });
+    expect(await routine.hold(input(held))).toMatchObject({ ok: false, settled: true });
+    expect(held.appended).toHaveLength(1);
+  });
+
+  it("goes out only with what it counted, under a limit the bot still has", async () => {
+    const held = chosen();
+    const answer = await held.hold.hold(input(held));
+    const dispatch = (outbound: OutboundPolicy | undefined, counted?: number) => () =>
+      held.hold.beforeDispatch({ ...held.input, bot: { ...limited, outbound } as HoldBot, approved: false, counted });
+    expect(dispatch(limited.outbound, (answer as { counted?: number }).counted)).not.toThrow();
+    expect(dispatch(limited.outbound), "a caller that lost the count").toThrow();
+    expect(dispatch({ policy: "ask" }, 1), "changed to Ask every time meanwhile").toThrow();
+    expect(dispatch({ policy: "limit", perDay: 1 }, 2), "lowered meanwhile").toThrow();
+    await flushDecisionLog(held.dataDir);
+    expect(readDecisions(held.dataDir, 10)).toMatchObject([{ decision: "auto-approved", rule: "limit" }]);
+  });
 });

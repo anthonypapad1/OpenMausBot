@@ -63,6 +63,15 @@ export interface WarmSummaryHostDeps {
   log?(line: string): void;
 }
 
+/** What will carry this conversation on by itself, if anything: a queued message, a teammate's answer, a wait that fired.
+ * Read by a fresh start too (server/host/auto-fresh-start.ts). */
+export function carriedOnWithoutPerson(deps: Pick<WarmSummaryHostDeps, "queued" | "coordinator" | "waits">, botId: string, threadId: string): string | null {
+  if (deps.queued(botId, threadId)) return "a message is waiting for this conversation";
+  if (deps.coordinator.activeDirect(threadId) || deps.coordinator.awaitingTeammateThreads().has(threadId)) return "a teammate is working on this conversation's request";
+  if (deps.waits()?.all().some((w) => w.botId === botId && w.threadId === threadId && w.followUp !== undefined && w.ending?.status === "fired")) return "a wait has fired and will carry on here";
+  return null;
+}
+
 /** What the summary must keep: questions still waiting and the person's own words for what is current. */
 export function summaryInstructions(messages: readonly Message[]): string {
   const open = messages.filter((m) => m.kind === "options" && m.card?.requestType === "question" && !m.card.answered &&
@@ -134,13 +143,8 @@ export function createWarmSummaryHost(deps: WarmSummaryHostDeps) {
     hold: ({ botId, threadId }) => {
       if (deps.busy(botId, threadId)) return { reason: "the bot is busy", retry: true };
       if (deps.memoryShort()) return { reason: "memory is short", retry: true };
-      if (deps.queued(botId, threadId)) return { reason: "a message is waiting for this conversation", retry: false };
-      if (deps.coordinator.activeDirect(threadId) || deps.coordinator.awaitingTeammateThreads().has(threadId)) {
-        return { reason: "a teammate is working on this conversation's request", retry: false };
-      }
-      if (deps.waits()?.all().some((w) => w.botId === botId && w.threadId === threadId && w.followUp !== undefined && w.ending?.status === "fired")) {
-        return { reason: "a wait has fired and will carry on here", retry: false };
-      }
+      const carriesOn = carriedOnWithoutPerson(deps, botId, threadId);
+      if (carriesOn) return { reason: carriesOn, retry: false };
       const routines = deps.routines();
       if (routines && wakeHoldOf(routines.listRoutines().filter((r) => r.botId === botId), routines.listRuns().filter((r) => r.botId === botId), now(), WARM_SUMMARY_RETRY_MS).hold) {
         return { reason: "a routine of this bot is about to run", retry: true };

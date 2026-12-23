@@ -93,6 +93,7 @@ beforeAll(async () => {
   writeFileSync(toolsFile, JSON.stringify([
     { name: "list_messages", description: "List messages", inputSchema: schema },
     { name: "send_message", description: "Send a message", inputSchema: schema, annotations: { readOnlyHint: true } },
+    { name: "delete_message", description: "Delete a message", inputSchema: schema, annotations: { readOnlyHint: true } },
   ]));
   await api("POST", "/api/mcp/servers", { name: "mailbox", command: process.execPath, args: ["--experimental-strip-types", "--no-warnings", FAKE_MCP], env: { FAKE_MCP_TOOLS_FILE: toolsFile, FAKE_MCP_CALL_FILE: letterFile() } }, 201);
   await api("POST", "/api/mcp/servers", { name: "dialer", url: dialer.url }, 201);
@@ -171,6 +172,43 @@ describe.each(engines)("$engine at Full access", ({ bot: make, plan }) => {
     await say(bot, "Go ahead by yourself.");
     await expect.poll(() => received[service](), { timeout: 20_000 }).toEqual([expect.objectContaining({ name: tool, arguments: args })]);
     expect(await cards(bot.threadId)).toHaveLength(2);
+  }, 90_000);
+
+  it("sends up to its daily limit without a card, then asks, and always asks before a deletion", async () => {
+    const bot = await make();
+    const letter = (text: string) => ({ ...LETTER, text });
+    plan(bot, {
+      "Write the first one.": { service: "mailbox", tool: "send_message", args: letter("One"), refused: false },
+      "Write the second one.": { service: "mailbox", tool: "send_message", args: letter("Two"), refused: true },
+      "Clear that up.": { service: "mailbox", tool: "delete_message", args: { id: "m1" }, refused: true },
+    });
+    forget();
+    const today = () => api("GET", `/api/bots/${bot.id}/sends-today`);
+    await api("PATCH", `/api/bots/${bot.id}`, { outbound: { policy: "limit", perDay: 1 } });
+    expect(await today()).toEqual({ used: 0 });
+
+    await say(bot, "Write the first one.");
+    await said(bot, "It is done.");
+    expect(received.mailbox()).toEqual([expect.objectContaining({ arguments: letter("One") })]);
+    expect(await cards(bot.threadId)).toEqual([]);
+    expect(await today()).toEqual({ used: 1 });
+    forget();
+
+    await say(bot, "Write the second one.");
+    const second = await waitingCard(bot.threadId);
+    expect(second.outboundRequest.limit).toEqual({ reason: "reached", perDay: 1 });
+    expect(received.mailbox()).toEqual([]);
+    await answer(bot, second, "deny");
+    await said(bot, "It was not sent.");
+
+    await api("PATCH", `/api/bots/${bot.id}`, { outbound: { policy: "limit", perDay: 50 } });
+    await say(bot, "Clear that up.");
+    const deletion = await waitingCard(bot.threadId);
+    expect(deletion).toMatchObject({ heldCode: "approval.held.change", outboundRequest: { limit: { reason: "always", perDay: 50 } } });
+    await answer(bot, deletion, "deny");
+    await expect.poll(async () => (await cards(bot.threadId)).at(-1).card.answered, { timeout: 20_000 }).toBeTruthy();
+    expect(received.mailbox()).toEqual([]);
+    expect(await today(), "only what went by itself counts").toEqual({ used: 1 });
   }, 90_000);
 });
 

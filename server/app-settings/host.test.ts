@@ -440,6 +440,14 @@ describe("every other setting applies at once with Undo, Full access or not", ()
     expect(readDecisions(fx.dataDir, 10)).toMatchObject([{ decision: "auto-approved", source: "app-settings", tool: "app_settings", summary: expect.stringMatching(new RegExp(`^${id.replaceAll(".", "\\.")}: `)) }]);
   });
 
+  it("offers a bot no way to change how it sends on the person's behalf", async () => {
+    const fx = fixture();
+    const reply = await fx.host.handle({ action: "find", query: "daily limit sending on your behalf outbound" }, fx.turn);
+    expect(JSON.stringify(reply.body)).not.toMatch(/outbound|sending on your behalf|daily limit/i);
+    for (const id of ["bots.outbound", "outbound"]) expect((await fx.set(id, JSON.stringify({ botId: "kiwi", policy: "limit", perDay: 500 }))).status).toBeGreaterThanOrEqual(400);
+    expect(fx.botPatches).toEqual([]);
+  });
+
   it("an approval mode change says what it allows and applies at once; Undo restores the earlier mode", async () => {
     const fx = fixture();
     const got = JSON.parse(String((await fx.host.handle({ action: "get", id: "bots.approvalModes" }, fx.turn)).body.text));

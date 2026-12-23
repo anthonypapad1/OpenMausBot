@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { sendsThroughService } from "./service-sends.ts";
+import { asksTheAppFirst, deletesThroughService, sendsThroughService } from "./service-sends.ts";
 
 /** Tool names as each service's own docs give them, where a service is named. */
 const SENDS: Record<string, string[]> = {
@@ -87,4 +87,13 @@ describe("sendsThroughService", () => {
     expect(sendsThroughService("make_api_call", { method: "DELETE" })).toBe(true);
     expect(sendsThroughService("invoke_api_endpoint", { endpoint_name: "list_messages" }), "Telnyx's card says every action asks").toBe(true);
   });
+});
+
+it("knows a deletion through a service, which the app is asked about before it happens", () => {
+  for (const tool of ["delete_contact", "removeFile", "trash-message", "cancel_showing", "void_document"]) {
+    expect(deletesThroughService(tool, {}), tool).toBe(true);
+    expect(asksTheAppFirst(tool, {}), tool).toBe(true);
+  }
+  expect(deletesThroughService("request", { method: "delete" })).toBe(true);
+  for (const tool of ["list_deleted_files", "get_contact", "create_note", "search_cancelled_showings"]) expect(asksTheAppFirst(tool, {}), tool).toBe(false);
 });

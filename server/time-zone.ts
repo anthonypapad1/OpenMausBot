@@ -3,7 +3,7 @@
 // the browser's clock must agree with the times the app shows them. So the owner's app tells the Cloud its time zone,
 // and the server runs in it, the way the desktop runs in its computer's, and follows them when they travel the way a
 // laptop's clock does. A desktop never sets one: its computer's clock is already the person's.
-import { readFileSync } from "node:fs";
+import { readFileSync, readlinkSync } from "node:fs";
 import { join } from "node:path";
 
 import { writeFileAtomic } from "./atomic.ts";
@@ -47,4 +47,18 @@ export function useTimeZone(dataDir: string, zone: string, env: NodeJS.ProcessEn
   writeFileAtomic(join(dataDir, TIME_ZONE_FILE), `${JSON.stringify({ version: 1, timeZone: zone })}\n`, { mode: 0o600 });
   env.TZ = zone;
   return true;
+}
+
+/** The zone the person is in now. A Mac or Linux computer moved to another zone keeps the old one inside a running Node,
+ * so where nothing set TZ it is read from the computer itself. */
+export function zoneNow(env: NodeJS.ProcessEnv = process.env, link: () => string = () => readlinkSync("/etc/localtime")): string {
+  if (!knownTimeZone(env.TZ) && process.platform !== "win32") {
+    try {
+      const zone = knownTimeZone(link().split("/zoneinfo/")[1]);
+      if (zone) return zone;
+    } catch {
+      // A computer without that link: Node's own answer stands.
+    }
+  }
+  return currentTimeZone(env);
 }

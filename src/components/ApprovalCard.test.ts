@@ -864,6 +864,20 @@ describe("one approval, one card", () => {
     expect(row).not.toContain("GMAIL_SEND_EMAIL");
   });
 
+  it.each([
+    ["reached", "It has used today&#x27;s 10 sends without asking, so it asks you first."],
+    ["short", "This would go over today&#x27;s limit of 10, so it asks you first."],
+    ["always", "Payments, signatures and deletions always ask you first."],
+    ["unknown", "Corso can&#x27;t tell how many people this reaches, so it asks you first."],
+    ["unreadable", "Corso can&#x27;t tell how many went out today, so it asks you first."],
+  ] as const)("says in view why a bot with a daily limit asks: %s", (reason, words) => {
+    const message = email("Hi Ana");
+    message.card!.outboundRequest!.limit = { reason, perDay: 10 };
+    const row = visibleRow(panelOf(message).html);
+    expect(row).toContain(words);
+    expect(row).toContain("Nothing is sent until you allow it.");
+  });
+
   it("folds a long message after twelve lines, with a way to read the rest", () => {
     const { html } = panelOf(email(Array.from({ length: 30 }, (_, line) => `Line ${line + 1}`).join("\n")));
     expect(html).toContain("line-clamp-[12]");

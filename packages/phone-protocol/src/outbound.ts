@@ -7,10 +7,22 @@
 // shared/service-sends.ts, which builds on the words here.
 import { isConnectedAppsServer } from "./own-apps.ts";
 
-export type OutboundPolicy = {
-  /** ask: every send and every change in a connected app waits for a tap. allow: they go out without asking. */
-  policy: "ask" | "allow";
-};
+/** ask: every send and every change in a connected app waits for a tap. allow: they go out without asking. limit: they go
+ * out without asking until `perDay` people and changes are counted that day, then ask (server/send-limit.ts). */
+export type OutboundPolicy = { policy: "ask" | "allow" } | { policy: "limit"; perDay: number };
+
+export const SEND_LIMIT_MAX = 500;
+export const SEND_LIMIT_DEFAULT = 10;
+
+/** What GET /api/bots/:id/sends-today says. `used` is null when today's count can't be told, so everything asks.
+ * `clockBehind`: the last count was for a later date than today's, so it carries on until that date has passed. */
+export interface SendsToday {
+  used: number | null;
+  clockBehind?: true;
+}
+
+/** Why a send under a daily limit asks after all, on its card. */
+export type SendLimitReason = "reached" | "short" | "always" | "unknown" | "unreadable";
 
 /** Tools whose action is one of these words send something somewhere. */
 export const SEND_VERBS: ReadonlySet<string> = new Set([
@@ -114,10 +126,13 @@ export function isOutboundTool(name: string): boolean {
   return tokens.some((token) => CREATE_VERBS.has(token)) && tokens.some((token) => SENT_NOUNS.has(token));
 }
 
-/** The stored shape, or null when the value is not one. Fields other than `policy` are dropped. */
+/** The stored shape, or null when the value is not one. Any other field is dropped. */
 export function normalizeOutboundPolicy(value: unknown): OutboundPolicy | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const { policy } = value as { policy?: unknown };
+  const { policy, perDay } = value as { policy?: unknown; perDay?: unknown };
+  if (policy === "limit") {
+    return typeof perDay === "number" && Number.isInteger(perDay) && perDay >= 1 && perDay <= SEND_LIMIT_MAX ? { policy, perDay } : null;
+  }
   return policy === "ask" || policy === "allow" ? { policy } : null;
 }
 

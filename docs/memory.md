@@ -107,6 +107,32 @@ through `session_search`, which discloses it. `features.autoRecall: false` in
 `config.json` switches recall off. The server log names every recall
 (`auto-recall: … got N note and M conversation passage(s)`).
 
+## Fresh start
+
+**Fresh start**, in a bot's Settings (Advanced mode: **Memory**), says when its
+main chat starts clean by itself: **Never** (the default), **Every morning**
+(4 am on your clock), **After 6 hours unused** or **After 24 hours unused**. It
+does what the chat's **Start fresh** button does: a line marks the place, every
+message stays on screen, memory, instructions and skills don't change, and the
+next turn reads only what comes after the line.
+
+- It waits while the bot is working anywhere or one of its routines runs, and
+  while the chat has a card still waiting for you, a queued message, a
+  teammate's answer on its way, a finished wait to carry on, a goal or a
+  sign-in.
+- It is checked every minute and again as your next message arrives, so a
+  computer that slept through the time starts fresh once, on waking or before
+  that message. A clock set back never causes one.
+- A chat you are in the middle of at 4 am goes on until the next morning. When
+  only the bot has written since 4 am (a morning report), the line goes before
+  what it wrote, so you can answer it. Replying to an older message doesn't
+  start fresh first.
+- Only the main chat does this. A room is one conversation that several bots
+  and people share, so no one bot's setting cuts it; other chats and routine
+  runs go on as they are.
+
+The rule is in `server/host/auto-fresh-start.ts`.
+
 ## Memory upkeep
 
 **Bot Settings → Memory → Memory upkeep** is on for every bot unless switched
