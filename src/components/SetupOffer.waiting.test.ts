@@ -12,8 +12,8 @@ vi.mock("@/lib/cloud-guest", () => ({ useReactor: () => "user", currentReactor: 
 vi.mock("./AskCard", async (original) => ({ ...await original<typeof import("./AskCard")>(), returnFocusToComposer: vi.fn() }));
 import { SetupOffer } from "./SetupOffer";
 
-const FIXED = ["Research and digging into topics", "Keeping an eye on things for me", "Email, calendar and messages",
-  "Bookings, shopping and errands", "Data, spreadsheets and reports"];
+const FIXED = ["Comps, neighborhoods and market research", "Watching for new listings and price changes", "Email, calendar and follow-ups",
+  "Showings, open houses and vendors", "Spreadsheets, commissions and reports"];
 const PERSONAL = ["Sort my receipts", "Check my unpaid invoices", "Draft a payment reminder", "Find a missing expense", "Remind me of tax deadlines"];
 const greeting = (extra: Partial<Message> = {}): Message => ({ id: "g1", role: "bot", kind: "text", at: Date.now(),
   text: "Hi, I'm Ava. What would you like me to do?", setupOffer: true, setupChoices: FIXED, ...extra }) as Message;

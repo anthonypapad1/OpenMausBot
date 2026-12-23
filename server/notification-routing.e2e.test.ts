@@ -617,7 +617,7 @@ describe("bot-to-bot coordination is recorded, not announced", () => {
       const card = ((await api("GET", `/api/threads/${workThread}/messages`)).body.messages as any[]).findLast(
         (message: { kind: string; card?: { title?: string } }) => message.kind === "options" && Boolean(message.card),
       );
-      expect(card?.card).toMatchObject({ title: "Your bot has a question", subtitle: "Which color?" });
+      expect(card?.card).toMatchObject({ title: "Your Desk has a question", subtitle: "Which color?" });
       expect(((await botState(peer.id))?.messages ?? []).some(
         (message: { kind: string; card?: { subtitle?: string } }) => message.kind === "options" && message.card?.subtitle === "Which color?",
       )).toBe(false);

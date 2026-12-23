@@ -58,11 +58,11 @@ describe("the usage cap gate", () => {
 
     await spend("2026-09-15T10:00:00.000Z", "b", 2);
     open.booked("b");
-    for (let i = 0; i < 5; i += 1) expect(open.refusal("a", false)).toContain("the daily usage cap for all bots ($10.00) is reached");
+    for (let i = 0; i < 5; i += 1) expect(open.refusal("a", false)).toContain("the daily usage cap for all Desks ($10.00) is reached");
     open.booked("a");
     const resets = capResets(Date.parse("2026-09-16T00:00:00Z"));
     expect(notices).toEqual([{ about: "b", title: "Usage cap reached",
-      body: `Unattended work is skipped until ${resets}: the daily usage cap for all bots ($10.00) is reached. Your own messages still run.` }]);
+      body: `Unattended work is skipped until ${resets}: the daily usage cap for all Desks ($10.00) is reached. Your own messages still run.` }]);
     expect(log).toHaveLength(2);
     expect(log[1]).toBe("usage cap reached: server:day:usd $10.10 of $10.00; unattended work waits until 2026-09-16T00:00:00.000Z");
 
@@ -109,13 +109,13 @@ describe("the usage cap gate", () => {
     // Each routine under the cap keeps its own row: the routine's id is part of the row's cause.
     expect([skip.behind, skip.resetsAt]).toEqual(["cap:r1:server:day:tokens:2026-09-15", Date.parse("2026-09-16T00:00:00Z")]);
     expect(open.routineSkip("b", "r2")!.behind).toBe("cap:r2:server:day:tokens:2026-09-15");
-    expect(skip.words(1)).toEqual({ text: `Skipped: the daily usage cap for all bots (1,000 tokens) is reached. Runs start again after ${resets}`,
+    expect(skip.words(1)).toEqual({ text: `Skipped: the daily usage cap for all Desks (1,000 tokens) is reached. Runs start again after ${resets}`,
       codes: { errorCode: "routines.server.capSkippedOne", errorParams: { why: "routines.server.part.capServerDay", amount: "1,000 tokens", resets } } });
-    expect(skip.words(3).text).toBe(`Skipped 3 runs: the daily usage cap for all bots (1,000 tokens) is reached. Runs start again after ${resets}`);
-    expect(open.runText("a", "webhook")).toContain("Not started: the daily usage cap for all bots (1,000 tokens) is reached.");
+    expect(skip.words(3).text).toBe(`Skipped 3 runs: the daily usage cap for all Desks (1,000 tokens) is reached. Runs start again after ${resets}`);
+    expect(open.runText("a", "webhook")).toContain("Not started: the daily usage cap for all Desks (1,000 tokens) is reached.");
     expect(open.runText("a", "manual")).toBeNull();
     expect(open.handoff("b", "user")).toBeNull();
-    expect(open.handoff("b", "outside")).toBe(`Nothing was handed to @Bo: the daily usage cap for all bots (1,000 tokens) is reached, and nobody is waiting on this work. Work like this starts again by itself after ${resets}. `
+    expect(open.handoff("b", "outside")).toBe(`Nothing was handed to @Bo: the daily usage cap for all Desks (1,000 tokens) is reached, and nobody is waiting on this work. Work like this starts again by itself after ${resets}. `
       + "Say that in one line and stop. Do not retry, and do not hand this to another bot to work around the cap.");
     expect(notices).toHaveLength(1);
   });

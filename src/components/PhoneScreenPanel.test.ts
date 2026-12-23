@@ -92,7 +92,7 @@ describe("watching the phone", () => {
 
   it("says the bots keep working and sends no pointer, key or text input", async () => {
     const { socket, screen } = await watching();
-    expect(document.body.textContent).toContain("Watching · the bots keep working");
+    expect(document.body.textContent).toContain("Watching · the Desks keep working");
     pointer(screen, "pointerdown", 270, 160);
     pointer(screen, "pointermove", 360, 320);
     nextAnimationFrame();

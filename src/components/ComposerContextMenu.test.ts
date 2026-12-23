@@ -120,11 +120,11 @@ describe("the composer's context button", () => {
     await render({ bot: chat({ tokens: 170_000 }) });
     expect(trigger().getAttribute("aria-label")).toBe("Context");
     await press(trigger());
-    expect(words()).toBe("ContextNo reading yet. It shows after the bot's next reply.Compact contextStart fresh");
+    expect(words()).toBe("ContextNo reading yet. It shows after the Desk's next reply.Compact contextStart fresh");
     await press(trigger());
     await render({ group: { id: "g1", memberContext: { s: { tokens: 170_000 } } } as unknown as Group, members: [{ id: "s", name: "Scout" }] as Bot[] });
     await press(trigger());
-    expect(words()).toBe("Context of each bot in this roomScoutCompact context");
+    expect(words()).toBe("Context of each Desk in this roomScoutCompact context");
     expect(requests()).toEqual([]);
   });
 

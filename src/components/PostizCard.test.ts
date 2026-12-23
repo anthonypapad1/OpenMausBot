@@ -175,7 +175,7 @@ describe("the Postiz card", () => {
     await settle();
     await act(async () => document.querySelector<HTMLButtonElement>('[role="menuitem"][data-menu-key="disconnect"]')!.click());
     await settle();
-    expect(window.confirm).toHaveBeenCalledWith("Disconnect Postiz? Bots stop using it until you connect it again.");
+    expect(window.confirm).toHaveBeenCalledWith("Disconnect Postiz? Desks stop using it until you connect it again.");
     const order = calls.filter(([method]) => method !== "GET" && method !== "POST").map(([method, path, body]) => [method, path, body]);
     expect(order).toEqual([["PUT", "/api/config", { postiz: { key: "" } }], ["DELETE", "/api/postiz", undefined]]);
     expect(button("Connect Postiz")).toBeTruthy();

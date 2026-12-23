@@ -73,8 +73,8 @@ describe("Skills library review and assignment controls", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it("makes a reviewed skill available to every bot from the library", async () => {
-    named(render(), "Every bot").props.onClick!();
+  it("makes a reviewed skill available to every Desk from the library", async () => {
+    named(render(), "Every Desk").props.onClick!();
     await flush();
     expect(fetch).toHaveBeenCalledWith("/api/skills-library/order-audit", expect.objectContaining({
       method: "PATCH",

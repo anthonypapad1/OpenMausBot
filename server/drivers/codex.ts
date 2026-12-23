@@ -1221,7 +1221,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         }
         // A Codex that did not take the overrides runs nothing for a guest.
         if (turn.guestConfined && !codexShellDisabled(effectiveConfig)) {
-          throw new Error(`This Codex could not turn its shell off, so it can't run this turn. Update Codex, or switch this bot to Claude.${turn.confinedWhy ? ` ${turn.confinedWhy}` : ""}`);
+          throw new Error(`This Codex could not turn its shell off, so it can't run this turn. Update Codex, or switch this Desk to Claude.${turn.confinedWhy ? ` ${turn.confinedWhy}` : ""}`);
         }
         const stableInstructions = typeof turn.systemStable === "string" && typeof turn.systemVolatile === "string"
           ? turn.systemStable

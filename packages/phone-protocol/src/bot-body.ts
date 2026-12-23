@@ -23,7 +23,7 @@ export function isCarvedBody(value: unknown): value is CarvedBodyId {
 
 export type CostumeColor = Exclude<MausColor, "silver" | "chrome">;
 
-/** A festival skin's own bodies, and the costume each bot colour wears while "Dress my bots up" is on with it. */
+/** A festival skin's own bodies, and the costume each bot colour wears while "Dress my Desks up" is on with it. */
 const festival = <Id extends CarvedBodyId>(bodies: readonly Id[], costumes: Record<CostumeColor, NoInfer<Id>>) => ({ bodies, costumes });
 
 /** Keyed by the skin id that turns each festival on. */

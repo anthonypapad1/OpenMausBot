@@ -19,11 +19,11 @@ afterEach(() => {
 describe("a refusal the server names by key", () => {
   it("is shown in the person's language while the body keeps the English", async () => {
     setLocale("pt-br");
-    vi.stubGlobal("fetch", respond(409, { error: "this bot is working in channel Launch", errorKey: "serverError.chat.busyInRoom", errorParams: { room: "Launch" } }));
+    vi.stubGlobal("fetch", respond(409, { error: "this Desk is working in channel Launch", errorKey: "serverError.chat.busyInRoom", errorParams: { room: "Launch" } }));
     const refused = await api("/api/bots/b/interrupt", { method: "POST" }).catch((error: unknown) => error);
     expect(refused).toBeInstanceOf(ApiError);
     expect((refused as ApiError).message).toBe(ptBr["serverError.chat.busyInRoom"].replace("{room}", "Launch"));
-    expect((refused as ApiError).body?.error).toBe("this bot is working in channel Launch");
+    expect((refused as ApiError).body?.error).toBe("this Desk is working in channel Launch");
   });
 
   it("words a lockout's end on this device's clock, not the server's", () => {
@@ -35,7 +35,7 @@ describe("a refusal the server names by key", () => {
   it("reaches a member saving a login on a team, where only an admin may", async () => {
     setLocale("pt-br");
     vi.stubGlobal("fetch", respond(403, {
-      error: "On Acme only an admin can save a login, and it is then used by every bot in Acme.",
+      error: "On Acme only an admin can save a login, and it is then used by every Desk in Acme.",
       errorKey: "serverError.team.memberLogin", errorParams: { team: "Acme" },
     }));
     const fields = { username: "me", password: "pw", totp: "" };
@@ -44,7 +44,7 @@ describe("a refusal the server names by key", () => {
   });
 
   it("says the department and page refusals in pt-BR, and their English exactly where there are no own words", () => {
-    const clash = { error: 'Two bots in this department have different skills named "pricing". Leave that skill out and try again.',
+    const clash = { error: 'Two Desks in this department have different skills named "pricing". Leave that skill out and try again.',
       errorKey: "serverError.department.shareSkillClash", errorParams: { skill: "pricing" } };
     const gone = { error: "That version of the page is no longer kept.", errorKey: "serverError.page.versionGone" };
     setLocale("pt-br");

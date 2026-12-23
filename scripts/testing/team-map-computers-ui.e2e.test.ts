@@ -95,14 +95,14 @@ type Receipts = { calls: Array<{ method: string; path: string }>; shots: Record<
     const api = fixtureApi(fixture.url);
     const said = async (text: string) => Object.fromEntries(((await api("GET", "/api/bots?messages=20")).bots as Array<{ name: string; messages: Array<{ role: string; text?: string }> }>)
       .map((bot) => [bot.name, bot.messages.filter((message) => message.role === "user" && message.text === text).length]));
-    const sendButton = () => evaluate("document.querySelector('button[aria-label=\"Send to tagged bots\"]')?.disabled");
-    await ui("type", "--name", "Message bots on the map", "--text", "status check");
+    const sendButton = () => evaluate("document.querySelector('button[aria-label=\"Send to tagged Desks\"]')?.disabled");
+    await ui("type", "--name", "Message Desks on the map", "--text", "status check");
     expect(await sendButton()).toBe(true);
-    expect(await snapshot()).toContain("Tag a bot with @ to send");
+    expect(await snapshot()).toContain("Tag a Desk with @ to send");
     await ui("press", "--keys", "Enter");
     expect(Object.values(await said("status check")).every((count) => count === 0)).toBe(true);
-    await evaluate("(() => { const box = document.querySelector('textarea[aria-label=\"Message bots on the map\"]'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ''); box.dispatchEvent(new Event('input', { bubbles: true })); return true; })()");
-    await ui("type", "--name", "Message bots on the map", "--text", "@Jonah and @Pepper please report in");
+    await evaluate("(() => { const box = document.querySelector('textarea[aria-label=\"Message Desks on the map\"]'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ''); box.dispatchEvent(new Event('input', { bubbles: true })); return true; })()");
+    await ui("type", "--name", "Message Desks on the map", "--text", "@Jonah and @Pepper please report in");
     await expect.poll(sendButton).toBe(false);
     expect(await snapshot()).toContain("Goes to 2 tagged bots");
     // On Send only the tagged cards acknowledge it, with a border that fades.

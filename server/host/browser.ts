@@ -618,7 +618,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
       profile = target.profileId;
     } else {
       const bot = store.bot(which.bot);
-      if (!bot) return { status: 404, error: "no such bot" };
+      if (!bot) return { status: 404, error: "no such Desk" };
       if (bot.browserProfile === "guest") return { status: 409, error: "A temporary browser saves no sign-ins." };
       session = currentBrowserSession(bot.id, bot.browserProfile, audience);
       profile = bot.browserProfile;

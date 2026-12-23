@@ -165,7 +165,7 @@ export const PLACE_EN = {
   "place.view.browser.short": "Only websites",
   "place.view.browser.line": "Only websites, in the built-in browser. No desktop apps or files.",
   "place.view.browserOff.short": "Switched off",
-  "place.view.browserOff.line": "The bot's own browser is switched off, so it can't open web pages.",
+  "place.view.browserOff.line": "The Desk's own browser is switched off, so it can't open web pages.",
   "place.view.browserCannot.short": "Not with this model",
   "place.view.browserCannot.line": "{model} can't use the built-in browser.",
   "place.view.local.short": "Your files and apps",

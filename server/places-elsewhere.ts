@@ -100,7 +100,7 @@ export function createPlacesElsewhere({ dataDir, now = Date.now }: { dataDir: st
       kept = next;
       return next;
     },
-    /** Why `bot` can't be found here, past "no such bot": where it lives instead (`where`, said in its place), or, when the
+    /** Why `bot` can't be found here, past "no such Desk": where it lives instead (`where`, said in its place), or, when the
      * person's app never said where their other bots live, that bots work together only within one place (`hint`, said
      * after it). Null when the app said, and no other place of theirs has it either. */
     explain(bot: string): Explained {

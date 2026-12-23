@@ -230,7 +230,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       const typed = pressed || fromAnApp ? "" : relayed ?? String(body.text ?? "").trim();
       if (!pressed && !fromAnApp && !typed) return json(res, 400, { error: "text required" });
       const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       requirePinnedClientThread(bot.id, body.threadId);
       if (body.threadId !== undefined && (typeof body.threadId !== "string" || !/^[\w-]+$/.test(body.threadId))) {
         return json(res, 400, { error: "threadId must be a task id" });
@@ -448,7 +448,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
         if (!store.taskByThread(bot.id, bot.threadId)) {
           throw Object.assign(new Error("the target task no longer exists"), { status: 409 });
         }
-        throw Object.assign(new Error("no such bot"), { status: 404 });
+        throw Object.assign(new Error("no such Desk"), { status: 404 });
       }
       restoreHeldSteeredQueue(held);
       if (current && !current.busy) drainQueuedSends();
@@ -785,7 +785,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
     m = path.match(/^\/api\/bots\/([\w-]+)\/interrupt$/);
     if (m && method === "POST") {
       const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       const rawBody = await readBody(req);
       if (rawBody !== null && (typeof rawBody !== "object" || Array.isArray(rawBody))) {
         return json(res, 400, { error: "body must be a JSON object" });

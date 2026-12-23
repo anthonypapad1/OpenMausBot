@@ -24,16 +24,16 @@ it("tells a User who connects the AI, sends nothing, and really tells the owner 
   const send = () => team.as(dana, "POST", `/api/bots/${maus.id}/messages`, { text: WORDS, threadId: maus.threadId });
 
   const early = await send();
-  expect(early).toMatchObject({ status: 409, body: { code: "no_ai", error: "The team's owner needs to connect an AI before bots can answer. I'll tell them when they first open the team." } });
+  expect(early).toMatchObject({ status: 409, body: { code: "no_ai", error: "The team's owner needs to connect an AI before Desks can answer. I'll tell them when they first open the team." } });
 
   const olive = (await team.pair(OWNER)).token!;
   expect((await team.as(olive, "POST", "/api/presence/active", { source: "desktop" })).status).toBe(200);
   const lines = await inboxRows(olive);
   expect(lines.map((row) => [row.kind, row.from.name])).toEqual([["notice", "Dana"]]);
-  expect(lines[0]!.text).toBe("Dana tried to use a bot in Acme, but no AI is connected yet. Connect one so bots can answer.");
+  expect(lines[0]!.text).toBe("Dana tried to use a Desk in Acme, but no AI is connected yet. Connect one so Desks can answer.");
 
   const later = await send();
-  expect(later).toMatchObject({ status: 409, body: { code: "no_ai", error: "Olive needs to connect an AI before bots can answer. I've told them." } });
+  expect(later).toMatchObject({ status: 409, body: { code: "no_ai", error: "Olive needs to connect an AI before Desks can answer. I've told them." } });
   expect(await inboxRows(olive), "not told twice in a day").toHaveLength(1);
 
   expect(JSON.stringify(lines), "the person's words stay theirs").not.toContain(WORDS);

@@ -76,8 +76,8 @@ describe("team map projection", () => {
 describe("team map header", () => {
   it("counts one bot in the singular", () => {
     setLocale("en");
-    expect(teamMapBotCount(1)).toBe("1 bot");
-    expect(teamMapBotCount(0)).toBe("0 bots");
-    expect(teamMapBotCount(2)).toBe("2 bots");
+    expect(teamMapBotCount(1)).toBe("1 Desk");
+    expect(teamMapBotCount(0)).toBe("0 Desks");
+    expect(teamMapBotCount(2)).toBe("2 Desks");
   });
 });

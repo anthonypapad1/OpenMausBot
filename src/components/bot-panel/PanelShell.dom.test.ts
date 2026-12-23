@@ -193,7 +193,7 @@ describe("the panel's top", () => {
     render(null);
     await settle();
     const top = [...host.querySelectorAll("button")].slice(0, 3);
-    expect(top.map((button) => button.getAttribute("aria-label") ?? button.getAttribute("title"))).toEqual(["Share", "Bot settings", "Close settings"]);
+    expect(top.map((button) => button.getAttribute("aria-label") ?? button.getAttribute("title"))).toEqual(["Share", "Desk settings", "Close settings"]);
     for (const button of [moreButton()!, top[1]!, top[2]!]) expect(button.querySelector("span, svg")).not.toBeNull();
     click(moreButton());
     expect([...menu()!.querySelectorAll("[data-menu-key]")].map((row) => row.getAttribute("data-menu-key"))).toEqual(["as-template", "copy", "download"]);
@@ -406,7 +406,7 @@ describe("one body for every bot", () => {
   it("gives this bot's body to every other bot that wears another one", async () => {
     fixture.bots = [roundBot, { ...bot, id: "ada", mascotBody: "cursor" }, { ...bot, id: "bob" }, { ...bot, id: "cara", mascotBody: "circle" }];
     await openEditor(roundBot);
-    expect(everywhere()?.textContent).toBe("Give this body to the other bots (2)");
+    expect(everywhere()?.textContent).toBe("Give this body to the other Desks (2)");
     click(everywhere());
     expect(fixture.dispatch.mock.calls.map(([action]) => action)).toEqual([
       { type: "updateBot", botId: "ada", patch: { mascotBody: "circle" } },
@@ -424,7 +424,7 @@ describe("one body for every bot", () => {
       { ...bot, id: "their-mausbot", yourAccess: "chat", defaultBot: { person: "ada@example.test" } },
     ] as Bot[];
     await openEditor(roundBot);
-    expect(everywhere()?.textContent).toBe("Give this body to the other bots (2)");
+    expect(everywhere()?.textContent).toBe("Give this body to the other Desks (2)");
     click(everywhere());
     expect(fixture.dispatch.mock.calls.map(([action]) => action.botId)).toEqual(["edits", "my-mausbot"]);
   });

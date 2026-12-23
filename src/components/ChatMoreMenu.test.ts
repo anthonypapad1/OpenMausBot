@@ -108,7 +108,7 @@ describe("ChatMoreMenu, the round ⋯ for the bot panel", () => {
     expect(fixture.run).toHaveBeenCalledWith("/api/bots/pepper/start-fresh", { threadId: "side" });
 
     const busy = menuOf(createElement(ChatMoreMenu, { bot: { ...bot, tasks: bot.tasks!.map((one) => one.threadId === "side" ? { ...one, busy: true } : one) } })).items.find((one) => one.key === "start-fresh")!;
-    expect(busy).toMatchObject({ disabled: true, title: "Stop this bot's turn first" });
+    expect(busy).toMatchObject({ disabled: true, title: "Stop this Desk's turn first" });
 
     const fresh = { ...bot, messages: [...bot.messages!, { id: "d", role: "bot" as const, kind: "compaction" as const, at: 2, parentId: "hi",
       compaction: { summary: "", firstKeptId: "", foldedThroughId: "hi", tokensBefore: 0, by: "person" as const, fresh: true as const } }], activeLeafId: "d" };

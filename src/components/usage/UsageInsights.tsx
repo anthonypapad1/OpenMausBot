@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useAdvancedMode } from "@/lib/interface-mode";
 import { activeLocale, documentLanguage, t } from "@/lib/i18n";
 import { modelColor, modelFamily } from "@/lib/model-color";
 import { formatTokens, usdText } from "@/lib/usage";
@@ -361,7 +362,7 @@ function Tile({ label, value, sub, spark }: { label: string; value: string; sub:
   );
 }
 
-function InsightTiles({ data }: { data: UsageInsights }) {
+function InsightTiles({ data, advanced }: { data: UsageInsights; advanced: boolean }) {
   const { totals, previous, buckets } = data;
   const rate = cacheRate(totals);
   const before = cacheRate(previous);
@@ -372,30 +373,30 @@ function InsightTiles({ data }: { data: UsageInsights }) {
   };
   const costPerTurn = perTurn(totals);
   return (
-    <dl data-testid="usage-totals" className="grid grid-cols-2 @min-[720px]/insights:grid-cols-4 [&>*]:border-(--settings-edge) [&>*:nth-child(even)]:border-l-[0.5px] [&>*:nth-child(n+3)]:border-t-[0.5px] @min-[720px]/insights:[&>*:nth-child(n+2)]:border-l-[0.5px] @min-[720px]/insights:[&>*:nth-child(n+3)]:border-t-0">
+    <dl data-testid="usage-totals" className={cn("grid grid-cols-2 ", advanced && "@min-[720px]/insights:grid-cols-4", " [&>*]:border-(--settings-edge) [&>*:nth-child(even)]:border-l-[0.5px] [&>*:nth-child(n+3)]:border-t-[0.5px] @min-[720px]/insights:[&>*:nth-child(n+2)]:border-l-[0.5px] @min-[720px]/insights:[&>*:nth-child(n+3)]:border-t-0")}>
       <Tile label={t("insights.turns")} value={totals.turns.toLocaleString(locale())}
         sub={<Delta now={totals.turns} before={previous.turns} />} spark={buckets.map((bucket) => bucket.turns)} />
       <Tile label={t("insights.costPerTurn")} value={formatCost(costPerTurn)}
         sub={<Delta now={costPerTurn ?? Number.NaN} before={perTurn(previous) ?? 0} />}
         spark={buckets.map((bucket) => perTurn(bucket) ?? 0)} />
-      <Tile label={t("insights.cacheRate")} value={rate === null ? "—" : percent(rate)}
+      {advanced && <Tile label={t("insights.cacheRate")} value={rate === null ? "—" : percent(rate)}
         sub={before !== null && rate !== null
           ? <span className="text-[12px] tabular-nums text-ink-tertiary">{t("insights.cacheBefore", { rate: percent(before) })}</span>
           : <span className="text-[12px] text-ink-tertiary">{t("insights.cacheHint")}</span>}
-        spark={buckets.map((bucket) => cacheRate(bucket) ?? 0)} />
-      <Tile label={t("insights.avgTurn")} value={totals.timedTurns ? formatDuration(turnTime(totals)) : "—"}
-        sub={<Delta now={turnTime(totals)} before={turnTime(previous)} />} spark={buckets.map((bucket) => bucket.timedTurns ? bucket.durationMs / bucket.timedTurns : 0)} />
+        spark={buckets.map((bucket) => cacheRate(bucket) ?? 0)} />}
+      {advanced && <Tile label={t("insights.avgTurn")} value={totals.timedTurns ? formatDuration(turnTime(totals)) : "—"}
+        sub={<Delta now={turnTime(totals)} before={turnTime(previous)} />} spark={buckets.map((bucket) => bucket.timedTurns ? bucket.durationMs / bucket.timedTurns : 0)} />}
     </dl>
   );
 }
 
-function InsightFacts({ data }: { data: UsageInsights }) {
+function InsightFacts({ data, advanced }: { data: UsageInsights; advanced: boolean }) {
   const { totals } = data;
   const facts: Array<{ label: string; value: string; danger?: boolean }> = [
-    { label: t("insights.tools"), value: totals.tools.toLocaleString(locale()) },
+    ...(advanced ? [{ label: t("insights.tools"), value: totals.tools.toLocaleString(locale()) }] : []),
     { label: t("insights.errors"), value: String(totals.errors), danger: totals.errors > 0 },
     { label: t("insights.activeDays"), value: t("insights.activeDaysValue", { active: String(totals.activeDays), total: String(totals.days) }) },
-    { label: t("insights.reasoningTokens"), value: formatTokens(totals.reasoning) },
+    ...(advanced ? [{ label: t("insights.reasoningTokens"), value: formatTokens(totals.reasoning) }] : []),
     ...(totals.unpriced ? [{ label: t("insights.unpricedTurns"), value: String(totals.unpriced) }] : []),
   ];
   return (
@@ -511,7 +512,7 @@ function ShareBar({ title, parts, format, testId, empty = t("insights.empty") }:
   );
 }
 
-function Shares({ data, metric, groupLabel }: { data: UsageInsights; metric: InsightMetric; groupLabel: GroupLabel }) {
+function Shares({ data, metric, groupLabel, advanced }: { advanced: boolean; data: UsageInsights; metric: InsightMetric; groupLabel: GroupLabel }) {
   const { totals } = data;
   const size = (entry: InsightEntry) => metric === "cost" ? entry.costUsd ?? 0 : tokensOf(entry);
   const people = [...data.people].sort((a, b) => size(b) - size(a));
@@ -519,11 +520,11 @@ function Shares({ data, metric, groupLabel }: { data: UsageInsights; metric: Ins
   const rest = people.slice(shown.length).reduce((sum, entry) => sum + size(entry), 0);
   return (
     <section className="flex flex-col gap-5 p-4" aria-label={t("insights.mix")}>
-      <ShareBar title={t("insights.tokensByType")} testId="insight-mix" format={formatTokens} parts={[
+      {advanced && <ShareBar title={t("insights.tokensByType")} testId="insight-mix" format={formatTokens} parts={[
         { key: "input", label: t("insights.freshInput"), value: totals.input, color: TYPE_COLORS.input },
         { key: "cached", label: t("insights.cachedInput"), value: totals.cachedInput, color: TYPE_COLORS.cached },
         { key: "output", label: t("insights.output"), value: totals.output, color: TYPE_COLORS.output },
-      ]} />
+      ]} />}
       <ShareBar title={t(metric === "cost" ? "insights.spendByPerson" : "insights.tokensByPerson")} format={(value) => metricText(metric, value)}
         empty={totals.turns ? "—" : undefined} parts={[
         ...shown.map((entry, index) => ({ key: entry.key, label: groupLabel("user", entry), value: size(entry), color: CATEGORICAL[index]! })),
@@ -642,6 +643,10 @@ export function UsageInsightsPanel({ range, version, metric, groupLabel, card }:
   card: string;
 }) {
   const { data, error, loading } = useUsageInsights(range, version);
+  // How the AI works inside (its cache, reasoning, tool calls) is for Advanced mode; everyone sees what was done and spent.
+  const advanced = useAdvancedMode();
+  // Before anything has run, one card says so; the breakdowns come with the first reply.
+  const nothingRan = data !== null && data.totals.turns === 0 && !data.totals.costUsd && tokensOf(data.totals) === 0;
   if (!data) {
     return (
       <div className={cn(card, "flex items-center gap-2 p-5 text-[13px] text-ink-secondary")}>
@@ -652,15 +657,17 @@ export function UsageInsightsPanel({ range, version, metric, groupLabel, card }:
   return (
     <div className={cn("@container/insights flex flex-col gap-4 transition-opacity duration-150 motion-reduce:transition-none", loading && "opacity-50 delay-150")} data-testid="usage-insights">
       <div className={card}><Overview data={data} metric={metric} /></div>
+      {(advanced || !nothingRan) && <>
       <div className={card}>
-        <InsightTiles data={data} />
-        <InsightFacts data={data} />
+        <InsightTiles data={data} advanced={advanced} />
+        <InsightFacts data={data} advanced={advanced} />
       </div>
       <div className="grid gap-4 @min-[720px]/insights:grid-cols-2">
         <div className={card}><ActivityHeatmap data={data} /></div>
-        <div className={card}><Shares data={data} metric={metric} groupLabel={groupLabel} /></div>
+        <div className={card}><Shares data={data} metric={metric} groupLabel={groupLabel} advanced={advanced} /></div>
       </div>
       <div className={card}><Breakdown data={data} metric={metric} groupLabel={groupLabel} /></div>
+      </>}
     </div>
   );
 }

@@ -41,7 +41,7 @@ describe("browser profile manager", () => {
     expect(html).toContain('value="">Own browser</option>');
     expect(html).toContain('value="work" selected="">Work</option>');
     expect(html).toContain('value="guest"');
-    expect(html).toContain("Bots on a shared profile share whatever it is signed in to; a saved login kept to some bots is filled there only if every bot on the profile may use it.");
+    expect(html).toContain("Desks on a shared profile share whatever it is signed in to; a saved login kept to some Desks is filled there only if every Desk on the profile may use it.");
     expect(html).not.toMatch(/<details[^>]*\bopen/);
     expect(html.match(/<select[^>]*>/)?.[0]).toContain('disabled=""');
   });
@@ -49,7 +49,7 @@ describe("browser profile manager", () => {
   it("explains busy bot restrictions and deletion effects in accessible controls", () => {
     fixture.bots = [{ ...bot, busy: true }];
     const html = renderToStaticMarkup(createElement(BrowserProfilesManager, { bot }));
-    expect(html).toContain("Stop this bot&#x27;s turn before switching browser profiles.");
+    expect(html).toContain("Stop this Desk&#x27;s turn before switching browser profiles.");
     expect(html).toContain('aria-label="Delete Work"');
     expect(html).toContain("Pepper is still running.");
     expect(html).toContain('maxLength="40"');
@@ -60,7 +60,7 @@ describe("browser profile manager", () => {
     const html = renderToStaticMarkup(createElement(BrowserProfilesManager, { bot }));
     expect(html).toContain("This profile was removed.");
     expect(html).toContain('value="work" disabled="" selected=""');
-    expect(html).toContain("Each bot still has its own browser.");
+    expect(html).toContain("Each Desk still has its own browser.");
   });
 
   it("offers each profile Built-in or My Chrome, and lists a built-in profile's signed-in sites with who shares them", () => {
@@ -75,7 +75,7 @@ describe("browser profile manager", () => {
     fixture.profiles = [{ id: "work", name: "Work", browser: "chrome" }];
     const html = renderToStaticMarkup(createElement(BrowserProfilesManager));
     expect(html).toContain('<option value="chrome" selected="">My Chrome</option>');
-    expect(html).toContain("Bots on this profile act inside your real Chrome, signed in as you");
+    expect(html).toContain("Desks on this profile act inside your real Chrome, signed in as you");
     expect(html).toContain("chrome://inspect/#remote-debugging");
     expect(html).not.toContain("Signed-in sites");
     const botHtml = renderToStaticMarkup(createElement(BrowserProfilesManager, { bot }));
@@ -87,7 +87,7 @@ describe("browser profile manager", () => {
     fixture.profiles = [{ id: "work", name: "Work", browser: "chrome" }];
     const html = renderToStaticMarkup(createElement(BrowserProfilesManager));
     expect(html).toContain('<option value="chrome" disabled="" selected="">My Chrome</option>');
-    expect(html).toContain("My Chrome is for the desktop app, where bots run on your own computer. Anywhere else, such as the Cloud, there is no Chrome of yours to use, so every profile uses the built-in browser.");
+    expect(html).toContain("My Chrome is for the desktop app, where Desks run on your own computer. Anywhere else, such as the Cloud, there is no Chrome of yours to use, so every profile uses the built-in browser.");
     expect(html).not.toContain("act inside your real Chrome");
     expect(html).toContain("Signed-in sites");
   });
@@ -119,7 +119,7 @@ describe("browser profile manager", () => {
     fixture.profiles = [{ id: "work", name: "Work", browser: "chrome" }];
     const html = renderToStaticMarkup(createElement(BrowserProfilesManager));
     expect(html).toContain("it shares its Chrome by itself");
-    expect(html).toContain("bots on a My Chrome profile can&#x27;t browse");
+    expect(html).toContain("Desks on a My Chrome profile can&#x27;t browse");
     expect(html).toContain("switching a profile to Built-in works too");
     expect(html).not.toContain("there is no Chrome of yours to use");
   });

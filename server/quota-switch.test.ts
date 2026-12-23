@@ -486,14 +486,14 @@ describe("quota switch", () => {
       const card = (await failed(QUOTA, { messageId: said("hi") }))!;
       const sent: Message[] = [];
       store.onChange((change) => { if (change.type === "message.patch" && change.message.id === card.id) sent.push(change.message); });
-      switchRefusal = "the bot is working — stop it before changing models";
+      switchRefusal = "the Desk is working — stop it before changing models";
 
       expect(await answer(card, "Codex")).toBe("unavailable");
 
       expect(thread().modelSelection).toEqual({ instanceId: "claude", model: "claude-default" });
       expect(resend).not.toHaveBeenCalled();
       expect(notices()).toContainEqual({
-        name: "notice: could not switch to Codex — the bot is working — stop it before changing models", ok: false,
+        name: "notice: could not switch to Codex — the Desk is working — stop it before changing models", ok: false,
       });
       // Not spent: a transient refusal must not cost the person the offer.
       expect(pending()?.id).toBe(card.id);

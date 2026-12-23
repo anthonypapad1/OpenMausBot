@@ -22,7 +22,7 @@ const PLANNER_RESPONSE = 15;
 const TOOL = 8;
 const ERROR_MESSAGE = 17;
 const NAME = "Google Gemini (Antigravity)";
-const USAGE_LIMIT = `This ${NAME} account has reached its usage limit. Wait for it to reset, or switch this bot to another AI.`;
+const USAGE_LIMIT = `This ${NAME} account has reached its usage limit. Wait for it to reset, or switch this Desk to another AI.`;
 
 // Error-step payloads trimmed from Antigravity 1.4.5 against a local Gemini endpoint.
 const errorText = (error: string) =>
@@ -85,7 +85,7 @@ describe("watchAntigravityPromptOutcome", () => {
     expect(await turn([[USER_INPUT, input], [PLANNER_RESPONSE, reply]])).toBeUndefined();
     const quota = await turn([[USER_INPUT, input], [ERROR_MESSAGE, QUOTA_ERROR]]);
     expect(quota).toMatchObject({ acpUsageLimit: true, facts: { limitResetsAt: 3_600_000, text: { key: "chat.notice.usageLimitResets" } } });
-    expect(quota!.message).toMatch(new RegExp(`^This ${NAME.replace(/[()]/g, "\\$&")} account has reached its usage limit, which resets .+\\. Until then, switch this bot to another AI\\.$`));
+    expect(quota!.message).toMatch(new RegExp(`^This ${NAME.replace(/[()]/g, "\\$&")} account has reached its usage limit, which resets .+\\. Until then, switch this Desk to another AI\\.$`));
     // A turn that adds no step is not failed by the error step the turn before it left.
     expect(await turn([])).toBeUndefined();
     // The earlier error step is outside this turn.
@@ -221,7 +221,7 @@ describe("an Antigravity turn whose reply was an upstream failure", () => {
     await recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId);
     const events = recorder.events.filter((event) => event.turnId === turnId);
     const error = events.find((event) => event.type === "runtime.error") as { message: string; limit?: string; limitModels?: string[]; limitResetsAt?: number; text?: { key: string } };
-    expect(error.message).toMatch(/account has reached its usage limit, which resets .+\. Until then, switch this bot to another AI\.$/);
+    expect(error.message).toMatch(/account has reached its usage limit, which resets .+\. Until then, switch this Desk to another AI\.$/);
     // The quota is that model family's, not the account's: the account's other models are not held.
     expect(error).toMatchObject({ limit: "model", limitModels: expect.arrayContaining(["gemini-3.8-flash"]), text: { key: "chat.notice.usageLimitResets" } });
     expect(error.limitModels!.every((model) => model.startsWith("gemini-"))).toBe(true);

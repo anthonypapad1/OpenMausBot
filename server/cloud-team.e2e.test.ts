@@ -287,7 +287,7 @@ it("a person's own connected apps cannot be brought into the team, and the team'
     const moved = await team.as(owner, method, route, method === "POST" ? { conversations: [] } : undefined);
     expect(moved.status, route).toBe(403);
     expect(moved.body).toEqual({
-      error: "Moving a computer's bots, chats and logins goes to My Cloud only. Nothing personal comes into Acme.",
+      error: "Moving a computer's Desks, chats and logins goes to My Cloud only. Nothing personal comes into Acme.",
       errorKey: "serverError.team.personalMove", errorParams: { team: "Acme" },
     });
   }
@@ -313,7 +313,7 @@ it("a member cannot save a login from a sign-in card: the team's refusal arrives
   });
   expect(refused.status).toBe(403);
   expect(refused.body).toEqual({
-    error: "On Acme only an admin can save a login, and it is then used by every bot in Acme.",
+    error: "On Acme only an admin can save a login, and it is then used by every Desk in Acme.",
     errorKey: "serverError.team.memberLogin",
     errorParams: { team: "Acme" },
   });

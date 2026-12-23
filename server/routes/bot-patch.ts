@@ -443,7 +443,7 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
         const VPS_ALIAS_MOVE_ATTEMPTS = 3;
         for (let attempt = 1; attempt <= VPS_ALIAS_MOVE_ATTEMPTS; attempt++) {
           const current = store.bot(m[1]);
-          if (!current) return json(res, 404, { error: "no such bot" });
+          if (!current) return json(res, 404, { error: "no such Desk" });
           // A concurrent PATCH may have already made this move; persisting the same host moves nothing.
           if (vpsSshAliasForBot(cfg, { ...current, vpsAlias: patch.vpsAlias as string | undefined }) === vpsSshAliasForBot(cfg, current)) break;
           const aliasError = vpsBotAliasChangeError(Boolean(current.busy), activeVpsThreads.has(m[1]));
@@ -462,7 +462,7 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
             [{ botId: current.id, name: scannedName, inUse: false }],
           ) : null;
           const settled = store.bot(m[1]);
-          if (!settled) return json(res, 404, { error: "no such bot" });
+          if (!settled) return json(res, 404, { error: "no such Desk" });
           if (settled.vpsAlias !== scannedVpsAlias || settled.busy !== scannedBusy || activeVpsThreads.has(m[1]) || vps.vpsLifecycleBusy()) {
             if (attempt === VPS_ALIAS_MOVE_ATTEMPTS) return json(res, 409, { error: VPS_BOT_ALIAS_CHANGE_ERROR });
             continue;
@@ -717,7 +717,7 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
         if (freshBrowserBot) assertTeamComputerChangeIdle(freshBrowserBot, { ...freshBrowserBot, ...patch } as BotRecord);
         bot = store.patchBot(m[1], patch);
       }
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       if (body.outbound !== undefined && bot.outbound?.policy === "limit") {
         // Without a count the bot asks every time, so a full disk leaves the choice in place and safe.
         try { deps.sendLimit.chosen(bot.id); } catch (error) { console.warn(`daily sending limit: could not start ${bot.id}'s count: ${error instanceof Error ? error.message : String(error)}`); }
@@ -735,7 +735,7 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
         body.chiefOfStaff === true || chiefMovedSections
           ? store.setChiefOfStaff(bot.id)
           : [];
-      if (chiefChanges === null) return json(res, 404, { error: "no such bot" });
+      if (chiefChanges === null) return json(res, 404, { error: "no such Desk" });
       if (chiefChanges.length) deps.chiefChanged?.(chiefChanges);
       if (beforeProfile) {
         const now = store.bot(bot.id)!;

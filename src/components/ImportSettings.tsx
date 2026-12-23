@@ -250,18 +250,18 @@ export function ImportSettings({ client = setupImportApi, children }: { client?:
   if (useContext(SettingsLook)) {
     return (
       <SettingsRows>
-        <GrokImportSection />
         {aiApps}
         <OnlineAiSection local={local} />
+        <GrokImportSection />
         {children}
       </SettingsRows>
     );
   }
   return (
     <div className="flex flex-col gap-4">
-      <GrokImportSection />
       {aiApps}
       <OnlineAiSection local={local} />
+      <GrokImportSection />
       {children}
     </div>
   );

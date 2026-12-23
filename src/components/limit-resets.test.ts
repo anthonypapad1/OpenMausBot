@@ -330,7 +330,7 @@ describe("the calendar", () => {
     const container = grid();
     const shown = container.querySelector('[data-limit-marker="claude"]')!;
     expect(shown.textContent).toBe("Claude resets 3:40 PM");
-    expect(shown.getAttribute("title")).toBe("Drop a bot or an automation here to run it when Claude's limit resets");
+    expect(shown.getAttribute("title")).toBe("Drop a Desk or an automation here to run it when Claude's limit resets");
   });
 
   it("turns a bot or an automation dropped on the marker into a limit-reset automation, not a fixed time", () => {

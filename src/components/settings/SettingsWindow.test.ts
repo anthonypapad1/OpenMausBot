@@ -138,14 +138,14 @@ describe("the Settings window", () => {
       const html = render("transfer");
       expect(html).toMatch(/data-settings-page="transfer"[^>]*>[\s\S]*?Import &amp; export/);
       expect(html).toMatch(/<h2[^>]*>Import &amp; export<\/h2>/);
-      expect(ascending(order(html, ['data-settings-block="bring-in"', 'data-import-section="grok"', "Move from Grok Bot", 'data-import-section="apps"',
-        "From your AI apps", "Import backup", 'data-settings-block="take-out"', "Export full backup"]))).toBe(true);
-      expect(html).not.toContain("Bring in a bot from another app");
+      expect(ascending(order(html, ['data-settings-block="bring-in"', 'data-import-section="apps"', "From your AI apps",
+        'data-import-section="grok"', "Move from Grok Bot", "Import backup", 'data-settings-block="take-out"', "Export full backup"]))).toBe(true);
+      expect(html).not.toContain("Bring in a Desk from another app");
     });
 
     it("draws the Grok Bot mark in the row's leading slot, and opens nothing until Start is pressed", () => {
       const html = render("transfer");
-      const row = html.slice(html.indexOf('data-import-section="grok"'), html.indexOf('data-import-section="apps"'));
+      const row = html.slice(html.indexOf('data-import-section="grok"'), html.indexOf("Import backup"));
       expect(row).toMatch(/data-settings-slot=""[^>]*>\s*<span aria-hidden="true"[^>]*>\s*<svg[^>]*viewBox="0 0 70 70"/);
       expect(row).toContain("fill-[var(--color-ink)]");
       expect(row).toMatch(/data-grok-move-open[^>]*aria-expanded="false"|aria-expanded="false"[^>]*data-grok-move-open/);

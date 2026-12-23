@@ -4,6 +4,7 @@ import { cantRunOnCloud, EngineSetup } from "@/components/EngineSetup";
 import { engineReady } from "@/components/EngineLibrary";
 import { InstanceProviderMark } from "@/components/ProviderIcons";
 import { ModelgoOption } from "@/components/ModelgoOffer";
+import { accountName } from "@/lib/ai-names";
 import { cn } from "@/lib/cn";
 import { useConnectAiPlace, useConnectAiSteps, useDialogOpened } from "@/lib/connect-ai-events";
 import { t } from "@/lib/i18n";
@@ -16,15 +17,12 @@ import { freeFallback } from "../../../shared/ai-ranking";
 import { OrganisationRow } from "./beats/OrganisationRow";
 import type { WelcomeAiNow } from "./welcome-ai";
 
-/** What the person calls the account they sign in with, where the AI goes by a longer name. */
-const ACCOUNT_NAMES: Record<string, string> = { codex: "ChatGPT", antigravityAgent: "Google Gemini" };
-
 /** A local-model setup and a step finished in Terminal keep their own words; every other sign-in says the same plain line
  * instead of the setup's technical one. */
 function setupFor(instance: InstanceInfo) {
   if (instance.access === "custom") return { intent: "inject" as const };
   return signInFollows(instance)
-    ? { intent: "cloud" as const, description: t("onboarding.engines.signInHint", { name: ACCOUNT_NAMES[instance.driverKind] ?? engineDisplayName(instance) }) }
+    ? { intent: "cloud" as const, description: t("onboarding.engines.signInHint", { name: accountName(instance.driverKind) ?? engineDisplayName(instance) }) }
     : { intent: "cloud" as const };
 }
 

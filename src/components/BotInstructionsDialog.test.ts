@@ -54,7 +54,7 @@ describe("BotInstructionsDialog", () => {
     const markup = renderDialog("  \n\t  ");
 
     expect(markup).toContain("No instructions yet");
-    expect(markup).toContain("Add them from this bot’s profile.");
+    expect(markup).toContain("Add them from this Desk’s profile.");
     expect(markup).not.toContain("whitespace-pre-wrap");
   });
 });

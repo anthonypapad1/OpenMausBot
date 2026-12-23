@@ -458,7 +458,7 @@ export function createBotLink(deps: BotLinkDeps) {
     const work: Work = { peer, root, from: frame.from.name, ...(frame.person ? { person: frame.person } : {}), at: now() };
     const refuse = (text: string) => { state!.work[frame.id] = work; recordResult(frame.id, { ok: false, text, outcome: "refused" }); };
     const bot = deps.bot(frame.to);
-    if (!bot || bot.hidden) return refuse("That bot is no longer here.");
+    if (!bot || bot.hidden) return refuse("That Desk is no longer here.");
     const refusal = deps.refusal?.(bot);
     if (refusal) return refuse(refusal);
     const coordinator = deps.coordinator();
@@ -471,7 +471,7 @@ export function createBotLink(deps: BotLinkDeps) {
       let threadId = state.threads[key]?.threadId;
       if (!threadId || !deps.hasThread(bot.id, threadId)) {
         const opened = deps.openThread(bot, `@${frame.from.name} · work`, { botId: address.botId, name: frame.from.name, threadId: address.threadId });
-        if (!opened) throw new Error("That bot is no longer here.");
+        if (!opened) throw new Error("That Desk is no longer here.");
         threadId = opened;
       }
       state.threads[key] = { threadId, at: now() };

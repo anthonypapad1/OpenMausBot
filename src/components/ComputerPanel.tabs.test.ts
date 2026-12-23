@@ -119,7 +119,7 @@ describe("Computer panel tab", () => {
     await open(makeBot());
     expect(document.querySelector('[data-testid="computer-tabs"]')?.getAttribute("role")).toBe("tablist");
     expect(tabListName()).toBe(t("computer.tabsAria"));
-    expect(tabListName()).not.toBe("Bot panel view");
+    expect(tabListName()).not.toBe("Desk panel view");
   });
 
   it("stays on Data through a model change and follows a conversation change", async () => {

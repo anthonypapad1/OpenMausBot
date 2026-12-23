@@ -22,7 +22,7 @@ const MINUTE = 60_000;
 const ROUTING = "stream error: workspace routing discovery failed: error sending request";
 const STALL = "No activity for 20 minutes — the routine was stopped";
 const SIGNED_OUT = "Not logged in · Please run /login";
-const SIGN_IN_ACTION = "This bot's AI is signed out. Sign in again in Settings → AI.";
+const SIGN_IN_ACTION = "This Desk's AI is signed out. Sign in again in Settings → AI.";
 const BUSY = "this thread is already working — interrupt it first";
 const CRASH = "claude exited 3 before result: fake-claude: simulated crash before result";
 const CAPPED = "Stopped after 40 tool calls without a final answer";
@@ -117,7 +117,7 @@ describe("classifyRoutineFailure", () => {
     ["The model refused the request (HTTP 400): unsupported model", {}, { kind: "final" }],
     // A model its engine has no route to fails the same way every time, raw or in the plain words the person sees.
     ["Internal error: Unsupported package for chutes/deepseek-ai/DeepSeek-V4.1-Flash-1017: unknown (session/prompt, service: session, provider.no-route)", { stopReason: "rpc_error" }, { kind: "final" }],
-    ["OpenCode can't use the model chutes/deepseek-ai/DeepSeek-V4.1-Flash-1017 here, so choose another model for this bot.", { stopReason: "rpc_error" }, { kind: "final" }],
+    ["OpenCode can't use the model chutes/deepseek-ai/DeepSeek-V4.1-Flash-1017 here, so choose another model for this Desk.", { stopReason: "rpc_error" }, { kind: "final" }],
     [CAPPED, {}, { kind: "final" }],
     ["Model-call limit reached before a final answer", {}, { kind: "final" }],
     ["The bot repeated the same call 6 times, so it was stopped", { cause: "cap" }, { kind: "final" }],
@@ -142,7 +142,7 @@ describe("classifyRoutineFailure", () => {
   it("reads the spend cap and any other refusal to start, and leaves an engine that would not spawn a plain failure", () => {
     expect(dispatchRefusal(Object.assign(new Error("this workspace has reached its monthly spend limit of $20.00"), { status: 409, code: "spend_cap" }))).toEqual({ cause: "cap" });
     expect(dispatchRefusal(Object.assign(new Error(BUSY), { status: 409 }))).toEqual({ cause: "refused" });
-    expect(dispatchRefusal(Object.assign(new Error("no such bot"), { status: 404 }))).toEqual({ cause: "refused" });
+    expect(dispatchRefusal(Object.assign(new Error("no such Desk"), { status: 404 }))).toEqual({ cause: "refused" });
     expect(dispatchRefusal(new Error("spawn claude ENOENT"))).toEqual({});
   });
 });
@@ -373,7 +373,7 @@ describe("an unattended run only its owner can fix", () => {
     const run = await h.start(h.routine("maus-1").id);
     h.fail(run.threadId!, SIGNED_OUT, { setup: true, stopReason: "auth_required" });
     expect(scopes).toEqual(["signed-out"]);
-    expect(h.run(run.id)).toMatchObject({ status: "queued", retried: "failed", attention: "Starting again on the backup AI: this bot's AI is signed out" });
+    expect(h.run(run.id)).toMatchObject({ status: "queued", retried: "failed", attention: "Starting again on the backup AI: this Desk's AI is signed out" });
     expect(h.failed).toEqual([]);
     await h.advance(20 * SECOND);
     expect(h.attempts).toEqual([run.threadId, run.threadId]);
@@ -389,7 +389,7 @@ describe("an unattended run only its owner can fix", () => {
     const run = await h.start(h.routine("maus-1").id);
     h.fail("thread-1", credits, { stopReason: "rpc_error" });
     expect(h.run(run.id)).toMatchObject({ status: "failed", error: credits });
-    expect(h.failed[0]!.alert).toEqual({ detail: "This bot's AI account is out of credit. Add credit with the provider, or choose another AI for this bot." });
+    expect(h.failed[0]!.alert).toEqual({ detail: "This Desk's AI account is out of credit. Add credit with the provider, or choose another AI for this Desk." });
 
     const trial = await h.start(h.routine("maus-2").id);
     h.fail(trial.threadId!, TRIAL_CREDIT_REFUSED.used_up, { setup: true, trialCredit: "used_up" });
@@ -400,14 +400,14 @@ describe("an unattended run only its owner can fix", () => {
   it("waits out a usage limit that resets within twelve hours, once, and says so once", async () => {
     const h = harness();
     const resetsAt = START + 2 * 3_600_000;
-    const limit = "This Claude account has reached its 5-hour limit, which resets soon. Until then, switch this bot to another AI or Claude account.";
+    const limit = "This Claude account has reached its 5-hour limit, which resets soon. Until then, switch this Desk to another AI or Claude account.";
     const run = await h.start(h.routine().id);
     h.fail("thread-1", limit, { stopReason: "quota", limitResetsAt: resetsAt });
     expect(h.run(run.id)).toMatchObject({ status: "queued", retried: "usage_limit", retryAt: resetsAt + MINUTE, threadId: "thread-1",
       attention: expect.stringMatching(/^Waiting for the AI's usage limit to reset; this run starts again at /),
       attentionCode: "routines.server.limitWait", attentionParams: expect.objectContaining({ resetsAt: resetsAt + MINUTE }) });
     expect(h.failed).toEqual([]);
-    expect(h.deferred).toEqual([expect.objectContaining({ alert: { detail: expect.stringMatching(/^This bot's AI reached its usage limit\. This run starts again at .+\.$/) } })]);
+    expect(h.deferred).toEqual([expect.objectContaining({ alert: { detail: expect.stringMatching(/^This Desk's AI reached its usage limit\. This run starts again at .+\.$/) } })]);
     expect(h.manager.wakeHold()).toEqual({ hold: false });
     expect(h.manager.wakeHold(3 * 3_600_000)).toEqual({ hold: true, reason: "due", at: resetsAt + MINUTE });
 
@@ -424,7 +424,7 @@ describe("an unattended run only its owner can fix", () => {
 
   it("lets a recurring routine's next scheduled run do the work a usage limit stopped, when it comes within one interval of the reset", async () => {
     const h = harness();
-    const limit = "This Claude account has reached its 5-hour limit, which resets soon. Until then, switch this bot to another AI or Claude account.";
+    const limit = "This Claude account has reached its 5-hour limit, which resets soon. Until then, switch this Desk to another AI or Claude account.";
     const hourly = h.manager.create({ name: "Price check", prompt: "Check the price", botId: "maus-1", schedule: { type: "interval", everyMinutes: 60, anchorAt: START } });
     const daily = h.manager.create({ name: "Brief", prompt: "Write the brief", botId: "maus-2", schedule: { type: "daily", time: "09:00", weekdays: [0, 1, 2, 3, 4, 5, 6] } });
     await h.advance(60 * MINUTE);
@@ -434,7 +434,7 @@ describe("an unattended run only its owner can fix", () => {
       h.fail(run.threadId!, limit, { stopReason: "quota", limitResetsAt: START + 3 * 3_600_000 });
       expect(h.run(run.id)).toMatchObject({ status: "failed", error: limit });
     }
-    const action = "This bot's AI reached its usage limit. Its routines work again once it resets, or choose another AI for this bot now.";
+    const action = "This Desk's AI reached its usage limit. Its routines work again once it resets, or choose another AI for this Desk now.";
     expect(h.failed.map(({ run, alert }) => [run.id, alert])).toEqual(scheduled.map((run) => [run.id, { detail: action }]));
     expect(h.deferred).toEqual([]);
   });
@@ -481,7 +481,7 @@ describe("an unattended run only its owner can fix", () => {
     const far = await h.start(h.routine("maus-2").id);
     h.fail(far.threadId!, "This Claude account has reached its weekly limit.", { stopReason: "quota", limitResetsAt: START + 13 * 3_600_000 });
     expect(h.run(far.id).status).toBe("failed");
-    const action = "This bot's AI reached its usage limit. Its routines work again once it resets, or choose another AI for this bot now.";
+    const action = "This Desk's AI reached its usage limit. Its routines work again once it resets, or choose another AI for this Desk now.";
     expect(h.failed.map(({ alert }) => alert)).toEqual([{ detail: action }, { detail: action }]);
     expect(h.deferred).toEqual([]);
   });

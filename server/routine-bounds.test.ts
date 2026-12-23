@@ -133,7 +133,7 @@ describe("a queued run behind its busy bot", () => {
     expect(busyWait(row, clock, true, 1_000)).toEqual({ changed: true, missed: null });
     expect(row.busyMs).toBe(0);
     expect(seen(row, clock, 1_000, 1_000 + ROUTINE_BUSY_WAIT_MS - 10_000).missed).toBeNull();
-    expect(busyWait(row, clock, true, 1_000 + ROUTINE_BUSY_WAIT_MS).missed).toEqual({ text: "Did not run: the bot was busy for more than 60 minutes",
+    expect(busyWait(row, clock, true, 1_000 + ROUTINE_BUSY_WAIT_MS).missed).toEqual({ text: "Did not run: the Desk was busy for more than 60 minutes",
       codes: { errorCode: "routines.server.busyTooLong", errorParams: { minutes: 60 } } });
   });
 

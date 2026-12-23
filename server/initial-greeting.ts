@@ -14,7 +14,7 @@ const GREETINGS: { en: Greeting } & Record<string, Greeting> = {
 
 /** What the bot says the moment Set me up is pressed: no model is asked, so it is written here. */
 const SETUP_REQUEST_LINES: { en: string } & Record<string, string> = {
-  en: "Great. Tell me what you'd like help with, in your own words, and I'll set myself up for it. For example: \"sort my inbox every morning\" or \"research our competitors every week\".",
+  en: "Great. Tell me what you'd like help with, in your own words, and I'll set myself up for it. For example: \"sort my inbox every morning\" or \"pull comps for my listings every week\".",
   es: "Genial. Cuéntame con tus propias palabras en qué te gustaría que te ayude y me prepararé para ello. Por ejemplo: \"ordena mi bandeja de entrada cada mañana\" o \"investiga a nuestros competidores cada semana\".",
   "pt-br": "Ótimo. Me conte com suas palavras em que você gostaria de ajuda e eu me preparo para isso. Por exemplo: \"organize minha caixa de entrada toda manhã\" ou \"pesquise nossos concorrentes toda semana\".",
   ko: "좋아요. 도움이 필요한 일을 편하게 말씀해 주시면 거기에 맞게 제가 설정할게요. 예: \"매일 아침 받은편지함 정리해 줘\", \"매주 경쟁사 조사해 줘\".",
@@ -24,8 +24,8 @@ const SETUP_REQUEST_LINES: { en: string } & Record<string, string> = {
 /** The answers a blank bot's greeting offers on its setup card. Picking one sets the bot up for its words, as
  * `/setup <words>` would; the client sends the words, never a position, so these may change freely. */
 const SETUP_CHOICES: { en: readonly string[] } & Record<string, readonly string[]> = {
-  en: ["Research and digging into topics", "Keeping an eye on things for me", "Email, calendar and messages",
-    "Bookings, shopping and errands", "Data, spreadsheets and reports"],
+  en: ["Comps, neighborhoods and market research", "Watching for new listings and price changes", "Email, calendar and follow-ups",
+    "Showings, open houses and vendors", "Spreadsheets, commissions and reports"],
   es: ["Investigar y profundizar en temas", "Estar pendiente de cosas por mí", "Correo, calendario y mensajes",
     "Reservas, compras y recados", "Datos, hojas de cálculo e informes"],
   "pt-br": ["Pesquisar e aprofundar temas", "Ficar de olho nas coisas para mim", "E-mail, agenda e mensagens",

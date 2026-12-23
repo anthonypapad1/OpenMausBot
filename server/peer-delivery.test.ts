@@ -50,12 +50,12 @@ describe("renderPeerDeliveryReceipts", () => {
   it("renders one line per recipient, in the order the caller addressed them", () => {
     const text = renderPeerDeliveryReceipts([
       { botId: "bot-a", botName: "Ada", outcome: "injected", detail: "the teammate's turn started" },
-      { botId: "bot-b", botName: "Quill", outcome: "failed", detail: "no such bot" },
+      { botId: "bot-b", botName: "Quill", outcome: "failed", detail: "no such Desk" },
     ]);
     expect(text.split("\n")).toEqual([
       "Delivery receipts:",
       "- Ada: injected — the teammate's turn started",
-      "- Quill: failed — no such bot",
+      "- Quill: failed — no such Desk",
     ]);
   });
 

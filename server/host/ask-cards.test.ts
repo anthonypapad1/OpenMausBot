@@ -214,7 +214,7 @@ describe("at Full access a teammate's question goes to its requester", () => {
 describe("nothing stale waits on the person", () => {
   const ask = (w: ReturnType<typeof world>, threadId: string, requestId: string, at?: { from?: Message["from"] }) =>
     w.store.appendMessage(threadId, { role: "bot", kind: "options", text: "Should I?", ...(at?.from ? { from: at.from } : {}),
-      card: { title: "Your bot has a question", subtitle: "Should I?", options: ["Yes"], requestId, requestType: "question" } });
+      card: { title: "Your Desk has a question", subtitle: "Should I?", options: ["Yes"], requestId, requestType: "question" } });
 
   it("a parked card's chip is not posted again after a restart, even when other lines came after it", () => {
     const w = world();
@@ -288,8 +288,8 @@ describe("how an open question card settles", () => {
   it("closes a question the work asked with its question tool once that work ends, unless a turn still waits on it", () => {
     const w = world({ live: ["req-live"] });
     const node = w.node();
-    w.store.appendMessage("work", { role: "bot", kind: "options", text: "Should I?", card: { title: "Your bot has a question", subtitle: "Should I?", options: ["Yes"], requestId: "req-1", requestType: "question" } });
-    w.store.appendMessage("work", { role: "bot", kind: "options", text: "Really?", card: { title: "Your bot has a question", subtitle: "Really?", options: ["Yes"], requestId: "req-live", requestType: "question" } });
+    w.store.appendMessage("work", { role: "bot", kind: "options", text: "Should I?", card: { title: "Your Desk has a question", subtitle: "Should I?", options: ["Yes"], requestId: "req-1", requestType: "question" } });
+    w.store.appendMessage("work", { role: "bot", kind: "options", text: "Really?", card: { title: "Your Desk has a question", subtitle: "Really?", options: ["Yes"], requestId: "req-live", requestType: "question" } });
     w.cards.closed({ ...node, status: "completed", outcome: "done" });
     expect(w.rows("work").map((row) => [row.card!.requestId, row.card!.answered ?? null])).toEqual([["req-1", "unavailable"], ["req-live", null]]);
   });
@@ -297,7 +297,7 @@ describe("how an open question card settles", () => {
 
 describe("a typed line answers a question card", () => {
   const question = (w: ReturnType<typeof world>, threadId: string, card: Partial<NonNullable<Message["card"]>> = {}) =>
-    w.store.appendMessage(threadId, { role: "bot", kind: "options", text: "Should I?", card: { title: "Your bot has a question", subtitle: "Should I?",
+    w.store.appendMessage(threadId, { role: "bot", kind: "options", text: "Should I?", card: { title: "Your Desk has a question", subtitle: "Should I?",
       options: ["Yes, only the footer text", "No"], requestId: "req-1", requestType: "question", ...card } });
 
   it("answers the card the bot's turn waits on in its conversation, and keeps the person's line under it", async () => {

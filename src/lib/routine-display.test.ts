@@ -10,10 +10,10 @@ describe("where a routine runs", () => {
       label: "The Cloud", hint: "Runs on schedule, even when your computer is off.",
     });
     expect(routineRunsOn({ roomGoal: false, runOn: "cloud", cloudHome: true })).toEqual({
-      label: "Cloud desktop", hint: "Runs the whole job on the bot's cloud desktop, even when your computer is off.",
+      label: "Cloud desktop", hint: "Runs the whole job on the Desk's cloud desktop, even when your computer is off.",
     });
     expect(routineRunsOn({ roomGoal: false, computer: "cloud", cloudHome: true })).toEqual({
-      label: "The bot's cloud desktop", hint: "Runs on schedule, even when your computer is off.",
+      label: "The Desk's cloud desktop", hint: "Runs on schedule, even when your computer is off.",
     });
     expect(routineRunsOn({ roomGoal: true, cloudHome: true })).toEqual({
       label: "The Cloud, with the whole group", hint: "Runs on schedule, even when your computer is off.",
@@ -26,9 +26,9 @@ describe("where a routine runs", () => {
       label: "This computer", hint: "Starts while Corso is open here.",
     });
     expect(routineRunsOn({ roomGoal: false, runOn: "cloud", cloudHome: false })).toEqual({
-      label: "Cloud desktop", hint: "Runs the whole job on the bot's cloud desktop while Corso is open.",
+      label: "Cloud desktop", hint: "Runs the whole job on the Desk's cloud desktop while Corso is open.",
     });
-    expect(routineRunsOn({ roomGoal: false, computer: "vm", cloudHome: false }).label).toBe("The bot's private desktop");
+    expect(routineRunsOn({ roomGoal: false, computer: "vm", cloudHome: false }).label).toBe("The Desk's private desktop");
     expect(routineRunsOn({ roomGoal: true, cloudHome: false }).label).toBe("This computer, with the whole group");
   });
 

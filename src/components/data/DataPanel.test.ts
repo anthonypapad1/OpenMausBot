@@ -310,7 +310,7 @@ describe("DataPanel", () => {
     fixture.sheets = { pepper: sheet([]) };
     render();
     await settle();
-    expect(host.querySelector('[data-testid="data-empty"]')?.textContent).toBe("Ask your bot to load a file, or write SQL below.");
+    expect(host.querySelector('[data-testid="data-empty"]')?.textContent).toBe("Ask your Desk to load a file, or write SQL below.");
     expect(fixture.dispatch.mock.calls.filter(([action]) => action.type === "loadDataSheet")).toHaveLength(1);
   });
 

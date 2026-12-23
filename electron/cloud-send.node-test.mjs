@@ -354,7 +354,7 @@ test("a 403 My Cloud names by a serverError key goes on with its English and key
     };
     return createCloudSend(sides.deps).send({ reason: "move" }).then(() => assert.fail("the send went"), (error) => error);
   };
-  const english = "Moving a computer's bots, chats and logins goes to My Cloud only. Nothing personal comes into Acme.";
+  const english = "Moving a computer's Desks, chats and logins goes to My Cloud only. Nothing personal comes into Acme.";
   const named = await refusedWith({ error: english, errorKey: "serverError.team.personalMove", errorParams: { team: "Acme", bad: { x: 1 } } });
   assert.ok(named instanceof CloudSendError);
   assert.deepEqual({ message: named.message, errorKey: named.errorKey, errorParams: named.errorParams }, { message: english, errorKey: "serverError.team.personalMove", errorParams: { team: "Acme" } });

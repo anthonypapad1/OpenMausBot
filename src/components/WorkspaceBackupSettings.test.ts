@@ -65,7 +65,7 @@ describe("Settings full backups", () => {
     expect(html).toContain("not automatically redacted");
     expect(html).not.toContain("Replace installation");
     const preview = renderToStaticMarkup(createElement(WorkspaceBackupSummaryView, { summary }));
-    for (const text of ["Validated backup", "0.1.71", "Bots", "Threads", "Messages", "Fixture warning", "External CLI sign-ins"]) expect(preview).toContain(text);
+    for (const text of ["Validated backup", "0.1.71", "Desks", "Threads", "Messages", "Fixture warning", "External CLI sign-ins"]) expect(preview).toContain(text);
   });
 
   it("exports encrypted state by POST and downloads without putting the password in a URL or storage", async () => {

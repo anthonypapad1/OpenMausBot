@@ -83,8 +83,8 @@ describe("a provider refusing a tool's schema", () => {
 
   it("says in plain words that a tool was too large, keeping the words that class it an invalid request", () => {
     const plain = engineFailureMessage("Kimi", KIMI);
-    expect(plain).toBe("Kimi refused this turn as an invalid request because the input schema of one of this bot's tools is too large, so nothing ran. "
-      + "Turn off the MCP server or app that tool comes from for this bot, or switch the bot to another AI.");
+    expect(plain).toBe("Kimi refused this turn as an invalid request because the input schema of one of this Desk's tools is too large, so nothing ran. "
+      + "Turn off the MCP server or app that tool comes from for this Desk, or switch the Desk to another AI.");
     expect(engineFailureKind(KIMI)).toBe("tool_schema");
     expect([reason(KIMI), reason(plain!)]).toEqual(["invalid_request", "invalid_request"]);
     expect(classifyError({ text: plain! }).transient).toBe(false);
@@ -93,7 +93,7 @@ describe("a provider refusing a tool's schema", () => {
   it("names the tool when the provider does", () => {
     expect(engineFailureMessage("OpenAI", "OpenAI HTTP 400: Invalid schema for function 'computer_browser_prepare': schema must be a JSON Schema of 'type: \"object\"', got 'type: \"None\"'."))
       .toBe('OpenAI refused this turn as an invalid request because the input schema of the "computer_browser_prepare" tool uses a form OpenAI does not accept, so nothing ran. '
-        + "Turn off the MCP server or app that tool comes from for this bot, or switch the bot to another AI.");
+        + "Turn off the MCP server or app that tool comes from for this Desk, or switch the Desk to another AI.");
     expect(engineFailureKind("API Error: 400 tools.12.custom.input_schema: JSON schema is invalid")).toBe("tool_schema");
     expect(engineFailureKind("Invalid JSON payload received. Unknown name \"additionalProperties\" at 'tools[0].function_declarations[3].parameters'")).toBe("tool_schema");
   });
@@ -113,7 +113,7 @@ describe("errorReplyFailure", () => {
   it("names a usage limit and its reset from a 429's retry-after, in the zone given", () => {
     const reply = `${anthropic(429, "rate_limit_error", "[1308][Usage limit reached for 5 hour. Your limit will reset at 2026-10-27 15:22:19][2026]")} retry-after-ms=4171000`;
     expect(errorReplyFailure("omp", reply, NOW, "UTC")).toEqual({
-      message: 'This omp account has reached its usage limit (omp says: "[1308][Usage limit reached for 5 hour"), which resets Oct 27, 7:22 AM (UTC). Until then, switch this bot to another AI.',
+      message: 'This omp account has reached its usage limit (omp says: "[1308][Usage limit reached for 5 hour"), which resets Oct 27, 7:22 AM (UTC). Until then, switch this Desk to another AI.',
       text: { key: "chat.notice.usageLimitResets", params: {
         provider: "omp", detail: ' (omp says: "[1308][Usage limit reached for 5 hour")',
         resetsAt: NOW + 4_171_000, timeZone: "UTC", resets: "Oct 27, 7:22 AM (UTC)",
@@ -225,7 +225,7 @@ describe("engineFailure", () => {
   it("carries the reset instant and zone for the reader's language, with the same English fallback", () => {
     const resetsAt = Date.UTC(2026, 9, 27, 7, 22);
     const failure = engineFailure("Grok", "usage limit", { resetsAt, timeZone: "UTC" })!;
-    expect(failure.message).toBe('This Grok account has reached its usage limit (Grok says: "usage limit"), which resets Oct 27, 7:22 AM (UTC). Until then, switch this bot to another AI.');
+    expect(failure.message).toBe('This Grok account has reached its usage limit (Grok says: "usage limit"), which resets Oct 27, 7:22 AM (UTC). Until then, switch this Desk to another AI.');
     expect(failure.text).toEqual({ key: "chat.notice.usageLimitResets", params: {
       provider: "Grok", detail: ' (Grok says: "usage limit")', resetsAt, timeZone: "UTC", resets: "Oct 27, 7:22 AM (UTC)",
     } });
@@ -250,13 +250,13 @@ describe("a model the engine has no route to", () => {
 
   it("says in one plain sentence that the named model can't be used here, with no Internal error", () => {
     const failure = engineFailure("OpenCode", raw("chutes/deepseek-ai/DeepSeek-V4.1-Flash-1017"))!;
-    expect(failure.message).toBe("OpenCode can't use the model chutes/deepseek-ai/DeepSeek-V4.1-Flash-1017 here, so choose another model for this bot.");
+    expect(failure.message).toBe("OpenCode can't use the model chutes/deepseek-ai/DeepSeek-V4.1-Flash-1017 here, so choose another model for this Desk.");
     expect(failure.text).toEqual({ key: "chat.notice.modelNoRoute", params: { provider: "OpenCode", model: "chutes/deepseek-ai/DeepSeek-V4.1-Flash-1017" } });
-    expect(engineFailureMessage("OpenCode", raw("ollama-cloud/deepseek-v4.1-flash:1017", ""))).toBe("OpenCode can't use the model ollama-cloud/deepseek-v4.1-flash:1017 here, so choose another model for this bot.");
+    expect(engineFailureMessage("OpenCode", raw("ollama-cloud/deepseek-v4.1-flash:1017", ""))).toBe("OpenCode can't use the model ollama-cloud/deepseek-v4.1-flash:1017 here, so choose another model for this Desk.");
     expect(engineFailureMessage("OpenCode", "Internal error: Model unavailable: test/missing (session/prompt, service: session, provider.no-route)"))
-      .toBe("OpenCode can't use the model test/missing here, so choose another model for this bot.");
+      .toBe("OpenCode can't use the model test/missing here, so choose another model for this Desk.");
     expect(engineFailure("OpenCode", "Internal error (session/prompt, service: session, provider.no-route)")).toEqual({
-      message: "OpenCode can't use this bot's model here, so choose another model for this bot.",
+      message: "OpenCode can't use this Desk's model here, so choose another model for this Desk.",
       text: { key: "chat.notice.modelNoRouteUnnamed", params: { provider: "OpenCode" } },
     });
   });

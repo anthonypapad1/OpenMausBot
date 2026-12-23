@@ -4239,7 +4239,7 @@ describe("a reached usage cap", () => {
     await h.manager.tick();
     const runs = h.manager.listRuns();
     expect(runs.find((run) => run.deliveryId === "test-1")).toMatchObject({ status: "running", byPerson: true });
-    expect(runs.find((run) => run.deliveryId === "outside-1")).toMatchObject({ status: "cancelled", error: expect.stringContaining("Not started: the daily usage cap for all bots (1 tokens) is reached") });
+    expect(runs.find((run) => run.deliveryId === "outside-1")).toMatchObject({ status: "cancelled", error: expect.stringContaining("Not started: the daily usage cap for all Desks (1 tokens) is reached") });
     expect(h.started).toHaveLength(1);
   });
 });

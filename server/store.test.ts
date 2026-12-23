@@ -611,8 +611,8 @@ describe("Store", () => {
     const store = new Store(selection, undefined, undefined, () => language);
     const greeting = (bot: BotRecord) => store.messagesFor(bot.threadId)[0];
     expect(greeting(store.createBot())?.setupChoices).toEqual([
-      "Research and digging into topics", "Keeping an eye on things for me", "Email, calendar and messages",
-      "Bookings, shopping and errands", "Data, spreadsheets and reports",
+      "Comps, neighborhoods and market research", "Watching for new listings and price changes", "Email, calendar and follow-ups",
+      "Showings, open houses and vendors", "Spreadsheets, commissions and reports",
     ]);
     expect(greeting(store.createBot({ description: "Files bugs." }))?.setupChoices).toBeUndefined();
     language = "es-MX";
@@ -784,7 +784,7 @@ describe("Store", () => {
       role: "bot",
       kind: "options",
       card: {
-        title: "Your bot has a question",
+        title: "Your Desk has a question",
         subtitle: `Ship the release using ${secret}?`,
         options: ["Ship now", "Wait"],
         requestId: "req-q",

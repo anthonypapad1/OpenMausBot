@@ -757,7 +757,7 @@ describe("coordinate_bots on a teammate", () => {
       expect(frame.notification).toMatchObject({ kind: "question", botId: sage.id, threadId: opened.threadId });
       expect(frame.notification.threadId).not.toBe(sage.threadId);
       const card = (await messages(opened.threadId)).findLast((message) => message.kind === "options" && Boolean(message.card));
-      expect(card?.card).toMatchObject({ title: "Your bot has a question" });
+      expect(card?.card).toMatchObject({ title: "Your Desk has a question" });
     } finally {
       stream.close();
       await cleanup([pm.id, sage.id]);

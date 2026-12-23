@@ -255,7 +255,7 @@ describe("importing past five bots, and the workspace's ceiling", () => {
     const app = await withBots(98, 100);
     const before = app.snapshot();
     expect(() => app.importer.importPackageDocument(team(app), { trust: "file", mode: "add" }, app.deps))
-      .toThrow(expect.objectContaining({ code: "too_many_bots", status: 409, message: "This adds 3 bots, and this workspace is limited to 100 bots." }));
+      .toThrow(expect.objectContaining({ code: "too_many_bots", status: 409, message: "This adds 3 Desks, and this workspace is limited to 100 Desks." }));
     expect(app.snapshot()).toBe(before);
     expect(app.events).toEqual([]);
   });

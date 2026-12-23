@@ -127,7 +127,7 @@ it("searches bots by name and by owner, and says when nothing matches", async ()
   expect(botRows().map((row) => row.dataset.accessRow)).toEqual(["payroll"]);
   await search("zzz");
   expect(botRows()).toEqual([]);
-  expect(document.querySelector("[data-access-overview]")!.textContent).toContain("No bot matches");
+  expect(document.querySelector("[data-access-overview]")!.textContent).toContain("No Desk matches");
 });
 
 it("lists every User by person with how many bots they have, and the search follows", async () => {
@@ -135,8 +135,8 @@ it("lists every User by person with how many bots they have, and the search foll
   await byPerson();
   const rows = [...document.querySelectorAll<HTMLElement>("[data-access-person]")];
   expect(rows.map((row) => row.dataset.accessPerson)).toEqual([BOB.email, CARA.email, DAN.email]);
-  expect(rows[0]!.textContent).toContain("2 bots");
-  expect(rows[2]!.textContent).toContain("1 bot");
+  expect(rows[0]!.textContent).toContain("2 Desks");
+  expect(rows[2]!.textContent).toContain("1 Desk");
   await search("dan@");
   expect([...document.querySelectorAll<HTMLElement>("[data-access-person]")].map((row) => row.dataset.accessPerson)).toEqual([DAN.email]);
   await search("zzz");
@@ -180,10 +180,10 @@ it("offers no Remove for access that comes from everyone, and marks the bots the
 it("says so when there are no bots, nobody but admins, or a person with no bots", async () => {
   server.bots = [];
   await overview();
-  expect(document.querySelector("[data-access-overview]")!.textContent).toContain("There are no team bots yet.");
+  expect(document.querySelector("[data-access-overview]")!.textContent).toContain("There are no team Desks yet.");
   await byPerson();
   await openPerson(BOB.email);
-  expect(document.querySelector("[data-access-overview]")!.textContent).toContain("Bob has no bots yet.");
+  expect(document.querySelector("[data-access-overview]")!.textContent).toContain("Bob has no Desks yet.");
   document.querySelector<HTMLElement>("[data-access-back]")!.click();
   await settle();
   setTeamPeople({ people: [{ ...ADA, you: true }], me: { ...ADA, you: true }, admin: true, needsYou: [] });

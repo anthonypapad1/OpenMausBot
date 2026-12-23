@@ -49,6 +49,6 @@ describe("the bot panel's page registry", () => {
     }
     for (const tab of PANEL_TABS) expect(keys[TAB_LABEL[tab]]).toBeTruthy();
     expect(PANEL_TABS.map((tab) => keys[TAB_LABEL[tab]])).toEqual(["Details", "Library", "Computer"]);
-    expect(keys[PAGES.settings.title]).toBe("Bot settings");
+    expect(keys[PAGES.settings.title]).toBe("Desk settings");
   });
 });

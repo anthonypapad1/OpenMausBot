@@ -194,14 +194,14 @@ app.whenReady().then(async () => {
     const old = (await api(`/api/bots/${scoped.id}/tasks`, "POST", { title: "Existing Ask thread" })).body.task;
     const other = (await api(`/api/bots/${scoped.id}/tasks`, "POST", { title: "Leave this thread alone" })).body.task;
     assert.ok(old?.threadId && other?.threadId);
-    await assert.rejects(coordinator.request(child, scoped.id, "full", { threadId: old.threadId }), /bot settings/);
+    await assert.rejects(coordinator.request(child, scoped.id, "full", { threadId: old.threadId }), /Desk settings/);
     await coordinator.request(child, scoped.id, "full");
     const readScoped = async () => (await api("/api/bots?messages=0")).body.bots.find((bot) => bot.id === scoped.id);
     await until(async () => (await readScoped()).approvalMode === "full");
     if (instanceId === "claude") {
       assert.equal((await api(`/api/bots/${scoped.id}/tasks/${other.threadId}`, "PATCH", { approvalMode: "edits" })).status, 200);
       await api(`/api/bots/${scoped.id}/tasks/${other.threadId}`, "PATCH", { approvalMode: "ask", modelSelection: { instanceId: "codex", model: "gpt-6-astra" } });
-      await assert.rejects(coordinator.request(child, scoped.id, "full", { threadId: other.threadId }), /bot's provider/);
+      await assert.rejects(coordinator.request(child, scoped.id, "full", { threadId: other.threadId }), /Desk's provider/);
       assert.equal((await api(`/api/bots/${scoped.id}/tasks/${other.threadId}`, "PATCH", { approvalMode: "edits" })).status, 400);
     }
     assert.equal((await readScoped()).tasks.find((task) => task.threadId === old.threadId).approvalMode, "ask");
@@ -216,7 +216,7 @@ app.whenReady().then(async () => {
     await coordinator.request(child, scoped.id, "full", { threadId: old.threadId });
     await until(async () => (await readScoped()).tasks.find((task) => task.threadId === old.threadId).approvalMode === "full");
     assert.equal((await readScoped()).tasks.find((task) => task.threadId === other.threadId).approvalMode, "ask");
-    await assert.rejects(coordinator.request(child, scoped.id, "full", { threadId: "missing-thread" }), /bot settings/);
+    await assert.rejects(coordinator.request(child, scoped.id, "full", { threadId: "missing-thread" }), /Desk settings/);
     const sent = await api(`/api/bots/${scoped.id}/messages`, "POST", { text: "Verify existing thread Full", threadId: old.threadId });
     assert.equal(sent.status, 202);
     await until(async () => !(await readScoped()).tasks.find((task) => task.threadId === old.threadId).busy);

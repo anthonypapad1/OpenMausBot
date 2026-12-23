@@ -603,7 +603,7 @@ describe("Refresh permissions", () => {
     openMenu(renderRow(task, "scout", true, { onRefreshPermissions }));
     const offered = buttonWithLabel(renderRow(task, "scout", false, { onRefreshPermissions }), "Refresh permissions");
     expect(offered?.props?.disabled).toBe(false);
-    expect(offered?.props?.title).toBe("Apply this bot's current approval level and saved approvals to this thread. Other threads stay as they are.");
+    expect(offered?.props?.title).toBe("Apply this Desk's current approval level and saved approvals to this thread. Other threads stay as they are.");
     (offered!.props!.onClick as () => void)();
     expect(onRefreshPermissions).toHaveBeenCalledTimes(1);
 

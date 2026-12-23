@@ -168,7 +168,7 @@ type Computer = { id: string; name: string; section: string | null; state: strin
     expect((await record(machine.id))?.held).toBe(true);
     const secureLink = await evaluate("[...document.querySelectorAll('a')].find(link => link.textContent.includes('Open secure desktop'))?.href");
     expect(secureLink).toMatch(/^https:\/\/desktop\.invalid\/bx_/);
-    await click("Return to bots");
+    await click("Return to Desks");
     await expect.poll(async () => (await record(machine.id))?.held === true).toBe(false);
     await click("Sleep");
     await expect.poll(async () => (await record(machine.id))?.state).toBe("archived");

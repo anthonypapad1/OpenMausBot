@@ -27,7 +27,7 @@ describe("a delegating bot's resumed line", () => {
 
 describe("server notices", () => {
   const resets = {
-    name: "error: This Claude account has reached its weekly limit, which resets Oct 22, 3:00 PM (UTC). Until then, switch this bot to another AI or Claude account.",
+    name: "error: This Claude account has reached its weekly limit, which resets Oct 22, 3:00 PM (UTC). Until then, switch this Desk to another AI or Claude account.",
     nameCode: "chat.notice.claudeLimitResets",
     nameParams: { limit: "chat.notice.part.weeklyLimit", meanwhile: "chat.notice.part.switchAccount", resetsAt: Date.UTC(2026, 9, 22, 15), timeZone: "UTC" },
   };
@@ -122,7 +122,7 @@ describe("what a reader is shown of a stored line", () => {
 });
 
 describe("a run's coded engine error as the routine page shows it", () => {
-  const whole = "This Claude account has reached its usage limit (Claude says: \"Weekly limit reached\"). For now, switch this bot to another AI or Claude account.";
+  const whole = "This Claude account has reached its usage limit (Claude says: \"Weekly limit reached\"). For now, switch this Desk to another AI or Claude account.";
   const params = { limit: "chat.notice.part.usageLimit", meanwhile: "chat.notice.part.switchAccount", said: "Weekly limit reached" };
 
   it("is worded while it is whole, and shown in English once the server cut it and dropped its code", () => {

@@ -67,7 +67,7 @@ describe("explain", () => {
       .toMatchObject({ exitCode: 6, message: "stop this bot's turn first" });
     expect(await explain(status(403, 'Corso API error (403): {"error":"admin scope required"}'))).toMatchObject({ message: "not allowed: admin scope required" });
     expect(await explain(status(502, "Corso API error (502): <html>Bad gateway</html>"))).toMatchObject({ message: "Corso API error (502): <html>Bad gateway</html>" });
-    expect(await explain(status(404, 'Corso API error (404): {"error":"no such bot"}'))).toMatchObject({ exitCode: 7, message: "no such bot" });
+    expect(await explain(status(404, 'Corso API error (404): {"error":"no such Desk"}'))).toMatchObject({ exitCode: 7, message: "no such Desk" });
     expect(await explain(status(404, "Corso API error (404): not found"))).toMatchObject({ exitCode: 1 });
     expect(await explain(new TypeError("fetch failed"), "http://127.0.0.1:1")).toMatchObject({ exitCode: 5, message: "cannot reach Corso at http://127.0.0.1:1" });
     expect(await explain(Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" }))).toMatchObject({ exitCode: 5 });

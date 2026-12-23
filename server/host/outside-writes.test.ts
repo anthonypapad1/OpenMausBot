@@ -75,7 +75,7 @@ describe("what work from outside writes where later turns read it waits on a car
     w.writes.submitMemory(bot, "hook-run", { action: "forget", oldText: "the launch date" });
     w.writes.submitMemory(bot, "hook-run", { action: "replace", oldText: "old fact", text: "new fact" });
     expect(w.lines.map((line) => [line.card!.title, line.card!.subtitle])).toEqual([
-      ["Change or remove this in the bot's memory?", "the launch date"], ["Change or remove this in the bot's memory?", "old fact → new fact"],
+      ["Change or remove this in the Desk's memory?", "the launch date"], ["Change or remove this in the Desk's memory?", "old fact → new fact"],
     ]);
   });
 

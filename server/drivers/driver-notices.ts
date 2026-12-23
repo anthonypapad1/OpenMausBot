@@ -1,8 +1,8 @@
 export const DRIVER_NOTICE = {
-  "chat.notice.elicitationUrlDeclined": "{server} asked you to open a link to continue. Corso can't open it from here, so the request was declined. Open the link yourself, then ask the bot to try again.",
-  "chat.notice.elicitationUrlDeclinedWithUrl": "{server} asked you to open a link to continue: {url}. Corso can't open it from here, so the request was declined. Open the link yourself, then ask the bot to try again.",
-  "chat.notice.elicitationUrlDeclinedGeneric": "An MCP server asked you to open a link to continue. Corso can't open it from here, so the request was declined. Open the link yourself, then ask the bot to try again.",
-  "chat.notice.elicitationUrlDeclinedGenericWithUrl": "An MCP server asked you to open a link to continue: {url}. Corso can't open it from here, so the request was declined. Open the link yourself, then ask the bot to try again.",
+  "chat.notice.elicitationUrlDeclined": "{server} asked you to open a link to continue. Corso can't open it from here, so the request was declined. Open the link yourself, then ask the Desk to try again.",
+  "chat.notice.elicitationUrlDeclinedWithUrl": "{server} asked you to open a link to continue: {url}. Corso can't open it from here, so the request was declined. Open the link yourself, then ask the Desk to try again.",
+  "chat.notice.elicitationUrlDeclinedGeneric": "An MCP server asked you to open a link to continue. Corso can't open it from here, so the request was declined. Open the link yourself, then ask the Desk to try again.",
+  "chat.notice.elicitationUrlDeclinedGenericWithUrl": "An MCP server asked you to open a link to continue: {url}. Corso can't open it from here, so the request was declined. Open the link yourself, then ask the Desk to try again.",
   "chat.notice.elicitationFormDeclinedOne": "{server} asked you to fill in a field. Corso can't show that form yet, so the request was declined.",
   "chat.notice.elicitationFormDeclinedMany": "{server} asked you to fill in {fields} fields. Corso can't show that form yet, so the request was declined.",
   "chat.notice.elicitationFormDeclinedOneMessage": "{server} asked you to fill in a field (\"{message}\"). Corso can't show that form yet, so the request was declined.",
@@ -18,5 +18,5 @@ export const DRIVER_NOTICE = {
   "chat.notice.codexModelUnavailable": "This model isn't available on your ChatGPT plan, so it's now hidden from this account's model list. Pick another model.",
   "chat.notice.codexElicitationDeclined": "{server} asked for input Corso can't show yet, so the request was declined.",
   "chat.notice.codexElicitationDeclinedGeneric": "An MCP server asked for input Corso can't show yet, so the request was declined.",
-  "chat.notice.usageLimitResets": "This {provider} account has reached its usage limit{detail}, which resets {resets}. Until then, switch this bot to another AI.",
+  "chat.notice.usageLimitResets": "This {provider} account has reached its usage limit{detail}, which resets {resets}. Until then, switch this Desk to another AI.",
 } as const;

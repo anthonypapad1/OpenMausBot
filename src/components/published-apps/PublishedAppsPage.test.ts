@@ -86,7 +86,7 @@ describe("the Published apps page", () => {
     await show();
     expect(host.querySelector("h1")?.textContent).toBe("Published apps");
     expect(host.textContent).toContain("Nothing published yet");
-    expect(host.textContent).toContain("Ask a bot to build a site or app and publish it.");
+    expect(host.textContent).toContain("Ask a Desk to build a site or app and publish it.");
     expect(host.querySelector("[data-published-app]")).toBeNull();
   });
 

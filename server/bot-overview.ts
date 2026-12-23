@@ -244,7 +244,7 @@ function reachesLines(facts: OverviewFacts): string[] {
   }
   if (facts.browserEnabled && facts.engine?.browserMcp && facts.bot.browser !== false && facts.bot.computer !== "off") lines.push("Has the built-in browser.");
   const peers = facts.sectionPeers;
-  if (facts.engine?.agentsMcp && peers > 0) lines.push(peers === 1 ? "Can talk to the other bot." : `Can talk to all ${peers} other bots, in any department.`);
+  if (facts.engine?.agentsMcp && peers > 0) lines.push(peers === 1 ? "Can talk to the other Desk." : `Can talk to all ${peers} other Desks, in any department.`);
   if (facts.bot.chiefOfStaff) lines.push("Coordinates its department as Chief of Staff.");
   if (facts.bot.chiefOfStaff && facts.allDepartments) lines.push("In charge of every department, including new ones.");
   else if (facts.bot.chiefOfStaff && facts.bot.managedSections?.length) {
@@ -286,7 +286,7 @@ export function buildBotOverview(facts: OverviewFacts): BotOverview {
   };
 }
 
-const DEFAULT_BOT_NAMES = /^(new bot|bot|untitled)(\s*\d+)?$/i;
+const DEFAULT_BOT_NAMES = /^(new (?:bot|desk)|bot|desk|untitled)(\s*\d+)?$/i;
 
 export function setupSteps(facts: OverviewFacts): SetupStep[] {
   const named = facts.bot.name.trim() !== "" && !DEFAULT_BOT_NAMES.test(facts.bot.name.trim());

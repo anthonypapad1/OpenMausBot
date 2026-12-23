@@ -552,7 +552,7 @@ describe("per-bot thread capacity through an isolated HTTP fixture", () => {
     try {
       const queued = await send(botId, waiting, "RESTORE_AFTER_RELOAD", "reload_queue_receipt");
       // The receipt says why it waits, in words a client shows as they are, on every surface that carries it.
-      const why = "Queued. Starts when this bot has a free thread slot.";
+      const why = "Queued. Starts when this Desk has a free thread slot.";
       expect(queued.body).toMatchObject({ queued: true, reason: "capacity", why, threadId: waiting });
       const receipt = { queueId: queued.body.queueId, text: "RESTORE_AFTER_RELOAD", reason: "capacity", why };
       expect((await api("GET", "/api/bots?messages=0")).body.botQueuedMessages).toEqual({ [waiting]: [receipt] });

@@ -228,7 +228,7 @@ describe("Brazilian Portuguese approval cards", () => {
 
   it.each([
     [false, "Apply setup", "Aplicar configuração"],
-    [true, "Delete bot", "Excluir bot"],
+    [true, "Delete Desk", "Excluir bot"],
   ] as const)("localizes team setup actions with deletion=%s without translating wire options", (deletion, english, portuguese) => {
     const { pending } = commandApproval();
     const card = pending.message.card!;

@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 it("reads a Send with no AI as news that stays a while, not a failure, and hands the message back", async () => {
-  const line = "Olive needs to connect an AI before bots can answer. I've told them.";
+  const line = "Olive needs to connect an AI before Desks can answer. I've told them.";
   answering(409, { error: line, code: "no_ai" });
   const onError = vi.fn();
   store.dispatch({ type: "send", botId: "maus", threadId: "t", text: "Hello", onError });

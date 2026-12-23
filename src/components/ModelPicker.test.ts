@@ -285,7 +285,7 @@ describe("ModelPicker trigger", () => {
       const markup = renderToStaticMarkup(createElement(ModelPicker, { bot: { ...bot(), busy: true }, threadId }));
       expect(tooltipLines(markup)).toEqual([
         "Codex · GPT-5.6",
-        `Stop this ${threadId ? "thread" : "bot"}'s turn before changing its model`,
+        `Stop this ${threadId ? "thread" : "Desk"}'s turn before changing its model`,
       ]);
     }
   });

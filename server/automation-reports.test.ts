@@ -395,7 +395,7 @@ describe("automation reports", () => {
   it("copies a card the run waits on into the chat, routes the answer to the run, and keeps the copy in step", () => {
     const f = fixture();
     const run = f.finished(null, "Inbox brief", { status: "running" });
-    const card = { title: "Your bot has a question", subtitle: "Which account?", options: ["Work", "Home"], requestId: "ask-1", requestType: "question" as const };
+    const card = { title: "Your Desk has a question", subtitle: "Which account?", options: ["Work", "Home"], requestId: "ask-1", requestType: "question" as const };
     const original = f.store.appendMessage(run.threadId!, { role: "bot", kind: "options", card });
     const copy = f.store.messagesFor(f.main).find((message) => message.card?.requestId === "ask-1");
     expect(copy).toMatchObject({ kind: "options", card, automation: expect.objectContaining({ runId: run.id, needsYou: true, executionThreadId: run.threadId }) });

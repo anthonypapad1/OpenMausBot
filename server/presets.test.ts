@@ -295,7 +295,7 @@ describe("sharing my New bot defaults as a preset", () => {
     expect(() => app.parsePackageDocument(first.document)).not.toThrow();
     const second = app.exporter.createLibraryPackageExport({ published: first.published, preset: built.value, name: "Renamed" });
     expect(second.document.package).toMatchObject({ id: "support-agent", release: "1.0.1", name: "Renamed" });
-    expect(() => app.exporter.createLibraryPackageExport({ published: null, preset: null })).toThrow("Your New bot defaults are empty");
+    expect(() => app.exporter.createLibraryPackageExport({ published: null, preset: null })).toThrow("Your New Desk defaults are empty");
     expect(() => app.exporter.createLibraryPackageExport({ published: null, preset: built.value, release: "one" })).toThrow("Use a version like 1.2.3.");
     const caught = (run: () => unknown) => { try { run(); } catch (error) { return error; } throw new Error("expected a refusal"); };
     const badVersion = caught(() => app.exporter.createLibraryPackageExport({ published: null, preset: built.value, release: "one" }));

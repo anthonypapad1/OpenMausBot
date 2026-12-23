@@ -14,7 +14,7 @@ import { hostTimeout } from "./testing/host-timeout.ts";
 
 const OLIVE = { email: "olive@acme.test", role: "owner" as const };
 const ENGINE = `process.env.FAKE_CLAUDE_ROOM_PLAN = process.env.FAKE_CLAUDE_FIXTURE_DIR + "/plan.json";`;
-const REFUSED = 'Two bots here are named "Marlowe": Marlowe, Analyst and Marlowe, Chief of Staff. Pick the one you mean from the @ list.';
+const REFUSED = 'Two Desks here are named "Marlowe": Marlowe, Analyst and Marlowe, Chief of Staff. Pick the one you mean from the @ list.';
 const HOLD = "hold the room for a moment";
 const POST = "post the launch update";
 const ASK = "ask the Marlowes about the numbers";
@@ -179,7 +179,7 @@ it("wakes neither bot when a bot's reply tags the shared name, tells the person,
   await expect.poll(settled, { timeout: 30_000 }).toBe(true);
   const lines = await transcript();
   const reply = lines.findIndex((message) => message.text === TAGGED);
-  expect(lines.slice(reply + 1).map((message) => message.tool?.name)).toContain('More than one bot here is named "Marlowe", so that mention reached none of them.');
+  expect(lines.slice(reply + 1).map((message) => message.tool?.name)).toContain('More than one Desk here is named "Marlowe", so that mention reached none of them.');
   expect({ analyst: ran(analyst), chief: ran(chief) }).toEqual(before);
   const system = turns().filter((turn) => turn.botId === lead.id && JSON.stringify(turn.prompt).includes(ASK)).at(-1)!.system;
   expect(system).toContain(`Some members here share a name, so an @mention of that name reaches none of them: "Marlowe" is Marlowe, Analyst (id ${analyst.id}); `

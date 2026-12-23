@@ -336,7 +336,7 @@ describe("a run queued behind a busy bot", () => {
     expect(h.runs()).toMatchObject([{ status: "queued", deferredAt: due, busyMs: 59 * MINUTE }]);
     expect(h.deferred).toHaveLength(1);
     await h.passTo(due + HOUR);
-    expect(h.runs()).toMatchObject([{ status: "missed", finishedAt: due + HOUR, error: "Did not run: the bot was busy for more than 60 minutes",
+    expect(h.runs()).toMatchObject([{ status: "missed", finishedAt: due + HOUR, error: "Did not run: the Desk was busy for more than 60 minutes",
       errorCode: "routines.server.busyTooLong", errorParams: { minutes: 60 } }]);
     expect(h.failed.map((failure) => [failure.run.status, failure.alert])).toEqual([["missed", undefined]]);
     expect(h.routine()).toMatchObject({ enabled: true, nextRunAt: START + 4 * HOUR });
