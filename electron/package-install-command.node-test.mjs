@@ -112,7 +112,7 @@ test("the package marker decides the install path", () => {
     linuxPackageType({
       platform: "linux",
       resourcesPath: "/tmp/squashfs-root/resources",
-      appImage: "/home/u/OpenMausBot.AppImage",
+      appImage: "/home/u/Corso.AppImage",
       readMarker: marker(null),
     }),
     "AppImage",
@@ -122,7 +122,7 @@ test("the package marker decides the install path", () => {
     linuxPackageType({
       platform: "linux",
       resourcesPath: "/opt/app/resources",
-      appImage: "/home/u/OpenMausBot.AppImage",
+      appImage: "/home/u/Corso.AppImage",
       readMarker: marker("deb"),
     }),
     "deb",

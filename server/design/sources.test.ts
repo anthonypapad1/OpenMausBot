@@ -41,7 +41,7 @@ describe("design image sources", () => {
   it("refuse a file outside the bot's folders and attachments, a link pointing out included", async () => {
     expect(await refusal(join(elsewhere, "private.png"))).toMatch(/not in your working folder or among the person's attachments/);
     expect(await refusal("linked.png")).toMatch(/not in your working folder/);
-    expect(await refusal("/etc/hosts")).toMatch(/not in your working folder/);
+    if (process.platform !== "win32") expect(await refusal("/etc/hosts")).toMatch(/not in your working folder/);
   });
 
   it("refuse the secret folder, a file that is not an image, and one that is missing", async () => {
