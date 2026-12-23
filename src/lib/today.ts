@@ -163,6 +163,10 @@ export const needBot = (item: TeamNeed): string => ("botId" in item ? item.botId
 export const teamNeeds = (report: Pick<TodayReport, "needsYou"> | null, bots: readonly { id: string }[]): TeamNeed[] =>
   (report?.needsYou ?? []).filter((item): item is TeamNeed => item.kind !== "message" && bots.some((bot) => bot.id === needBot(item)));
 
+/** The report while no AI is connected: the page asks for one itself, so no bot asks for a sign-in as well. */
+export const withoutSignIns = (report: TodayReport | null): TodayReport | null =>
+  report && { ...report, needsYou: report.needsYou.filter((item) => item.kind !== "signed-out") };
+
 /** The Today row's count and the page's headline: deadlines and documents, and what the bots need. */
 export const todayCount = (deals: Pick<DealTodayView, "needsYou"> | null, report: Pick<TodayReport, "needsYou"> | null, bots: readonly { id: string }[]): number =>
   (deals?.needsYou.length ?? 0) + teamNeeds(report, bots).length;

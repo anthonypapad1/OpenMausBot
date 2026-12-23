@@ -6,13 +6,12 @@ import { activeLocale, intlLocale, t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { localizedRelativeTime } from "@/lib/relative-time";
 import { useShowThreads } from "@/lib/thread-preferences";
-import { botForDesk, comingUpTitle, dayBlock, deskForDeadline, doneItems, greetingFor, headlineKey, hourIn, longDate, needBot, nextWhen, streetOf, teamNeeds, teamRows, todayCards, type DoneItem, type TeamNeed, type TeamRow, type TodayCard } from "@/lib/today";
+import { botForDesk, comingUpTitle, dayBlock, deskForDeadline, doneItems, greetingFor, headlineKey, hourIn, longDate, needBot, nextWhen, streetOf, teamNeeds, teamRows, todayCards, withoutSignIns, type DoneItem, type TeamNeed, type TeamRow, type TodayCard } from "@/lib/today";
 import type { Routine } from "@/lib/routines";
 import { refreshDealsToday, refreshTeamToday, useDealsToday, useTeamToday } from "@/state/deals-today";
 import { openBot, openThread, useStore, type Bot } from "@/state/store";
 import type { DealComingUp, DealTimeline, DealTodayView } from "../../../shared/deals";
 import type { TodayReport } from "../../../shared/today";
-import { engineReady } from "../EngineLibrary";
 import { ConnectAiDialog } from "../onboarding/ConnectAi";
 import { ConnectAiPlaceContext } from "@/lib/connect-ai-events";
 import { WindowDragStrip } from "../DesktopCapabilities";
@@ -20,6 +19,7 @@ import { AnswerReminder } from "../setup-answer/AnswerReminder";
 import { SkillUpdates } from "./SkillUpdates";
 import { DealLine } from "./DealLine";
 import { DeskAvatar } from "./DeskAvatar";
+import { useNoAi } from "./no-ai";
 import { TodaySky } from "./street/TodaySky";
 
 const DONE_SHOWN = 8;
@@ -53,15 +53,14 @@ export function TodayView() {
     if (item.threadId) openThread(dispatch, { botId: needBot(item), threadId: item.threadId }, state, showThreads);
     else if (bot) onOpenBot(bot);
   };
-  // An organization's shared server brings its own AI, so only this computer or the person's own Cloud asks for one.
-  const mine = window.ogb?.remoteClient?.active === false || (state.config?.cloudHome === true && !state.config.team);
-  const noAi = mine && state.instances.length > 0 && !state.instances.some(engineReady);
+  const noAi = useNoAi();
   return <TodayPage noAi={noAi} view={view} report={report} failed={failed} bots={state.bots} routines={state.routines} now={Date.now()} onOpenBot={onOpenBot} onOpenNeed={onOpenNeed} reminder={<><AnswerReminder /><SkillUpdates /></>}
     onRetry={() => { void refreshDealsToday(); void refreshTeamToday(); }} />;
 }
 
-export function TodayPage({ view, report, failed, bots, routines, now, onOpenBot, onOpenNeed, onRetry, reminder, noAi = false }: TodayPageProps) {
+export function TodayPage({ view, report: full, failed, bots, routines, now, onOpenBot, onOpenNeed, onRetry, reminder, noAi = false }: TodayPageProps) {
   const locale = intlLocale();
+  const report = noAi ? withoutSignIns(full) : full;
   const cards = view ? todayCards(view, locale) : [];
   const needs = teamNeeds(report, bots);
   const count = cards.length + needs.length;
