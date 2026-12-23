@@ -110,10 +110,15 @@ function relaunchAfterInstall() {
   app.quit();
 }
 
+let onUpdate = () => {};
+/** `listener(version)`: a newer version was found. */
+export function watchUpdates(listener) { onUpdate = listener; }
+
 function setState(patch) {
   const { messageCode: _stale, messageKey: _key, messageParams: _params, ...kept } = state;
   state = { ...(Object.hasOwn(patch, "message") ? kept : state), ...patch };
   if (quiet && patch.status === "error") installFailed(quietRecord());
+  if (typeof patch.version === "string") onUpdate(patch.version);
   try {
     const contents = win?.webContents;
     if (contents && pageAllowed({ sender: contents, senderFrame: contents.mainFrame })) contents.send("update:state", view());

@@ -121,12 +121,12 @@ function desktopMain({ offered = true, page = event => event.page, config = () =
   });
   const ask = (channel, page, ...args) => handlers.get(channel)({ page, sender: `${page}-page` }, ...args);
   const answer = channel => page => { const event = { page }; listeners.get(channel)(event); return event.returnValue; };
-  return { ask, read: answer("desktop-analytics:read"), language: answer("desktop-language:read"), told, languages, calls, channels: [...handlers.keys()], saved: () => saved, later: ms => { now += ms; } };
+  return { ask, language: answer("desktop-language:read"), told, languages, calls, channels: [...handlers.keys()], saved: () => saved, later: ms => { now += ms; } };
 }
 
 test("every page of this desktop's window reads and records the same notices; nothing else is answered", async () => {
   const main = desktopMain();
-  assert.deepEqual(main.channels, ["desktop-notices:state", "desktop-notices:seen", "desktop-profile:system-name", "desktop-analytics:set", "desktop-language:set", "window-frame:state", "window-frame:set"]);
+  assert.deepEqual(main.channels, ["desktop-notices:state", "desktop-notices:seen", "desktop-profile:system-name", "desktop-language:set", "window-frame:state", "window-frame:set"]);
   for (const page of ["local", "cloud", "server"]) assert.deepEqual(await main.ask("desktop-notices:state", page), { seen: [], cloud: true });
   await main.ask("desktop-notices:seen", "server", POPUP);
   assert.deepEqual(await main.ask("desktop-notices:state", "local"), { seen: [POPUP], cloud: true });
@@ -161,24 +161,6 @@ test("every desktop has What's new still to show, whatever This computer's welco
       assert.deepEqual(await main.ask("desktop-notices:state", page), { seen: [], cloud: true }, name);
     }
   }
-});
-
-test("the analytics switch is This computer's page's to set; a server's page in the window is told only that it is off", async () => {
-  const main = desktopMain();
-  for (const page of ["local", "cloud", "server", null]) assert.equal(main.read(page), null, String(page));
-  await main.ask("desktop-analytics:set", "local", false);
-  assert.equal(main.read("local"), false);
-  assert.equal(main.read("cloud"), false, "My Cloud's page starts with analytics off");
-  assert.equal(main.read("server"), false);
-  assert.equal(main.read(null), null, "a page outside this desktop's window is told nothing");
-  for (const page of ["cloud", "server"]) assert.throws(() => main.ask("desktop-analytics:set", page, true), /only available/);
-  assert.equal(main.read("local"), false);
-  await main.ask("desktop-analytics:set", "local", true);
-  assert.equal(main.read("local"), true);
-  assert.equal(main.read("cloud"), null, "a server's page never learns it is on");
-  assert.equal(main.read("server"), null);
-  const broken = desktopMain({ page: () => { throw new Error("Object has been destroyed"); } });
-  assert.equal(broken.read("local"), null);
 });
 
 test("the app language picked on any page of the window is the one every page reads, and it outlives a restart", async () => {
@@ -254,7 +236,7 @@ test("a page of the window says which language it shows, and main hears it only 
 });
 
 const PRELOAD = readFileSync(new URL("./preload.cjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-function preload(origin, { activation = false, saved = null, language = null } = {}) {
+function preload(origin, { activation = false, language = null } = {}) {
   let bridge;
   const invoked = [], synced = [], sent = [], heard = new Map();
   vm.runInNewContext(PRELOAD, {
@@ -262,41 +244,31 @@ function preload(origin, { activation = false, saved = null, language = null } =
     location: { origin }, navigator: { userActivation: { isActive: activation } }, TextEncoder, localStorage: { getItem: () => null },
     require: () => ({ webUtils: {}, contextBridge: { exposeInMainWorld: (_name, value) => { bridge = value; } },
       ipcRenderer: { on(channel, handler) { heard.set(channel, handler); }, removeListener() {}, send(...args) { sent.push(args); },
-        sendSync: channel => { synced.push(channel); return channel === "desktop-analytics:read" ? saved : channel === "desktop-language:read" ? language : undefined; },
+        sendSync: channel => { synced.push(channel); return channel === "desktop-language:read" ? language : undefined; },
         invoke: (...args) => { invoked.push(args); return Promise.resolve(true); } } }),
   });
   return { bridge, invoked, synced, sent, tell: (channel, ...args) => heard.get(channel)({}, ...args) };
 }
 
-test("the preload gives every page of the window the notices and the switch's state, and only This computer's page a way to set it", async () => {
+test("the preload gives every page of the window the notices, and only This computer's page the sharing bridge", async () => {
   for (const origin of [CLOUD, VPS]) {
-    const page = preload(origin, { saved: false });
+    const page = preload(origin);
     assert.equal(typeof page.bridge.desktopNotices.state, "function", origin);
     assert.equal(page.bridge.cloudAccount, undefined, origin);
-    const asked = () => page.synced.filter(channel => channel.startsWith("desktop-"));
-    assert.deepEqual(asked(), [], "nothing is asked until analytics asks");
-    assert.equal(page.bridge.desktopAnalytics.enabled(), false, "turned off on this desktop");
-    assert.deepEqual(asked(), ["desktop-analytics:read"]);
-    assert.equal(page.bridge.desktopAnalytics.set, undefined, "a server's page cannot change the desktop's switch");
+    assert.equal(page.bridge.sharing, undefined, "a server's page shares nothing");
+    assert.equal(page.bridge.desktopAnalytics.enabled(), false, "a server page of an older version keeps its analytics off");
+    assert.equal(page.bridge.desktopAnalytics.set, undefined);
     await page.bridge.desktopNotices.state(); await page.bridge.desktopNotices.seen({ toString: () => POPUP });
     assert.deepEqual(page.invoked, [["desktop-notices:state"], ["desktop-notices:seen", POPUP]]);
     assert.deepEqual(Object.keys(page.bridge.desktopNotices), ["state", "seen", "shown"], "no page moves the window to this computer");
   }
-  const local = preload(LOCAL, { activation: true, saved: false });
+  const local = preload(LOCAL, { activation: true });
   assert.equal(typeof local.bridge.desktopNotices.state, "function");
-  assert.deepEqual(local.synced, [], "nothing is asked until analytics asks");
-  assert.equal(local.bridge.desktopAnalytics.enabled(), false, "answered at once, before anything loads");
+  assert.deepEqual(Object.keys(local.bridge.sharing), ["state", "shared", "act", "report", "onChange"]);
+  await local.bridge.sharing.act("usage", true);
+  local.bridge.sharing.report("event", { name: "app_open" });
+  assert.deepEqual(JSON.parse(JSON.stringify([local.invoked, local.sent])), [[["privacy:act", "usage", true]], [["privacy:report", "event", { name: "app_open" }]]]);
   assert.equal(local.bridge.desktopAnalytics.enabled(), false);
-  assert.deepEqual(local.synced, ["desktop-analytics:read"], "asked once a page");
-  await local.bridge.desktopAnalytics.set(true);
-  assert.equal(local.bridge.desktopAnalytics.enabled(), true);
-  assert.deepEqual(local.invoked, [["desktop-analytics:set", true]]);
-  const unsaved = preload(LOCAL);
-  for (let i = 0; i < 3; i++) assert.equal(unsaved.bridge.desktopAnalytics.enabled(), null);
-  assert.deepEqual(unsaved.synced, ["desktop-analytics:read"], "no choice saved yet is asked once too");
-  assert.equal(preload(LOCAL, { saved: "off" }).bridge.desktopAnalytics.enabled(), null);
-  const safe = PRELOAD.match(/const REMOTE_SAFE = new Set\(\[([^\]]*)\]\)/)[1];
-  assert.ok(safe.includes('"desktopNotices"')); assert.ok(safe.includes('"desktopAnalytics"'));
 });
 
 test("the preload gives every page of the window the app language this computer keeps", async () => {
@@ -433,8 +405,8 @@ test("registerDesktopPrefs works on the store main hands it", async () => {
   const handlers = new Map();
   registerDesktopPrefs({ prefs, ipcMain: { handle: (c, h) => handlers.set(c, h), on: () => {} }, read: () => null, write: () => {},
     page: () => "local", cloudOffered: async () => false });
-  await handlers.get("desktop-analytics:set")({}, false);
-  assert.equal(prefs.analytics(), false);
+  await handlers.get("window-frame:set")({}, false);
+  assert.equal(prefs.windowFrame(), false);
 });
 
 test("the window draws its own frame until the person turns it off, and the choice survives a restart", () => {

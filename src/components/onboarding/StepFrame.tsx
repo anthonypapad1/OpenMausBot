@@ -40,7 +40,7 @@ function ImportStatus() {
 
 /** One screen of the first run: its heading, what it asks, and at its foot the street, where it is in words, and the way
  * on, back or past. */
-export function StepFrame({ beat, beats, title, lede, children, onBack, onSkip, skipLabel, aside, primary, part = "", sky }: {
+export function StepFrame({ beat, beats, title, lede, children, onBack, onSkip, skipLabel, aside, primary, part = "", sky, note }: {
   beat: BeatId;
   beats: readonly BeatId[];
   title: string;
@@ -55,6 +55,8 @@ export function StepFrame({ beat, beats, title, lede, children, onBack, onSkip, 
   /** Draws the heading over a sky of its own, the width of the screen, in place of the plain one. */
   sky?: (heading: ReactNode) => ReactNode;
   primary?: { label: string; onClick: () => void; disabled?: boolean } | null;
+  /** Sits at the foot, over the way on. */
+  note?: ReactNode;
 }) {
   const counted = progressBeats(beats);
   return (
@@ -69,6 +71,7 @@ export function StepFrame({ beat, beats, title, lede, children, onBack, onSkip, 
       )}
       <footer className="sticky bottom-0 z-10 bg-app">
         <div className="mx-auto w-full max-w-[640px] px-6 pb-5 max-sm:px-4">
+          {note}
           {beat === "meet" ? <div className={sky ? "" : "border-b border-ink"} /> : <StreetProgress beats={counted} beat={beat} />}
           <div className="mt-2 flex min-h-[18px] flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <p data-step-count="" className="text-[13px] leading-[18px] text-ink-secondary">

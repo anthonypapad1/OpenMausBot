@@ -3,6 +3,7 @@ import { AccountPage, PlanPage } from "./AccountPages";
 import { AppPage, AppearancePage, GeneralPage } from "./AppPages";
 import { DataPage, ImportExportPage, PeoplePage, SpendingPage, VaultPage } from "./DataPages";
 import { PhonePage } from "./PhonePage";
+import { PrivacyPage } from "./PrivacyPage";
 import { AiPage, BotsPage, DesktopsPage, OverviewPage } from "./PlacePages";
 
 const PAGES: Record<SettingsPageId, () => React.ReactNode> = {
@@ -21,6 +22,7 @@ const PAGES: Record<SettingsPageId, () => React.ReactNode> = {
   app: AppPage,
   general: GeneralPage,
   appearance: AppearancePage,
+  privacy: PrivacyPage,
 };
 
 export function SettingsPageBody({ page }: { page: SettingsPageId }) {
