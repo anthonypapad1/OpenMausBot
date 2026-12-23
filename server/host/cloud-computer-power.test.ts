@@ -78,7 +78,7 @@ describe("cloud computer power", () => {
       cfg: { box: { token: "box_test" } },
       busy: owner => busy.has(owner),
       claim: owner => {
-        if (refuseClaim) throw new Error("this bot's cloud computer is being changed");
+        if (refuseClaim) throw new Error("this Desk's cloud computer is being changed");
         claims.push(`claim ${owner}`);
         return () => claims.push(`release ${owner}`);
       },

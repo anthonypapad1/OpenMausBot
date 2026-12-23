@@ -47,7 +47,7 @@ it("a room whose folder was deleted names that folder when work handed there fai
     await expect.poll(failure, { timeout: 40_000 }).toBeTruthy();
     const said = await failure();
     expect(said).toContain(`This room's working folder no longer exists: ${site}`);
-    expect(said).not.toMatch(/bot's settings|isn't installed|PATH/);
+    expect(said).not.toMatch(/Desk's settings|isn't installed|PATH/);
   } finally {
     await session.close();
   }

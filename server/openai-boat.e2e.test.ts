@@ -169,7 +169,7 @@ it("keeps the selected API model for direct, group and scheduled Boat turns and 
       expect(nativePrompts).toBe(0);
     };
     await api("PATCH", "/api/config", { openaiCompat: { key: "", url: origin + "/v1", model: "other-default" } });
-    await expectBlockedRun(/target bot's model is not ready/i);
+    await expectBlockedRun(/target Desk's model is not ready/i);
     await api("PATCH", "/api/config", { openaiCompat: { key: "synthetic-model-key", url: origin + "/v1", model: "other-default" } });
     boatOffline = true;
     // A Boat that answers 503 is a temporary outage, not something only the owner can fix.
