@@ -58,9 +58,9 @@ export function createComputerAsksHost(deps: ComputerAsksHostDeps) {
     const need = COMPUTER_NEEDS.find((candidate) => candidate === input.need);
     if (!need) return { status: 400, body: { error: `need must be one of ${COMPUTER_NEEDS.join(", ")}` } };
     const bot = store.projectBotForTask(turn.botId, turn.threadId) ?? roomMember(turn);
-    if (!bot) return { status: 404, body: { error: "This bot no longer exists." } };
+    if (!bot) return { status: 404, body: { error: "This Desk no longer exists." } };
     if (need === "screen" && bot.computer === "off") {
-      return { status: 403, body: { error: "This bot has no computer. Change its Computer setting to use their computer's apps and screen." } };
+      return { status: 403, body: { error: "This Desk has no computer. Change its Computer setting to use their computer's apps and screen." } };
     }
     const refused = deps.refusal(turn);
     if (refused) return { status: 403, body: { error: refused } };

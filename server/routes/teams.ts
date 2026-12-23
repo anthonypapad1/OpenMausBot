@@ -55,11 +55,11 @@ export function createTeamRoutes(deps: TeamRouteDeps): RouteHandler {
     const orgLibrary = deps.orgLibrary();
     if (method === "POST" && path === "/api/teams/export") {
       const body = await readBody(req, 8 * 1024 * 1024);
-      if (body?.format !== "backup") return json(res, 400, { error: "Only backups are exported here. Share a bot or a department as a template instead." });
+      if (body?.format !== "backup") return json(res, 400, { error: "Only backups are exported here. Share a Desk or a department as a template instead." });
       const botShown = deps.botShown?.(auth), exportable = botShown ? store.bots.filter((bot) => botShown(bot.id)) : store.bots;
       const profileName = deps.authorName(auth);
       const name = typeof body.name === "string" && body.name.trim() ? body.name.trim() : profileName ? `${profileName}'s Team` : "My OpenMaus Team";
-      if (exportable.length === 0) return json(res, 400, { error: "Create a bot before exporting your team" });
+      if (exportable.length === 0) return json(res, 400, { error: "Create a Desk before exporting your team" });
       try {
         return json(res, 200, createTeamBackup(store, routinesFor(auth), name, deps.threadShown?.(auth)));
       } catch (error) {
@@ -136,7 +136,7 @@ export function createTeamRoutes(deps: TeamRouteDeps): RouteHandler {
       const body = await readBody(req);
       const parsed = z.object({ botId: z.string().min(1).max(128), installId: z.string().regex(/^[a-f0-9]{32}$/), name: z.string().min(1).max(64) })
         .safeParse(body);
-      if (!parsed.success) return json(res, 400, { error: "Choose a bot and a skill from your organization's library." });
+      if (!parsed.success) return json(res, 400, { error: "Choose a Desk and a skill from your organization's library." });
       if (!orgLibrary) return json(res, 404, { error: "This package is not in your organization's library.", code: "not_listed" });
       const outcome = orgLibrary.addOfferedSkill(parsed.data.botId, parsed.data.installId, parsed.data.name);
       return outcome.ok ? json(res, 201, { skill: outcome.value }) : json(res, outcome.status, { error: outcome.error, code: outcome.code });
@@ -145,7 +145,7 @@ export function createTeamRoutes(deps: TeamRouteDeps): RouteHandler {
       // Additive-only: a manifest is untrusted, so every member becomes a NEW bot and none can name an existing bot or room.
       const importMode = url.searchParams.get("mode") ?? "add";
       if (importMode === "replace") {
-        return json(res, 400, { error: "Replacing your team is no longer supported. Reopen Import in the updated app to add bots alongside your existing conversations." });
+        return json(res, 400, { error: "Replacing your team is no longer supported. Reopen Import in the updated app to add Desks alongside your existing conversations." });
       }
       if (importMode !== "add" && importMode !== "project") {
         return json(res, 400, { error: "Team import mode must be add or project" });
@@ -177,7 +177,7 @@ export function createTeamRoutes(deps: TeamRouteDeps): RouteHandler {
       }
       const body = await readBody(req, MAX_TEAM_BACKUP_BYTES);
       if (body?.format === "openmaus.backup") {
-        if (importMode !== "add") return json(res, 400, { error: "Import backups alongside your existing bots; project mode is only for templates" });
+        if (importMode !== "add") return json(res, 400, { error: "Import backups alongside your existing Desks; project mode is only for templates" });
         try {
           const imported = importTeamBackup(store, routines!, body, await defaultSelection(), { visibility: importVisibility, ...teamCreator(auth) });
           // A restore writes transcripts without store events: these frames carry the restored pages to other clients.

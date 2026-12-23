@@ -266,7 +266,7 @@ export class AppTriggerManager {
     const prompt = input.prompt.trim();
     if (!name) throw new AppTriggerError("An automation needs a name.");
     if (prompt.length > PROMPT_MAX) throw new AppTriggerError(`Instructions can be at most ${PROMPT_MAX} characters.`);
-    if (this.options.botState(input.botId) === "missing") throw new AppTriggerError("That bot no longer exists.", 404);
+    if (this.options.botState(input.botId) === "missing") throw new AppTriggerError("That Desk no longer exists.", 404);
     const app = input.app.trim().toLowerCase();
     const type = await this.remote(() => this.options.broker.triggerType(input.event.trim()));
     if (!type) throw new AppTriggerError(`${input.event} is not an event Corso can watch. Call trigger_info action=events to see the events this app offers.`, 404);

@@ -307,18 +307,18 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
         return json(res, 409, { error: "another Local VM setup action is still running" });
       }
       if (localVmMode(cfg) === "per-bot" && action === "run") {
-        return json(res, 409, { error: "Per-bot mode creates each desktop from that bot's Computer panel" });
+        return json(res, 409, { error: "Per-Desk mode creates each desktop from that Desk's Computer panel" });
       }
       if (localVmMode(cfg) === "pool" && action === "run") {
         return json(res, 409, { error: "Pool mode creates its desktops automatically from conversation turns" });
       }
       const vmOwner = localVmLeaseFor(SHARED_LOCAL_VM_TARGET).current(localVmOwnerBusy);
       if (vmOwner && (action === "stop" || action === "remove" || action === "run")) {
-        return json(res, 409, { error: "the Local VM is being used by a bot — stop that turn first" });
+        return json(res, 409, { error: "the Local VM is being used by a Desk — stop that turn first" });
       }
       // A lease can lapse under a long, quiet turn, so also refuse while the thread registry or a setup action pins it.
       if ((action === "stop" || action === "remove") && (localVmActiveThreads.has(SHARED_LOCAL_VM_TARGET.key) || localVmLifecycleBusy.has(SHARED_LOCAL_VM_TARGET.key))) {
-        return json(res, 409, { error: localVmActiveThreads.has(SHARED_LOCAL_VM_TARGET.key) ? "the Local VM is being used by a bot — stop that turn first" : "another Local VM setup action is still running" });
+        return json(res, 409, { error: localVmActiveThreads.has(SHARED_LOCAL_VM_TARGET.key) ? "the Local VM is being used by a Desk — stop that turn first" : "another Local VM setup action is still running" });
       }
       if (action === "pull") localVmImageBusy.set(true);
       else localVmLifecycleBusy.add(SHARED_LOCAL_VM_TARGET.key);
@@ -364,7 +364,7 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
       const bot = store.bot(m[1]);
       if (!bot) return json(res, 404, { error: "no such Desk" });
       if (boatLifecycleBusyBots.has(bot.id)) {
-        return json(res, 409, { error: "this bot's computer is being changed or deleted — wait for it to finish" });
+        return json(res, 409, { error: "this Desk's computer is being changed or deleted — wait for it to finish" });
       }
       const action = z.enum(["run", "start", "stop", "remove"]).parse(m[2]);
       const target = localVmTargetForBot(bot.id);
@@ -372,15 +372,15 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
         return json(res, 409, { error: "Shared mode manages this desktop in Settings → Desktops & browser" });
       }
       if (localVmImageBusy.get() || localVmModeChangeBusy.get() || localVmLifecycleBusy.has(target.key)) {
-        return json(res, 409, { error: "this bot's Local VM setup action is still running" });
+        return json(res, 409, { error: "this Desk's Local VM setup action is still running" });
       }
       if (action === "run" && localVmProvisionBusy.get()) {
-        return json(res, 409, { error: "another per-bot Local VM is being created — retry after it finishes" });
+        return json(res, 409, { error: "another per-Desk Local VM is being created — retry after it finishes" });
       }
       const vmOwner = localVmLeaseFor(target).current(localVmOwnerBusy);
-      if (vmOwner) return json(res, 409, { error: "this bot is using its Local VM — stop the turn first" });
+      if (vmOwner) return json(res, 409, { error: "this Desk is using its Local VM — stop the turn first" });
       if ((action === "stop" || action === "remove") && (localVmActiveThreads.has(target.key) || localVmLifecycleBusy.has(target.key))) {
-        return json(res, 409, { error: localVmActiveThreads.has(target.key) ? "this bot is using its Local VM — stop the turn first" : "this bot's Local VM setup action is still running" });
+        return json(res, 409, { error: localVmActiveThreads.has(target.key) ? "this Desk is using its Local VM — stop the turn first" : "this Desk's Local VM setup action is still running" });
       }
       // Fenced before the first await, so two requests cannot both pass the limit.
       localVmLifecycleBusy.add(target.key);
@@ -393,7 +393,7 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
             const count = await existingPerBotLocalVmCount(before.runtime);
             if (count >= localVmMaxInstances(cfg)) {
               return json(res, 409, {
-                error: `The per-bot Local VM limit is ${localVmMaxInstances(cfg)} — delete an unused bot VM or raise the limit in App Settings`,
+                error: `The per-Desk Local VM limit is ${localVmMaxInstances(cfg)} — delete an unused Desk VM or raise the limit in App Settings`,
               });
             }
           }
@@ -445,7 +445,7 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
         return json(res, 409, { error: "This conversation is not using the Local VM" });
       }
       if (localVmMode(cfg) === "pool") {
-        return json(res, 409, { error: "Phone control is not available in pool mode. Select shared or per-bot mode in Settings → Desktops & browser." });
+        return json(res, 409, { error: "Phone control is not available in pool mode. Select shared or per-Desk mode in Settings → Desktops & browser." });
       }
       const lease = controlLeaseIdSchema.safeParse(url.searchParams.get("controlLeaseId") ?? undefined);
       if (!lease.success) return json(res, 400, { error: "controlLeaseId is required" });

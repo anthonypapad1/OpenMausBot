@@ -145,7 +145,7 @@ describe("removing a skill from one bot", () => {
 
     const refused = await call("DELETE", `/api/bots/${first}/skills/${brought}`);
     expect(refused.status).toBe(404);
-    expect(refused.body.error).toMatch(/can't be removed from one bot/);
+    expect(refused.body.error).toMatch(/can't be removed from one Desk/);
     const native = await call("DELETE", `/api/bots/${first}/skills/engine-notes`);
     expect(native.status).toBe(404);
     expect(native.body.error).toMatch(/can't be removed here/);

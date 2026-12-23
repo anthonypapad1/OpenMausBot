@@ -11,7 +11,7 @@ export function createPlacesElsewhereRoutes({ elsewhere, owner }: { elsewhere: R
   return async ({ req, res, path, method, auth, json, readBody }) => {
     if (path !== PATH) return PASS;
     res.setHeader("cache-control", "no-store");
-    if (!owner(auth)) { req.resume(); return json(res, 403, { error: "Only this place's owner can say where their other bots live." }); }
+    if (!owner(auth)) { req.resume(); return json(res, 403, { error: "Only this place's owner can say where their other Desks live." }); }
     if (method === "GET") return json(res, 200, elsewhere.read() ?? { v: 1, places: [] });
     if (method !== "PUT") return json(res, 405, { error: "method not allowed" });
     const body = elsewhereSchema.safeParse(await readBody(req, 256 * 1024));

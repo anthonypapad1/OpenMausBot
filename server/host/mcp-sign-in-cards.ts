@@ -150,7 +150,7 @@ export function createMcpSignInCards(deps: McpSignInCardDeps) {
   async function authorize(auth: RequestAuth, req: IncomingMessage, threadId: string, card: McpCard): Promise<Reply> {
     const { slug: name, label } = card.connector;
     const language = deps.language(threadId);
-    if (card.connector.dismissed) return { status: 409, body: { error: "This sign-in request was set aside. Ask the bot again." } };
+    if (card.connector.dismissed) return { status: 409, body: { error: "This sign-in request was set aside. Ask the Desk again." } };
     const denied = mayAuthorize(auth, name, label, threadId, language);
     if (denied) return { status: 409, body: { error: denied } };
     const server = current(name);

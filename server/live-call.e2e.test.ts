@@ -209,7 +209,7 @@ posixOnly("Live call e2e", () => {
     expect(ended).toMatchObject({ status: 200, body: { call: { callId: call.callId, status: "ended" } } });
   }, 40_000);
 
-  it("queues a spoken request while the bot is busy, and the drained turn still keeps the words out of the log", async () => {
+  it("queues a spoken request while the Desk is busy, and the drained turn still keeps the words out of the log", async () => {
     const bot = await createBot("acp", "fake-model");
     const sse = await openSse(`${base}/api/events`);
     try {

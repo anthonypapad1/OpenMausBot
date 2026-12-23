@@ -48,7 +48,7 @@ export interface PhoneHost {
 }
 
 const NOT_OWNER_TEXT = "This conversation can't use a phone: only the owner's own turns can.";
-const GONE_TEXT = "This bot no longer exists.";
+const GONE_TEXT = "This Desk no longer exists.";
 
 /** The default phone: used ones first, the latest use first; then never-used ones, the newest pairing first. The poll
  * heartbeat (`seen`) never ranks: a phone that merely polled must not take a send meant for the one in use. */

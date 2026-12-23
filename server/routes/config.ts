@@ -370,12 +370,12 @@ export function createConfigRoutes(deps: ConfigRouteDeps): RouteHandler {
             const existing = await perBotLocalVmCountForModeChange();
             if (existing === null) {
               return json(res, 409, {
-                error: "start the container runtime and delete every per-bot VM before switching to shared mode",
+                error: "start the container runtime and delete every per-Desk VM before switching to shared mode",
               });
             }
             if (existing > 0) {
               return json(res, 409, {
-                error: `delete the ${existing} per-bot Local VM${existing === 1 ? "" : "s"} before switching to shared mode`,
+                error: `delete the ${existing} per-Desk Local VM${existing === 1 ? "" : "s"} before switching to shared mode`,
               });
             }
           }

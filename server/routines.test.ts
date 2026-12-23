@@ -172,7 +172,7 @@ describe("bounded scheduled overlap and run health", () => {
     expect(h.manager.listRuns().filter(run => run.status === "queued")).toHaveLength(0);
   });
 
-  it("does not let queue mode accumulate work when the bot is busy before its first run", async () => {
+  it("does not let queue mode accumulate work when the Desk is busy before its first run", async () => {
     const h = harness(start); h.setBot("busy");
     const routine = h.manager.create({ ...input(), overlap: "queue" });
     for (let minute = 5; minute <= 50; minute += 5) {

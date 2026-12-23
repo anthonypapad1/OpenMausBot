@@ -76,9 +76,9 @@ export function createStarterAwake(deps: { dataDir: string; starter(): boolean; 
     isPaused: (botId) => paused().includes(botId),
     choose(ids) {
       const most = limit(), bots = new Set(candidates().map((bot) => bot.id)), unique = [...new Set(ids)];
-      if (most === undefined) return { ok: false, error: "this Cloud's plan keeps every bot awake" };
-      if (unique.some((id) => !bots.has(id))) return { ok: false, error: "choose this Cloud's own bots" };
-      if (unique.length !== Math.min(most, bots.size)) return { ok: false, error: `choose ${Math.min(most, bots.size)} bots to keep awake` };
+      if (most === undefined) return { ok: false, error: "this Cloud's plan keeps every Desk awake" };
+      if (unique.some((id) => !bots.has(id))) return { ok: false, error: "choose this Cloud's own Desks" };
+      if (unique.length !== Math.min(most, bots.size)) return { ok: false, error: `choose ${Math.min(most, bots.size)} Desks to keep awake` };
       save(unique);
       deps.changed?.();
       return { ok: true };

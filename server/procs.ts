@@ -501,7 +501,7 @@ export function describeSpawnFailure(err: NodeJS.ErrnoException, cli: string, cw
   if (shortage) return { ...noticeFailure("chat.notice.outOfProcesses", { code: shortage }), setup: false };
   if (err.code === "ENOENT") {
     if (cwd && !existsSync(cwd))
-      return { message: `This chat's working folder no longer exists: ${cwd}. Choose another folder in the bot's settings, or create it again.`, setup: false };
+      return { message: `This chat's working folder no longer exists: ${cwd}. Choose another folder in the Desk's settings, or create it again.`, setup: false };
     return { message: `\`${cli}\` isn't installed, or isn't on this app's PATH`, setup: true };
   }
   if (err.code === "EACCES" || err.code === "EPERM")

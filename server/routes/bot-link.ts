@@ -98,7 +98,7 @@ export function createBotLinkRoutes(deps: BotLinkRouteDeps): RouteHandler {
 
     if (path === BOTS_PATH) {
       req.resume();
-      if (!deps.local(auth)) return json(res, 403, { error: "Only the app on this computer lists its other places' bots." });
+      if (!deps.local(auth)) return json(res, 403, { error: "Only the app on this computer lists its other places' Desks." });
       if (method !== "GET") return json(res, 405, { error: "method not allowed" });
       // Names and looks only, as each place told this one: no message, address or sign-in.
       return json(res, 200, { bots: link.linked().map(({ id, peer, place, kind, online, bot }) => ({ id, home: { id: place.id, key: peer, kind, name: place.name, online }, botId: bot.id, name: bot.name,

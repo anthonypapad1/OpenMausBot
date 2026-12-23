@@ -267,7 +267,7 @@ const librarySkillSchema = z.object({ text: z.string().max(512 * 1024), entry: z
 /** My Cloud sets a bot's move-only fields as they are on this computer: absent ones it clears, its own projects it keeps
  * beside the ones that arrive, and an engine, team or library skill it lacks it leaves out. */
 function applyBotFields(deps: MoveKindsDeps, id: string, raw: unknown, source: ArrivingSource = {}): void {
-  const bot = deps.store.bot(id) ?? refuse(409, "This bot is not on My Cloud yet.");
+  const bot = deps.store.bot(id) ?? refuse(409, "This Desk is not on My Cloud yet.");
   const parsed = botFieldsSchema.safeParse(raw);
   if (!parsed.success) refuse(400, "send the bot's fields as this computer holds them");
   const fields = parsed.data!;

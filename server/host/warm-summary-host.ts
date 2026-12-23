@@ -42,7 +42,7 @@ export interface WarmSummaryHostDeps {
   enabled(): boolean;
   /** Where the engine summarizes by itself, in tokens (Claude Code's --autocompact); undefined when Corso set none. */
   nativeCompactAt(instanceId: string): number | undefined;
-  /** A turn is running or being set up in this conversation, or the bot is busy elsewhere. */
+  /** A turn is running or being set up in this conversation, or the Desk is busy elsewhere. */
   busy(botId: string, threadId: string): boolean;
   memoryShort(): boolean;
   /** What can wake a conversation without the person: a queued message, a teammate's answer, a wait, a routine. */
@@ -141,13 +141,13 @@ export function createWarmSummaryHost(deps: WarmSummaryHostDeps) {
       return { way: "native", soon: contextTokens >= at * NATIVE_SOON_FRACTION };
     },
     hold: ({ botId, threadId }) => {
-      if (deps.busy(botId, threadId)) return { reason: "the bot is busy", retry: true };
+      if (deps.busy(botId, threadId)) return { reason: "the Desk is busy", retry: true };
       if (deps.memoryShort()) return { reason: "memory is short", retry: true };
       const carriesOn = carriedOnWithoutPerson(deps, botId, threadId);
       if (carriesOn) return { reason: carriesOn, retry: false };
       const routines = deps.routines();
       if (routines && wakeHoldOf(routines.listRoutines().filter((r) => r.botId === botId), routines.listRuns().filter((r) => r.botId === botId), now(), WARM_SUMMARY_RETRY_MS).hold) {
-        return { reason: "a routine of this bot is about to run", retry: true };
+        return { reason: "a routine of this Desk is about to run", retry: true };
       }
       return null;
     },

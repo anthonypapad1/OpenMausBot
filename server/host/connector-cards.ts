@@ -31,16 +31,16 @@ export function createConnectorCards(deps: ConnectorCardsDeps) {
     const items = connectorRequestItems(Array.isArray(input.items) ? input.items : Array.isArray(input.slugs) ? input.slugs : []);
     const slugs = [...new Set(items.map((item) => item.slug))];
     const owner = deps.connectorThread(botId, threadId);
-    if (!owner) return { status: 403, body: { error: "conversation does not belong to this bot" } };
+    if (!owner) return { status: 403, body: { error: "conversation does not belong to this Desk" } };
     if (!/^[\w-]{8,100}$/.test(resumeKey)) return { status: 400, body: { error: "invalid resume key" } };
     if (!items.length || items.length > 12) return { status: 400, body: { error: "one to twelve valid connection requests are required" } };
     const cfg = deps.cfg();
-    if (!deps.composio.configured(cfg) || owner.bot.composio === false) return { status: 409, body: { error: "connected apps are not enabled for this bot" } };
+    if (!deps.composio.configured(cfg) || owner.bot.composio === false) return { status: 409, body: { error: "connected apps are not enabled for this Desk" } };
     if (owner.bot.connectorScopes) {
       const outside = slugs.find((slug) => !owner.bot.connectorScopes?.apps[slug]);
       if (outside) {
         deps.decide({ threadId, botId: owner.bot.id, botName: owner.bot.name, tool: "COMPOSIO_MANAGE_CONNECTIONS", summary: outside, decision: "auto-denied", source: "connector-scope", rule: `scope:${outside}:app` });
-        return { status: 403, body: { error: `${owner.bot.name} has not been given access to ${outside}; allow it under the bot's Access settings first` } };
+        return { status: 403, body: { error: `${owner.bot.name} has not been given access to ${outside}; allow it under the Desk's Access settings first` } };
       }
     }
     const scopedLine = deps.refusal(capability, slugs);

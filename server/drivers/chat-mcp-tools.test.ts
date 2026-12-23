@@ -1360,7 +1360,8 @@ describe("Chat MCP schema validation", () => {
     const short = await mountChatTools({ custom: { audit: f.server } }, f.controller.signal, false, undefined, 100);
     sessions.push(short);
     await expect(short.execute("audit_write", { value: "x" }, f.controller.signal)).resolves.toMatchObject({ ok: false, text: expect.stringContaining("MCP request timed out") });
-    await expect(f.read().calls.filter((call) => call.method === "tools/call")).toHaveLength(1);
+    // The call timed out while the server may still be writing its receipt.
+    await expect.poll(() => f.read().calls.filter((call) => call.method === "tools/call")).toHaveLength(1);
 
     const long = await mountChatTools({ custom: { audit: f.server } }, f.controller.signal, false, undefined, 5_000);
     sessions.push(long);

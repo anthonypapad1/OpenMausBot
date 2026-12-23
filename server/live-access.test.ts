@@ -113,7 +113,7 @@ describe("an Azure Live call", () => {
     });
     it("is refused to a sign-in that only moves a bot in, whoever's it is", () => {
       const moving = bearer(sessions.issueMoveIn({ label: "Move in", email: "admin@acme.test", teamRole: "admin", bot: "bot1" }).token);
-      expect(verdict(moving, { ...place, resolve: { ...SERVICE.resolve, restricted: moveInRefusal } })).toBe("sign-in gate 403: This sign-in only moves one bot in.");
+      expect(verdict(moving, { ...place, resolve: { ...SERVICE.resolve, restricted: moveInRefusal } })).toBe("sign-in gate 403: This sign-in only moves one Desk in.");
       expect(verdict(moving, place)).toBe(AT_LIMIT);
     });
     it("is refused to a bot's shell", () => {

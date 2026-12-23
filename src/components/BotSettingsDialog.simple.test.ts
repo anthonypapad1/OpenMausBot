@@ -818,7 +818,7 @@ describe("the Bot settings page", () => {
     expect(patch).not.toHaveBeenCalled();
   });
 
-  it("lets the approval level change while the bot is busy and says from when", () => {
+  it("lets the approval level change while the Desk is busy and says from when", () => {
     const rendered = settingsPage(makeBot({ busy: true }));
     expect(segment(rendered, "data-approval-choice").options.some((option) => option.disabled)).toBe(false);
     expect(rendered.html).toContain("The Desk is working. A change applies from its next step");

@@ -105,7 +105,7 @@ test("the switch's refusal follows the app's language", () => {
 });
 
 test("the freeze's answer carries what holds the move, by name or, with none, what it is", () => {
-  assert.deepEqual(freezeAnswer({ ok: false, status: 409, body: { error: "A bot is still working.", busy: "Scout", what: "bot" } }), { busy: "Scout", what: "bot" });
+  assert.deepEqual(freezeAnswer({ ok: false, status: 409, body: { error: "A Desk is still working.", busy: "Scout", what: "bot" } }), { busy: "Scout", what: "bot" });
   assert.deepEqual(freezeAnswer({ ok: false, status: 409, body: { busy: "", what: "sign-in" } }), { busy: "", what: "sign-in" });
   assert.deepEqual(freezeAnswer({ ok: true, status: 200, body: { frozen: true } }), { frozen: true });
   assert.throws(() => freezeAnswer({ ok: false, status: 500, body: {} }), /could not pause/u);

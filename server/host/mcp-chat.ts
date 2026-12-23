@@ -55,7 +55,7 @@ export function createMcpChat(deps: McpChatDeps) {
     store, teamCloud: deps.teamCloud, language: threadLanguage,
     apply: async (request, fields) => {
       const bot = store.bot(request.botId);
-      return bot ? applyMcpChange(mcpServerDeps(bot, request.threadId), request, fields) : { state: "failed", text: "This bot no longer exists." };
+      return bot ? applyMcpChange(mcpServerDeps(bot, request.threadId), request, fields) : { state: "failed", text: "This Desk no longer exists." };
     },
     answer: answerCardNode,
     decide: (row) => appendDecision(DATA_DIR, { ...row, botName: store.bot(row.botId)?.name, tool: "mcp_server", source: row.decision === "card-shown" ? "no-grant" : "user" }),

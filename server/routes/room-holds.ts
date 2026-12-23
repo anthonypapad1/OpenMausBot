@@ -23,7 +23,7 @@ export function createRoomHoldRoutes(deps: RoomHoldRouteDeps): RouteHandler {
     const group = deps.group(m[1]!);
     if (!group) return json(res, 404, { error: "no such room" });
     if (group.dm) return json(res, 400, { error: "members of a bot-to-bot channel cannot be held" });
-    if (!group.memberIds.includes(parsed.data.botId)) return json(res, 404, { error: "that bot is not a member of this room" });
+    if (!group.memberIds.includes(parsed.data.botId)) return json(res, 404, { error: "that Desk is not a member of this room" });
     const updated = deps.setHold(m[1]!, parsed.data.botId, parsed.data.held);
     if (!updated) return json(res, 404, { error: "no such room" });
     return json(res, 200, { ok: true, group: deps.groupFor?.(auth, updated) ?? updated });

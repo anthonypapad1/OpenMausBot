@@ -212,7 +212,7 @@ export function createShareRoutes(deps: ShareRouteDeps): RouteHandler {
       try {
         if (typeof body?.botId === "string") {
           const bot = bots.find((each) => each.id === body.botId && !each.hidden);
-          if (!bot) return json(res, 404, { error: "That bot no longer exists." });
+          if (!bot) return json(res, 404, { error: "That Desk no longer exists." });
           return json(res, 201, host.export({ scope: "bot", bot }, deps.routines(auth)).card);
         }
         if (typeof body?.department !== "string" || !body.department.trim()) return json(res, 400, { error: "Choose a department to share." });

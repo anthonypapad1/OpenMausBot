@@ -940,7 +940,7 @@ export class OrgLibrary {
   addOfferedSkill(botId: string, installId: string, name: string): OrgLibraryOutcome<SkillListing> {
     if (!this.library) return refusal(404, "not_listed", NOT_LISTED);
     const bot = this.deps.store.bot(botId);
-    if (!bot) return refusal(404, "no_bot", "That bot no longer exists.");
+    if (!bot) return refusal(404, "no_bot", "That Desk no longer exists.");
     const install = this.state.installs[installId];
     if (!install || this.currentInstallId(install.packageId) !== installId || install.status !== "installed") {
       return refusal(404, "not_listed", NOT_LISTED);

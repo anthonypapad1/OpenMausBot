@@ -79,7 +79,7 @@ export interface TeamSlackAnswer { status: number; body: Record<string, unknown>
 type Phase = { state: TeamSlackState; waiting?: TeamSlackWaiting; text?: string } | "unsettled";
 
 const refusal = (status: number, code: string, error: string): TeamSlackAnswer => ({ status, body: { error, code } });
-const NO_SUCH_BOT = refusal(404, "no_such_bot", "No such bot.");
+const NO_SUCH_BOT = refusal(404, "no_such_bot", "No such Desk.");
 const NO_SUCH_CONVERSATION = refusal(409, "no_such_conversation", "No such conversation.");
 
 /** Usable where everyone the team shares the bot with reads along: never a member's own Corso, never a bot only its owner uses. */

@@ -134,7 +134,7 @@ export function createDealToolRoutes(deps: DealToolDeps) {
     const calls = asked();
     if (!calls.length) return null;
     const bot = deps.bot(ctx.botId);
-    if (!bot) return { text: "This bot no longer exists." };
+    if (!bot) return { text: "This Desk no longer exists." };
     // `show` reads the deal again after the OK: a contact changed meanwhile is asked about as it is then.
     const held = await deps.outbound().hold({ bot, threadId: ctx.threadId, tool, calls, opaque: false, fullAccess: false, active: ctx.active, show: async () => asked(), signal: ctx.signal() });
     if (!held.ok) return held;

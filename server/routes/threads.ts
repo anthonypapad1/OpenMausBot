@@ -236,12 +236,12 @@ export function createThreadRoutes(deps: ThreadRouteDeps): RouteHandler {
         roots = [ATTACHMENTS_DIR];
       } else {
         if (!messageReferencesFile(messageText, href)) {
-          return json(res, 403, { error: "that bot message does not link to this file" });
+          return json(res, 403, { error: "that Desk message does not link to this file" });
         }
         const senderId = directBot?.id ?? message.from?.botId;
         // Membership is not consulted: removing a bot must not break files it already shared.
         if (!senderId) {
-          return json(res, 403, { error: "the file's bot author could not be verified" });
+          return json(res, 403, { error: "the file's Desk author could not be verified" });
         }
         const runThread = message.automation?.executionThreadId;
         const fromRun = runThread && store.botByThread(runThread)?.id === senderId ? messageFileRootsForThread(senderId, runThread) : [];

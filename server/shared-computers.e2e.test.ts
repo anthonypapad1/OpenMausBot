@@ -238,7 +238,7 @@ it("a bot whose computer is off cannot drive the lent screen, even when screen c
   try {
     const refused = await operation("computer_tools");
     expect(refused.isError).toBe(true);
-    expect(refused.content[0].text).toContain("This bot has no computer");
+    expect(refused.content[0].text).toContain("This Desk has no computer");
     expect(data(await operation("list_files")).entries.length).toBeGreaterThan(0);
   } finally {
     expect((await api("PATCH", `/api/bots/${bot.id}`, { computer: null })).status).toBe(200);

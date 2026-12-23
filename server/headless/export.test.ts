@@ -98,7 +98,7 @@ function answer(req: IncomingMessage, res: ServerResponse, raw: string) {
     if (body.path === "shots/" && body.listFolder) {
       return send(200, { name: "shots", entries: [{ name: "a.png", bytes: 5 }, { name: "b.png", bytes: 5 }], truncated: false }, { "x-openmausbot-folder": "1" });
     }
-    return send(403, { error: "that bot message does not link to this file" });
+    return send(403, { error: "that Desk message does not link to this file" });
   }
   send(404, { error: "not found" });
 }
@@ -241,7 +241,7 @@ describe("export", () => {
     expect(readFileSync(join(out, "files/conversation-lead-thr/report.md"), "utf8")).toBe("# Launch report");
     expect(result.skipped).toEqual([
       { threadId: LEAD, messageId: "m1", link: "big.bin", reason: "more than --max-bytes 2000" },
-      { threadId: LEAD, messageId: "m1", link: "../../etc/passwd", reason: "that bot message does not link to this file" },
+      { threadId: LEAD, messageId: "m1", link: "../../etc/passwd", reason: "that Desk message does not link to this file" },
     ]);
     expect(readdirSync(join(out, "files/conversation-lead-thr"))).toEqual(["report.md", "shots"]);
     expect(result.screens).toEqual([{ threadId: LEAD, messageId: "s1", file: "screens/conversation-lead-thr/001-s1.png", bytes: 4 }]);

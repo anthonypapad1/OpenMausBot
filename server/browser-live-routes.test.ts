@@ -58,7 +58,7 @@ describe("live browser route authorization", () => {
     expect((await call("PATCH", "/api/config", { features: { browser: false } })).status).toBe(200);
     const owner = await call(method, path, body, { ...remote, cookie: ownerCookie });
     expect(owner.status).toBe(409);
-    expect(owner.body.error).toContain("Enable this bot's browser");
+    expect(owner.body.error).toContain("Enable this Desk's browser");
   });
 
   it.each([["GET", "download/d1"], ["POST", "upload?chooser=c1"]])("opens the v2 %s %s to the bot's people only, as v1", async (method, suffix) => {

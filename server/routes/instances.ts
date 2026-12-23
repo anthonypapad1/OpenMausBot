@@ -236,7 +236,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       if (!parsed.success) return json(res, 400, { error: "Check the address and API key." });
       if (providerConfigBusy.get()) return json(res, 409, { error: "provider settings are already being updated" });
       if (busyProviderSelections().some((selection) => selection.instanceId === instanceId)) {
-        return json(res, 409, { error: "Wait for bots using this endpoint to finish before changing its settings." });
+        return json(res, 409, { error: "Wait for Desks using this endpoint to finish before changing its settings." });
       }
       providerConfigBusy.set(true);
       providerInstancesChanging.add(instanceId);
@@ -284,7 +284,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       if (!parsed.success) return json(res, 400, { error: parsed.error.issues[0]?.message ?? "Check the AWS profile, region and models." });
       if (providerConfigBusy.get()) return json(res, 409, { error: "provider settings are already being updated" });
       if (busyProviderSelections().some((selection) => selection.instanceId === instanceId)) {
-        return json(res, 409, { error: "Wait for bots using this engine to finish before changing its settings." });
+        return json(res, 409, { error: "Wait for Desks using this engine to finish before changing its settings." });
       }
       providerConfigBusy.set(true);
       providerInstancesChanging.add(instanceId);
@@ -478,7 +478,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
       const instanceId = instancePatch[1];
       if (providerConfigBusy.get()) return json(res, 409, { error: "provider settings are already being updated" });
       if (busyProviderSelections().some((selection) => selection.instanceId === instanceId)) {
-        return json(res, 409, { error: "Wait for bots using this account to finish before changing its settings." });
+        return json(res, 409, { error: "Wait for Desks using this account to finish before changing its settings." });
       }
       /** Set when the model list is read again from a new address or with a new key: after the busy guard, so bots on
        * this server are not refused while a slow server answers. */
@@ -494,7 +494,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
           return json(res, 400, { error: "Account settings are available for Claude and ChatGPT accounts only." });
         }
         if (body.hidden === true && providerInUse(instanceId)) {
-          return json(res, 409, { error: "Choose another model for the bots and default model using this provider before hiding it." });
+          return json(res, 409, { error: "Choose another model for the Desks and default model using this provider before hiding it." });
         }
         if (body.hidden !== undefined) {
           if (body.hidden) entry.hidden = true;
@@ -538,7 +538,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
           if (previousDir !== configuredAccountDirectory(entry)) {
             const used = store.bots.some((bot) => bot.modelSelection.instanceId === instanceId || bot.fallback?.some(candidate => candidate.instanceId === instanceId) || store.tasks(bot.id).some((task) =>
               task.modelSelection?.instanceId === instanceId || task.resumeCursors[instanceId] || task.lastInstanceId === instanceId));
-            if (used) return json(res, 409, { error: "This account is used by bots or conversation history. Add another account and select it for the bot instead." });
+            if (used) return json(res, 409, { error: "This account is used by Desks or conversation history. Add another account and select it for the Desk instead." });
             assertSeparateClaudeAccount(instances, instanceId, entry);
           }
         }
@@ -567,7 +567,7 @@ export function createInstanceRoutes(deps: InstanceRouteDeps): RouteHandler {
         return json(res, 400, { error: "Only added accounts and custom endpoints can be removed here." });
       }
       if (providerInUse(instanceId)) {
-        return json(res, 409, { error: "Choose another account for the bots and default model using this account before removing it." });
+        return json(res, 409, { error: "Choose another account for the Desks and default model using this account before removing it." });
       }
       // Corso keeps a ChatGPT account's sign-in in its own data folder: removing the account clears it.
       const live = addedChatgpt ? registry.get(instanceId) : undefined;

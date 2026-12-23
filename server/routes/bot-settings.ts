@@ -113,7 +113,7 @@ export function createBotSettingsRoutes(deps: BotSettingsRouteDeps): RouteHandle
         const changed = CLOUD_OWNER_PROFILE_FIELDS.find((field) => parsed.patch[field] !== undefined && (field === "notifications"
           ? (parsed.patch.notifications !== false) !== (existingBot.notifications !== false)
           : parsed.patch[field] !== (existingBot[field] ?? "")));
-        if (changed) return json(res, 403, { error: "On this Cloud only its owner can change a bot's name, title, description, instructions or notifications." });
+        if (changed) return json(res, 403, { error: "On this Cloud only its owner can change a Desk's name, title, description, instructions or notifications." });
       }
       const beforeProfile = existingBot ? profileSnapshot(existingBot) : undefined;
       const bot = store.patchBotProfile(m[1], parsed.patch);
@@ -218,7 +218,7 @@ export function createBotSettingsRoutes(deps: BotSettingsRouteDeps): RouteHandle
         message.card.allowKey === allowKey
       );
       if (!pending) {
-        return json(res, 409, { error: "that grant is not on a pending approval for this bot" });
+        return json(res, 409, { error: "that grant is not on a pending approval for this Desk" });
       }
       // A standing grant is an approval: only those who may approve the card may remember it.
       const refusal = cardAnswerRefusal(auth, bot.threadId, pending.card!.requestId!, "allow");

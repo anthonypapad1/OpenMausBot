@@ -149,7 +149,7 @@ export function createEmailHost(deps: EmailHostDeps) {
     async handle(body: unknown, capability: { botId: string; threadId: string }, assertActive: () => void): Promise<{ tools: EmailTool[]; instructions: string } | EmailToolResult> {
       const request = (body ?? {}) as { method?: unknown; params?: unknown };
       // Re-read the live bot on every call, so a permission change wins over a request authenticated under the old one.
-      const verdict = (name: string): Verdict => { const bot = deps.bot(capability.botId); return bot ? emailAccess(bot, name) : { ok: false, text: "This bot no longer exists.", rule: "bot" }; };
+      const verdict = (name: string): Verdict => { const bot = deps.bot(capability.botId); return bot ? emailAccess(bot, name) : { ok: false, text: "This Desk no longer exists.", rule: "bot" }; };
       if (request.method === "tools/list") {
         assertActive();
         return { tools: EMAIL_TOOLS.filter((tool) => verdict(tool.name).ok), instructions: EMAIL_INSTRUCTIONS };
@@ -180,7 +180,7 @@ export function createEmailHost(deps: EmailHostDeps) {
         assertActive();
         const fresh = deps.bot(capability.botId);
         const still = verdict(name);
-        if (!fresh || !still.ok) return emailError(still.ok ? "This bot no longer exists." : still.text);
+        if (!fresh || !still.ok) return emailError(still.ok ? "This Desk no longer exists." : still.text);
         try {
           deps.outbound().beforeDispatch({ bot: fresh, threadId, tool: name, opaque: false, fullAccess: fullAccess && deps.sendsFreely(bot.id, threadId), approved: held.approved, counted: held.counted });
         } catch (error) {

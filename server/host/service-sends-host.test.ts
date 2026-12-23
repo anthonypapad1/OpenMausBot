@@ -75,7 +75,7 @@ describe("the app's answer to a send through a service the person added", () => 
     const gone = host();
     gone.state.bot = null;
     await gone.ask();
-    expect(gone.replies).toEqual([{ status: 200, body: { ok: false, text: "This bot no longer exists." } }]);
+    expect(gone.replies).toEqual([{ status: 200, body: { ok: false, text: "This Desk no longer exists." } }]);
     expect(gone.hold).not.toHaveBeenCalled();
     for (const asked of [null, {}, { server: "agentmail" }, { server: " ", tool: "x" }, { server: "agentmail", tool: "x".repeat(201) }, { server: 1, tool: "x" }]) {
       const unread = host();

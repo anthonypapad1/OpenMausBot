@@ -142,7 +142,7 @@ describe("a reaction on a bot's message", () => {
     expect(calls.withdrawn.at(-1)).toBe(calls.replies[1]!.sendId);
   });
 
-  it("lets a person change their mind as often as they like while the bot is busy: each change waits once, the last one stands", async () => {
+  it("lets a person change their mind as often as they like while the Desk is busy: each change waits once, the last one stands", async () => {
     const { store, bot, calls, react, say } = fixture({ queued: true });
     const asked = say();
     const tap = (emoji: "👍" | "👎") => react({ auth: OWNER, threadId: bot.threadId, messageId: asked.id, emoji, reactor: { by: "user" } });

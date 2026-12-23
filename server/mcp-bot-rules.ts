@@ -22,7 +22,7 @@ export function mcpOwner(name: string, server: StoredMcpServer, botId: string, p
 /** `server` supplies the computer's name for the "elsewhere" refusal. */
 export function botMayChange(owner: McpOwner, server?: StoredMcpServer): { ok: true } | { ok: false; error: string } {
   switch (owner) {
-    case "theirs": return { ok: false, error: "That server belongs to another bot." };
+    case "theirs": return { ok: false, error: "That server belongs to another Desk." };
     case "person": return { ok: false, error: "This connection is each person's own. Change it in Settings." };
     case "elsewhere": return { ok: false, error: `This server runs on ${server?.runsOn?.label ?? "another computer"}, so it can't be changed here.` };
     default: return { ok: true };
