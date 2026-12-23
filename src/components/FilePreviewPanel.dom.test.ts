@@ -30,6 +30,8 @@ afterEach(async () => { await act(async () => { closeFilePreview(); root.unmount
 const draw = () => act(async () => root.render(createElement(Fragment, null,
   createElement(HtmlFileButton, { path: `/w/${file}`, name: file, message: { threadId: "t", messageId: "m1" } }), createElement(FilePreviewPanel))));
 const settle = (ms = 30) => act(async () => { await new Promise((resolve) => setTimeout(resolve, ms)); });
+/** The Markdown view is loaded the first time it is shown, which takes as long as the computer needs. */
+const shown = async (ready: () => boolean) => { for (let tries = 0; tries < 200 && !ready(); tries++) await settle(50); };
 const open = async () => { await draw(); await act(async () => host.querySelector<HTMLButtonElement>("button")!.click()); await settle(); };
 const panel = () => document.querySelector("[data-file-preview]");
 const page = () => panel()?.querySelector("iframe")?.getAttribute("srcdoc") ?? "";
@@ -61,7 +63,7 @@ describe("a file beside the chat", () => {
     const edited = (count: number) => Array.from({ length: count }, (_, step) => line(`edit-${step}`, { kind: "activity", tool: { name: "Edit", ok: true } }));
     file = name;
     await open();
-    await settle(300);
+    await shown(() => show().includes("one"));
     expect(show()).toContain("one");
     expect(said()).toBeUndefined();
     text = "gone";

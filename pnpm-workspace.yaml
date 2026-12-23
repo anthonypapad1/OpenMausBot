@@ -20,10 +20,17 @@ onlyBuiltDependencies:
   - electron
   - esbuild
 # Transitive packages whose parents still allow a release with a published advisory: mermaid allows an older dompurify,
-# ajv an older fast-uri, vega-embed an older semver, and PostCSS and Tailwind an older source-map-js. Force the patched
-# releases.
+# ajv an older fast-uri, vega-embed an older semver, PostCSS and Tailwind an older source-map-js, mermaid an older
+# es-toolkit, rehype-katex an older katex and hast-util-from-html, mailparser's HTML reader an older domutils, and the
+# docs site's build tools an older semver 6 and terser. Force the patched releases. Keep katex equal to package.json's.
 overrides:
   dompurify: 3.5.1
+  domutils: 4.1.2
+  es-toolkit: 1.53.2
   fast-uri: 3.1.9
+  hast-util-from-html: 2.1.0
+  katex: 0.18.10
+  semver@6: 6.3.2
   semver@7: 7.8.6
   source-map-js: 1.2.2
+  terser: 5.51.4
