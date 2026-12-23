@@ -3321,7 +3321,7 @@ function handleDesktopTrustedApprovalMessage(raw: unknown): boolean {
     const target = typeof threadId === "string" ? store.projectBotForTask(botId, threadId) : null;
     const savedMode = approvalModeFor({ ...existing, approvalGrant: undefined });
     if (message.threadOnly !== true || !target || message.allThreads === true || message.modelSelection !== undefined || message.updateBotDefault !== undefined || savedMode !== mode) {
-      respond({ ok: false, error: "Choose this bot's approval level in bot settings before refreshing a thread" });
+      respond({ ok: false, error: "Choose this Desk's approval level in Desk settings before refreshing a thread" });
       return true;
     }
     if (existing.approvalGrant) {
@@ -3397,7 +3397,7 @@ function handleDesktopTrustedApprovalMessage(raw: unknown): boolean {
     const target = typeof threadId === "string" && /^[\w-]{1,128}$/.test(threadId)
       ? store.projectBotForTask(botId, threadId) : null;
     if (!target || (mode !== "full" && mode !== "custom") || currentMode !== mode || existing.approvalGrant) {
-      respond({ ok: false, error: "Choose this bot's approval level in bot settings before applying it to an existing thread" });
+      respond({ ok: false, error: "Choose this Desk's approval level in Desk settings before applying it to an existing thread" });
       return true;
     }
     if (registry.cliTarget(target.modelSelection.instanceId)?.driverKind !== registry.cliTarget(existing.modelSelection.instanceId)?.driverKind) {
@@ -3407,7 +3407,7 @@ function handleDesktopTrustedApprovalMessage(raw: unknown): boolean {
   }
   const emergencyDowngrade = existing.busy && isEmergencyApprovalDowngrade(currentMode, mode);
   if (!supportsApprovalMode(existing.modelSelection, mode)) {
-    respond({ ok: false, error: "Custom approval settings are available only for Codex bots" });
+    respond({ ok: false, error: "Custom approval settings are available only for Codex Desks" });
     return true;
   }
   if (
