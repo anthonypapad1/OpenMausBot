@@ -217,7 +217,7 @@ describe("editing a message with no AI", () => {
   it("keeps its own words off a team", async () => {
     const { store, threadId, edit } = await fixture({ registry: { get: () => undefined }, noAiRefusal: () => null });
     const sent = store.appendMessage(threadId, { role: "user", kind: "text", text: "Hello" });
-    expect((await edit(sent.id, { threadId, text: "Hello again" })).body.error).toContain("is unavailable");
+    expect((await edit(sent.id, { threadId, text: "Hello again" })).body.error).toContain("set up here any more");
   });
 });
 

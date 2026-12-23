@@ -11662,7 +11662,7 @@ describe("harness HTTP API", () => {
           status: "failed",
           startedAt: expect.any(String),
           finishedAt: expect.any(String),
-          error: expect.stringMatching(/provider instance "ghost" is unavailable/i),
+          error: expect.stringMatching(/AI isn't set up here any more/),
           executionThreadId: failedRun.threadId,
         });
       } finally {

@@ -56,7 +56,8 @@ function Watch() {
   return null;
 }
 const text = () => host.textContent ?? "";
-const button = (label: string) => [...host.querySelectorAll("button")].find((node) => node.textContent === label);
+// The Connect an AI dialog is drawn on the page itself, outside the welcome.
+const button = (label: string) => [...document.body.querySelectorAll("button")].find((node) => node.textContent === label);
 const press = async (label: string) => { await act(async () => { button(label)!.click(); }); };
 const tick = async (ms: number) => { await act(async () => { vi.advanceTimersByTime(ms); }); };
 const key = async (name: string) => {
@@ -544,7 +545,7 @@ describe("with no AI working yet", () => {
     f.state = { ...f.state, instances: [claudeToInstall, { ...plan, install: { docsUrl: "https://example.test" } }] };
     await showAi();
     await press("Set up ChatGPT");
-    expect(host.querySelector("[data-connect-ai]")).not.toBeNull();
+    expect(document.querySelector("[data-connect-ai]")).not.toBeNull();
   });
 
   it("installs OpenCode from the other ways and counts its free model once it answered, since the person picked it", async () => {
@@ -552,8 +553,8 @@ describe("with no AI working yet", () => {
     await showAi();
     await press("Other ways to connect");
     await press("OpenCode");
-    await act(async () => { host.querySelector<HTMLElement>('[data-engine-setup="opencodeGo"]')!.click(); });
-    await act(async () => { host.querySelector("[data-connect-ai]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+    await act(async () => { document.querySelector<HTMLElement>('[data-engine-setup="opencodeGo"]')!.click(); });
+    await act(async () => { document.querySelector("[data-connect-ai]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
     // Installed, still listing its models: its pill waits.
     f.state = { ...f.state, instances: [signIn(), { ...freeOpenCode, snapshot: { state: "available", authenticated: true }, models: { default: "", options: [] }, aiTest: undefined }] };
     await showAi();
@@ -584,12 +585,12 @@ describe("with no AI working yet", () => {
     expect(button("Connect Claude"), "an AI set up in Terminal opens the dialog").toBeDefined();
     expect(f.checks).toEqual([]);
     await press("Other ways to connect");
-    const dialog = host.querySelector("[data-connect-ai]")!;
+    const dialog = document.querySelector("[data-connect-ai]")!;
     expect(dialog.textContent).toContain("Connect an AI");
     expect(dialog.textContent).toContain("OpenCode's free model is ready as a backup");
     expect(dialog.querySelector('[data-engine-setup="claude"]')).not.toBeNull();
     await act(async () => { dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
-    expect(host.querySelector("[data-connect-ai]")).toBeNull();
+    expect(document.querySelector("[data-connect-ai]")).toBeNull();
     expect(title(), "Escape closed the dialog only").toBe("Connect your AI");
   });
 
@@ -600,7 +601,7 @@ describe("with no AI working yet", () => {
     expect(host.querySelector('[data-ready-ai="claude"]')?.textContent).toContain("Signed in, but it didn't answer.");
     expect(button("Check again")).toBeDefined();
     await press("Other ways to connect");
-    expect(host.querySelector("[data-connect-ai] [data-ai-silent]")).not.toBeNull();
+    expect(document.querySelector("[data-connect-ai] [data-ai-silent]")).not.toBeNull();
   });
 
   it("leaves the AI out for one that answered the server's own test", async () => {
@@ -647,8 +648,8 @@ describe("with no AI working yet", () => {
     f.state = { ...f.state, instances: [claude(false)] };
     await showAi();
     await key("Enter");
-    expect(host.querySelector("[data-connect-ai]"), "Enter pressed Connect Claude").not.toBeNull();
-    await act(async () => { host.querySelector("[data-connect-ai]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+    expect(document.querySelector("[data-connect-ai]"), "Enter pressed Connect Claude").not.toBeNull();
+    await act(async () => { document.querySelector("[data-connect-ai]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
     await key("Escape");
     await tick(100);
     expect(title()).toBe("Connect your AI");
