@@ -25,7 +25,7 @@ export function roomRoutingInput(
       humans.add(person);
       return [{ from: person, text: clean(m.text) }];
     }
-    return [{ from: `${m.from?.name ?? "A bot"} (bot)`, text: clean(m.text) }];
+    return [{ from: `${m.from?.name ?? "A Desk"} (bot)`, text: clean(m.text) }];
   });
   const from = speakerOf(userName, { sender });
   humans.add(from);

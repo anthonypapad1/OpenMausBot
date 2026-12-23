@@ -202,7 +202,7 @@ export function createStatusRoutes(deps: StatusRouteDeps): RouteHandler {
     m = path.match(/^\/api\/bots\/([\w-]+)\/activity$/);
     if (m && method === "GET") {
       const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       const rawLimit = url.searchParams.get("limit");
       const parsedLimit = rawLimit === null ? undefined : Number(rawLimit);
       if (parsedLimit !== undefined && (!Number.isInteger(parsedLimit) || parsedLimit <= 0)) {

@@ -174,6 +174,9 @@ export const SETUP_SUGGESTIONS_DEADLINE_MS = 6_000;
 /** Renames closer together than this are written for once, with the latest name. */
 export const RENAME_SETTLE_MS = 600;
 const APPS_WAIT_MS = 700;
+/** What Corso knows of someone who has written nothing about themselves: whom the app is for. The prompt reads it as it
+ * reads their own words, so its evaluated wording (testing/fixtures/setup-suggestions-eval.json) stays as it is. */
+const WHOM_CORSO_IS_FOR = "I work in residential real estate.";
 
 export interface SetupSuggestionsDeps {
   store: SetupRequestStore & Pick<Store, "onChange">;
@@ -254,7 +257,7 @@ export function createSetupSuggestions(deps: SetupSuggestionsDeps) {
     try {
       const named = apps && "later" in apps ? await Promise.race([apps.later, sleep(APPS_WAIT_MS).then(() => []), ended]) : apps?.known ?? [];
       if (!worthAsking(basis, { known: named })) return { choices: null, outcome: "nothing to go on" };
-      const prompt = setupSuggestionPrompt({ ...basis, apps: named });
+      const prompt = setupSuggestionPrompt({ ...basis, aboutMe: basis.aboutMe ?? WHOM_CORSO_IS_FOR, apps: named });
       const remaining = Math.max(1, SETUP_SUGGESTIONS_DEADLINE_MS - (Date.now() - started));
       // Waiting for a free slot (other bots' background calls) does not count: the deadline is the writing's own.
       let paused = false;

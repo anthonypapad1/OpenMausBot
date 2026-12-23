@@ -63,10 +63,10 @@ describe("Claude on Amazon Bedrock settings", () => {
       dispatch: vi.fn(), flushBotPatches: vi.fn(), refreshInstances: vi.fn(), refreshModels: vi.fn(),
     } as unknown as ReturnType<typeof store.useStore>);
     const html = renderToStaticMarkup(createElement(ClaudeBedrockEndpoints));
-    expect(html).toContain("1 bot(s) use this account");
+    expect(html).toContain("1 Desk(s) use this account");
   });
 
-  it("waits for bots to move off the engine before offering its removal", () => {
+  it("waits for Desks to move off the engine before offering its removal", () => {
     const bot = { id: "bot-1", modelSelection: { instanceId: "claude-bedrock-fixture", model: "global.anthropic.claude-sonnet-5-5" } };
     vi.stubGlobal("window", {});
     vi.spyOn(store, "useStore").mockReturnValue({
@@ -74,7 +74,7 @@ describe("Claude on Amazon Bedrock settings", () => {
       dispatch: vi.fn(), flushBotPatches: vi.fn(), refreshInstances: vi.fn(), refreshModels: vi.fn(),
     } as unknown as ReturnType<typeof store.useStore>);
     const html = renderToStaticMarkup(createElement(ClaudeBedrockEndpoints));
-    expect(html).toContain("1 bot(s) use this account");
+    expect(html).toContain("1 Desk(s) use this account");
     expect(html).toContain("disabled");
   });
 });

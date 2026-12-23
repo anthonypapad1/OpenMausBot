@@ -1487,8 +1487,8 @@ describe("ACP turns (fake CLI)", () => {
     await instance.adapter.sendTurn({ threadId: "t-schema-refusal", text: "go" });
     expect(await recorder.until((event) => event.type === "turn.completed")).toMatchObject({ ok: false });
     expect(recorder.events.find((event) => event.type === "runtime.error")).toMatchObject({
-      message: "Kimi refused this turn as an invalid request because the input schema of one of this bot's tools is too large, so nothing ran. "
-        + "Turn off the MCP server or app that tool comes from for this bot, or switch the bot to another AI.",
+      message: "Kimi refused this turn as an invalid request because the input schema of one of this Desk's tools is too large, so nothing ran. "
+        + "Turn off the MCP server or app that tool comes from for this Desk, or switch the Desk to another AI.",
     });
   });
 
@@ -2404,7 +2404,7 @@ describe("ACP turns (fake CLI)", () => {
       expect(error.text).toMatchObject({ key: "chat.notice.usageLimitResets", params: {
         provider: "Grok", resetsAt: error.limitResetsAt, timeZone: expect.any(String),
       } });
-      expect(error.message).toMatch(/^This Grok account has reached its usage limit \(Grok says: "\[1310\]\[Weekly\/Monthly Limit Exhausted"\), which resets .+\. Until then, switch this bot to another AI\.$/);
+      expect(error.message).toMatch(/^This Grok account has reached its usage limit \(Grok says: "\[1310\]\[Weekly\/Monthly Limit Exhausted"\), which resets .+\. Until then, switch this Desk to another AI\.$/);
       expect(error.message).not.toMatch(/rate_limit_error|retry-after-ms|request_id/);
       expect(classifyError({ text: error.message }).reason).toBe("quota");
     });
@@ -2926,7 +2926,7 @@ describe("ACP turns (fake CLI)", () => {
           expect(await recorder.until((event) => event.type === "turn.completed" && event.turnId === ack.turnId))
             .toMatchObject({ ok: false, stopReason: "rpc_error" });
           expect(recorder.events.filter((event) => event.type === "runtime.error" && event.turnId === ack.turnId)).toEqual([expect.objectContaining({
-            message: "Select Model Test can't use the model chutes/deepseek-ai/DeepSeek-V4.1-Flash-1017 here, so choose another model for this bot.",
+            message: "Select Model Test can't use the model chutes/deepseek-ai/DeepSeek-V4.1-Flash-1017 here, so choose another model for this Desk.",
             text: { key: "chat.notice.modelNoRoute", params: { provider: "Select Model Test", model: "chutes/deepseek-ai/DeepSeek-V4.1-Flash-1017" } },
           })]);
         });

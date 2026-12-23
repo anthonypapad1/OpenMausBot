@@ -42,8 +42,8 @@ describe("call capability guidance", () => {
       reasonCode: "remote-server",
     }), false, null);
     expect(help).toEqual({
-      label: "Calls where you take turns work with bots on this Mac",
-      reason: "They listen with your Mac's own speech recognition, which only bots on this Mac can use.",
+      label: "Calls where you take turns work with Desks on this Mac",
+      reason: "They listen with your Mac's own speech recognition, which only Desks on this Mac can use.",
     });
     expect(help).not.toHaveProperty("action");
   });
@@ -56,8 +56,8 @@ describe("call capability guidance", () => {
       reasonCode: "remote-server",
     }, platform), false, null);
     expect(help).toEqual({
-      label: "Calls where you take turns work with bots on this computer",
-      reason: "They listen from this computer's own window, so only bots on this computer can use them.",
+      label: "Calls where you take turns work with Desks on this computer",
+      reason: "They listen from this computer's own window, so only Desks on this computer can use them.",
     });
   });
 

@@ -95,7 +95,7 @@ export function createChatAppRoutes(deps: ChatAppRouteDeps): RouteHandler {
     }
     const threadId = body.threadId;
     const bot = store.bot(botId);
-    if (!bot) return json(res, 404, { error: "no such bot" });
+    if (!bot) return json(res, 404, { error: "no such Desk" });
     if (store.groupByThread(threadId)) return json(res, 409, { error: ROOM_VIEW_ONLY });
     if (!store.taskByThread(bot.id, threadId)) return json(res, 404, { error: "no such conversation" });
     const refused = deps.threadRefusal?.(auth, threadId);

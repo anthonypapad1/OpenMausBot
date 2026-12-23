@@ -5,7 +5,7 @@ import { initialGreeting, setupRequestLine } from "./initial-greeting.ts";
 describe("the line after Set me up", () => {
   it("is written in the app's language, by region, with English for any other", () => {
     expect(setupRequestLine("en")).toBe(
-      "Great. Tell me what you'd like help with, in your own words, and I'll set myself up for it. For example: \"sort my inbox every morning\" or \"research our competitors every week\".",
+      "Great. Tell me what you'd like help with, in your own words, and I'll set myself up for it. For example: \"sort my inbox every morning\" or \"pull comps for my listings every week\".",
     );
     expect(setupRequestLine("es-MX")).toMatch(/^Genial\. Cuéntame/);
     expect(setupRequestLine("pt-BR")).toMatch(/^Ótimo\. Me conte/);

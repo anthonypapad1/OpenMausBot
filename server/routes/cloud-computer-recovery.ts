@@ -39,7 +39,7 @@ export function createCloudComputerRecoveryRoutes(deps: CloudComputerRecoveryRou
     const m = path.match(/^\/api\/bots\/([\w-]+)\/computer\/recovery$/);
     if (!m || (method !== "GET" && method !== "POST")) return PASS;
     const bot = deps.store.bot(m[1]!);
-    if (!bot) return json(res, 404, { error: "no such bot" });
+    if (!bot) return json(res, 404, { error: "no such Desk" });
     const owner = deps.botComputerControlKey(bot);
     if (method === "GET") {
       res.setHeader("cache-control", "private, no-store");

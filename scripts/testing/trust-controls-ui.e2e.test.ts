@@ -95,15 +95,15 @@ describe("trust controls in the real renderer", () => {
       return true;
     })()`);
     await click("Access");
-    await expect.poll(snapshot, { timeout: 10_000 }).toContain("Limit this bot to specific apps");
-    await click("Limit this bot to specific apps");
+    await expect.poll(snapshot, { timeout: 10_000 }).toContain("Limit this Desk to specific apps");
+    await click("Limit this Desk to specific apps");
     await expect.poll(async () => (await saved()).connectorScopes, { timeout: 10_000 }).toEqual({ apps: {} });
     await click("Read");
     await expect.poll(async () => (await saved()).connectorScopes, { timeout: 10_000 }).toEqual({ apps: { gmail: "read" } });
     expect(await snapshot()).toContain("Per-app tools");
     await click("Read & write");
     await expect.poll(async () => (await saved()).connectorScopes, { timeout: 10_000 }).toEqual({ apps: { gmail: "write" } });
-    await click("Limit this bot to specific apps");
+    await click("Limit this Desk to specific apps");
     await expect.poll(async () => (await saved()).connectorScopes, { timeout: 10_000 }).toBeUndefined();
     // Seed a saved chain without any real account/auth or execution. The
     // actual Model control must remove it via the existing bot patch queue.
@@ -113,7 +113,7 @@ describe("trust controls in the real renderer", () => {
     });
     expect(seeded.ok).toBe(true);
     await click("Model");
-    expect(await snapshot()).toContain("Backup models for this bot");
+    expect(await snapshot()).toContain("Backup models for this Desk");
     expect(await snapshot()).toContain("Work that may have run is not replayed");
     await expect.poll(() => evaluate("Boolean(document.querySelector('button[aria-label$=\"from the fallback list\"]'))"), { timeout: 10_000 }).toBe(true);
     await evaluate("document.querySelector('button[aria-label$=\"from the fallback list\"]').click(); true");

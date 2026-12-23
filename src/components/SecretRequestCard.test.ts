@@ -402,10 +402,10 @@ describe("SecretRequestCard custom secrets", () => {
     const file = view({ target: "customSecret", label: "Stripe secret key", reason: "To create test charges.", description: "To create test charges. Scout's commands can read it.", helpUrl: "", delivery: "file" });
     expect(file).toContain("To create test charges.");
     expect(file).not.toContain("Scout&#x27;s commands can read it.");
-    expect(file).toContain("Saved to a private file your bot&#x27;s commands can read for 24 hours, then deleted.");
+    expect(file).toContain("Saved to a private file your Desk&#x27;s commands can read for 24 hours, then deleted.");
     expect(file).not.toContain("Where to get this key");
     const ref = view({ target: "customSecret", label: "Notion key", reason: "For Notion.", helpUrl: "", delivery: "ref" });
-    expect(ref).toContain("Corso keeps it for one use by its own tools. Your bot never sees it");
+    expect(ref).toContain("Corso keeps it for one use by its own tools. Your Desk never sees it");
   });
 });
 

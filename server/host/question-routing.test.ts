@@ -100,7 +100,7 @@ describe("at Full access a question asked with an ask tool", () => {
 describe("an answer passed on by another bot", () => {
   const parked = (w: ReturnType<typeof world>, over: Partial<HandoffView> = {}) => {
     const node = w.node({ question: "Welche Formulierung?", ...over });
-    w.store.appendMessage(node.threadId, { role: "bot", kind: "options", text: "Welche Formulierung?", card: { title: "Your bot has a question", subtitle: "Welche Formulierung?", options: [], requestId: `needs-input-${node.id}-1`, requestType: "question" } });
+    w.store.appendMessage(node.threadId, { role: "bot", kind: "options", text: "Welche Formulierung?", card: { title: "Your Desk has a question", subtitle: "Welche Formulierung?", options: [], requestId: `needs-input-${node.id}-1`, requestType: "question" } });
     return node;
   };
 
@@ -185,7 +185,7 @@ describe("an answer passed on by another bot", () => {
   it("answers the question card the turn of the requester's earlier work waits on, from a later turn, unnamed", async () => {
     const w = world({ live: ["req-1"] });
     w.node({ id: "as_live", status: "running" });
-    w.store.appendMessage("work", { role: "bot", kind: "options", text: "Soll ich?", card: { title: "Your bot has a question", subtitle: "Soll ich?", options: ["Ja", "Nein"], requestId: "req-1", requestType: "question" } });
+    w.store.appendMessage("work", { role: "bot", kind: "options", text: "Soll ich?", card: { title: "Your Desk has a question", subtitle: "Soll ich?", options: ["Ja", "Nein"], requestId: "req-1", requestType: "question" } });
     expect(await w.routing.relay({ sender: FUCHS, senderThreadId: "inbox", target: DACHS, message: "Ja", threadId: "work" })).toMatchObject({ outcome: "injected", requestId: "as_live" });
     expect(w.answeredLive).toEqual([{ threadId: "work", requestId: "req-1", text: "@Fuchs answered: Ja" }]);
     expect(w.steered).toEqual([]);
@@ -201,7 +201,7 @@ describe("an answer passed on by another bot", () => {
   it("answers the question card a teammate's turn waits on, saying which bot answered, and settles a sign-in only wait", async () => {
     const w = world({ live: ["req-1"] });
     w.node({ id: "as_live", status: "running" });
-    w.store.appendMessage("work", { role: "bot", kind: "options", text: "Soll ich?", card: { title: "Your bot has a question", subtitle: "Soll ich?", options: ["Ja", "Nein"], requestId: "req-1", requestType: "question" } });
+    w.store.appendMessage("work", { role: "bot", kind: "options", text: "Soll ich?", card: { title: "Your Desk has a question", subtitle: "Soll ich?", options: ["Ja", "Nein"], requestId: "req-1", requestType: "question" } });
     expect(await w.routing.relay({ sender: FUCHS, senderThreadId: "inbox", target: DACHS, message: "Ja", answers: "as_live" })).toMatchObject({ outcome: "injected" });
     expect(w.answeredLive).toEqual([{ threadId: "work", requestId: "req-1", text: "@Fuchs answered: Ja" }]);
     expect(w.rows("work")[0]!.card).toMatchObject({ answered: "answer", answeredText: "Ja", answeredBy: { kind: "bot", name: "Fuchs" } });

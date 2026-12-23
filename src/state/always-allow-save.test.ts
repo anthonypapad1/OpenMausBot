@@ -88,7 +88,7 @@ describe("Always allow on an approval card", () => {
   });
 
   it("leaves the request waiting when the grant could not be saved", async () => {
-    saveGrant = () => json({ error: "This bot already always-allows 200 tools." }, 400);
+    saveGrant = () => json({ error: "This Desk already always-allows 200 tools." }, 400);
     const onError = vi.fn();
     alwaysAllow(onError);
     await settle();

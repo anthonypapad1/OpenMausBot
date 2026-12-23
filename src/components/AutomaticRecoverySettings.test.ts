@@ -78,12 +78,12 @@ describe("AutomaticRecoverySettings", () => {
     fixture.values[3] = true;
     const more = render().html;
     expect(more).toContain("If an ACP model provider (such as Qwen or OpenCode) fails before starting, try a backup once. Work that may have already run is not replayed.");
-    expect(more).toContain("direct bot threads, including Chief and work handed on");
+    expect(more).toContain("direct Desk threads, including Chief and work handed on");
     expect(more).toContain("Channels are not included");
-    expect(more).toContain("Only this thread switches; bot defaults stay unchanged.");
+    expect(more).toContain("Only this thread switches; Desk defaults stay unchanged.");
     expect(more).toContain("Permissions stay unchanged; some provider switches need confirmation.");
     expect(more).toContain("can incur charges from its provider");
-    expect(more).toContain("Bots with backups of their own (Model → Backup models for this bot) use those instead, whether or not this is on.");
+    expect(more).toContain("Desks with backups of their own (Model → Backup models for this Desk) use those instead, whether or not this is on.");
   });
 
   it("saves as soon as a ready backup is chosen, keeps the draft through broadcasts and a failed save, and saves once at a time", async () => {

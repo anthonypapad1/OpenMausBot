@@ -38,7 +38,7 @@ describe("Claude custom endpoints settings", () => {
   it("offers the section with nothing configured yet", () => {
     const html = render([]);
     expect(html).toContain("Custom endpoint");
-    expect(html).toContain("Run this account&#x27;s bots on DeepSeek, GLM or another host");
+    expect(html).toContain("Run this account&#x27;s Desks on DeepSeek, GLM or another host");
     expect(html).toContain("No custom endpoints yet.");
     expect(html).toContain("Add endpoint");
   });
@@ -64,7 +64,7 @@ describe("Claude custom endpoints settings", () => {
       dispatch: vi.fn(), flushBotPatches: vi.fn(), refreshInstances: vi.fn(), refreshModels: vi.fn(),
     } as unknown as ReturnType<typeof store.useStore>);
     const html = renderToStaticMarkup(createElement(ClaudeEndpoints));
-    expect(html).toContain("1 bot(s) use this account");
+    expect(html).toContain("1 Desk(s) use this account");
   });
 
   it("counts a task that still points at the endpoint", () => {
@@ -76,10 +76,10 @@ describe("Claude custom endpoints settings", () => {
       dispatch: vi.fn(), flushBotPatches: vi.fn(), refreshInstances: vi.fn(), refreshModels: vi.fn(),
     } as unknown as ReturnType<typeof store.useStore>);
     const html = renderToStaticMarkup(createElement(ClaudeEndpoints));
-    expect(html).toContain("1 bot(s) use this account");
+    expect(html).toContain("1 Desk(s) use this account");
   });
 
-  it("waits for bots to move off an endpoint before offering its removal", () => {
+  it("waits for Desks to move off an endpoint before offering its removal", () => {
     const bot = { id: "bot-1", modelSelection: { instanceId: "claude-endpoint-fixture", model: "deepseek-chat" } };
     vi.stubGlobal("window", {});
     vi.spyOn(store, "useStore").mockReturnValue({
@@ -87,7 +87,7 @@ describe("Claude custom endpoints settings", () => {
       dispatch: vi.fn(), flushBotPatches: vi.fn(), refreshInstances: vi.fn(), refreshModels: vi.fn(),
     } as unknown as ReturnType<typeof store.useStore>);
     const html = renderToStaticMarkup(createElement(ClaudeEndpoints));
-    expect(html).toContain("1 bot(s) use this account");
+    expect(html).toContain("1 Desk(s) use this account");
     expect(html).toContain("disabled");
   });
 });

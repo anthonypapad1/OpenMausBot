@@ -98,7 +98,7 @@ beforeAll(async () => {
   const proposed = await (await tools(scout.id, bobThread)).create("Quince reminder", "Remind Bob about the quince jam interview");
   expect(proposed.status).toBe(201);
   quince = ((await proposed.json()) as { result: { resultId: string } }).result.resultId;
-  // One from the Automations page for the bot itself ("The bot's main thread"), which everyone who sees the bot sees.
+  // One from the Automations page for the bot itself ("The Desk's main thread"), which everyone who sees the bot sees.
   const shared = await team.as(bob, "POST", "/api/routines", { name: "Shared standup", prompt: "Post the standup summary", botId: scout.id, schedule: LATER, resultsThreadId: null });
   expect(shared.status, JSON.stringify(shared.body)).toBe(201);
   standup = shared.body.routine.id;

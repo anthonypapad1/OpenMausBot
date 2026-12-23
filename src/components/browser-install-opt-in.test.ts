@@ -69,10 +69,10 @@ describe("browser installation opt-in", () => {
   });
 
   it("allows an explicitly disabled bot to opt in after the workspace, leaving its destination to the Computer panel", () => {
-    expect(switchTag(access(), "Give this bot a built-in browser")).toContain("disabled=");
+    expect(switchTag(access(), "Give this Desk a built-in browser")).toContain("disabled=");
     fixture.config.features = { browser: true };
     const markup = access();
-    const toggle = switchTag(markup, "Give this bot a built-in browser");
+    const toggle = switchTag(markup, "Give this Desk a built-in browser");
     expect(toggle).toContain('aria-checked="false"');
     expect(toggle).not.toContain("disabled=");
     expect(markup.match(/<button[^>]*>Browser<\/button>/)).toBeNull();
@@ -85,13 +85,13 @@ describe("browser installation opt-in", () => {
     fixture.config.browserEngine = { kind: "unavailable", installable: false, reason: "Unsupported platform" };
     expect(switchTag(settings(), "Enable the built-in browser")).toContain("disabled=");
     fixture.config.features = { browser: true };
-    expect(switchTag(access(), "Give this bot a built-in browser")).toContain("disabled=");
+    expect(switchTag(access(), "Give this Desk a built-in browser")).toContain("disabled=");
     expect(panel(true)).not.toContain("Install the browser");
   });
 
   it("preserves the per-bot provider capability gate", () => {
     fixture.config.features = { browser: true };
     fixture.browserMcp = false;
-    expect(switchTag(access(), "Give this bot a built-in browser")).toContain("disabled=");
+    expect(switchTag(access(), "Give this Desk a built-in browser")).toContain("disabled=");
   });
 });

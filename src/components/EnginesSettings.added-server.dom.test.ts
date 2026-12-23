@@ -65,6 +65,6 @@ describe("Settings → AI → an added server's Manage", () => {
     await render();
     await click(row("openai-compat-b").querySelector("button")!);
     expect(buttons(fold("openai-compat-b"), "Remove")[0]!.disabled).toBe(true);
-    expect(fold("openai-compat-b").textContent).toContain("1 bot(s) use this account");
+    expect(fold("openai-compat-b").textContent).toContain("1 Desk(s) use this account");
   });
 });

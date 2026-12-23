@@ -110,7 +110,7 @@ module.exports = async function verifyModelSwitch({ root, url, api, until, grant
     assert.deepEqual(calls[0], { threadId: selected.threadId, modelSelection: selection, updateBotDefault: false });
     window.setSize(1100, 850);
     await openPicker();
-    await click("Thread + bot default");
+    await click("Thread + Desk default");
     await selectClaude();
     assert.ok((await text()).includes("Groups and new threads use this default"));
     writeFileSync(join(evidence, "default-confirmation.png"), (await window.webContents.capturePage()).toPNG());

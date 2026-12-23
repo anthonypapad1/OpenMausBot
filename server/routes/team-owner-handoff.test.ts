@@ -28,7 +28,7 @@ describe("a handoff while the previous owner's request body is held", () => {
       json: ((_res: ServerResponse, status: number, body: unknown) => { answer = { status, body }; }) as never,
       readBody: async () => { reads += 1; return {}; },
     });
-    expect(answer).toEqual({ status: 404, body: { error: "no such bot" } });
+    expect(answer).toEqual({ status: 404, body: { error: "no such Desk" } });
     expect(reads).toBe(0);
     expect(store.bot(bot.id)?.reportsTo).toBeUndefined();
   });

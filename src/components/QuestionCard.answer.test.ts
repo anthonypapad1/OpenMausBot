@@ -19,7 +19,7 @@ const dispatch = vi.fn();
 
 const card = (questions: AskQuestion[], over: Partial<NonNullable<Message["card"]>> = {}) => ({
   id: "m1", role: "bot", kind: "options", at: 1,
-  card: { title: "Your bot has a question", subtitle: questions[0]!.question, options: [], requestId: "req-1", requestType: "question", questionRequest: { version: 1, questions }, ...over },
+  card: { title: "Your Desk has a question", subtitle: questions[0]!.question, options: [], requestId: "req-1", requestType: "question", questionRequest: { version: 1, questions }, ...over },
 }) as unknown as Message;
 
 function mount(message: Message) {

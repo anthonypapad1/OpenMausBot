@@ -59,7 +59,7 @@ describe("shouldHideOnboardingCard", () => {
       id: "q",
       kind: "options",
       card: {
-        title: "Your bot has a question",
+        title: "Your Desk has a question",
         subtitle: "which file?",
         options: [],
         requestId: "req-2",
@@ -120,7 +120,7 @@ describe("OptionCard", () => {
 describe("canDismissOptionCard", () => {
   it("does not let an unresolved live question be silently dismissed", () => {
     expect(canDismissOptionCard({
-      title: "Your bot has a question",
+      title: "Your Desk has a question",
       subtitle: "which file?",
       options: [],
       requestId: "req-1",

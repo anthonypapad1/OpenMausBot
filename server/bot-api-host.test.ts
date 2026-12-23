@@ -319,7 +319,7 @@ describe("the Bot API door on the webhook receiver", () => {
     const resetsAt = Date.now() + 3 * 60 * 60_000;
     const host = createBotApiHost({
       store: fake.store, manager: new BotApiManager({ file: join(dir, "bot-api.json") }), waitMs: 5_000,
-      startTurn: async () => { throw Object.assign(new Error("the monthly usage cap for all bots is reached"), { status: 409, code: "spend_cap", resetsAt }); },
+      startTurn: async () => { throw Object.assign(new Error("the monthly usage cap for all Desks is reached"), { status: 409, code: "spend_cap", resetsAt }); },
       threadBusy: () => false, canStart: () => true, canConfine: () => true, hooksBaseUrl: () => "https://x", manageRefusal: () => null,
     });
     const key = host.manager.enable("b1").key;

@@ -58,12 +58,12 @@ describe("the setup card in the chat", () => {
   it("is drawn under a blank bot's greeting and sends a pick's words for this conversation", async () => {
     await draw(profile());
     expect(card()?.textContent).toContain("Pick a starting point");
-    expect(firstAnswer()?.textContent).toBe("Research and digging into topicsA");
+    expect(firstAnswer()?.textContent).toBe("Comps, neighborhoods and market researchA");
     sent.length = 0;
     flushSync(() => firstAnswer()!.click());
     await settle();
     const press = sent.find((call) => call.url.endsWith("/api/bots/pepper/setup-request"));
-    expect(press?.init).toMatchObject({ method: "POST", body: JSON.stringify({ threadId: "pepper-thread", text: "Research and digging into topics" }) });
+    expect(press?.init).toMatchObject({ method: "POST", body: JSON.stringify({ threadId: "pepper-thread", text: "Comps, neighborhoods and market research" }) });
   });
 
   it("settles with the person's answer once they have written, and is never shown for a bot with instructions", async () => {

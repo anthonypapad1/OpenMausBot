@@ -900,11 +900,11 @@ describe("one approval, one card", () => {
   it("says in full why a file fetch asks", () => {
     const { html } = panelOf(held({
       title: "Get a file?", subtitle: "Gmail · Get attachment\nGives the bot a link to the file that opens for anyone who has the link\nMessage id: m1", tool: "GMAIL_GET_ATTACHMENT",
-      heldCode: "approval.held.fileLink", held: "This gives the bot a link to the file that opens for anyone who has it, so it asks you first.",
+      heldCode: "approval.held.fileLink", held: "This gives the Desk a link to the file that opens for anyone who has it, so it asks you first.",
       outboundRequest: { tool: "GMAIL_GET_ATTACHMENT", app: "Gmail", calls: [{ app: "Gmail", label: "Get attachment" }] },
     }));
     expect(html).toContain("Get a file from Gmail?");
-    expect(html).toContain("<span>This gives the bot a link to the file that opens for anyone who has it, so it asks you first.</span>");
+    expect(html).toContain("<span>This gives the Desk a link to the file that opens for anyone who has it, so it asks you first.</span>");
     expect(html).not.toContain("until you allow it");
   });
 
@@ -959,7 +959,7 @@ describe("ApprovalCard MCP server changes", () => {
     at: 1,
     card: {
       title: "Turn on linear?",
-      subtitle: "https://mcp.linear.app/mcp\nReached over the internet. Once on, your bots can use its tools.",
+      subtitle: "https://mcp.linear.app/mcp\nReached over the internet. Once on, your Desks can use its tools.",
       options: ["Turn on", "Cancel"],
       requestId: "req-mcp",
       tool: "mcp_server",
@@ -974,7 +974,7 @@ describe("ApprovalCard MCP server changes", () => {
     const [pending] = pendingApprovals([turnOn()]);
     const strip = renderToStaticMarkup(createElement(PendingApprovalPanel, { pending: pending!, count: 1, index: 0, botName: "Kiwi" }));
     expect(strip).toContain("Turn on linear?");
-    expect(strip).toContain("Reached over the internet. Once on, your bots can use its tools.");
+    expect(strip).toContain("Reached over the internet. Once on, your Desks can use its tools.");
     expect(strip).not.toContain("mcp server");
     const actions = renderToStaticMarkup(createElement(StoreProvider, null,
       createElement(PendingApprovalActions, { pending: pending!, threadId: "thread-1", bot, onCancelTurn: () => undefined })));

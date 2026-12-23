@@ -138,8 +138,8 @@ export function engineFailure(
     case "tool_schema": {
       const tool = SCHEMA_TOOL_NAME.exec(text)?.[1];
       const problem = SCHEMA_TOO_LARGE.test(text) ? "is too large" : `uses a form ${provider} does not accept`;
-      return { message: `${provider} refused this turn as an invalid request because the input schema of ${tool ? `the "${tool}" tool` : "one of this bot's tools"} `
-        + `${problem}, so nothing ran. Turn off the MCP server or app that tool comes from for this bot, or switch the bot to another AI.` };
+      return { message: `${provider} refused this turn as an invalid request because the input schema of ${tool ? `the "${tool}" tool` : "one of this Desk's tools"} `
+        + `${problem}, so nothing ran. Turn off the MCP server or app that tool comes from for this Desk, or switch the Desk to another AI.` };
     }
     case "tool_count": {
       const limit = toolCountLimitFromError(text);

@@ -52,6 +52,6 @@ describe("context warning", () => {
 
     const busy = renderToStaticMarkup(createElement(ThreadContextWarningView, { name: "Scout", tokens: 180_000, window: 200_000, percent: 90, busy: true, pending: false, onCompact: vi.fn() }));
     expect(busy).toContain("disabled=\"\"");
-    expect(busy).toContain("Stop this bot&#x27;s turn first");
+    expect(busy).toContain("Stop this Desk&#x27;s turn first");
   });
 });

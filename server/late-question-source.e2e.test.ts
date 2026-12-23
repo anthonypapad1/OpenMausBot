@@ -65,7 +65,7 @@ it("does not retarget a deleted room asker's late answer to the current speaker"
       requestId, behavior: "answer", message: "README",
     });
     expect(answer).toMatchObject({
-      status: 409, body: { error: "the bot that asked this question is no longer available" },
+      status: 409, body: { error: "the Desk that asked this question is no longer available" },
     });
     const unchanged = (await messages()).find(message => message.id === question.id);
     expect(unchanged?.from.botId).toBe(original.id);

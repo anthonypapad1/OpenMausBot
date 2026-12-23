@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
-import { api } from "@/state/store";
+import { api, useStore } from "@/state/store";
+import { engineReady } from "./EngineLibrary";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { Card, SIMPLE_CARD, SettingsEmptyRow, SettingsGroup, SettingsLook, SettingsRows } from "./SettingsPrimitives";
@@ -234,7 +235,11 @@ export function PlanUsageSummary() {
 }
 
 export function PlanUsage() {
-  const { report, loading, error, now, load } = usePlanUsage();
+  const { report: whole, loading, error, now, load } = usePlanUsage();
+  const { state } = useStore();
+  // An AI nobody signed in to has no plan to show, and "Sign in again" would be wrong about it: Settings → AI has it.
+  const idle = new Set(state.instances.filter((instance) => !engineReady(instance)).map((instance) => instance.instanceId));
+  const report = whole && { ...whole, providers: whole.providers.filter((provider) => provider.ok || !idle.has(provider.id)) };
   const settings = useContext(SettingsLook);
 
   // Settings: an empty state is one quiet row, and Refresh is the section's action.

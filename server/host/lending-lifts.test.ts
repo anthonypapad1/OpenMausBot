@@ -86,7 +86,7 @@ describe("the card that lifts a lock on the lent computer (server/host/lending-l
     const { lines, state, lifts } = world();
     state.changed = Array.from({ length: 200 }, (_, i) => `memory/file-${i}.md`);
     lifts.raise(input);
-    expect(cardOf(lines).subtitle.endsWith("More in this bot's settings, under Memory.")).toBe(true);
+    expect(cardOf(lines).subtitle.endsWith("More in this Desk's settings, under Memory.")).toBe(true);
   });
   it("what it allows stays what it shows while it waits", () => {
     const { lines, state, lifts } = world();
@@ -196,7 +196,7 @@ describe("the card that lifts a lock on the lent computer (server/host/lending-l
   it("in a conversation a bot opened it says so, and Allow records when, so work handed in after shuts it again", () => {
     const { lines, lifts, answer } = world({ at: 42 });
     lifts.raise({ ...input, memoryChanged: false, outside: true, botOpened: true });
-    expect(cardOf(lines).subtitle).toBe("A bot opened this conversation with work for this bot. Allow lets only this message of yours use your Mac.");
+    expect(cardOf(lines).subtitle).toBe("A Desk opened this conversation with work for this Desk. Allow lets only this message of yours use your Mac.");
     expect(cardOf(lines).lendingLift).toEqual({ requestMessageId: "u1", outside: true, botOpened: true });
     expect(lifts.outsideAllowed("t1", "u1")).toBeNull();
     answer(cardOf(lines).requestId, "allow");

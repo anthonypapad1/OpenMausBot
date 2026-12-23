@@ -57,10 +57,10 @@ describe("OverviewSection", () => {
 
   it("says in its own words that a bot can reach every bot, and whose departments a Chief is in charge of", () => {
     const markup = render(createElement(OverviewSection, {
-      overview: { ...sentences, reaches: ["Can talk to all 7 other bots, in any department.", "Also in charge of these departments: Dev, Sales."] },
+      overview: { ...sentences, reaches: ["Can talk to all 7 other Desks, in any department.", "Also in charge of these departments: Dev, Sales."] },
       prompt: null, onOpen: vi.fn(),
     }));
-    expect(markup).toContain("Can talk to all 7 other bots, in any department.");
+    expect(markup).toContain("Can talk to all 7 other Desks, in any department.");
     expect(markup).toContain("Also in charge of these departments: Dev, Sales.");
   });
 
@@ -123,10 +123,10 @@ describe("OverviewSection", () => {
 describe("the overview's reach and limits in the person's language", () => {
   it("words the bots it can talk to, contact and Ask mode, each count by its own plural", async () => {
     const { setLocale } = await import("@/lib/i18n");
-    const overview = { ...sentences, reaches: ["Can talk to 1 other bot in its department.", "Can talk to 3 other bots in its allowed departments."],
-      wont: ["Cannot initiate contact with other bots.", "Command approvals use Ask mode; saved permissions and provider rules still apply."] };
+    const overview = { ...sentences, reaches: ["Can talk to 1 other Desk in its department.", "Can talk to 3 other Desks in its allowed departments."],
+      wont: ["Cannot initiate contact with other Desks.", "Command approvals use Ask mode; saved permissions and provider rules still apply."] };
     const html = () => render(createElement(OverviewSection, { overview, prompt: null, onOpen: vi.fn() }));
-    expect(html()).toContain("Can talk to 1 other bot in its department.");
+    expect(html()).toContain("Can talk to 1 other Desk in its department.");
     setLocale("pt-br");
     try {
       const shown = html();
@@ -145,7 +145,7 @@ describe("the overview's reach and limits in the person's language", () => {
       reaches: ["Can talk to 1 other bot in its section.", "Can talk to 2 other bots in its allowed teams.", "Coordinates its section as Chief of Staff.", "May also coordinate these teams: General, Research."] };
     const newer: BotOverview = { ...sentences, does: ["Paused: Nightly Backup."], managedSections: ["", "Research"],
       doesRoutines: [{ name: "Nightly Backup", paused: true, schedule: { type: "daily", time: "09:00", weekdays: [1] } }],
-      reaches: ["Can talk to 1 other bot in its department.", "Can talk to 2 other bots in its allowed departments.", "Coordinates its department as Chief of Staff.", "May also coordinate these departments: General, Research."] };
+      reaches: ["Can talk to 1 other Desk in its department.", "Can talk to 2 other Desks in its allowed departments.", "Coordinates its department as Chief of Staff.", "May also coordinate these departments: General, Research."] };
     const html = (overview: BotOverview) => render(createElement(OverviewSection, { overview, prompt: null, onOpen: vi.fn() }));
     for (const overview of [older, newer]) {
       const shown = html(overview);

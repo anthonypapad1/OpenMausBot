@@ -55,7 +55,7 @@ export const USAGE_LIMIT = /\busage limit\b|\bhit your (?:(?!rate\b)[\w'’-]+ )
  * data: {service: "session", errorName: "provider.no-route"}}`. */
 export const MODEL_NO_ROUTE = /\bunsupported package for\b|\bprovider\.no-route\b/i;
 /** The same failure in the plain words a person is shown, which stay as final as the raw ones. */
-const MODEL_NO_ROUTE_PLAIN = /\bcan't use (?:the|this bot's) model\b/i;
+const MODEL_NO_ROUTE_PLAIN = /\bcan't use (?:the|this (?:bot|Desk)'s) model\b/i;
 
 const TERMINAL_PATTERNS: Array<{ pattern: RegExp; reason: TerminalReason }> = [
   {

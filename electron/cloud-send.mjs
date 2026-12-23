@@ -63,7 +63,7 @@ export function namedRefusal(answer) {
 /** One plain sentence for a failed write, from what My Cloud answered. */
 function refusal(answer, fallback) {
   if (answer.status === 401 || answer.status === 403) return namedRefusal(answer)?.message ?? "My Cloud did not let this app make the change. Open My Cloud in this app once, then try again.";
-  if (answer.status === 409 && /limited to \d+ bots/u.test(answer.body?.error ?? "")) return sentence(answer.body.error);
+  if (answer.status === 409 && /limited to \d+ (?:bots|Desks)/u.test(answer.body?.error ?? "")) return sentence(answer.body.error);
   return sentence(answer.body?.error) ? `My Cloud said: ${sentence(answer.body.error)}` : fallback;
 }
 

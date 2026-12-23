@@ -111,7 +111,7 @@ describe("owner tool selection status", () => {
 
   it("shows corrupt saved restrictions as a blocked setup, never all tools", () => {
     const corrupt = render(makeBot({ toolScope: { allow: "native:*" } } as unknown as Partial<Bot>));
-    expect(corrupt).toContain("This bot&#x27;s saved tool selection is damaged, so the bot can&#x27;t start. Choose its tools again to fix it.");
+    expect(corrupt).toContain("This Desk&#x27;s saved tool selection is damaged, so the Desk can&#x27;t start. Choose its tools again to fix it.");
     expect(corrupt).toContain('role="alert"');
   });
 
@@ -126,7 +126,7 @@ describe("owner tool selection status", () => {
   it("keeps the selection editor open while a task is active and says when a change applies", () => {
     const markup = render(makeBot({ busy: true }));
     expect(markup).not.toContain('aria-label="Tool selection" disabled=""');
-    expect(markup).toContain("This bot is working. Added access applies from its next turn; removed access may stop sooner.");
+    expect(markup).toContain("This Desk is working. Added access applies from its next turn; removed access may stop sooner.");
     expect(render(makeBot())).not.toContain("Added access applies from its next turn");
   });
 });
@@ -135,15 +135,15 @@ describe("AccessSection always-allowed list", () => {
   it("keeps per-bot MCP changes open while a task is active and says when they apply", () => {
     fixture.servers = [{ name: "notes", enabled: true }, { name: "offline", enabled: false }];
     const markup = render(makeBot({ busy: true, mcpServers: ["notes"] }));
-    expect(markup).not.toContain('disabled="" aria-label="Let this bot use notes"');
-    expect(markup).toContain('disabled="" aria-label="Let this bot use offline"');
+    expect(markup).not.toContain('disabled="" aria-label="Let this Desk use notes"');
+    expect(markup).toContain('disabled="" aria-label="Let this Desk use offline"');
     expect(markup).not.toMatch(/<button type="button" disabled=""[^>]*>Use every enabled server<\/button>/);
     expect(markup).toContain(">Use every enabled server</button>");
     expect(markup).toContain("Added access applies from its next turn");
     expect(markup).toContain("Individual tool approvals depend on the model provider and approval mode.");
     const idle = render(makeBot({ mcpServers: ["notes"] }));
-    expect(idle).not.toContain('disabled="" aria-label="Let this bot use notes"');
-    expect(idle).toContain('disabled="" aria-label="Let this bot use offline"');
+    expect(idle).not.toContain('disabled="" aria-label="Let this Desk use notes"');
+    expect(idle).toContain('disabled="" aria-label="Let this Desk use offline"');
     expect(idle).not.toContain("Added access applies from its next turn");
   });
 
@@ -172,7 +172,7 @@ describe("AccessSection always-allowed list", () => {
     expect(markup).toContain("Could not refresh MCP servers.");
     expect(markup).toContain("Retry");
     expect(markup).toContain('role="alert"');
-    expect(markup).toContain('disabled="" aria-label="Let this bot use notes"');
+    expect(markup).toContain('disabled="" aria-label="Let this Desk use notes"');
   });
 
   it("shows a placeholder when nothing is standing yet", () => {
@@ -300,7 +300,7 @@ describe("Research (treg) card", () => {
     const node = value as Node;
     return [node, ...Children.toArray(node.props.children).flatMap(nodes)];
   };
-  const SWITCH = 'aria-label="Let this bot use research"';
+  const SWITCH = 'aria-label="Let this Desk use research"';
   const capture = (bot: Bot, derived = makeDerived()) => {
     let tree!: ReturnType<typeof AccessSection>;
     function Capture() { tree = AccessSection({ bot, derived }); return tree; }
@@ -316,7 +316,7 @@ describe("Research (treg) card", () => {
   it("with neither a treg key nor a plan, asks for a treg key, opens API keys, and offers no switch", () => {
     fixture.config = { xResearch: { included: false }, treg: { configured: false } } as Partial<ConfigStatus>;
     const html = render(makeBot());
-    expect(html).toContain("Add your treg key in Settings → AI → Other services to let bots research X, companies, people and more.");
+    expect(html).toContain("Add your treg key in Settings → AI → Other services to let Desks research X, companies, people and more.");
     expect(html).toMatch(new RegExp(`${SWITCH}[^>]* disabled=""`));
     expect(html).toMatch(new RegExp(`${SWITCH}[^>]*aria-checked="false"`));
     const open = capture(makeBot()).card.find((node) => node.type === "button" && typeof node.props.onClick === "function")!;
@@ -337,21 +337,21 @@ describe("Research (treg) card", () => {
     fixture.config = { xResearch: { included: true } } as Partial<ConfigStatus>;
     expect(render(makeBot())).toContain("Included with your Corso Cloud plan");
     const { card, derived } = capture(makeBot());
-    const toggle = card.find((node) => node.props["aria-label"] === "Let this bot use research")!;
+    const toggle = card.find((node) => node.props["aria-label"] === "Let this Desk use research")!;
     (toggle.props.onClick as () => void)();
     expect(derived.patch).toHaveBeenCalledWith({ xResearch: false });
     const off = render(makeBot({ xResearch: false }));
     expect(off).toMatch(new RegExp(`${SWITCH}[^>]*aria-checked="false"`));
-    expect(off).toContain("Off for this bot.");
+    expect(off).toContain("Off for this Desk.");
   });
 
-  it("is not offered while a new bot or the New Desk defaults are being drafted", async () => {
+  it("is not offered while a new Desk or the New Desk defaults are being drafted", async () => {
     fixture.config = { xResearch: { included: true } } as Partial<ConfigStatus>;
     const { BotEditorContext } = await import("./BotEditorContext");
     const { api } = await import("@/state/store");
     const html = renderToStaticMarkup(createElement(StoreProvider, null,
       createElement(BotEditorContext.Provider, { value: { request: api, draft: true } }, createElement(AccessSection, { bot: makeBot(), derived: makeDerived() }))));
-    expect(html).not.toContain("Let this bot use research");
+    expect(html).not.toContain("Let this Desk use research");
   });
 });
 
@@ -403,7 +403,7 @@ describe("AccessSection Record browser steps", () => {
 
   it("says the screenshots show the person's own Chrome when the bot uses it", () => {
     fixture.config = { browserEngine: { myChrome: true }, browserProfiles: [{ id: "mine", browser: "chrome" }] } as unknown as Partial<ConfigStatus>;
-    expect(render(makeBot({ recordBrowserSteps: true, browserProfile: "mine" }), browserOn())).toContain("This bot uses your own Chrome, so the screenshots show your Chrome.");
+    expect(render(makeBot({ recordBrowserSteps: true, browserProfile: "mine" }), browserOn())).toContain("This Desk uses your own Chrome, so the screenshots show your Chrome.");
     expect(render(makeBot({ recordBrowserSteps: true }), browserOn())).not.toContain("your own Chrome");
   });
 });
@@ -421,7 +421,7 @@ describe("AccessSection per-app scopes", () => {
 
   it("shows no scope rows until the account list is known", () => {
     const html = render(makeBot({ connectorScopes: { apps: { gmail: "write" } } }));
-    expect(html).not.toContain("Limit this bot to specific apps");
+    expect(html).not.toContain("Limit this Desk to specific apps");
   });
 });
 
@@ -429,15 +429,15 @@ describe("AccessSection parts", () => {
   it("renders only the cards a page asks for, and every card without parts", () => {
     fixture.servers = [{ name: "notes", enabled: true }];
     const full = render(makeBot());
-    for (const text of ["Where Scout works", "Working folder", "Connected apps", "Let this bot use notes", "Browser", "Webhooks", "Always allowed"]) {
+    for (const text of ["Where Scout works", "Working folder", "Connected apps", "Let this Desk use notes", "Browser", "Webhooks", "Always allowed"]) {
       expect(full).toContain(text);
     }
     const mcp = renderToStaticMarkup(createElement(StoreProvider, null, createElement(AccessSection, { bot: makeBot(), derived: makeDerived(), parts: ["mcp"] })));
-    expect(mcp).toContain("Let this bot use notes");
+    expect(mcp).toContain("Let this Desk use notes");
     for (const text of ["Where Scout works", "Working folder", "Connected apps", "Webhooks", "Always allowed"]) expect(mcp).not.toContain(text);
     const folder = renderToStaticMarkup(createElement(StoreProvider, null, createElement(AccessSection, { bot: makeBot(), derived: makeDerived(), parts: ["folder"] })));
     expect(folder).toContain("Working folder");
-    expect(folder).not.toContain("Let this bot use notes");
+    expect(folder).not.toContain("Let this Desk use notes");
   });
 });
 

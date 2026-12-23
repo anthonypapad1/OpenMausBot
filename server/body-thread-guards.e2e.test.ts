@@ -14,7 +14,7 @@ it("gives a member the same 404 for missing and hidden bots with invalid handoff
     expect(created.status).toBe(201);
     for (const id of [created.body.bot.id, "missing-bot"]) {
       const response = await team.as(member.token!, "PUT", `/api/bots/${id}/reports-to`, {});
-      expect(response, id).toEqual({ status: 404, body: { error: "no such bot" } });
+      expect(response, id).toEqual({ status: 404, body: { error: "no such Desk" } });
     }
   } finally {
     await fixture.close();

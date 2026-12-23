@@ -147,7 +147,7 @@ describe("AndroidDevicePanel with the server's phones", () => {
     await panel({ available: true, devices: [PHONE] }, true);
     expect(FakePhoneSocket.all.map((socket) => new URL(socket.url, "http://omb.test").pathname)).toEqual(["/api/usb-phones/p1/stream"]);
     expect(bridge.frame).not.toHaveBeenCalled();
-    expect(document.body.textContent).toContain("Watching · the bots keep working");
+    expect(document.body.textContent).toContain("Watching · the Desks keep working");
     expect(document.body.textContent).toContain("First-time USB setup");
     expect(document.body.textContent).toContain(`Connected over USB to the computer that runs ${productName()}.`);
     expect(document.body.textContent).not.toContain("stay on this computer");
@@ -164,7 +164,7 @@ describe("AndroidDevicePanel with the server's phones", () => {
     await panel({ available: true, devices: [PHONE] }, false);
     expect(FakePhoneSocket.all).toHaveLength(0);
     expect(bridge.frame).toHaveBeenCalledWith("p1");
-    expect(document.body.textContent).not.toContain("Watching · the bots keep working");
+    expect(document.body.textContent).not.toContain("Watching · the Desks keep working");
     expect(document.body.textContent).toContain("Connected directly over USB. The screen and controls stay on this computer.");
   });
 });

@@ -48,7 +48,7 @@ describe("a calendar card's fit", () => {
   it("keeps the second line for an hour-long call, and only the title for a 15-minute one", () => {
     const hour = render(call(60));
     expect(hour).toContain('data-event-fit="roomy"');
-    expect(visibleText(hour)).toMatch(/Weekly planning .* · 1 bot/);
+    expect(visibleText(hour)).toMatch(/Weekly planning .* · 1 Desk/);
     const quarter = render(call(15));
     expect(quarter).toContain('data-event-fit="tiny"');
     expect(visibleText(quarter)).toBe("Weekly planning");

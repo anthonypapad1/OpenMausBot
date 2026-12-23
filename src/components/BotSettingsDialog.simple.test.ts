@@ -283,7 +283,7 @@ describe("the bot panel in Simple mode", () => {
     const rendered = panel(bot);
     expect(ofType(rendered, ChatShareMenu)!.props.bot).toBe(bot);
     const gear = find(rendered, "data-panel-gear");
-    expect([gear.props["aria-label"], gear.props.title]).toEqual(["Bot settings", "Bot settings"]);
+    expect([gear.props["aria-label"], gear.props.title]).toEqual(["Desk settings", "Desk settings"]);
     click(find(rendered, "aria-label", "Close settings"));
     expect(onClose).toHaveBeenCalled();
     const hero = ofType(rendered, PanelHero)!;
@@ -312,10 +312,10 @@ describe("the bot panel in Simple mode", () => {
     click(find(panel(bot), "data-panel-gear"));
     const settings = panel(bot);
     expect(shown(settings)).toEqual({ tab: undefined, page: "settings" });
-    expect(ofType(settings, PageHeader)!.props).toMatchObject({ back: "Details", title: "Bot settings" });
+    expect(ofType(settings, PageHeader)!.props).toMatchObject({ back: "Details", title: "Desk settings" });
     (ofType(settings, PageBody)!.props.onOpen as (page: string) => void)("apps");
     const apps = panel(bot);
-    expect(ofType(apps, PageHeader)!.props).toMatchObject({ back: "Bot settings", title: "Apps it can use", intro: "Switch on the apps Scout may use. Everything else stays off." });
+    expect(ofType(apps, PageHeader)!.props).toMatchObject({ back: "Desk settings", title: "Apps it can use", intro: "Switch on the apps Scout may use. Everything else stays off." });
     (ofType(apps, PageHeader)!.props.onBack as () => void)();
     expect(shown(panel(bot)).page).toBe("settings");
     (ofType(panel(bot), PageHeader)!.props.onBack as () => void)();
@@ -630,7 +630,7 @@ describe("the Details tab", () => {
   it("offers Add a routine, which says what routines are, and Automations while the bot has none, and lists them once it has some", () => {
     const empty = botTab(makeBot());
     expect(empty.html).toContain('data-panel-empty="routines"');
-    expect(empty.html).toContain('title="Jobs this bot runs on a schedule, like a news roundup every morning."');
+    expect(empty.html).toContain('title="Jobs this Desk runs on a schedule, like a news roundup every morning."');
     expect(empty.html).toMatch(/data-panel-automations=""[^>]*>Automations<svg/);
     expect(empty.html.match(/data-panel-page="routines"/g)).toHaveLength(1);
     const add = find(empty, "data-panel-page", "routines");
@@ -821,8 +821,8 @@ describe("the Bot settings page", () => {
   it("lets the approval level change while the bot is busy and says from when", () => {
     const rendered = settingsPage(makeBot({ busy: true }));
     expect(segment(rendered, "data-approval-choice").options.some((option) => option.disabled)).toBe(false);
-    expect(rendered.html).toContain("The bot is working. A change applies from its next step");
-    expect(settingsPage(makeBot()).html).not.toContain("The bot is working");
+    expect(rendered.html).toContain("The Desk is working. A change applies from its next step");
+    expect(settingsPage(makeBot()).html).not.toContain("The Desk is working");
   });
 
   it("holds the conversation's approval level, the composer's choice, beside the bot's own", () => {

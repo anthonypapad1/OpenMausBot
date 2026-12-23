@@ -144,8 +144,8 @@ describe("the pause routes", () => {
     expect(stop).toHaveBeenCalledTimes(1);
     expect(named).not.toHaveBeenCalled();
     expect(audit.mock.calls.map(([entry]) => entry)).toEqual([
-      { kind: "all", id: "all", name: "Every bot", paused: true },
-      { kind: "all", id: "all", name: "Every bot", paused: false },
+      { kind: "all", id: "all", name: "Every Desk", paused: true },
+      { kind: "all", id: "all", name: "Every Desk", paused: false },
     ]);
     expect(await call(routes, "POST", { kind: "all" })).toMatchObject({ status: 400 });
   });

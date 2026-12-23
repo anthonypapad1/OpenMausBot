@@ -98,7 +98,7 @@ const en: BriefWords = {
   unreachable: "A bot couldn't reach its computer",
   chooseAnother: "Open it to choose another place.",
   asked: (bot) => `${bot} asked you`,
-  aBot: "A bot",
+  aBot: "A Desk",
   overlap: (a, b) => `${a} and ${b} overlap`,
   both: (a, b) => `${a} and ${b}`,
   couldNotRead: (app) => `Couldn't read ${app}`,

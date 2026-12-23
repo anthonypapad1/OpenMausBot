@@ -466,7 +466,7 @@ describe("publishablePage", () => {
     expect(publishablePage({ store, docs, threadId: "elsewhere", messageId: "m1" })).toMatchObject({ ok: false, status: 404,
       error: "That page is not in this conversation.", errorKey: "serverError.page.notHere" });
     expect(publishablePage({ store, docs, threadId: THREAD, messageId: "m2" })).toMatchObject({ ok: false, status: 409,
-      error: "That app came from an MCP server; only a page a bot made can be published.", errorKey: "serverError.page.fromMcp" });
+      error: "That app came from an MCP server; only a page a Desk made can be published.", errorKey: "serverError.page.fromMcp" });
     expect(publishablePage({ store, docs, threadId: THREAD, messageId: "m1", rev: 4 })).toMatchObject({ ok: false, status: 404,
       error: "That version of the page is no longer kept.", errorKey: "serverError.page.versionGone" });
   });

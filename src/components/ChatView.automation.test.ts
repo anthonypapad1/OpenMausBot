@@ -145,7 +145,7 @@ describe("an automation's line in the chat", () => {
   });
 
   it("stops saying the run needs the person once the copy is answered, or once they wrote after the question", async () => {
-    const question = { title: "Your bot has a question", subtitle: "Which account?", options: ["Work", "Home"], requestId: "ask-1", requestType: "question" as const };
+    const question = { title: "Your Desk has a question", subtitle: "Which account?", options: ["Work", "Home"], requestId: "ask-1", requestType: "question" as const };
     await draw(transcript([{ id: "c1", parentId: "m2", role: "bot", kind: "options", at: at(3), automation: line("run-1", { needsYou: true }), card: { ...question, answered: "answer" } }]));
     expect(caption("run-1")?.textContent).not.toContain(t("chat.automation.needsYou"));
     await draw(transcript([
@@ -169,7 +169,7 @@ describe("an automation's line in the chat", () => {
   it("labels a copy of a card the run waits on the same way", async () => {
     await draw(transcript([{
       id: "c1", parentId: "m2", role: "bot", kind: "options", at: at(3), automation: line("run-1", { needsYou: true }),
-      card: { title: "Your bot has a question", subtitle: "Which account should I check?", options: ["Work", "Home"], requestId: "ask-1", requestType: "question" },
+      card: { title: "Your Desk has a question", subtitle: "Which account should I check?", options: ["Work", "Home"], requestId: "ask-1", requestType: "question" },
     }]));
     expect(caption("run-1")?.textContent).toContain("Inbox brief");
     expect(document.querySelector('[data-mid="c1"]')?.textContent).toContain("Which account should I check?");

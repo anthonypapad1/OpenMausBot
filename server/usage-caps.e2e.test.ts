@@ -74,7 +74,7 @@ it("stops unattended work at a reached cap with one line each and one notice, ke
   const state = await ok("GET", "/api/routines");
   const skipped = state.runs.find((run: any) => run.routineId === routine.id);
   expect(skipped).toMatchObject({ skipped: { count: 1, behind: expect.stringMatching(new RegExp(`^cap:${routine.id}:bot:.+:day:usd:\\d{4}-\\d\\d-\\d\\d$`)) }, errorCode: "routines.server.capSkippedOne" });
-  expect(skipped.error).toMatch(/^Skipped: this bot’s daily usage cap \(\$0\.01\) is reached\. Runs start again after /);
+  expect(skipped.error).toMatch(/^Skipped: this Desk’s daily usage cap \(\$0\.01\) is reached\. Runs start again after /);
   expect(skipped.threadId).toBeUndefined();
   expect(state.routines.find((each: any) => each.id === routine.id)).toMatchObject({ enabled: true });
   expect(state.routines.find((each: any) => each.id === routine.id).nextRunAt).toBeGreaterThan(Date.now());
@@ -141,7 +141,7 @@ it("takes a headless server's caps from the environment, and they win over the s
   await expect.poll(async () => (await ok("GET", "/api/usage/caps")).caps[0].reached, { timeout: hostTimeout(20_000) }).toBe(true);
   const refused = await outside(api.url, api.key, "Hello again");
   expect(refused.status).toBe(429);
-  expect((await ok("GET", `/api/bots/${scout.id}/bot-api`)).calls[0].reason).toContain("the daily usage cap for all bots (1 tokens) is reached");
+  expect((await ok("GET", `/api/bots/${scout.id}/bot-api`)).calls[0].reason).toContain("the daily usage cap for all Desks (1 tokens) is reached");
 }, hostTimeout(180_000));
 
 it("lets a run that already started carry on when its hand-off comes back after the cap is reached, and the owner's webhook test run", async () => {

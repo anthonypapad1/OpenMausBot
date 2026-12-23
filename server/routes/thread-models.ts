@@ -26,7 +26,7 @@ export function createThreadModelRoutes(deps: ThreadModelRouteDeps): RouteHandle
     const m = path.match(/^\/api\/bots\/([\w-]+)\/threads\/follow-model$/);
     if (!m || method !== "POST") return PASS;
     const bot = deps.bot(m[1]!);
-    if (!bot) return json(res, 404, { error: "no such bot" });
+    if (!bot) return json(res, 404, { error: "no such Desk" });
     if (!deps.mayChangeModel(auth)) return json(res, 403, { error: "On this Cloud only its owner can change a bot's model." });
     const body = await readBody(req);
     if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some((key) => key !== "threadIds")) {

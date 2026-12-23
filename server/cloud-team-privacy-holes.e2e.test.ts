@@ -15,7 +15,7 @@ const RUI = { email: "rui@acme.test", role: "member" as const };
 const MARTA = { email: "marta@acme.test", role: "member" as const };
 const LATER = { type: "interval", everyMinutes: 1440, anchorAt: Date.now() + 86_400_000 };
 const MARK = "Plover42";
-const NO_SUCH_BOT = { status: 404, body: { error: "no such bot" } };
+const NO_SUCH_BOT = { status: 404, body: { error: "no such Desk" } };
 
 type Task = { threadId: string; private?: true; title?: string };
 type Bot = { id: string; name: string; threadId: string; mainThreadId?: string; defaultBot?: { person?: string }; tasks?: Task[] };

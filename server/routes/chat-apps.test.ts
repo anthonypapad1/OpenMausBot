@@ -150,7 +150,7 @@ describe("POST /api/bots/:botId/apps/:messageId/context", () => {
     const text = store.appendMessage(bot.threadId, { role: "bot", kind: "text", text: "hi" }).id;
     const body = { threadId: bot.threadId, content: [] };
     expect(await post(`/api/bots/${bot.id}/apps/${id}/context`, { content: [] })).toMatchObject({ status: 400 });
-    expect(await post(`/api/bots/nobody/apps/${id}/context`, body)).toMatchObject({ status: 404, body: { error: "no such bot" } });
+    expect(await post(`/api/bots/nobody/apps/${id}/context`, body)).toMatchObject({ status: 404, body: { error: "no such Desk" } });
     expect(await post(`/api/bots/${other.id}/apps/${id}/context`, body)).toMatchObject({ status: 404, body: { error: "no such conversation" } });
     expect(await post(`/api/bots/${other.id}/apps/${id}/context`, { threadId: other.threadId, content: [] })).toMatchObject({ status: 404 });
     expect(await post(`/api/bots/${bot.id}/apps/${text}/context`, body)).toMatchObject({ status: 404 });

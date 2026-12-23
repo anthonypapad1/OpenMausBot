@@ -48,7 +48,7 @@ it("stays out of the way while the bot is light", async () => {
 it("says the bot loads a lot, tidies its memory, and goes once it is light again", async () => {
   fixture.heavy = [true, false];
   await render();
-  expect(host.querySelector("[data-panel-row=heavy]")?.textContent).toContain("This bot loads a lot every turn.");
+  expect(host.querySelector("[data-panel-row=heavy]")?.textContent).toContain("This Desk loads a lot every turn.");
   const tidy = host.querySelector<HTMLButtonElement>("[data-panel-action=tidy-memory]")!;
   expect(tidy.textContent).toBe("Tidy memory");
   await act(async () => { tidy.click(); });

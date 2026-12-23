@@ -25,17 +25,18 @@ export function overviewRoutineText(routine: OverviewRoutineLine | undefined, lo
   }
 }
 
+/** The server's fixed lines; one from before it said Desks is read as if it did. */
 const EXACT: Record<string, LocaleKey> = {
   "Works in its private workspace.": "botOverview.line.privateWorkspace",
   "Has the built-in browser.": "botOverview.line.browser",
   "Has no connected apps.": "botOverview.line.noApps",
   "Won't act on a schedule.": "botOverview.line.noSchedule",
-  "Can talk to the other bot.": "botOverview.line.talksToOne",
-  "Talks only to the bots chosen for it.": "botOverview.line.talksToChosen",
-  "Cannot initiate contact with other bots.": "botOverview.line.noPeerContact",
+  "Can talk to the other Desk.": "botOverview.line.talksToOne",
+  "Talks only to the Desks chosen for it.": "botOverview.line.talksToChosen",
+  "Cannot initiate contact with other Desks.": "botOverview.line.noPeerContact",
   "Command approvals use Ask mode; saved permissions and provider rules still apply.": "botOverview.line.askMode",
   "Command approvals follow the provider's custom configuration.": "botOverview.line.customApprovals",
-  "Asks before contacting other bots.": "botOverview.line.asksPeers",
+  "Asks before contacting other Desks.": "botOverview.line.asksPeers",
   "Can't use a computer.": "botOverview.line.noComputer",
   "Profile proposal cards require your approval.": "botOverview.line.profileApproval",
   "Connected apps could not be checked.": "botOverview.line.appsUnchecked",
@@ -65,12 +66,12 @@ type Coordination = {
 };
 const byCount = (count: string | undefined, single: LocaleKey, plural: LocaleKey): LocaleKey => (Number(count) === 1 ? single : plural);
 
-/** Each meaning in both wordings a server of any version sends: section and teams, or department and departments. */
+/** Each meaning in every wording a server of any version sends: section and teams or department and departments, bots or Desks. */
 const COORDINATION: readonly Coordination[] = [
-  { line: /^Can talk to all (\d+) other bots, in any department\.$/, key: () => "botOverview.line.talksToAll", params: ([, count]) => ({ count: Number(count) }) },
+  { line: /^Can talk to all (\d+) other (?:bots|Desks), in any department\.$/, key: () => "botOverview.line.talksToAll", params: ([, count]) => ({ count: Number(count) }) },
   { line: /^Also in charge of these departments: (.+)\.$/, key: () => "botOverview.line.alsoInCharge", params: ([, names], managedSections) => ({ departments: managedTeams(names!, managedSections) }) },
-  { line: /^Can talk to (\d+) other bots? in its (?:section|department)\.$/, key: ([, count]) => byCount(count, "botOverview.line.peersSectionOne", "botOverview.line.peersSectionMany"), params: ([, count]) => ({ count: Number(count) }) },
-  { line: /^Can talk to (\d+) other bots? in its allowed (?:teams|departments)\.$/, key: ([, count]) => byCount(count, "botOverview.line.peersTeamsOne", "botOverview.line.peersTeamsMany"), params: ([, count]) => ({ count: Number(count) }) },
+  { line: /^Can talk to (\d+) other (?:bot|Desk)s? in its (?:section|department)\.$/, key: ([, count]) => byCount(count, "botOverview.line.peersSectionOne", "botOverview.line.peersSectionMany"), params: ([, count]) => ({ count: Number(count) }) },
+  { line: /^Can talk to (\d+) other (?:bot|Desk)s? in its allowed (?:teams|departments)\.$/, key: ([, count]) => byCount(count, "botOverview.line.peersTeamsOne", "botOverview.line.peersTeamsMany"), params: ([, count]) => ({ count: Number(count) }) },
   { line: /^Coordinates its (?:section|department) as Chief of Staff\.$/, key: () => "botOverview.line.chief", params: () => ({ role: t("sidebar.bot.chiefOfStaff") }) },
   { line: /^May also coordinate these (?:teams|departments): (.+)\.$/, key: () => "botOverview.line.alsoTeams", params: ([, names], managedSections) => ({ teams: managedTeams(names!, managedSections) }) },
 ];
@@ -89,7 +90,8 @@ function coordinationText(line: string, managedSections: readonly string[] | und
 }
 
 export function overviewLineText(line: string, managedSections?: readonly string[]): string {
-  if (Object.hasOwn(EXACT, line)) return t(EXACT[line]!);
+  const current = line.replace(/\bbot(s?)\b/g, "Desk$1");
+  if (Object.hasOwn(EXACT, current)) return t(EXACT[current]!);
   const coordination = coordinationText(line, managedSections);
   if (coordination !== null) return coordination;
   const apps = /^Can use (\d+) connected apps?: (.+)\.$/.exec(line);

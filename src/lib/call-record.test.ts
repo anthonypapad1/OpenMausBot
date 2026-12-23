@@ -73,7 +73,7 @@ describe("callRecordLines", () => {
         tool: { name: "Sent to Ada", ok: true },
         comm: { groupId: "g1", withBotId: "b2", withName: "Ada", withColor: "blue" },
       }),
-      approval("q1", "m1", { title: "Your bot has a question", options: ["Main", "Savings"], tool: undefined }),
+      approval("q1", "m1", { title: "Your Desk has a question", options: ["Main", "Savings"], tool: undefined }),
     ];
     expect(callRecordLines(transcript, "c1")).toEqual([]);
   });
@@ -124,7 +124,7 @@ describe("callRecordLines", () => {
       spoken("m1", "set the bot up", "c1"),
       approval("o1", "m1"),
       approval("q1", "m1", {
-        title: "Your bot has a question",
+        title: "Your Desk has a question",
         subtitle: "Which model should it run on?",
         options: [],
         tool: "AskUserQuestion",

@@ -75,7 +75,7 @@ describe("local computer UI eligibility", () => {
     expect(localComputerSelectable({ capabilities, providerSupportsLocal: true })).toBe(true);
     expect(localComputerSelectable({ capabilities, providerSupportsLocal: false })).toBe(false);
     expect(localComputerDisabledReason({ capabilities, providerSupportsLocal: true })).toBe(
-      "Bots can't use this PC right now. Restart Corso, and if that doesn't help, open Settings → This app → Help.",
+      "Desks can't use this PC right now. Restart Corso, and if that doesn't help, open Settings → This app → Help.",
     );
   });
 
@@ -103,7 +103,7 @@ describe("local computer UI eligibility", () => {
     expect(
       localComputerDisabledReason({ capabilities, providerSupportsLocal: true }),
     ).toBe(
-      "Bots can't use this computer in this kind of desktop session yet. Sign out, choose “Ubuntu on Xorg” on the sign-in screen, and sign back in.",
+      "Desks can't use this computer in this kind of desktop session yet. Sign out, choose “Ubuntu on Xorg” on the sign-in screen, and sign back in.",
     );
   });
 
@@ -299,8 +299,8 @@ describe("what the person reads about using this computer", () => {
   it("says what to do in plain words, never the parts underneath", () => {
     expect(reasons.every((reason) => typeof reason === "string" && reason.length > 0)).toBe(true);
     for (const reason of reasons) expect(reason, reason!).not.toMatch(JARGON);
-    expect(reasons[3]).toBe("Only the Corso app on this computer can let a bot use it. Open the app here to use it.");
-    expect(reasons[6]).toBe("Bots can use this computer on Omarchy once its Hyprland add-on is installed and turned on. Open Local control for the steps.");
+    expect(reasons[3]).toBe("Only the Corso app on this computer can let a Desk use it. Open the app here to use it.");
+    expect(reasons[6]).toBe("Desks can use this computer on Omarchy once its Hyprland add-on is installed and turned on. Open Local control for the steps.");
   });
 
   it("keeps the same plain words in the questions and the place lines the app shows", () => {

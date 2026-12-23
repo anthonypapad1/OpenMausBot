@@ -30,7 +30,7 @@ const renderOnCloud = (element: ReturnType<typeof createElement>) => {
   const value = { state: { ...initialState, config }, dispatch: vi.fn(), flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {} };
   return renderToStaticMarkup(createElement(BotEditorStore, { value, children: element }));
 };
-const CLOUD_DISCLOSURE = `A Live call sends your voice to OpenAI, along with the chat&#x27;s recent messages, the bot&#x27;s answers and the details of any approval it asks for. The OpenAI key stays in the Cloud.`;
+const CLOUD_DISCLOSURE = `A Live call sends your voice to OpenAI, along with the chat&#x27;s recent messages, the Desk&#x27;s answers and the details of any approval it asks for. The OpenAI key stays in the Cloud.`;
 
 afterEach(() => {
   resetLiveMedia();
@@ -136,8 +136,8 @@ describe("LiveCallSettings", () => {
     expect(markup).toContain('aria-label="Call settings"');
     expect(markup).toContain("Marin (default)");
     expect(markup).toContain("Read replies to typed messages");
-    expect(markup).toContain(`When this is off, messages you type during a call and the bot&#x27;s answers to them are not sent to OpenAI.`);
-    expect(markup).toContain(`A Live call sends your voice to OpenAI, along with the chat&#x27;s recent messages, the bot&#x27;s answers and the details of any approval it asks for. The OpenAI key stays on your computer.`);
+    expect(markup).toContain(`When this is off, messages you type during a call and the Desk&#x27;s answers to them are not sent to OpenAI.`);
+    expect(markup).toContain(`A Live call sends your voice to OpenAI, along with the chat&#x27;s recent messages, the Desk&#x27;s answers and the details of any approval it asks for. The OpenAI key stays on your computer.`);
     expect(markup).toMatch(/<option value="5" selected="">5<\/option>/);
     expect(markup).toContain("Change key");
     expect(markup).not.toContain("Remove key");
@@ -217,7 +217,7 @@ describe("LiveKeySetup", () => {
   it("says what the key is for, in the app's language", () => {
     const markup = render(createElement(LiveKeySetup, { onSaved: vi.fn() }));
     expect(markup).toContain("Live calls use OpenAI GPT-Live");
-    expect(markup).toContain(`A Live call sends your voice to OpenAI, along with the chat&#x27;s recent messages, the bot&#x27;s answers and the details of any approval it asks for. The OpenAI key stays on your computer.`);
+    expect(markup).toContain(`A Live call sends your voice to OpenAI, along with the chat&#x27;s recent messages, the Desk&#x27;s answers and the details of any approval it asks for. The OpenAI key stays on your computer.`);
     expect(markup).toContain('aria-label="OpenAI API key for Live calls"');
     expect(markup).toContain("Save and start the call");
     expect(render(createElement(LiveKeySetup, { onSaved: vi.fn(), compact: true }))).toContain(">Save<");

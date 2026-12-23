@@ -50,7 +50,7 @@ describe("Watch and take over the USB phone setting", () => {
     fixture.api.mockResolvedValue(saved);
     render();
     expect(toggle()!.getAttribute("aria-checked")).toBe("false");
-    expect(host.textContent).toContain("Shows the bots' USB Android phone live");
+    expect(host.textContent).toContain("Shows the Desks' USB Android phone live");
     expect(host.textContent).not.toContain("Off by default.");
     flushSync(() => [...host.querySelectorAll("button")].find((button) => !button.hasAttribute("aria-label"))!.click());
     expect(host.textContent).toContain("Off by default.");

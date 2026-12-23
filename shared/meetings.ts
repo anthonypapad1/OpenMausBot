@@ -24,7 +24,7 @@ export const END_REASON_TEXT: Record<MeetingEndReason, string> = {
   consent_failed: "I couldn't post my note-taking notice in the meeting chat (chat may be off for guests), so I left without recording anything.",
   alone: "Everyone else left, so I left too.",
   max_length: "The meeting reached the 4-hour limit, so I left.",
-  crashed: "The meeting bot stopped unexpectedly. What it heard until then is kept.",
+  crashed: "The meeting Desk stopped unexpectedly. What it heard until then is kept.",
   lost: "I lost contact with the cloud computer running the meeting. What it heard until then is kept.",
   speech_unavailable: "I couldn't get speech-to-text for this meeting, so I didn't join.",
 };

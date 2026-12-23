@@ -114,7 +114,7 @@ export function createAppTriggerHost(deps: AppTriggerHostDeps) {
       }
       if (path === "/api/app-triggers/events" && method === "GET") {
         const bot = deps.store.bot(url.searchParams.get("botId") ?? "");
-        if (!bot) return json(res, 404, { error: "no such bot" });
+        if (!bot) return json(res, 404, { error: "no such Desk" });
         return json(res, 200, await catalog(bot));
       }
       if (path === "/api/app-triggers/sync" && method === "POST") {
@@ -124,7 +124,7 @@ export function createAppTriggerHost(deps: AppTriggerHostDeps) {
       if (path === "/api/app-triggers" && method === "POST") {
         const body = (await readBody(req)) as Record<string, unknown>;
         const bot = deps.store.bot(typeof body.botId === "string" ? body.botId : "");
-        if (!bot) return json(res, 404, { error: "no such bot" });
+        if (!bot) return json(res, 404, { error: "no such Desk" });
         const app = typeof body.app === "string" ? body.app.trim().toLowerCase() : "";
         if (!botMayWatchApp(bot, app)) return json(res, 403, { error: `${bot.name} has not been given access to ${appLabel(app)}. Allow it in the bot's Access settings first.` });
         const trigger = await manager.create({

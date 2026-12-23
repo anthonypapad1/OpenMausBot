@@ -634,13 +634,13 @@ export function describeOpenCodeAccountError(
     case "insufficient_funds":
       return zen || !provider
         ? "Your OpenCode Zen balance has run out. Add credit at opencode.ai, or choose one of Zen's free models for this bot."
-        : `Your ${name} account has run out of credit. Add credit there, or choose another model for this bot.`;
+        : `Your ${name} account has run out of credit. Add credit there, or choose another model for this Desk.`;
     case "inactive_subscription":
       return go || !provider
         ? "This model needs an active OpenCode Go subscription. Subscribe at opencode.ai, or choose a Zen model for this bot."
-        : `This model needs an active ${name} subscription. Renew it there, or choose another model for this bot.`;
+        : `This model needs an active ${name} subscription. Renew it there, or choose another model for this Desk.`;
     case "quota_or_region_restriction":
-      return `${name} says this account's usage limit has been reached. Wait for it to reset, or choose another model for this bot.`;
+      return `${name} says this account's usage limit has been reached. Wait for it to reset, or choose another model for this Desk.`;
   }
 }
 

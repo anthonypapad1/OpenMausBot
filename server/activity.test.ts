@@ -32,7 +32,7 @@ describe("describeTool", () => {
 
   it("treats the bot's computer and its teammates as apps too", () => {
     expect(describeTool("mcp__computer__click")).toEqual({ app: "Computer", label: "Click" });
-    expect(describeTool("mcp__agents__delegate_bot")).toEqual({ app: "Team", label: "Delegate bot" });
+    expect(describeTool("mcp__agents__delegate_bot")).toEqual({ app: "Team", label: "Delegate Desk" });
   });
 
   it("files the X research tools under X, not Team", () => {
@@ -40,7 +40,7 @@ describe("describeTool", () => {
     expect(describeTool("mcp__agents__x_user_posts")).toEqual({ app: "X", label: "Read X posts" });
     expect(describeTool("mcp__agents__x_post")).toEqual({ app: "X", label: "Read an X post" });
     expect(describeTool("mcp__agents__x_profile")).toEqual({ app: "X", label: "Looked up an X profile" });
-    expect(describeTool("mcp__agents__delegate_bot")).toEqual({ app: "Team", label: "Delegate bot" });
+    expect(describeTool("mcp__agents__delegate_bot")).toEqual({ app: "Team", label: "Delegate Desk" });
   });
 
   it("files research under Research, a call by the kind of thing it looked up and never the vendor", () => {

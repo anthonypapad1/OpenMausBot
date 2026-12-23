@@ -24,7 +24,7 @@ describe("activity helpers", () => {
   });
 
   it("says what happened in the reader's words", () => {
-    expect(describeEntry(visibility)).toBe("Changed who can see a bot: Payroll");
+    expect(describeEntry(visibility)).toBe("Changed who can see a Desk: Payroll");
     expect(describeEntry(approval)).toBe("Approved: Bash in Ops");
     expect(describeEntry({ ...visibility, action: "future.thing", target: undefined })).toBe("future.thing");
     expect(whoLabel("Command line")).toBe("Command line");
@@ -38,7 +38,7 @@ describe("activity row", () => {
   it("shows who did what and offers the changed values", () => {
     const html = renderToStaticMarkup(createElement(ActivityRow, { entry: visibility }));
     expect(html).toContain("boss@example.test");
-    expect(html).toContain("Changed who can see a bot: Payroll");
+    expect(html).toContain("Changed who can see a Desk: Payroll");
     expect(html).toContain("Changed: visibility");
     expect(html).toContain('aria-expanded="false"');
   });

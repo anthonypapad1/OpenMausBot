@@ -28,7 +28,7 @@ describe("bot settings usage card", () => {
     const shown = text(renderToStaticMarkup(createElement(UsageSection, {
       bot: bot({ input: 12_000, cachedInput: 10_000, output: 500, costUsd: 0.25, turns: 3 }),
     })));
-    for (const english of ["Usage", "All bots", "Turns", "Cost "]) expect(shown).not.toContain(english);
+    for (const english of ["Usage", "All Desks", "Turns", "Cost "]) expect(shown).not.toContain(english);
     for (const german of ["Nutzung", "Alle Bots", "Neue Tokens", "Kosten"]) expect(shown).toContain(german);
   });
 

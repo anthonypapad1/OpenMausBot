@@ -592,7 +592,7 @@ describe("Technical controls", () => {
 
   it("hides the gear, backend picker and Routines card in Simple and keeps them in Advanced", () => {
     const simple = render(cloud());
-    expect(simple.nodes.some((node) => node.props.title === "Bot settings")).toBe(false);
+    expect(simple.nodes.some((node) => node.props.title === "Desk settings")).toBe(false);
     expect(simple.nodes.some((node) => node.type === CloudBackendPicker)).toBe(false);
     expect(simple.html).not.toContain("Works on");
     expect(simple.buttons.some((node) => text(node.props.children).startsWith("Routines"))).toBe(false);
@@ -600,7 +600,7 @@ describe("Technical controls", () => {
     fixture.advanced = true;
     fixture.values = [];
     const advanced = render(cloud());
-    expect(advanced.nodes.some((node) => node.props.title === "Bot settings")).toBe(true);
+    expect(advanced.nodes.some((node) => node.props.title === "Desk settings")).toBe(true);
     expect(advanced.nodes.some((node) => node.type === CloudBackendPicker)).toBe(true);
     expect(advanced.html).toContain("Works on");
     expect(advanced.buttons.some((node) => text(node.props.children).startsWith("Routines"))).toBe(true);

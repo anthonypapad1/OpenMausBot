@@ -127,7 +127,7 @@ describe("SignInRequestCard while it waits", () => {
     bots.value = [{ id: "pepper", name: "Pepper", browserProfile: "work" }, { id: "basil", name: "Basil", browserProfile: "work" }, { id: "sage", name: "Sage", browserProfile: "guest" }];
     try {
       fixture.setters = []; fixture.states = { 2: true };
-      expect(view()).toContain("Pepper and the bots that share its browser (Basil) sign in with them from now on");
+      expect(view()).toContain("Pepper and the Desks that share its browser (Basil) sign in with them from now on");
       bots.value = [{ id: "pepper", name: "Pepper", browserProfile: "guest" }, { id: "sage", name: "Sage", browserProfile: "guest" }];
       fixture.setters = []; fixture.states = { 2: true };
       expect(view()).toContain("From now on Pepper signs in with them without you");

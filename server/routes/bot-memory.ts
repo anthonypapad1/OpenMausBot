@@ -95,7 +95,7 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteHandler {
     };
     m = path.match(/^\/api\/bots\/([\w-]+)\/memory$/);
     if (m && method === "GET") {
-      if (!deps.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      if (!deps.bot(m[1])) return json(res, 404, { error: "no such Desk" });
       try {
         const overview = memoryOverview(m[1]);
         // `text` and `truncated` stay one release for clients of the old whole-file shape.
@@ -108,7 +108,7 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteHandler {
     }
     if (m && method === "PUT") {
       // The old whole-file write, kept one release: no hash check, so it can overwrite a note the bot just wrote.
-      if (!deps.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      if (!deps.bot(m[1])) return json(res, 404, { error: "no such Desk" });
       const parsed = z.object({ text: z.string() }).safeParse(await readBody(req));
       if (!parsed.success) return json(res, 400, { error: "text must be a string" });
       try {
@@ -123,7 +123,7 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteHandler {
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/memory\/reviewed$/);
     if (m && method === "POST" && deps.lendingReview) {
-      if (!deps.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      if (!deps.bot(m[1])) return json(res, 404, { error: "no such Desk" });
       if (!deps.lendingReview.owner(auth)) {
         return json(res, 403, { error: "Only the owner of this Cloud can review this bot's memory, from one of their own devices." });
       }
@@ -138,21 +138,21 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteHandler {
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/memory\/file$/);
     if (m && ["GET", "PUT", "DELETE"].includes(method)) {
-      if (!deps.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      if (!deps.bot(m[1])) return json(res, 404, { error: "no such Desk" });
       const botId = m[1];
       return serveFile(botId, (change) => write(botId, change));
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/memory\/mine(\/file)?$/);
     if (m && (method === "GET" || m[2])) {
       const layer = deps.bot(m[1]) ? deps.ownLayer?.(auth, m[1]) ?? null : null;
-      if (!layer) return json(res, 404, { error: "no such bot" });
+      if (!layer) return json(res, 404, { error: "no such Desk" });
       if (!m[2]) return json(res, 200, memoryOverview(layer));
       if (!["GET", "PUT", "DELETE"].includes(method)) return PASS;
       return serveFile(layer, (change) => change());
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/memory\/journal$/);
     if (m && method === "GET") {
-      if (!deps.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      if (!deps.bot(m[1])) return json(res, 404, { error: "no such Desk" });
       // A row a save queued a moment ago may not have reached disk yet.
       await flushMemoryJournal(m[1]);
       const limit = Math.min(200, Math.max(1, Number(url.searchParams.get("limit") ?? 50) || 50));
@@ -161,7 +161,7 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteHandler {
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/memory\/journal\/([\w-]+)\/revert$/);
     if (m && method === "POST") {
-      if (!deps.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      if (!deps.bot(m[1])) return json(res, 404, { error: "no such Desk" });
       await flushMemoryJournal(m[1]);
       const botId = m[1], changeId = m[2];
       const result = write(botId, () => revertMemoryChange(botId, changeId));
@@ -180,13 +180,13 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteHandler {
     m = path.match(/^\/api\/bots\/([\w-]+)\/memory\/upkeep$/);
     if (m && method === "GET") {
       const bot = deps.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       return json(res, 200, { enabled: upkeepEnabled(bot), ...deps.upkeep.status(bot.id) });
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/memory\/tidy$/);
     if (m && method === "POST") {
       const bot = deps.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       if (!upkeepEnabled(bot)) return json(res, 409, { error: "Switch on Memory upkeep for this bot first." });
       const report = await deps.upkeep.tidy(bot.id);
       await flushMemoryJournal(bot.id);
@@ -194,7 +194,7 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteHandler {
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/memory\/open$/);
     if (m && method === "POST") {
-      if (!deps.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      if (!deps.bot(m[1])) return json(res, 404, { error: "no such Desk" });
       const parsed = z.object({ target: z.enum(["obsidian", "folder"]) }).safeParse(await readBody(req));
       if (!parsed.success) return json(res, 400, { error: "target must be obsidian or folder" });
       const workspacePath = memoryOverview(m[1]).workspacePath;

@@ -122,7 +122,7 @@ describe("the organization library in the real renderer", () => {
     expect(shelf).toContain("Added");
     expect(shelf).not.toContain("Add Sales desk");
     await click("Add Sales skills");
-    await expect.poll(snapshot, { timeout: 10_000 }).toContain("Sales skills is added. Its skills are offered under each bot's Skills.");
+    await expect.poll(snapshot, { timeout: 10_000 }).toContain("Sales skills is added. Its skills are offered under each Desk's Skills.");
     await evidence("org-library-added.png");
     await press("Escape");
 

@@ -85,7 +85,7 @@ describe("Company models in the connected Organisation panel", () => {
     const view = render();
     expect(view.html).toContain("Can’t run now: Scout, Maus");
     expect(view.html).not.toContain("Writer");
-    const action = view.nodes.find((node) => node.type === "button" && node.props.children === "Use Company · Fixture Company · Claude for 2 bots that can’t run");
+    const action = view.nodes.find((node) => node.type === "button" && node.props.children === "Use Company · Fixture Company · Claude for 2 Desks that can’t run");
     expect(action).toBeDefined();
     expect(view.html).not.toMatch(/role="dialog"/);
     expect(fixture.dispatch).not.toHaveBeenCalled();
@@ -125,7 +125,7 @@ describe("Company models in the connected Organisation panel", () => {
     fixture.bots = [bot("b2", "Writer", "grok")];
     const view = render();
     expect(view.html).toContain("does not allow the Claude engine");
-    const action = view.nodes.find((node) => node.type === "button" && node.props.children === "Use Company · Fixture Company · OpenRouter for 1 bot that can’t run");
+    const action = view.nodes.find((node) => node.type === "button" && node.props.children === "Use Company · Fixture Company · OpenRouter for 1 Desk that can’t run");
     action!.props.onClick!(); await flush();
     expect(fixture.dispatch).toHaveBeenCalledExactlyOnceWith({ type: "setModel", botId: "b2", selection: { instanceId: "company.fixture.openrouter", model: "fixture/router" } });
   });

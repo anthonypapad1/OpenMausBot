@@ -74,7 +74,7 @@ export function createTeamRoutines(deps: TeamRoutinesDeps) {
         return refused ? { status: 403, error: refused } : null;
       }
       const own = typeof botId === "string" ? deps.ownBot?.(botId) : null;
-      return own && (auth.kind !== "session" || own !== personKey(auth.session)) ? { status: 404, error: "no such bot" } : null;
+      return own && (auth.kind !== "session" || own !== personKey(auth.session)) ? { status: 404, error: "no such Desk" } : null;
     },
     /** "Just me" made concrete: the person's own private chat with the bot, else a new one named for the routine.
      * Security invariant: a new routine for a bot that names no audience is its writer's alone, as a new conversation

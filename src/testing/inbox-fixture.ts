@@ -11,7 +11,7 @@ export const approvalRow: InboxRow = {
 export const questionRow: InboxRow = {
   id: "line-question", kind: "ask", tab: "needs-you", unread: false, at: INBOX_NOW - 20 * 60_000,
   from: { name: "Scout", botId: "scout" }, origin: { botId: "scout", threadId: "scout-main", title: "Launch page" }, text: "Which landing page should I rewrite?",
-  card: { title: "Your bot has a question", subtitle: "Which landing page should I rewrite?", options: ["Home", "Pricing"], requestId: "req-question", requestType: "question" },
+  card: { title: "Your Desk has a question", subtitle: "Which landing page should I rewrite?", options: ["Home", "Pricing"], requestId: "req-question", requestType: "question" },
 };
 export const messageRow: InboxRow = {
   id: "line-message", kind: "message", tab: "info", unread: true, at: INBOX_NOW - 65 * 60_000, replies: true,

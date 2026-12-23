@@ -470,7 +470,7 @@ describe("the model picker in Simple mode", () => {
     fixture.advanced = true;
     const forBot = bot();
     const full = open(forBot);
-    click(full.nodes.find((node) => node.type === "button" && node.props.children === "Thread + bot default"));
+    click(full.nodes.find((node) => node.type === "button" && node.props.children === "Thread + Desk default"));
     fixture.ownerOrAdmin = false;
     fixture.advanced = false;
     pane(render(forBot))!.props.onPick(instance("claude"), "claude-sonnet-5-5");
@@ -503,10 +503,10 @@ describe("the model picker in Simple mode", () => {
     fixture.advanced = true;
     const forBot = bot();
     const asOwner = open(forBot);
-    click(asOwner.nodes.find((node) => node.type === "button" && node.props.children === "Thread + bot default"));
+    click(asOwner.nodes.find((node) => node.type === "button" && node.props.children === "Thread + Desk default"));
     fixture.ownerOrAdmin = ownerOrAdmin;
     const asGuest = render(forBot);
-    expect(asGuest.html).not.toContain("Thread + bot default");
+    expect(asGuest.html).not.toContain("Thread + Desk default");
     const effort = asGuest.nodes.find((node) => node.type === EffortRow)!;
     expect(effort.props.updateBotDefault).toBe(false);
     (asGuest.nodes.find((node) => (node.props.option as Option | undefined)?.id === "claude-sonnet-5-5")!.props.onPick as () => void)();
@@ -654,8 +654,8 @@ describe("the model picker in Simple mode", () => {
       pane(open(forBot))!.props.onSetUp(missing, false);
       fixture.instances = [claude(), cursor];
       const full = render(forBot);
-      expect(menu(full.html).includes("every thread that uses the bot&#x27;s model")).toBe(updatesDefault);
-      expect(menu(full.html).includes("Thread + bot default")).toBe(updatesDefault);
+      expect(menu(full.html).includes("every thread that uses the Desk&#x27;s model")).toBe(updatesDefault);
+      expect(menu(full.html).includes("Thread + Desk default")).toBe(updatesDefault);
       (full.nodes.find((node) => node.type === ModelRow)!.props.onPick as () => void)();
       expect(fixture.dispatch).toHaveBeenLastCalledWith(expect.objectContaining({
         type: "setModel", threadId: "thread-scout", updateBotDefault: updatesDefault,
@@ -763,7 +763,7 @@ describe("the model picker in Simple mode", () => {
     expect(group(opened, "openai")!.body).toEqual({ kind: "policy", organization: "Acme" });
     const html = region(menu(opened.html), 'data-simple-provider="openai"', "data-simple-effort-band");
     expect(html).toContain("Managed by Acme");
-    expect(html).toContain("Bots cannot use this model provider while this computer is connected to Acme.");
+    expect(html).toContain("Desks cannot use this model provider while this computer is connected to Acme.");
     expect(html).not.toContain("data-simple-set-up");
     expect(html).not.toContain("GPT-5.6");
     pane(opened)!.props.onPick(blocked, "gpt-5.6");
@@ -1007,7 +1007,7 @@ describe("every capability of the picker stays reachable", () => {
     const behind = {
       "the full picker opens in place, with a way back": pane(full) === undefined && fullHtml.includes("data-model-back"),
       "engine rail with API keys": full.nodes.some((node) => node.type === ModelEngineRail) && fullHtml.includes(">API keys<"),
-      "this thread or the bot's default": fullHtml.includes("Only this thread") && fullHtml.includes("Thread + bot default"),
+      "this thread or the bot's default": fullHtml.includes("Only this thread") && fullHtml.includes("Thread + Desk default"),
       "engine status and refresh": fullHtml.includes("Sign-in required") && fullHtml.includes("data-model-refresh"),
       "the account select": fullHtml.includes('<option value="claude-work" selected="">Work</option>'),
       "install and sign-in help": full.nodes.some((node) => node.type === EngineSetup),
@@ -1059,7 +1059,7 @@ describe("every capability of the picker stays reachable", () => {
       "engine name, refresh and version": html.includes("data-model-refresh") && html.includes("2.1.300"),
       "the Claude account select": html.includes('aria-label="Account"'),
       "the engine's update notice": html.includes("Update Claude"),
-      "suggested models, the default and the bot's model tagged": html.includes(">Suggested<") && html.includes("(bot&#x27;s model)"),
+      "suggested models, the default and the bot's model tagged": html.includes(">Suggested<") && html.includes("(Desk&#x27;s model)"),
       "effort select": html.includes('aria-label="Reasoning effort"'),
       "local models": html.includes("data-model-local-entry") && html.includes("1 available"),
       "providers and accounts, and API keys": html.includes("Model providers and accounts") && html.includes("data-model-add-api-keys"),

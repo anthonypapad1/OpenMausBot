@@ -86,7 +86,7 @@ describe("the bot-memory module through the route table", () => {
     ] as Array<[string, string, unknown?]>) {
       const response = await fetch(`${base}${path}`, { method, ...(body === undefined ? {} : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) });
       expect(response.status, `${method} ${path}`).toBe(404);
-      expect(await response.json(), `${method} ${path}`).toEqual({ error: "no such bot" });
+      expect(await response.json(), `${method} ${path}`).toEqual({ error: "no such Desk" });
     }
   });
 

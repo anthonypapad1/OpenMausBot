@@ -146,7 +146,7 @@ describe("a bot resetting its stuck cloud computer", () => {
     timers.shift()!();
     await flush();
     expect(reset).toHaveBeenCalledTimes(1);
-    expect(line()?.text).toContain("Not reset: Ada or the bot that asked no longer exists.");
+    expect(line()?.text).toContain("Not reset: Ada or the Desk that asked no longer exists.");
   });
 
   it("counts a bot on Auto as having a cloud computer of its own, unless it uses its department's", () => {

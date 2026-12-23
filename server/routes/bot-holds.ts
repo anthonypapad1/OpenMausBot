@@ -29,7 +29,7 @@ const stopBody = z.union([
   z.object({ botIds: z.array(z.string().trim().min(1).max(200)).min(1).max(1_000) }).strict(),
 ]);
 /** What the admin activity log names an all-bots pause by. */
-const ALL = { id: "all", name: "Every bot" };
+const ALL = { id: "all", name: "Every Desk" };
 
 export function createBotHoldRoutes(deps: BotHoldRouteDeps): RouteHandler {
   return async ({ req, res, path, method, auth, json, readBody }) => {

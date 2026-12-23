@@ -29,10 +29,10 @@ describe("a bot named like a person here", () => {
     w.bots.push({ id: "bob", name: "Bob", threadId: "bob-main" });
     w.changed("bob");
     w.changed("bob");
-    expect(w.notices).toEqual([{ threadId: "bob-main", name: 'notice: Bob Stone is also a person here, so "@Bob" reaches Bob Stone, not this bot. Rename the bot to keep them apart.' }]);
+    expect(w.notices).toEqual([{ threadId: "bob-main", name: 'notice: Bob Stone is also a person here, so "@Bob" reaches Bob Stone, not this Desk. Rename the Desk to keep them apart.' }]);
     w.bots[0]!.name = "ada";
     w.changed("scout");
-    expect(w.notices.at(-1)).toEqual({ threadId: "scout-main", name: 'notice: Ada is also a person here, so "@ada" reaches Ada, not this bot. Rename the bot to keep them apart.' });
+    expect(w.notices.at(-1)).toEqual({ threadId: "scout-main", name: 'notice: Ada is also a person here, so "@ada" reaches Ada, not this Desk. Rename the Desk to keep them apart.' });
     w.bots[0]!.name = "Scout";
     w.changed("scout");
     expect(w.notices).toHaveLength(2);

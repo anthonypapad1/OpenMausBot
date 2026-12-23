@@ -114,7 +114,7 @@ describe("sidebar bot threads", () => {
     ];
     const markup = renderToStaticMarkup(threadList({ ...bot, threadId: "own-6", tasks: [...own, ...helpers] }));
     const group = markup.slice(markup.indexOf("data-sidebar-helper-threads"));
-    expect(group).toContain('aria-expanded="false" aria-label="Expand Opened by bots threads"');
+    expect(group).toContain('aria-expanded="false" aria-label="Expand Opened by Desks threads"');
     expect(group).toContain('opacity-50">1</span>');
     expect(group).not.toContain("animate-spin");
     expect(markup).toContain('data-sidebar-thread-row="email"');

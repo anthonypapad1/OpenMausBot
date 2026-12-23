@@ -97,7 +97,7 @@ export function createDataRoutes(deps: DataRouteDeps): RouteHandler {
     const { res, method } = ctx;
     res.setHeader("cache-control", "no-store");
     const bot = deps.bot(match[1]!);
-    if (!bot) return replyError(ctx, { code: "source_not_found", message: "no such bot" });
+    if (!bot) return replyError(ctx, { code: "source_not_found", message: "no such Desk" });
     const unavailable = deps.engine.unavailable();
     if (unavailable !== null) return replyError(ctx, { code: "engine_unavailable", message: unavailable });
     const rest = match[2] ?? "";

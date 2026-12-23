@@ -86,7 +86,7 @@ afterEach(() => { setLocale("en"); vi.unstubAllGlobals(); });
 describe("DecisionModelSettings", () => {
   it("explains itself, then the switch, the key, and what it decides", () => {
     const view = render();
-    const order = ["Small, fast models that sort and read things for your bots", "Use fast decisions and extraction", "Decisions: not set up · Extraction: not set up",
+    const order = ["Small, fast models that sort and read things for your Desks", "Use fast decisions and extraction", "Decisions: not set up · Extraction: not set up",
       "Cloudflare Workers AI (free tier)", "Jev API key", "What it decides", "Who answers in rooms"]
       .map((text) => view.html.indexOf(text));
     expect(order.every((at) => at >= 0)).toBe(true);
