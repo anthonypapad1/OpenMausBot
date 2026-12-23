@@ -5,8 +5,6 @@ import { ThreadLinkContext } from "@/components/ThreadLinkMenu";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { AlertTriangle, ChevronLeft, ChevronRight, Monitor, RefreshCw, Square, Webhook } from "lucide-react";
 import { WorkingDots } from "@/components/WorkingIndicator";
-import { NeedsAiLine } from "@/components/today/NeedsAiLine";
-import { useNoAi } from "@/components/today/no-ai";
 import { ChatBusyContext, CopyButton, MESSAGE_ROW, MessageActions, messageActionClass, ReplyAction } from "@/components/MessageActions";
 import { ReactAction, ReactionChips } from "@/components/Reactions";
 import { replyAndCopy, useBotMessageMenu, userMessageMenu } from "@/components/message-menu";
@@ -79,7 +77,7 @@ import { ThreadRefText } from "./ThreadRefs"; import { WatchScreenButton } from 
 import { optionsCardRow } from "./OptionsCardRow";
 import { MessageBoundary } from "./MessageBoundary";
 import { RichMessageRow, UserLineNote, richRowKind } from "./RichMessageRow"; import { SetupOffer } from "./SetupOffer"; import { DeskStarters } from "./DeskStarters"; import { SavedStepsChip } from "./SavedStepsChip";
-import { Composer } from "./Composer";
+import { DeskComposer } from "./DeskComposer";
 import { ChatErrorBanner, ChatNotice } from "./ChatErrorBanner";
 import { ThreadContextWarning } from "./ContextWarning";
 import { UsageAlert, useLimitResetContinue, usePastLimitNotice } from "./EngineUsage";
@@ -798,8 +796,6 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
   const phoneMenu = phone && !remoteClient;
   const simpleHead = !advanced && !remoteClient;
   const canWrite = useCanWriteIn(bot.threadId, bot.yourAccess), mayWrite = canWrite !== false;
-  const noAi = useNoAi(), needsAi = noAi && !bot.modelSelection?.instanceId;
-  const [connectingAi, setConnectingAi] = useState(false), openConnectAi = useCallback(() => setConnectingAi(true), []);
 
   const computerStarting = computerStartLine(state.computerStart, bot.name); useScreensWhile(Boolean(computerStarting));
   const mascotMotion = state.mascotMotion;
@@ -1234,18 +1230,16 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
         </div>
       )}
       <LiveCallBar bot={bot} />
-      {needsAi && canWrite !== false && <NeedsAiLine name={bot.name} open={connectingAi} onOpen={openConnectAi} onClose={() => setConnectingAi(false)} />}
       {canWrite === false ? (
         <NewConversationInstead bot={bot} onNew={() => dispatch({ type: "newTask", botId: bot.id })} />
       ) : (
-      <Composer
+      <DeskComposer
         key={bot.threadId}
         bot={profile}
         replyTo={replyTo}
         onClearReply={clearReply}
         onConsumeReply={consumeReply}
         onRestoreReply={restoreReply}
-        onNeedsAi={needsAi ? openConnectAi : undefined}
         onEditLast={lastTypedMessage && !lastTypedMessageHasAttachments && !bot.busy && !lastTypedMessage.id.startsWith("optimistic-")
           ? () => setEditingId(lastTypedMessage.id)
           : undefined}
