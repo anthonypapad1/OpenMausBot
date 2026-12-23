@@ -160,6 +160,7 @@ const __APP_VERSION__: string;
       /** This computer's own page only: the account's full name, for a first run's profile (system-name.mjs). */
       desktopProfile?: { systemName(): Promise<string | null> };
       sharing?: import("../../electron/sharing.mjs").SharingBridge;
+      feedback?: import("../../electron/feedback.mjs").FeedbackBridge;
       desktopLanguage?: import("../../electron/desktop-prefs.mjs").DesktopLanguageBridge;
       /** This computer's page and My Cloud's own page: the one-time "Get Corso updates?" answer. */
       updatesConsent?: import("../../electron/updates-consent.mjs").UpdatesConsentBridge;

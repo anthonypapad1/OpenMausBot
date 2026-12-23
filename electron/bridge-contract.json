@@ -153,6 +153,10 @@
   "environments.status",
   "environments.switch",
   "exportDiagnostics",
+  "feedback",
+  "feedback.about",
+  "feedback.picture",
+  "feedback.send",
   "getCapabilities",
   "getPathForFile",
   "home",
@@ -294,6 +298,7 @@
  "homePage": [
   "callActive",
   "exportDiagnostics",
+  "feedback",
   "home",
   "onChatLink",
   "onOpenAppSettings",
