@@ -22,9 +22,9 @@ vi.mock("@/state/store", () => ({
 vi.mock("@/lib/analytics", () => ({ track: vi.fn(), emailGateDone: () => false }));
 vi.mock("@/lib/brand", () => ({ brandStatus: () => ({ source: f.brand }), productName: () => "Corso", offersHidden: () => f.brand === "file" }));
 vi.mock("@/lib/app-links", async (original) => ({ ...await original<typeof import("@/lib/app-links")>(), openExternalLink: async (url: string) => { f.opened.push(url); } }));
-vi.mock("@/components/EngineSetup", async () => {
+vi.mock("@/components/EngineSetup", async (original) => {
   const { createElement: h } = await import("react");
-  return { EngineSetup: ({ instance, intent, description }: { instance: InstanceInfo; intent: string; description?: string }) =>
+  return { ...(await original<typeof import("@/components/EngineSetup")>()), EngineSetup: ({ instance, intent, description }: { instance: InstanceInfo; intent: string; description?: string }) =>
     h("div", { "data-engine-setup": instance.instanceId, "data-intent": intent, "data-description": description }) };
 });
 // The row has its own tests; here only whether the first screen offers it.
@@ -126,6 +126,9 @@ describe("connecting an AI on the first screen", () => {
     const setup = (id: string) => host.querySelector(`[data-engine-setup="${id}"]`);
     const plain = (name: string) => `Use the ${name} account you already have. You sign in on their own website, so your password stays with them.`;
     await show();
+    expect(setup("claude"), "one button first").toBeNull();
+    expect(host.querySelector('[data-ai-recommended="claude"] [data-sign-in]')?.textContent).toBe("Sign in with Claude");
+    await act(async () => { host.querySelector<HTMLButtonElement>('[data-ai-details="claude"]')!.click(); });
     expect(setup("claude")?.getAttribute("data-description")).toBe(plain("Claude"));
     expect(setup("codex")?.hasAttribute("data-description"), "Codex is finished in Terminal: its setup keeps its own instructions").toBe(false);
     await otherWays();
@@ -270,7 +273,7 @@ describe("connecting an AI on the first screen", () => {
   it("opens as the Connect an AI dialog, which Escape and a click outside close", async () => {
     const onClose = vi.fn();
     await act(async () => { root.render(createElement(ConnectAiDialog, { tested: null, onClose })); });
-    const dialog = host.querySelector<HTMLElement>("[data-connect-ai]")!;
+    const dialog = document.querySelector<HTMLElement>("[data-connect-ai]")!;
     expect(dialog.getAttribute("role")).toBe("dialog");
     expect(dialog.querySelector("h2")?.textContent).toBe("Connect an AI");
     expect(dialog.querySelector("[data-ai-recommended]")).not.toBeNull();

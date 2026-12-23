@@ -198,6 +198,16 @@ describe("the Simple composer in a bot chat", () => {
     expectBotButton(sendButton(), "yellow");
   });
 
+  it("opens the way to connect an AI on Send while the Desk has none, and keeps the draft", () => {
+    restoreComposerDraft(`bot:${bot.id}:${bot.threadId}`, { text: "hello", attachments: [] });
+    const onNeedsAi = vi.fn();
+    render({ bot, onNeedsAi });
+    click(sendButton());
+    expect(onNeedsAi).toHaveBeenCalledOnce();
+    expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "send" }));
+    expect(container.querySelector("textarea")!.value).toBe("hello");
+  });
+
   it("keeps Call beside Stop while the bot works, including while typing", () => {
     const busy = { ...bot, busy: true };
     render({ bot: busy });

@@ -77,7 +77,7 @@ import { ThreadRefText } from "./ThreadRefs"; import { WatchScreenButton } from 
 import { optionsCardRow } from "./OptionsCardRow";
 import { MessageBoundary } from "./MessageBoundary";
 import { RichMessageRow, UserLineNote, richRowKind } from "./RichMessageRow"; import { SetupOffer } from "./SetupOffer"; import { DeskStarters } from "./DeskStarters"; import { SavedStepsChip } from "./SavedStepsChip";
-import { Composer } from "./Composer";
+import { DeskComposer } from "./DeskComposer";
 import { ChatErrorBanner, ChatNotice } from "./ChatErrorBanner";
 import { ThreadContextWarning } from "./ContextWarning";
 import { UsageAlert, useLimitResetContinue, usePastLimitNotice } from "./EngineUsage";
@@ -1233,7 +1233,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
       {canWrite === false ? (
         <NewConversationInstead bot={bot} onNew={() => dispatch({ type: "newTask", botId: bot.id })} />
       ) : (
-      <Composer
+      <DeskComposer
         key={bot.threadId}
         bot={profile}
         replyTo={replyTo}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, ChevronDown, LoaderCircle, RefreshCw, X } from "lucide-react";
 import { cantRunOnCloud, EngineSetup } from "@/components/EngineSetup";
 import { engineReady } from "@/components/EngineLibrary";
@@ -15,6 +16,7 @@ import { askInstances } from "@/state/instance-reads";
 import { api, useStore, type InstanceInfo } from "@/state/store";
 import { freeFallback } from "../../../shared/ai-ranking";
 import { OrganisationRow } from "./beats/OrganisationRow";
+import { pillWay, SignInPill, useSignInPill } from "./SignInPill";
 import type { WelcomeAiNow } from "./welcome-ai";
 
 /** A local-model setup and a step finished in Terminal keep their own words; every other sign-in says the same plain line
@@ -46,6 +48,19 @@ function OtherWay({ instance, open, onToggle, onChoose }: { instance: InstanceIn
   );
 }
 
+/** One of the first AIs as the welcome offers it: one button that installs it and signs in. Its whole setup, with every
+ * other way and what to do when it doesn't work, is one click under it. */
+function QuickWay({ instance, first, onDetails, onChoose }: { instance: InstanceInfo; first: boolean; onDetails: () => void; onChoose?: () => void }) {
+  const pill = useSignInPill(instance, useConnectAiPlace());
+  return (
+    <div data-ai-recommended={instance.instanceId} className="animate-rise flex w-full flex-col items-stretch gap-1.5 [&>:first-child]:w-full">
+      <SignInPill pill={pill} instance={instance} name={accountName(instance.driverKind) ?? engineDisplayName(instance)} quiet={!first} waiting={false} onDialog={onDetails} onPick={onChoose} />
+      {pill.error && <p role="alert" className="text-[13px] leading-[18px] text-danger">{pill.error}</p>}
+      <button type="button" data-ai-details={instance.instanceId} onClick={onDetails} className="self-center rounded px-1 text-[13px] leading-[18px] text-ink-secondary hover:text-ink hover:underline">{t("engineSetup.trouble")}</button>
+    </div>
+  );
+}
+
 const FEW_AIS = 5;
 
 /** Every way to connect an AI, until one has answered a test message (`tested`, from useWelcomeAi): Claude's,
@@ -59,8 +74,11 @@ export function ConnectAi({ hosted = false, tested, lead, onChoose }: { hosted?:
   const [checking, setChecking] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [more, setMore] = useState(false);
+  const [detailed, setDetailed] = useState<readonly string[]>([]);
   const latestRequest = useRef(0);
-  const step = useConnectAiSteps(useConnectAiPlace());
+  const place = useConnectAiPlace(), step = useConnectAiSteps(place);
+  // The welcome offered the one-click ways itself, so its dialog has the whole setups.
+  const isQuick = (instance: InstanceInfo) => place !== "meet" && pillWay(instance) !== "dialog" && !detailed.includes(instance.instanceId);
 
   const refresh = useCallback(async (fresh = true) => {
     const request = ++latestRequest.current;
@@ -140,7 +158,9 @@ export function ConnectAi({ hosted = false, tested, lead, onChoose }: { hosted?:
           )}
           {leading.length ? (
             <div className="flex w-full flex-col gap-3">
-              {leading.map((instance) => (
+              {leading.map((instance, index) => isQuick(instance) ? (
+                <QuickWay key={instance.instanceId} instance={instance} first={index === 0} onDetails={() => setDetailed((current) => [...current, instance.instanceId])} onChoose={() => onChoose?.(instance.instanceId)} />
+              ) : (
                 <div key={instance.instanceId} data-ai-recommended={instance.instanceId} className="animate-rise w-full rounded-2xl bg-card p-4 text-left"
                   onClickCapture={() => { step("chosen", { driverKind: instance.driverKind }); onChoose?.(instance.instanceId); }}>
                   <EngineSetup quiet instance={instance} {...setupFor(instance)} className="border-0 bg-transparent p-0" />
@@ -201,7 +221,8 @@ export function ConnectAiDialog({ hosted = false, tested, lead, onChoose, onClos
   hosted?: boolean; tested: WelcomeAiNow | null; lead?: string; onChoose?: (instanceId: string) => void; onClose: () => void;
 }) {
   useDialogOpened(useConnectAiPlace());
-  return (
+  // On the page itself: inside the chat or a bar, that part's neighbours would draw over it.
+  return createPortal(
     <div
       className="ui-scrim fixed inset-0 z-[60] flex items-center justify-center p-4"
       onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
@@ -231,6 +252,7 @@ export function ConnectAiDialog({ hosted = false, tested, lead, onChoose, onClos
           <ConnectAi hosted={hosted} tested={tested} lead={lead} onChoose={onChoose} />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

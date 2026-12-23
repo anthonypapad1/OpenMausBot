@@ -437,14 +437,14 @@ function EngineRow({ instance, bare = false }: { instance: InstanceInfo; bare?: 
   );
 }
 
-/** "Ready", "Not set up", "Needs attention": the status first, with its 6 px dot. */
+/** "Ready", "Not set up", "Not signed in": the status first, with its 6 px dot. */
 function simpleStatus(instance: InstanceInfo, ready: boolean): { tone: "success" | "warning" | null; text: string } {
   if (ready) {
     const email = instance.snapshot.authenticated === true ? instance.snapshot.account?.email : undefined;
     return { tone: "success", text: email ? `${t("settings.ai.ready")} · ${email}` : t("settings.ai.ready") };
   }
   if (instance.snapshot.ollama) return { tone: null, text: ollamaShortStatus(instance.snapshot.ollama) };
-  if (instance.snapshot.state === "available" && instance.snapshot.authenticated === false) return { tone: "warning", text: t("settings.ai.attention") };
+  if (instance.snapshot.state === "available" && instance.snapshot.authenticated === false) return { tone: "warning", text: t("settings.account.notSignedIn") };
   // What it still needs, in a few plain words: an account sign-in or a key.
   const needs = instance.authentication !== undefined ? t("settings.ai.needsAccountOrKey") : t("settings.ai.needsKey");
   return { tone: null, text: `${t("settings.ai.notSetUp")} · ${needs}` };

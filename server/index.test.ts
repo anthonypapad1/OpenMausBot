@@ -8225,7 +8225,7 @@ describe("harness HTTP API", () => {
 
     const send = await api("POST", `/api/bots/${bot.id}/messages`, { text: "hello?" });
     expect(send.status).toBe(409);
-    expect(send.body.error).toContain("unavailable");
+    expect(send.body.error).toContain("set up here any more");
     const afterFail = (await api("GET", "/api/bots")).body.bots.find((candidate: { id: string }) => candidate.id === bot.id);
     expect(afterFail.messages.some((m: { role: string }) => m.role === "user")).toBe(false);
   });
@@ -11662,7 +11662,7 @@ describe("harness HTTP API", () => {
           status: "failed",
           startedAt: expect.any(String),
           finishedAt: expect.any(String),
-          error: expect.stringMatching(/provider instance "ghost" is unavailable/i),
+          error: expect.stringMatching(/AI isn't set up here any more/),
           executionThreadId: failedRun.threadId,
         });
       } finally {

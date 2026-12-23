@@ -80,6 +80,16 @@ it("asks for an AI instead of saying all caught up while none is connected", asy
   expect(host.querySelector("[data-today-no-ai]")).not.toBeNull();
 });
 
+it("asks for an AI once, not again for every Desk that is signed out", async () => {
+  const report = { needsYou: [{ kind: "signed-out", id: "s1", botId: "deal", at: MORNING }], lines: [] } as unknown as TodayPageProps["report"];
+  await draw({ view: calm, noAi: true, report });
+  expect(host.querySelector("[data-today-need]")).toBeNull();
+  expect(text("h1")).toBe("Your team is ready. It needs an AI.");
+  expect(host.querySelector("[data-today-bot]")?.getAttribute("data-today-bot")).toBe("idle");
+  await draw({ view: calm, report });
+  expect(host.querySelector("[data-today-need]")?.getAttribute("data-today-need"), "with another AI connected the Desk still says so").toBe("signed-out");
+});
+
 it("puts the overdue deadline first, on the urgent tint, and opens Deal Desk's chat from its button", async () => {
   const props = await draw({});
   const cards = [...host.querySelectorAll<HTMLElement>("[data-today-card]")];

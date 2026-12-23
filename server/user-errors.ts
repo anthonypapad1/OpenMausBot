@@ -19,6 +19,8 @@ export const USER_ERROR = {
   "serverError.cloud.personal": "My Cloud is personal: only your own devices can connect.",
   "serverError.model.botBusy": "the Desk is working — stop it before changing models",
   "serverError.model.accountUpdating": "this provider account is being updated — try again shortly",
+  "serverError.chat.noAi": "This Desk has no AI yet. Connect one on Today.",
+  "serverError.chat.aiGone": "This Desk's AI isn't set up here any more. Choose another one in its settings.",
   "serverError.chat.busyEdit": "the thread is working — stop it before editing",
   "serverError.chat.busyVersion": "the thread is working — stop it before switching versions",
   "serverError.chat.busyFresh": "the thread is working — stop it before starting fresh",

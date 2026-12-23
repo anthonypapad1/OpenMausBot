@@ -90,6 +90,12 @@ const rowButton = (instanceId: string) => container.querySelector(`[data-simple-
 const moreCount = () => container.querySelector('[data-settings-disclosure="ai-more"]')?.textContent;
 
 describe("Settings → AI: a provider hidden from its own card", () => {
+  it("says an installed AI nobody signed in to is not signed in", async () => {
+    fixture.state = { ...fixture.state, instances: [codex, kimi(false)] };
+    await render();
+    expect(container.querySelector('[data-simple-engine="kimi"]')?.textContent).toContain("Not signed in");
+  });
+
   it("stays listed under More providers → Hidden, and Unhide brings it back with its row", async () => {
     await render();
     expect(rows()).toContain("kimi");
