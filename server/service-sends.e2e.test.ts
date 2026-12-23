@@ -82,8 +82,13 @@ beforeAll(async () => {
     const result = request.messages.slice(at).findLast((message: any) => message.role === "tool");
     // A request with no tools is Corso's own (naming the chat), not the bot's turn.
     if (!turn || !request.tools) return res.end(frame({ content: "Nothing to do." }, "stop"));
-    if (result) return res.end(frame({ content: /did not send/.test(JSON.stringify(result.content)) ? "It was not sent." : "It is done." }, "stop"));
-    const name = request.tools.map((tool: any) => tool.function.name).find((one: string) => one.endsWith(turn.tool));
+    const names: string[] = request.tools.map((tool: any) => tool.function.name);
+    const name = names.find((one) => one.endsWith(turn.tool));
+    // The service may still be starting: a model is told to wait for it, and gets its tools on the next request.
+    if (!name && names.includes("wait_for_apps")) {
+      return res.end(frame({ tool_calls: [{ index: 0, id: `wait-${asked.length}`, type: "function", function: { name: "wait_for_apps", arguments: "{}" } }] }, "tool_calls"));
+    }
+    if (result && !String(result.tool_call_id).startsWith("wait-")) return res.end(frame({ content: /did not send/.test(JSON.stringify(result.content)) ? "It was not sent." : "It is done." }, "stop"));
     res.end(frame({ tool_calls: [{ index: 0, id: `call-${asked.length}`, type: "function", function: { name, arguments: JSON.stringify(turn.arguments) } }] }, "tool_calls"));
   });
   await new Promise<void>((resolve) => model.listen(0, "127.0.0.1", resolve));

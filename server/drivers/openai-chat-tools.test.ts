@@ -1536,7 +1536,7 @@ describe("a turn with the person's Windows computer, the built-in browser and th
 
   it("sends the first request without waiting for a slow server, and lists its tools from the next round", async () => {
     let firstAt = 0;
-    const notes = catalog(["note"], { startMs: 1_500 });
+    const notes = catalog(["note"], { startMs: 2_500 });
     const f = await fixture(async (_body, response, round) => {
       if (round > 1) return answer(response);
       firstAt = Date.now();
@@ -1547,8 +1547,8 @@ describe("a turn with the person's Windows computer, the built-in browser and th
     const startedAt = Date.now();
     await f.start({ integrations: { agents: catalog(syntheticToolNames("agent", 1)), custom: { notes } } });
     expect(await f.completed()).toMatchObject({ ok: true });
-    expect(firstAt - startedAt).toBeLessThan(1_000);
-    expect(f.requests.map((request) => request.tools!.map((tool) => tool.function.name))).toEqual([["agents_agent_1", "ask_user"], ["agents_agent_1", "notes_note", "ask_user"]]);
+    expect(firstAt - startedAt).toBeLessThan(2_500);
+    expect(f.requests.map((request) => request.tools!.map((tool) => tool.function.name))).toEqual([["agents_agent_1", "wait_for_apps", "ask_user"], ["agents_agent_1", "notes_note", "ask_user"]]);
   });
 
   it("lists fewer tools when servers that joined after a tool call go past the provider's limit", async () => {
@@ -1574,7 +1574,7 @@ describe("a turn with the person's Windows computer, the built-in browser and th
       expect(await f.completed()).toMatchObject({ ok: true });
     } finally { console.warn = warn; }
     expect(f.requests.map((request) => request.tools!.map((tool) => tool.function.name))).toEqual([
-      ["agents_agent_1", "ask_user"],
+      ["agents_agent_1", "wait_for_apps", "ask_user"],
       ["agents_agent_1", ...syntheticToolNames("notes_note", 5), "ask_user"],
       ["agents_agent_1", "mcp_search_tools", "mcp_describe_tool", "mcp_call_tool", "ask_user"],
     ]);
