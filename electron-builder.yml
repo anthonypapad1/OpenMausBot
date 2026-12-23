@@ -239,8 +239,8 @@ nsis:
   perMachine: false
   shortcutName: Corso
   # Versioned, like the .dmg. The README's /latest/download/ button needs a
-  # STABLE filename, so ship a second copy named OpenMausBot-setup.exe on the
-  # release — the same trick as OpenMausBot.dmg beside OpenMausBot-${version}.dmg.
+  # STABLE filename, so ship a second copy named Corso-setup.exe on the
+  # release — the same trick as Corso.dmg beside Corso-${version}.dmg.
   artifactName: Corso-${version}-setup.${ext}
 
 linux:
@@ -254,10 +254,10 @@ linux:
   icon: build/icon.svg
   category: Utility
   executableName: openmausbot
-  synopsis: Your own team of AI bots, in a chat app
-  description: A local-first chat app for running a team of AI agents.
+  synopsis: Your real estate business, fully staffed
+  description: Desks that run the work of a real estate business, on your own computer.
   maintainer: Milind Soni <46266943+milind-soni@users.noreply.github.com>
-  vendor: OpenMausBot
+  vendor: Corso
   syncDesktopName: true
   # The reviewed x64 CLI runtime is staged before packaging and remains
   # outside ASAR so executable modes and adjacent sidecars are preserved.
@@ -274,9 +274,9 @@ linux:
       to: openmausbot-browser.apparmor
   desktop:
     entry:
-      Name: OpenMausBot
-      Comment: Your own team of AI bots, in a chat app
-      Keywords: AI;Agents;Chat;Productivity;
+      Name: Corso
+      Comment: Your real estate business, fully staffed
+      Keywords: Real Estate;AI;Chat;Productivity;
 
 deb:
   packageCategory: utils

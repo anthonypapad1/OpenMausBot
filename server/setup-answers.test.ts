@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { readAnswer } from "../shared/setup-answer.ts";
@@ -116,7 +116,7 @@ describe("watching Downloads for an answer", () => {
     const real = thisMachine();
     const listed: string[] = [], read: string[] = [];
     const machine = () => ({ ...real, home: dir, fs: { ...real.fs, readdir: (path: string) => { listed.push(path); return real.fs.readdir(path); },
-      read: (path: string, ...rest: [number, boolean?, boolean?]) => { read.push(path.split("/").at(-1)!); return real.fs.read(path, ...rest); } } });
+      read: (path: string, ...rest: [number, boolean?, boolean?]) => { read.push(basename(path)); return real.fs.read(path, ...rest); } } });
     return { watch: createAnswerWatch(machine, () => now), listed, read };
   };
   const put = (name: string, text: string, at = now) => {

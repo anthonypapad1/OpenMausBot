@@ -145,8 +145,8 @@ describe("control-omb ui drives the real renderer", () => {
     await expect.poll(highlighted, { timeout: 10_000 }).toBe("fake claude");
     await ui("press", info.ui, "--keys", "Escape");
     // The sidebar's search opens from its button into a field of the same name.
-    await ui("click", info.ui, "--name", "Search bots and messages");
-    const [searchField] = refsNamed(await ui("snapshot", info.ui, "--interactive"), "Search bots and messages", "textbox");
+    await ui("click", info.ui, "--name", "Search Desks and messages");
+    const [searchField] = refsNamed(await ui("snapshot", info.ui, "--interactive"), "Search Desks and messages", "textbox");
     expect(searchField).toBeDefined();
     await ui("type", info.ui, "--ref", searchField, "--text", "zebra");
     await expect.poll(async () => (await ui("eval", info.ui, "--js", "[...document.querySelectorAll('mark')].some(mark => mark.textContent === 'zebra')")).result, { timeout: 10_000 }).toBe(true);
