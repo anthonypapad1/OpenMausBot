@@ -265,7 +265,7 @@ describe("CloudWelcome", () => {
     expect(hintsPut().at(-1)).toEqual(expect.arrayContaining([welcomeStepHint("engine")]));
   });
 
-  it("with no AI working, leads with the Claude, ChatGPT and OpenCode setups and folds the other ways under them", () => {
+  it("with no AI working, leads with the Claude and ChatGPT setups and folds the other ways, OpenCode among them, under them", () => {
     fixture.state.config.onboarding = { ...EMPTY_ONBOARDING, hintsSeen: [welcomeStepHint("bring")] };
     // The Cloud refuses the ChatGPT plan's own sign-in: ChatGPT is Codex's.
     const plan = { ...codex, instanceId: "chatgpt", displayName: "ChatGPT plan", authentication: { method: "browser-pkce" },
@@ -274,13 +274,14 @@ describe("CloudWelcome", () => {
     render();
     expect(host.querySelector('[data-welcome-step="engine"]')).not.toBeNull();
     expect(text()).toContain("Your Desks think with your own Claude or ChatGPT plan, or an API key. Set one up once on My Cloud.");
-    expect([...host.querySelectorAll("[data-welcome-recommended]")].map((node) => node.getAttribute("data-welcome-recommended"))).toEqual(["claude", "codex", "opencodeGo"]);
+    expect([...host.querySelectorAll("[data-welcome-recommended]")].map((node) => node.getAttribute("data-welcome-recommended"))).toEqual(["claude", "codex"]);
     const plain = (name: string) => `Use the ${name} account you already have. You sign in on their own website, so your password stays with them.`;
     expect(host.querySelector('[data-welcome-recommended="claude"] [data-engine-setup="claude"]')?.getAttribute("data-description"), "one plain line, not the setup's own")
       .toBe(plain("Claude"));
     expect(host.querySelector('[data-welcome-recommended="codex"] [data-engine-setup="codex"]')?.getAttribute("data-description")).toBe(plain("ChatGPT"));
-    expect(host.querySelector('[data-welcome-recommended="opencodeGo"] [data-engine-setup="opencodeGo"]')?.hasAttribute("data-description"), "OpenCode installs with nothing to sign in to")
-      .toBe(false);
+    click("Other ways");
+    expect(host.querySelector('[data-cloud-choice="opencode"]'), "OpenCode waits under the other ways until it is installed").not.toBeNull();
+    click("Other ways");
     expect(host.querySelector("[data-cloud-choice]")).toBeNull();
     fixture.state.instances = [{ ...claude, authentication: undefined }, codex];
     render();

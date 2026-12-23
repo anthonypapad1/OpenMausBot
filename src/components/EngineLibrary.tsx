@@ -31,6 +31,7 @@ export interface EngineCardSummary { title: string; subtitle: string; ready: boo
 
 /** Children stay mounted so closing a card does not abandon an in-progress sign-in or a CLI path draft. */
 export function EngineCard({ instance, children, summary, bare = false }: { instance: InstanceInfo; children: ReactNode; summary?: EngineCardSummary; bare?: boolean }) {
+  const updatedTo = useUpdatedOnce(instance);
   if (bare) return <div data-engine-card={instance.instanceId} className="min-w-0">{children}</div>;
   const ready = summary?.ready ?? engineReady(instance);
   const email = instance.snapshot.authenticated === true ? instance.snapshot.account?.email : undefined;
@@ -40,7 +41,6 @@ export function EngineCard({ instance, children, summary, bare = false }: { inst
     : providerName(instance));
   // Some CLIs return their executable name rather than a version.
   const version = instance.snapshot.version?.match(/\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?/)?.[0];
-  const updatedTo = useUpdatedOnce(instance);
   return (
     <details data-engine-card={instance.instanceId} className="group/engine min-w-0 rounded-2xl border border-hairline/40 bg-card transition-colors open:col-span-full open:border-hairline/70 hover:border-hairline/70">
       <summary className="cursor-pointer list-none rounded-2xl p-4 outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">

@@ -1,0 +1,6 @@
+{
+  "plugins": ["react"],
+  "categories": { "correctness": "off" },
+  "rules": { "react/rules-of-hooks": "error" },
+  "ignorePatterns": ["**/*.test.ts", "**/*.test.tsx"]
+}

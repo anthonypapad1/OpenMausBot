@@ -64,7 +64,9 @@ describe("the version table", () => {
       if (pin.target !== LATEST) expect(isNewerVersion(pin.minimum, pin.target), kind).toBe(false);
     }
     for (const plan of enginePlans(BUILT_IN_DRIVERS)) {
-      if (plan.standalone) expect(plan.pin.target).toBe(plan.standalone.version);
+      // One pinned to the newest is only as new as the last run of scripts/pin-ai-builds.mjs, but never below its minimum.
+      if (plan.standalone && plan.pin.target === LATEST) expect(isNewerVersion(plan.pin.minimum, plan.standalone.version)).toBe(false);
+      else if (plan.standalone) expect(plan.pin.target).toBe(plan.standalone.version);
     }
   });
 });
@@ -267,6 +269,22 @@ describe.skipIf(process.platform === "win32")("updating the app's engine copies"
     expect(engines.dueAt()).toBeLessThanOrEqual(Date.now() + ENGINE_UPDATE_BUSY_RETRY_MS);
     await updater([plan()]).check();
     expect(npmCopyVersion("fake-engine", base)).toBe("2.2.5");
+  });
+
+  it("leaves an engine to npm where npm installed it, and updates its own build where that is the copy here", async () => {
+    const release = { name: "Fake Engine", engine: "fake-engine", version: "2.2.5", hosts: [], withoutNpm: true, assets: {} } as unknown as StandaloneRelease;
+    const installs: string[] = [];
+    const steps = { installStandalone: async () => { installs.push("own build"); }, updateNpm: async () => { installs.push("npm"); } };
+    const engine = plan({}, { standalone: release });
+    const run = async (npm: string | null, own: string | null, at: string) => {
+      installs.length = 0;
+      await updater([engine], { statePath: join(base, `${at}.json`), steps: { ...steps, npmVersion: () => npm, standaloneVersion: () => own } }).check();
+      return [...installs];
+    };
+    expect(await run("1.19.4", null, "npm")).toEqual(["npm"]);
+    expect(await run(null, "1.19.4", "own")).toEqual(["own build"]);
+    expect(await run("1.19.4", "1.19.4", "both"), "npm's copy is the one that runs").toEqual(["npm"]);
+    expect(await run(null, null, "none")).toEqual([]);
   });
 
   it("moves an old npm copy to the app's own build, removing the npm copy only once the build is in place", async () => {

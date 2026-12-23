@@ -287,7 +287,9 @@ export function createEngineUpdater(options: EngineUpdaterOptions): EngineUpdate
   }
 
   const updateOne = (plan: EnginePlan): Promise<Outcome> => {
-    if (plan.standalone) return updateStandalone(plan, plan.standalone);
+    // A build that is only for a computer without npm is updated where it is the copy installed; npm keeps its own.
+    const npmOwns = plan.standalone?.withoutNpm && plan.npm && (steps.npmVersion(plan.npm, baseDir) !== null || steps.standaloneVersion(plan.standalone, baseDir) === null);
+    if (plan.standalone && !npmOwns) return updateStandalone(plan, plan.standalone);
     if (plan.npm) return updateNpm(plan, plan.npm);
     if (plan.managed) return updateManaged(plan, plan.managed);
     return Promise.resolve({ kind: "absent" });

@@ -77,6 +77,13 @@ describe("the first run's Desks", () => {
     expect(settled, "the three that came, without waiting on the fourth").toBe(3);
   });
 
+  it("lists the new Desks in the path's order, though each joins at the top", async () => {
+    const ordered = vi.fn(async (path: string, init?: { body?: string }) => path === "/api/bots/order" ? init : (request as (path: string) => unknown)(path)) as never;
+    await createFirstRunDesks(COMMERCIAL, vi.fn(), ordered, wait);
+    const put = (ordered as ReturnType<typeof vi.fn>).mock.calls.find(([path]) => path === "/api/bots/order");
+    expect(JSON.parse(put![1].body)).toEqual({ botIds: ["bot-1", "bot-2", "bot-3", "bot-4"] });
+  });
+
   it("leaves a Desk the person already has", async () => {
     f.bots = ["deal desk", "Inbox Desk"];
     await createFirstRunDesks(COMMERCIAL, vi.fn(), request, wait);

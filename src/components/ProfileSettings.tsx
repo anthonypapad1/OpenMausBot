@@ -42,6 +42,7 @@ async function withImage<T>(file: File, use: (image: HTMLImageElement) => T | Pr
       element.src = url;
     });
     if (image.naturalWidth <= 0 || image.naturalHeight <= 0) throw new Error("invalid-image");
+    // oxlint-disable-next-line react/rules-of-hooks -- a callback, not React's use
     return await use(image);
   } finally {
     URL.revokeObjectURL(url);

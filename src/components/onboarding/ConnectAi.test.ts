@@ -100,13 +100,13 @@ describe("connecting an AI on the first screen", () => {
     expect(text()).not.toContain("Couldn't check your AI connections");
   });
 
-  it("leads with Claude's, ChatGPT's and OpenCode's own setups, then lists every other way, with no status list and no engine talk", async () => {
+  it("leads with Claude's and ChatGPT's own setups, then lists every other way, OpenCode among them, with no status list and no engine talk", async () => {
     f.instances.push(openCode());
     await show();
-    expect([...host.querySelectorAll("[data-engine-setup]")].map((node) => node.getAttribute("data-engine-setup"))).toEqual(["claude", "codex", "opencodeGo"]);
-    expect([...host.querySelectorAll("[data-ai-recommended]")].map((node) => node.getAttribute("data-ai-recommended"))).toEqual(["claude", "codex", "opencodeGo"]);
+    expect([...host.querySelectorAll("[data-engine-setup]")].map((node) => node.getAttribute("data-engine-setup"))).toEqual(["claude", "codex"]);
+    expect([...host.querySelectorAll("[data-ai-recommended]")].map((node) => node.getAttribute("data-ai-recommended"))).toEqual(["claude", "codex"]);
     const rows = [...host.querySelectorAll("button[aria-expanded]")].map((node) => node.textContent);
-    expect(rows).toEqual(["Grok"]);
+    expect(rows).toEqual(["Grok", "OpenCode"]);
     expect(text()).not.toContain("Other ways");
     for (const word of [/\bengines?\b/i, /\bReady\b/, /Needs setup/i, /to set up/i, /provider/i]) expect(text()).not.toMatch(word);
   });
@@ -128,7 +128,6 @@ describe("connecting an AI on the first screen", () => {
     await show();
     expect(setup("claude")?.getAttribute("data-description")).toBe(plain("Claude"));
     expect(setup("codex")?.hasAttribute("data-description"), "Codex is finished in Terminal: its setup keeps its own instructions").toBe(false);
-    expect(setup("opencodeGo")?.hasAttribute("data-description"), "OpenCode installs with nothing to sign in to").toBe(false);
     await otherWays();
     const openRow = async (name: string) => {
       const row = [...host.querySelectorAll<HTMLButtonElement>("button[aria-expanded]")].find((button) => button.textContent?.includes(name))!;
@@ -136,6 +135,8 @@ describe("connecting an AI on the first screen", () => {
     };
     await openRow("Grok");
     expect(setup("grok")?.getAttribute("data-description")).toBe(plain("Grok"));
+    await openRow("OpenCode");
+    expect(setup("opencodeGo")?.hasAttribute("data-description"), "OpenCode installs with nothing to sign in to").toBe(false);
     await openRow("Droid");
     expect(setup("droid")?.getAttribute("data-description"), "the app installs it, then the sign-in follows").toBe(plain("Droid"));
     await openRow("Kimi");
@@ -225,7 +226,8 @@ describe("connecting an AI on the first screen", () => {
   it("counts OpenCode's free model once the person picked OpenCode here, after it answered its test message", async () => {
     f.instances = [engine("claude", "claudeAgent", "Claude", false), openCode()];
     await show();
-    await act(async () => { host.querySelector<HTMLElement>('[data-ai-recommended="opencodeGo"] [data-engine-setup]')!.click(); });
+    await act(async () => { [...host.querySelectorAll<HTMLButtonElement>("button[aria-expanded]")].find((row) => row.textContent === "OpenCode")!.click(); });
+    await act(async () => { host.querySelector<HTMLElement>('[data-engine-setup="opencodeGo"]')!.click(); });
     expect(f.checks, "nothing to test until it is installed").toEqual([]);
     f.instances = [engine("claude", "claudeAgent", "Claude", false), freeOpenCode()];
     await show();
@@ -258,6 +260,11 @@ describe("connecting an AI on the first screen", () => {
     f.row!.onOpenSettings();
     expect(f.dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "organization" });
     delete window.ogb;
+  });
+
+  it("puts the setup of the AI already picked first", async () => {
+    await act(async () => { root.render(createElement(ConnectAi, { tested: null, lead: "codex" })); });
+    expect([...host.querySelectorAll("[data-ai-recommended]")].map((node) => node.getAttribute("data-ai-recommended"))).toEqual(["codex", "claude"]);
   });
 
   it("opens as the Connect an AI dialog, which Escape and a click outside close", async () => {

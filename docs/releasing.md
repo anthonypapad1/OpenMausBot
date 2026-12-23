@@ -47,6 +47,13 @@ Configure the optional Vercel hook below to rebuild the docs immediately after
 publication; otherwise the live cache or the next normal docs deployment
 refreshes it.
 
+## Claude and Codex builds
+
+A Mac without npm gets Claude and Codex from the exact builds pinned in
+`server/drivers/npm-builds.ts`. Before each release run
+`node scripts/pin-ai-builds.mjs`, commit what it changes, and install both once
+on a Mac (or with npm blocked) to see that they still reach their sign-in.
+
 ## Data format and rollback
 
 Each release records the data-folder formats it writes and reads:

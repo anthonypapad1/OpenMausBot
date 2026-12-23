@@ -1,6 +1,6 @@
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi, onTestFinished } from "vitest";
 import type { Bot, InstanceInfo } from "@/state/store";
 import type { ApprovalModeSelector } from "./ApprovalModeSelector";
 import type { ModelPicker } from "./ModelPicker";
@@ -243,6 +243,9 @@ describe("header name", () => {
   });
 
   it("draws no working dots in the header pill, keeping one width, while a status still tells a screen reader", () => {
+    // By day: at night an idle Desk's house sleeps and a busy one's doesn't.
+    vi.useFakeTimers({ now: new Date(2026, 5, 15, 12), toFake: ["Date"] });
+    onTestFinished(() => { vi.useRealTimers(); });
     for (const advanced of [true, false]) {
       fixture.advanced = advanced;
       const busyMarkup = renderToStaticMarkup(createElement(ChatView, { bot: { ...bot, busy: true, tasks: (bot.tasks ?? []).map((task) => ({ ...task, busy: true })) } }));

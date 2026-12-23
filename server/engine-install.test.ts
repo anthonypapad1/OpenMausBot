@@ -5,6 +5,8 @@ import { delimiter, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StandaloneRelease } from "./contracts.ts";
 import { enginesBinDir, enginesPrefix, installNpmEngine, npmPackageOf, registerEnginesBinDir, serverInstallFor, standaloneEnginePath } from "./engine-install.ts";
+import { CLAUDE_STANDALONE, CODEX_STANDALONE } from "./drivers/npm-builds.ts";
+import { STANDALONE_RELEASES } from "./standalone-releases.ts";
 import { standaloneEngineDir, standalonePlatformKey } from "./engine-standalone.ts";
 import { augmentedPath, findCliCandidates, registerPathDir, resetPathCacheForTests } from "./env-path.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
@@ -205,6 +207,20 @@ describe("which installer Settings offers", () => {
     const here = release(standalonePlatformKey());
     expect(serverInstallFor({ command: npm, needsNode: true, standalone: here }, false)).toEqual({ standalone: { version: "2.0.0", downloadBytes: 70_000_000 } });
     expect(serverInstallFor({ command: npm, needsNode: true, standalone: here }, true)).toEqual({ standalone: { version: "2.0.0", downloadBytes: 70_000_000 }, package: "fake-engine" });
+  });
+
+  it("keeps a build that is only for a computer without npm to that", () => {
+    const here = { ...release(standalonePlatformKey()), withoutNpm: true as const };
+    expect(serverInstallFor({ command: npm, standalone: here }, true)).toEqual({ package: "fake-engine" });
+    expect(serverInstallFor({ command: npm, standalone: here }, false)).toEqual({ standalone: { version: "2.0.0", downloadBytes: 70_000_000 } });
+  });
+
+  it("gives Claude and ChatGPT a one-click install on a Mac without npm", () => {
+    for (const release of [CLAUDE_STANDALONE, CODEX_STANDALONE]) {
+      expect(release).toMatchObject({ withoutNpm: true, hosts: ["registry.npmjs.org"], macTeamId: expect.stringMatching(/^[A-Z0-9]{10}$/) });
+      expect(Object.keys(release.assets)).toEqual(["darwin-arm64", "darwin-x64"]);
+      expect(STANDALONE_RELEASES).toContain(release);
+    }
   });
 
   it("falls back to npm only when the vendor has no build for this platform", () => {

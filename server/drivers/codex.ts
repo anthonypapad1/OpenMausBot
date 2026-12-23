@@ -10,6 +10,7 @@ import { reportUnsupportedCalls, rolloutMark, type RolloutMark } from "./codex-u
 // The `codex` CLI headless over its app-server JSON-RPC (NDJSON on stdio): completion is
 // `turn/completed`, approvals arrive as server→client requests, resumeCursor is the codex thread id.
 import { createHash } from "node:crypto";
+import { CODEX_INSTALL } from "./codex-install.ts";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { homedir } from "node:os";
@@ -191,16 +192,7 @@ export function codexNativeIncomingLogMessage(
 export const CodexDriver: ProviderDriver<CodexConfig> = {
   driverKind: DRIVER_KIND,
   metadata: { displayName: "Codex", supportsMultipleInstances: true },
-  install: {
-    command: {
-      darwin: "npm install -g @openai/codex",
-      linux: "npm install -g @openai/codex",
-      win32: "npm install -g @openai/codex",
-    },
-    needsNode: true,
-    docsUrl: "https://github.com/openai/codex",
-    signInCommand: "codex login",
-  },
+  install: CODEX_INSTALL,
   models: STATIC_CODEX_MODELS,
   decodeConfig,
   defaultConfig: () => decodeConfig({}),

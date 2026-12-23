@@ -417,6 +417,12 @@ describe.skipIf(process.platform === "win32")("installing a standalone engine", 
     }
   });
 
+  it("installs two AIs started at the same moment, neither tripping over the folder the other made", async () => {
+    const release = await served("tar.gz");
+    const both = await Promise.all([install(release), install({ ...release, engine: "other-engine" })]);
+    expect(both.map(({ version }) => version)).toEqual([VERSION, VERSION]);
+  });
+
   it("shares one download between installs that start together, and reuses the verified copy later", async () => {
     const release = await served("tar.gz");
     const [first, second] = await Promise.all([install(release), install(release)]);

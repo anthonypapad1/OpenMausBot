@@ -54,7 +54,8 @@ export function Card({
   children?: React.ReactNode;
 }) {
   const nested = useContext(InCard);
-  if (useContext(SettingsLook) && nested) {
+  const settings = useContext(SettingsLook);
+  if (settings && nested) {
     // Never a card in a card: a Card inside another is a titled part of it, set off by a divider.
     return (
       <section className="flex flex-col gap-2 border-t-[0.5px] border-(--settings-edge) pt-4 first-of-type:border-t-0 first-of-type:pt-0" data-settings-subcard="">
@@ -64,7 +65,7 @@ export function Card({
       </section>
     );
   }
-  if (useContext(SettingsLook)) {
+  if (settings) {
     return (
       <section className="flex flex-col gap-2">
         {(title || subtitle) && (

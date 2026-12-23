@@ -476,6 +476,9 @@ export interface StandaloneRelease {
   /** The program is a launcher that runs the rest of its folder (Cursor's runs a node and scripts beside it), so bin/
    * holds a link to it rather than a copy. POSIX only. */
   launcher?: true;
+  /** Installed only on a computer without npm. Where npm is, the engine installs and updates from there, which can move
+   * ahead of this pin between Corso releases (scripts/pin-ai-builds.mjs writes the pin). */
+  withoutNpm?: true;
   /** Program SHA-256s of earlier pinned versions, per platform: a copy of one of those stays usable after the pin moves
    * on, until it is updated. Nothing in the data folder can add to this list. */
   previousPrograms?: Partial<Record<StandalonePlatform, readonly string[]>>;

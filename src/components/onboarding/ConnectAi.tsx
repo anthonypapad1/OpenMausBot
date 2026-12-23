@@ -16,16 +16,19 @@ import { freeFallback } from "../../../shared/ai-ranking";
 import { OrganisationRow } from "./beats/OrganisationRow";
 import type { WelcomeAiNow } from "./welcome-ai";
 
+/** What the person calls the account they sign in with, where the AI goes by a longer name. */
+const ACCOUNT_NAMES: Record<string, string> = { codex: "ChatGPT", antigravityAgent: "Google Gemini" };
+
 /** A local-model setup and a step finished in Terminal keep their own words; every other sign-in says the same plain line
  * instead of the setup's technical one. */
 function setupFor(instance: InstanceInfo) {
   if (instance.access === "custom") return { intent: "inject" as const };
   return signInFollows(instance)
-    ? { intent: "cloud" as const, description: t("onboarding.engines.signInHint", { name: engineDisplayName(instance) }) }
+    ? { intent: "cloud" as const, description: t("onboarding.engines.signInHint", { name: ACCOUNT_NAMES[instance.driverKind] ?? engineDisplayName(instance) }) }
     : { intent: "cloud" as const };
 }
 
-function OtherWay({ instance, open, onToggle }: { instance: InstanceInfo; open: boolean; onToggle: () => void }) {
+function OtherWay({ instance, open, onToggle, onChoose }: { instance: InstanceInfo; open: boolean; onToggle: () => void; onChoose?: () => void }) {
   return (
     <div>
       <button
@@ -40,21 +43,24 @@ function OtherWay({ instance, open, onToggle }: { instance: InstanceInfo; open: 
         <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{engineDisplayName(instance)}</span>
         <ChevronDown size={14} className={cn("shrink-0 text-ink-secondary transition-transform duration-200", open && "rotate-180")} />
       </button>
-      {open && <EngineSetup instance={instance} {...setupFor(instance)} className="mx-4 mb-3.5 border-0 bg-inset" />}
+      {open && <div onClickCapture={onChoose}><EngineSetup quiet instance={instance} {...setupFor(instance)} className="mx-4 mb-3.5 border-0 bg-inset" /></div>}
     </div>
   );
 }
 
-/** Every way to connect an AI, until one has answered a test message (`tested`, from useWelcomeAi): Claude's, ChatGPT's
- * and OpenCode's own setups first (else the recommended one's), then the organization and every other AI. One that
+const FEW_AIS = 5;
+
+/** Every way to connect an AI, until one has answered a test message (`tested`, from useWelcomeAi): Claude's,
+ * ChatGPT's and Gemini's own setups first (else the recommended one's), then the organization and every other AI, OpenCode among them. One that
  * didn't answer says why, with Check again; OpenCode's free model is only a backup until the person picks it
- * (`onChoose`). */
-export function ConnectAi({ hosted = false, tested, onChoose }: { hosted?: boolean; tested: WelcomeAiNow | null; onChoose?: (instanceId: string) => void }) {
+ * (`onChoose`). `lead` is the one the person already picked: its setup comes before the rest. */
+export function ConnectAi({ hosted = false, tested, lead, onChoose }: { hosted?: boolean; tested: WelcomeAiNow | null; lead?: string; onChoose?: (instanceId: string) => void }) {
   const { state, dispatch } = useStore();
   const organisation = organisationSignIn(window.ogb, { hosted });
   const [failed, setFailed] = useState(false);
   const [checking, setChecking] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
   const latestRequest = useRef(0);
   const step = useConnectAiSteps(useConnectAiPlace());
 
@@ -85,7 +91,8 @@ export function ConnectAi({ hosted = false, tested, onChoose }: { hosted?: boole
   const backup = state.instances.find((instance) => engineReady(instance) && freeFallback(instance));
   const cloudHome = state.config?.cloudHome === true;
   const offered = state.instances.filter((instance) => instance.install && !engineReady(instance) && !(cloudHome && cantRunOnCloud(instance)));
-  const first = firstAis(state.instances, engineReady).map(({ instance }) => instance).filter((instance) => offered.includes(instance));
+  const first = firstAis(state.instances, engineReady).map(({ instance }) => instance).filter((instance) => offered.includes(instance))
+    .sort((a, b) => Number(b.instanceId === lead) - Number(a.instanceId === lead));
   const { recommended } = aiChoices(offered);
   const leading = first.length ? first : recommended ? [recommended] : [];
   const others = offered.filter((instance) => !leading.includes(instance));
@@ -94,6 +101,9 @@ export function ConnectAi({ hosted = false, tested, onChoose }: { hosted?: boole
   const showModelgo = !hosted && !modelgoReady && modelgoOfferable(state.config?.managedPolicy);
   const modelgo = others.find((instance) => instance.driverKind === "modelgo");
   const otherRows = others.filter((instance) => !(showModelgo && instance === modelgo));
+
+  // Two dozen names under the ones most people have only make the choice look hard: they wait behind one row.
+  const folded = !more && leading.length > 0 && otherRows.length > FEW_AIS;
 
   return (
     <div className="flex w-full flex-col">
@@ -135,7 +145,7 @@ export function ConnectAi({ hosted = false, tested, onChoose }: { hosted?: boole
               {leading.map((instance) => (
                 <div key={instance.instanceId} data-ai-recommended={instance.instanceId} className="animate-rise w-full rounded-2xl bg-card p-4 text-left"
                   onClickCapture={() => { step("chosen", { driverKind: instance.driverKind }); onChoose?.(instance.instanceId); }}>
-                  <EngineSetup instance={instance} {...setupFor(instance)} className="border-0 bg-transparent p-0" />
+                  <EngineSetup quiet instance={instance} {...setupFor(instance)} className="border-0 bg-transparent p-0" />
                 </div>
               ))}
             </div>
@@ -155,14 +165,19 @@ export function ConnectAi({ hosted = false, tested, onChoose }: { hosted?: boole
               onConnected={() => void refresh()}
             />
           )}
-          {showModelgo && <ModelgoOption open={open === "modelgo"} onToggle={() => {
+          {folded && <button type="button" data-more-ais="" onClick={() => setMore(true)}
+            className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] text-ink transition-colors hover:bg-ink/[0.04] focus-visible:outline-offset-[-2px]">
+            <span className="min-w-0 flex-1 truncate">{t("onboarding.meet.moreAis", { count: otherRows.length + (showModelgo ? 1 : 0) })}</span>
+            <ChevronDown size={14} aria-hidden="true" className="shrink-0 text-ink-secondary" />
+          </button>}
+          {!folded && showModelgo && <ModelgoOption open={open === "modelgo"} onToggle={() => {
             if (open !== "modelgo") step("chosen", { driverKind: "modelgo" });
             setOpen(open === "modelgo" ? null : "modelgo");
           }}>
             {modelgo && <EngineSetup instance={modelgo} {...setupFor(modelgo)} className="mx-4 mb-3.5 border-0 bg-inset" />}
           </ModelgoOption>}
-          {otherRows.map((instance) => (
-            <OtherWay key={instance.instanceId} instance={instance} open={open === instance.instanceId}
+          {!folded && otherRows.map((instance) => (
+            <OtherWay key={instance.instanceId} instance={instance} open={open === instance.instanceId} onChoose={() => onChoose?.(instance.instanceId)}
               onToggle={() => {
                 if (open !== instance.instanceId) step("chosen", { driverKind: instance.driverKind });
                 setOpen(open === instance.instanceId ? null : instance.instanceId);
@@ -184,8 +199,8 @@ export function ConnectAi({ hosted = false, tested, onChoose }: { hosted?: boole
 }
 
 /** "Connect an AI": every way to connect one, over the first screen or the chat, until it is closed. */
-export function ConnectAiDialog({ hosted = false, tested, onChoose, onClose }: {
-  hosted?: boolean; tested: WelcomeAiNow | null; onChoose?: (instanceId: string) => void; onClose: () => void;
+export function ConnectAiDialog({ hosted = false, tested, lead, onChoose, onClose }: {
+  hosted?: boolean; tested: WelcomeAiNow | null; lead?: string; onChoose?: (instanceId: string) => void; onClose: () => void;
 }) {
   useDialogOpened(useConnectAiPlace());
   return (
@@ -215,7 +230,7 @@ export function ConnectAiDialog({ hosted = false, tested, onChoose, onClose }: {
         </div>
         <div className="ui-modal-divider shrink-0" />
         <div className="min-h-0 overflow-y-auto p-4 [scrollbar-width:thin]">
-          <ConnectAi hosted={hosted} tested={tested} onChoose={onChoose} />
+          <ConnectAi hosted={hosted} tested={tested} lead={lead} onChoose={onChoose} />
         </div>
       </div>
     </div>

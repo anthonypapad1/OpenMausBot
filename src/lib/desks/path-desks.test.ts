@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { DESK_BOTS, requiredDocs } from "./desks";
-import { COMMERCIAL_DESKS, firstRunMakesDesks, MY_MOVE_DESK, officeComplianceDesk, pathDesks, PROPERTY_DESKS } from "./path-desks";
+import { COMMERCIAL_DESKS, MY_MOVE_DESK, officeComplianceDesk, pathDesks, PROPERTY_DESKS, welcomeDeskAnswers } from "./path-desks";
 import { EMPTY_INTAKE, WORK_PATHS, type WorkPath } from "@/lib/corso-intake";
 import { READY_BOTS, readyBotTemplate, type ReadyBot } from "@/lib/ready-bots";
 import { parseSkillMd } from "../../../shared/skill-md";
@@ -51,11 +51,12 @@ describe("the Desks each first-run path gets", () => {
     });
   });
 
-  it("makes every picked path's Desks, residential's five included, and none when the question was skipped", () => {
+  it("makes every picked path's Desks, and residential's five for someone new who skipped the question", () => {
     expect(pathDesks(EMPTY_INTAKE)).toBe(DESK_BOTS);
     expect(pathDesks(path("residential"))).toBe(DESK_BOTS);
-    expect(firstRunMakesDesks(EMPTY_INTAKE)).toBe(false);
-    for (const one of WORK_PATHS) expect(firstRunMakesDesks(path(one)), one).toBe(true);
+    expect(welcomeDeskAnswers(EMPTY_INTAKE, true)).toEqual({ ...EMPTY_INTAKE, path: "residential" });
+    expect(welcomeDeskAnswers(EMPTY_INTAKE, false), "a team is already here").toBeNull();
+    for (const one of WORK_PATHS) for (const empty of [true, false]) expect(welcomeDeskAnswers(path(one), empty), one).toEqual(path(one));
   });
 
   it("gives the brokerage the residential Desks themselves", () => {

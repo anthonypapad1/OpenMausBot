@@ -10,6 +10,7 @@ const shownHere = new Set<string>();
 /** A card drawn outside the app (a preview) has no record to go by, so no hint. */
 function useStoreIfAny(): ReturnType<typeof useStore> | null {
   try {
+    // oxlint-disable-next-line react/rules-of-hooks -- it only reads a context, and a card never gains or loses one
     return useStore();
   } catch {
     return null;
