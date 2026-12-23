@@ -260,7 +260,7 @@ describe("openai-compat Local VM tools", () => {
     expect(result).toContain("mkdir: cannot create directory");
     expect(result).toContain("--- note ---\nThat path is on this computer, and vm_exec runs only inside this bot's Private desktop. This bot works on its Private desktop, not on this computer. To use files on this computer, switch it to This computer: say so in one line, call select_computer with surface \"local\", then end your turn");
     expect(result).toContain(`When the person asks you to keep using this computer, also keep it there: app_settings set, id "bots.settings", value {"botId":"${bot.id}","computer":"local"}`);
-    expect(result).toContain("open Bot's screen in this chat and choose This computer under “Where Ada works”");
+    expect(result).toContain("open the Desk's screen in this chat and choose This computer under “Where Ada works”");
     vmState({ containers: [] });
   }, 60_000);
 
