@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { DesktopWorkspaceSwitcher } from "../components/DesktopWorkspaceSwitcher";
+import { CLOUD_PLAN_URL } from "../lib/app-links";
 import { productName } from "../lib/brand";
+import { cn } from "../lib/cn";
 
 import {
   defaultDeviceLabel,
@@ -29,11 +31,14 @@ export function pairsAutomatically(initialCode: string | null, desktop = typeof 
   return Boolean(initialCode) && desktop;
 }
 
-export function pairIntro({ mode, sent, email, cloudHome }: { mode: "email" | "code" | null; sent: boolean; email: string; cloudHome: boolean }): string {
+export function pairIntro({ mode, sent, email, cloudHome, web = false }: { mode: "email" | "code" | null; sent: boolean; email: string; cloudHome: boolean; web?: boolean }): string {
+  if (web) return t("pair.web.intro", { app: productName() });
   if (mode === "email") return sent ? t("pair.intro.emailSent", { email }) : t("pair.intro.email");
   if (cloudHome) return t("pair.intro.cloud", { app: productName(), open: t("cloudHome.connect"), section: t("settings.section.cloudAccount") });
   return t("pair.intro.code");
 }
+
+export const CorsoMark = () => <img src="/app-icon.svg" alt={productName()} className="mb-5 size-12" />;
 
 /** The sentence for a wrong kind of code (an email's sign-in code, an old six-digit code, a script key), else null. */
 export function codeProblem(code: string): string | null {
@@ -94,6 +99,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
   const [email, setEmail] = useState(initialEmail ?? "");
   const [otp, setOtp] = useState("");
   const [sent, setSent] = useState(false);
+  const [codeAsked, setCodeAsked] = useState(false);
   const [opening, setOpening] = useState(() => pairsAutomatically(initialCode));
 
   useEffect(() => {
@@ -124,6 +130,8 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
   const connected = isConnected(session);
   const emailOffered = environment?.capabilities.emailSignIn === true;
   const cloudHome = environment?.capabilities.cloudHome === true;
+  // A browser reaches a Cloud from the person's account page; only a code in hand needs the form.
+  const web = cloudHome && !connected && !initialCode && !codeAsked && !(typeof window !== "undefined" && window.ogb) && !teamPage(environment);
   const ownServer = !cloudHome && environment?.capabilities.cloudTeam !== true;
   const problem = codeProblem(code);
   const where = typeof location !== "undefined" && typeof location.protocol === "string" ? location : null;
@@ -171,10 +179,11 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
         {opening ? (
           <p role="status" className="text-[20px] font-semibold">{cloudHome ? t("pair.openingCloud") : t("pair.connectingTo", { name: environment?.label ?? t("pair.thisOpenMausBot") })}</p>
         ) : <>
+        <CorsoMark />
         <h1 className="text-[20px] font-semibold">{pairTitle(environment, mode)}</h1>
         <p className="mt-1.5 text-[14px] leading-relaxed text-ink-secondary">
           {environment && !cloudHome ? `${t("pair.version", { version: environment.version, platform: environment.platform })} ` : ""}
-          {pairIntro({ mode, sent, email, cloudHome })}
+          {pairIntro({ mode, sent, email, cloudHome, web })}
         </p>
         {reasonWorthShowing(reason) && !connected ? <p className="mt-3 text-[13px] text-ink-secondary">{reasonWorthShowing(reason)}</p> : null}
         {error && cloudHome && initialCode ? <p className="mt-3 text-[13px] text-ink-secondary">{t("pair.expired", { app: productName(), open: t("cloudHome.connect"), section: t("settings.section.cloudAccount") })}</p> : null}
@@ -190,6 +199,11 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
               {t("pair.openApp")}
             </a>
           </p>
+        ) : web ? (
+          <div data-web-sign-in>
+            <a href={CLOUD_PLAN_URL} className={cn(button, "block text-center")}>{t("pair.web.open", { app: productName() })}</a>
+            <button type="button" onClick={() => setCodeAsked(true)} className="mt-3 w-full text-[13px] text-ink-secondary underline">{t("pair.useCode")}</button>
+          </div>
         ) : mode === "email" ? (
           <form onSubmit={submitEmail}>
             <label className={fieldLabel} htmlFor="signin-email">

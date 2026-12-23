@@ -8,6 +8,7 @@ import { COMMUNITY_UPLOAD_URL, TEMPLATE_UPDATE_MESSAGE, type TemplateAvatar, typ
 import { botBodyId } from "../../shared/bot-body";
 import { MAUS_COLOR_NAMES, type MausColor } from "../../shared/wire";
 import { openExternalLink } from "@/lib/app-links";
+import { offersHidden } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { useCopyFeedback } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
@@ -146,18 +147,19 @@ export function TemplateButtons({ actions, primary, view, extra }: {
 }) {
   const { card, busy } = actions;
   if (card.status === "gone") return null;
+  const community = !offersHidden(), folderOnly = Boolean(card.fallback) || (!community && card.status !== "published");
   const saveButton = (
-    <button type="button" data-template-save onClick={() => void actions.save()} disabled={busy !== null} className={cn(card.fallback ? ASK_PRIMARY_BUTTON : cn(ASK_CHIP, ASK_CHIP_IDLE))}>
+    <button type="button" data-template-save onClick={() => void actions.save()} disabled={busy !== null} className={cn(folderOnly ? ASK_PRIMARY_BUTTON : cn(ASK_CHIP, ASK_CHIP_IDLE))}>
       {busy === "save" ? <Loader2 size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <FolderDown size={14} aria-hidden="true" />}{t("template.saveFolder")}
     </button>
   );
   return (
     <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-      {card.fallback ? <>
+      {folderOnly ? <>
         {saveButton}
-        <button type="button" data-template-upload onClick={() => openLink(COMMUNITY_UPLOAD_URL)} className={cn(ASK_CHIP, ASK_CHIP_IDLE)}>
+        {community && <button type="button" data-template-upload onClick={() => openLink(COMMUNITY_UPLOAD_URL)} className={cn(ASK_CHIP, ASK_CHIP_IDLE)}>
           <Github size={14} aria-hidden="true" />{t("template.uploadOnGithub")}
-        </button>
+        </button>}
       </> : card.status === "published" && card.link ? <>
         <CopyLinkButton link={card.link} />
         {view.url && <button type="button" onClick={() => openLink(view.url!)} className={cn(ASK_CHIP, ASK_CHIP_IDLE)}>

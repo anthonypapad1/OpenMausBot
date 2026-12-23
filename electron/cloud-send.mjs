@@ -40,7 +40,7 @@ const ITEM_KEY = /^[\w-]{1,128}:[\w-]{1,128}$/u;
 const CHAT_REASONS = new Set(["button", "my-cloud", "menu", "move"]);
 /** Bring newer chats' copy of the whole workspace, for a Cloud too old to take chats by row: never a move, which such a
  * Cloud refuses. */
-const OUTDATED_FOR_MOVE = "My Cloud is updating. Your bots move there by themselves when it's done.";
+const OUTDATED_FOR_MOVE = "My Cloud is updating. Your Desks move there by themselves when it's done.";
 
 const record = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const sentence = (value) => (typeof value === "string" && value.trim() ? value.trim().replace(/\s+/g, " ").slice(0, 300) : null);
@@ -395,7 +395,7 @@ export function createCloudSend({ local, cloud, handoff, store, onChange = () =>
     const session = move && !team ? patientSession(opened, { ...(sleep ? { sleep } : {}), ...(patience.blips ? { blips: patience.blips } : {}) }) : opened;
     try {
       const before = await session.call("GET", summaryRoute);
-      if (before.status === 404) throw new CloudSendError("outdated", move ? OUTDATED_FOR_MOVE : "My Cloud needs an update before it can receive bots from this computer. It updates by itself; try again later.");
+      if (before.status === 404) throw new CloudSendError("outdated", move ? OUTDATED_FOR_MOVE : "My Cloud needs an update before it can receive Desks from this computer. It updates by itself; try again later.");
       const theirs = before.ok ? parseSendSummary(before.body) : null;
       if (!theirs) throw refusedError("unreachable", before, "My Cloud did not answer. Try again.");
       let computer = team ? { label: team.label } : null;
@@ -746,7 +746,7 @@ export function createCloudSend({ local, cloud, handoff, store, onChange = () =>
 
   async function addBot(ctx, row) {
     const bot = (await localBots(ctx)).get(row.id);
-    if (!bot) throw new CloudSendError("gone", "This bot is no longer on this computer.");
+    if (!bot) throw new CloudSendError("gone", "This Desk is no longer on this computer.");
     const model = record(bot.modelSelection) ? pick(bot.modelSelection, ["instanceId", "model", "effort", "variant"]) : null;
     // A bot that moves into a team gets a main chat of the team's own there; its chats with the person arrive as theirs.
     const base = { id: bot.id, ...(team ? {} : { threadId: bot.threadId }), name: await arrivingName(ctx, bot), useDefaults: false };
@@ -759,7 +759,7 @@ export function createCloudSend({ local, cloud, handoff, store, onChange = () =>
       created = await ctx.session.call("POST", "/api/bots", base);
       modelKept = false;
     }
-    if (!created.ok) throw refusedError("refused", created, "My Cloud could not add this bot.");
+    if (!created.ok) throw refusedError("refused", created, "My Cloud could not add this Desk.");
     ctx.cloudBots.add(bot.id);
     markCreated(ctx, row.key);
     const parts = Object.keys(BOT_PARTS).filter((part) => part !== "name" && (part !== "model" || modelKept));
@@ -781,7 +781,7 @@ export function createCloudSend({ local, cloud, handoff, store, onChange = () =>
 
   async function updateBot(ctx, row) {
     const bot = (await localBots(ctx)).get(row.id);
-    if (!bot) throw new CloudSendError("gone", "This bot is no longer on this computer.");
+    if (!bot) throw new CloudSendError("gone", "This Desk is no longer on this computer.");
     const parts = row.parts ?? [];
     const fields = parts.filter((part) => part !== PICTURE_PART && !MOVE_BOT_PARTS[part]);
     const refused = fields.length ? await patchBot(ctx, bot, fields) : {};
@@ -833,7 +833,7 @@ export function createCloudSend({ local, cloud, handoff, store, onChange = () =>
       const set = await ctx.session.call("PATCH", `/api/bots/${row.bot}/skills/${row.id}`, { enabled: skill?.enabled === true });
       if (!set.ok) throw refusedError("refused", set, "My Cloud could not switch this skill.");
     } else {
-      if (!ctx.cloudBots.has(row.bot)) throw new CloudSendError("no_bot", "Its bot is not on My Cloud.");
+      if (!ctx.cloudBots.has(row.bot)) throw new CloudSendError("no_bot", "Its Desk is not on My Cloud.");
       await putSkill(ctx, row.bot, row.id, Boolean(there));
     }
     done(ctx, row.key, there && parts.length === 1 && parts[0] === "on" ? parts : null);
@@ -909,7 +909,7 @@ export function createCloudSend({ local, cloud, handoff, store, onChange = () =>
       const kept = await ctx.session.call("PUT", "/api/logins/1password/items", keep ? { items, keep } : { items });
       // A Cloud too old for item choices has none to undo, but an item narrowed here must not open to every bot there.
       if (!kept.ok && !(kept.status === 405 && !Object.keys(items).length)) {
-        throw refusedError("refused", kept, "My Cloud could not keep its 1Password logins to the same bots. Update My Cloud and send again.");
+        throw refusedError("refused", kept, "My Cloud could not keep its 1Password logins to the same Desks. Update My Cloud and send again.");
       }
     };
     await putItems(true);
@@ -921,7 +921,7 @@ export function createCloudSend({ local, cloud, handoff, store, onChange = () =>
       for (const [vault, bots] of Object.entries(onePassword.grants ?? {})) {
         if (!VAULT_ID.test(vault)) continue;
         const granted = await ctx.session.call("PATCH", `/api/logins/1password/vaults/${encodeURIComponent(vault)}`, { bots: botsOnCloud(bots, ctx.cloudBots) });
-        if (!granted.ok && granted.status !== 404) throw refusedError("refused", granted, "My Cloud connected 1Password but could not keep its vaults to the same bots.");
+        if (!granted.ok && granted.status !== 404) throw refusedError("refused", granted, "My Cloud connected 1Password but could not keep its vaults to the same Desks.");
       }
       await putItems(false);
     } catch (error) {
@@ -929,7 +929,7 @@ export function createCloudSend({ local, cloud, handoff, store, onChange = () =>
       if (connecting) {
         const removed = await ctx.session.call("DELETE", "/api/logins/1password").catch(() => null);
         if (!removed?.ok) {
-          throw new CloudSendError("refused", "My Cloud connected 1Password but could not keep its vaults to the same bots, nor disconnect it again. Disconnect 1Password in My Cloud's settings, then send again.", { cause: error });
+          throw new CloudSendError("refused", "My Cloud connected 1Password but could not keep its vaults to the same Desks, nor disconnect it again. Disconnect 1Password in My Cloud's settings, then send again.", { cause: error });
         }
       }
       throw error;

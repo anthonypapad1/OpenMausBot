@@ -1,5 +1,5 @@
 // A computer that keeps its bots on itself after it moved, end to end: two computers moved to one My Cloud, then the first
-// turns on "Keep this computer's bots on this computer". Its bots come home with what they did on My Cloud, their
+// turns on "Keep this computer's Desks on this computer". Its bots come home with what they did on My Cloud, their
 // automations run there again and stop on My Cloud, the other computer and its bots on My Cloud don't change, and turning
 // it off again moves it again. Each computer's server and app (main's own wiring), one Cloud home; disposable homes; no
 // network.

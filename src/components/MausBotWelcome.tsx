@@ -65,8 +65,7 @@ export function useMausBotWelcomeDue(viewer: WelcomeViewer | null): { bot: Bot |
   // The app tour runs only when Settings starts it; one never taken does not hold this back.
   const touring = state.tourOpen;
   const onboardingDue = !viewer || welcomeDue(state.config, {
-    remoteClient: window.ogb?.remoteClient?.active === true, legacyDone: emailGateDone(),
-    hosted: viewer.hosted, canSave: viewer.canSave, cloudHome: viewer.cloudHome,
+    remoteClient: window.ogb?.remoteClient?.active === true, legacyDone: emailGateDone(), ...viewer,
   });
   const due = Boolean(state.config) && mausBotWelcomeDue({ bot, onboardingDue, welcomeOpen: state.welcomeOpen, tourOpen: touring })
     && firstReplyPending(state) === false && !welcomeFinishedThisLaunch() && launchDialogShown() !== "notices" && !teamQuiet(state, viewer, teamWelcome);

@@ -8,7 +8,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 
 const line = (connected: boolean, hydrated: boolean, { updating = false, developer = false } = {}) => loadingLine({ connected, hydrated, updating, developer });
 
-it("says No bots yet only once the bots have loaded and there are none, never while they load after the move", () => {
+it("says No Desks yet only once the bots have loaded and there are none, never while they load after the move", () => {
   expect(line(true, false), "connected, bots not loaded yet").toEqual({ text: "app.loading.connecting", busy: true, command: false });
   expect(line(false, false).text).toBe("app.loading.connecting");
   expect(line(true, true)).toEqual({ text: "app.loading.noBots", busy: false, command: false });

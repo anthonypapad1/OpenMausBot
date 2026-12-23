@@ -1,7 +1,7 @@
 // Screen 1: Corso Cloud in a line, then the plans the Admin sells now as cards that show only what sets each apart,
 // each with its own button; what every plan includes and the money are said once, under them.
 import { useState } from "react";
-import { AudioLines, ChevronDown, CloudUpload, HardDrive, Lock, Monitor, Moon, Power, Smartphone, Timer, type LucideIcon } from "lucide-react";
+import { AudioLines, ChevronDown, HardDrive, Lock, Monitor, Moon, Power, Smartphone, Timer, type LucideIcon } from "lucide-react";
 import type { CloudOffer, CloudOfferPlan } from "../../../electron/cloud-home.mjs";
 import { cn } from "@/lib/cn";
 import { cardRows, moneyBackShort, planCards, sharedTrialDays, trialTimeline, type CloudPlanCard, type CloudPlanCardRow } from "@/lib/cloud-plan";
@@ -15,7 +15,6 @@ const FEATURES: ReadonlyArray<readonly [LucideIcon, LocaleKey, LocaleKey]> = [
   [Lock, "cloudBuy.benefit.privateTitle", "cloudBuy.benefit.private"],
   [Smartphone, "cloudBuy.benefit.anywhereTitle", "cloudBuy.benefit.anywhere"],
   [Monitor, "cloudBuy.benefit.browserTitle", "cloudBuy.benefit.browser"],
-  [CloudUpload, "cloudBuy.benefit.moveTitle", "cloudBuy.benefit.move"],
 ];
 const ROW_ICON: Partial<Record<CloudPlanCardRow["key"], LucideIcon>> = { power: Power, hours: Timer, storage: HardDrive, voice: AudioLines };
 
@@ -25,13 +24,13 @@ const COLUMNS: Record<number, string> = { 1: "md:grid-cols-1", 2: "md:grid-cols-
 const detailsId = (tier: string) => `cloud-plan-details-${tier}`;
 
 /** On a wide sheet the cards share their rows (a subgrid), so every card's price, numbers and button line up. */
-function PlanCard({ card, shown, details, compare, busy, onStart }: {
-  card: CloudPlanCard; shown: CloudPlanCardRow[]; details: CloudPlanCardRow[]; compare: boolean; busy: boolean; onStart: (tier: string) => void;
+function PlanCard({ card, single, shown, details, compare, busy, onStart }: {
+  card: CloudPlanCard; single: boolean; shown: CloudPlanCardRow[]; details: CloudPlanCardRow[]; compare: boolean; busy: boolean; onStart: (tier: string) => void;
 }) {
   const nameId = `cloud-plan-${card.tier}`;
   return <li data-plan={card.tier} aria-labelledby={nameId} data-plan-current={card.current ? "" : undefined}
     className={cn("grid min-w-0 grid-rows-subgrid gap-y-3 rounded-[12px] border-[0.5px] bg-menu p-4", compare ? "row-span-5" : "row-span-4",
-      card.popular ? "border-ink/25" : "border-ink/10")}>
+      card.popular || single ? "border-ink/25" : "border-ink/10")}>
     <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1">
       <h4 id={nameId} className="text-[15px] font-medium leading-[22px] text-ink">{card.name}</h4>
       {card.popular && <Tag data-plan-popular="">{t("cloudAdd.popular")}</Tag>}
@@ -52,14 +51,14 @@ function PlanCard({ card, shown, details, compare, busy, onStart }: {
         </li>;
       })}
     </ul>
-    <ul id={detailsId(card.tier)} hidden={!compare} className="flex flex-col gap-2 border-t-[0.5px] border-ink/10 pt-4 text-[12px] leading-4 text-ink-secondary">
+    <ul id={detailsId(card.tier)} hidden={!compare || !details.length} className="flex flex-col gap-2 border-t-[0.5px] border-ink/10 pt-4 text-[12px] leading-4 text-ink-secondary">
       {details.map(row => <li key={row.key} data-plan-row={row.key}>
         {row.text}{row.note && <small className="block text-[12px] leading-4 text-ink-tertiary">{row.note}</small>}
       </li>)}
     </ul>
     <div className="flex flex-col gap-2 self-start pt-1">
       {card.action
-        ? <button type="button" data-plan-buy={card.tier} aria-describedby={nameId} className={card.popular ? PRIMARY_WIDE : QUIET_WIDE} disabled={busy}
+        ? <button type="button" data-plan-buy={card.tier} aria-describedby={nameId} className={card.popular || single ? PRIMARY_WIDE : QUIET_WIDE} disabled={busy}
           onClick={() => onStart(card.tier)}>{card.action}</button>
         : <p data-plan-mine="" className="grid min-h-9 place-items-center rounded-full bg-ink/[0.04] px-4 text-[14px] text-ink-secondary">{t("cloudBuy.card.current")}</p>}
       {card.terms && <p className="text-center text-[12px] leading-4 text-ink-tertiary">{card.terms}</p>}
@@ -87,17 +86,17 @@ export function ChooseScreen({ offer, current = null, own = null, now, busy, sig
         <p className="mt-0.5 max-w-[440px] text-[14px] leading-5 text-(--cloud-night-ink-quiet) [text-wrap:pretty]">
           <span className="font-medium text-(--cloud-night-ink)">{t("cloudBuy.title")}</span> {t("cloudBuy.lede")}
         </p>
-        <button type="button" aria-expanded={compare} aria-controls={cards.map(card => detailsId(card.tier)).join(" ")} onClick={() => setCompare(!compare)}
+        {cards.length > 1 && <button type="button" aria-expanded={compare} aria-controls={cards.map(card => detailsId(card.tier)).join(" ")} onClick={() => setCompare(!compare)}
           className="-ms-2 mt-2 inline-flex items-center gap-1 self-start rounded-full py-0.5 pe-1.5 ps-2 text-[13px] leading-[18px] text-(--cloud-night-ink-quiet) transition-colors hover:bg-white/10 hover:text-(--cloud-night-ink) motion-reduce:transition-none">
           {t("pro.seePlans")}<ChevronDown size={14} strokeWidth={1.5} aria-hidden="true" className={cn("transition-transform motion-reduce:transition-none", compare && "rotate-180")} />
-        </button>
+        </button>}
       </NightCard>
     </div>
     {notice && <p role="status" className="rounded-[12px] bg-ink/[0.04] px-4 py-3 text-[13px] leading-[18px] text-ink">{notice}</p>}
     <section aria-labelledby="cloud-add-plans">
       <h3 id="cloud-add-plans" className="sr-only">{t("cloudBuy.choose")}</h3>
       <ul aria-labelledby="cloud-add-plans" className={cn("grid gap-3", COLUMNS[cards.length] ?? "md:grid-cols-3")}>
-        {cards.map((card, index) => <PlanCard key={card.tier} card={card} shown={rows[index]!.shown} details={rows[index]!.details} compare={compare} busy={busy} onStart={onStart} />)}
+        {cards.map((card, index) => <PlanCard key={card.tier} card={card} single={cards.length === 1} shown={rows[index]!.shown} details={rows[index]!.details} compare={compare || cards.length === 1} busy={busy} onStart={onStart} />)}
       </ul>
     </section>
     <div aria-live="polite" className="flex flex-col gap-1.5 text-[13px] leading-[18px] text-ink-secondary">

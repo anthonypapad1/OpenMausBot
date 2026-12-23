@@ -129,7 +129,7 @@ export function ConnectedWorkspacesSettings({ label, description }: { label?: st
                       const result = envPurge ? await bridge.forget(forgetEntry.id, true) : await bridge.forget(forgetEntry.id);
                       if (result && result.ok === false) throw new Error(t("connectedWorkspaces.forgetError"));
                       setEnvForget(null);
-                    }, setEnvError)} className="ui-button !bg-danger !text-danger-ink">{t("connectedWorkspaces.forget")}</button>
+                    }, setEnvError)} className="ui-button !bg-danger !text-(--color-danger-ink)">{t("connectedWorkspaces.forget")}</button>
                   </span>
                 </div>
               )}

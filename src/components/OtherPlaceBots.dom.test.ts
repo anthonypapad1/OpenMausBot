@@ -68,7 +68,7 @@ it("on My Cloud's page: this computer's bots carry no cloud, and the page's own 
 });
 
 it("a sleeping, waking or unreachable Cloud keeps its bots, dimmed, under one short line, and they still open", async () => {
-  for (const [power, line] of [["asleep", "My Cloud is asleep. Open a bot to wake it."], ["waking", "My Cloud is waking up…"], ["offline", "My Cloud can't be reached right now."]] as const) {
+  for (const [power, line] of [["asleep", "My Cloud is asleep. Open a Desk to wake it."], ["waking", "My Cloud is waking up…"], ["offline", "My Cloud can't be reached right now."]] as const) {
     said = state({ other: { home: "cloud", state: power, bots: [row("cloud", "scout", "Scout")] } });
     await render(createElement(OtherPlaceBots, { key: "list" }));
     await act(async () => changed());

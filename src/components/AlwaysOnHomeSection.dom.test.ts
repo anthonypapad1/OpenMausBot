@@ -103,7 +103,7 @@ describe("on the spare computer", () => {
     expect(set).toHaveBeenCalledWith(true);
     expect(text()).toContain("Opens at login");
     expect(text()).toContain("Stays awake while plugged in");
-    expect(text()).toContain("Installs updates by itself at a quiet moment. While its bots are busy, an update waits.");
+    expect(text()).toContain("Installs updates by itself at a quiet moment. While its Desks are busy, an update waits.");
     expect(text()).toContain("Starts its server again if it crashes");
     expect(text()).toContain("Keeps running when its window is closed");
     await vi.waitFor(() => expect($("[data-always-on-status]")?.textContent).toBe("Home is on · reachable from 2 devices"));
@@ -182,7 +182,7 @@ describe("on the main computer", () => {
     expect($("[data-rail-sheet] [data-own-server-link]")).not.toBeNull();
   });
 
-  it("once added: how it is doing, Open its bots, and Make … my home in one tap while main offers it, as on the rail", async () => {
+  it("once added: how it is doing, Open its Desks, and Make … my home in one tap while main offers it, as on the rail", async () => {
     const env = environments([
       { id: "local", name: "This computer", kind: "local" },
       { id: "cloud", name: "My Cloud", kind: "remote", origin: "https://cloud.example.test", home: true },
@@ -196,11 +196,11 @@ describe("on the main computer", () => {
     expect($("[data-always-on-computer=cloud]"), "My Cloud is not a computer added by hand").toBeNull();
     await vi.waitFor(() => expect($("[data-always-on-health]")?.textContent).toBe("Online"));
     expect(text()).toContain("Mac mini has its own circle at the left edge of the window");
-    expect(text()).toContain("Bots there use its screen, browser and files");
+    expect(text()).toContain("Desks there use its screen, browser and files");
     flushSync(() => $<HTMLButtonElement>("[data-always-on-open]")!.click());
     expect(env.switch).toHaveBeenCalledWith("mini");
     expect($("[data-always-on-move]")?.textContent).toBe("Make Mac mini my home");
-    expect(text()).toContain("Make Mac mini my home moves this computer's bots, chats, memory and routines there");
+    expect(text()).toContain("Make Mac mini my home moves this computer's Desks, chats, memory and routines there");
     flushSync(() => $<HTMLButtonElement>("[data-always-on-move]")!.click());
     await vi.waitFor(() => expect(makeHome).toHaveBeenCalledWith("mini"));
   });

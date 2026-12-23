@@ -7,7 +7,7 @@ import { createCloudAccountClient } from "./cloud-account.mjs";
 const accessToken = `omc_${"T".repeat(43)}`;
 const NOW = 1_800_000_000_000;
 const HOME = "https://omb-u-1a2b3c4d5e6f.fly.dev", CLIENT_A = "https://omb-c-a.fly.dev", TEAM = "https://omb-t-acme.fly.dev";
-const CHECKOUT = "https://test.checkout.dodopayments.com/session/cks_new";
+const CHECKOUT = "https://checkout.stripe.com/c/pay/cs_test_new";
 const entry = (over = {}) => ({ id: "c-a", name: "Client A", color: "green", role: "owner", tier: "pro", runsOn: "cloud", status: "ready", origin: CLIENT_A,
   teamId: null, seats: null, renewsAt: null, cancelAtPeriodEnd: false, primary: false, ...over });
 const PRIMARY = entry({ id: "c-home", name: "My Cloud", color: null, origin: HOME, primary: true });
@@ -112,7 +112,7 @@ test("buying another Cloud: the plan, the name and the swatch go to the Admin, i
   await assert.rejects(f.client.addCloud({ tier: "pro", interval: "week", name: "Client B" }), /Invalid Cloud/);
   await assert.rejects(f.client.addCloud({ tier: "pro", name: "Client B", source: "https://evil.example.test" }), /Invalid Cloud/, "a source is one of the app's own");
   f.add = () => [200, { cloudId: "c-b", checkoutUrl: "https://evil.example.test/pay" }];
-  assert.deepEqual(await f.client.addCloud({ tier: "pro", name: "Client B", color: "rose" }), { outcome: "failed" }, "only Dodo's own checkout ever opens");
+  assert.deepEqual(await f.client.addCloud({ tier: "pro", name: "Client B", color: "rose" }), { outcome: "failed" }, "only Stripe's own checkout ever opens");
   assert.deepEqual(f.browsers, []);
   f.add = () => [200, { cloudContractVersion: 1, cloudId: "c-b", checkoutUrl: CHECKOUT }];
   const opened = await f.client.addCloud({ tier: "pro", name: "  Client   B ", color: "rose" });
@@ -181,7 +181,7 @@ test("another Cloud's checkout still open: the Admin's page for it is kept here 
   await fresh.client.start();
   fresh.add = () => [409, { error: "checkout_conflict", addBlocked: "checkout_open", checkoutUrl: "https://evil.example.test/pay" }];
   assert.deepEqual(await fresh.client.addCloud({ tier: "pro", name: "Client B" }), { outcome: "blocked", blocked: "checkout_open" });
-  assert.equal(fresh.client.state().adding, undefined, "only Dodo's own checkout page is ever kept");
+  assert.equal(fresh.client.state().adding, undefined, "only Stripe's own checkout page is ever kept");
 });
 
 test("a Cloud waiting at checkout that this app did not open (it restarted mid-checkout) is followed as its own, at the usual pace", async t => {

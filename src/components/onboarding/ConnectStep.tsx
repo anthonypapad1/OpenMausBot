@@ -48,7 +48,7 @@ function ReadyList({ ready, tested, busy, onUse }: { ready: readonly InstanceInf
   );
 }
 
-/** Connecting an AI. What is signed in on this Mac is listed first and never asked to sign in again; below it are the
+/** Connecting an AI. What is already signed in is listed first and never asked to sign in again; below it are the
  * sign-ins for the rest and every other way. The way on opens once an AI answered a test message, or cannot be sent one. */
 export function ConnectStep({ beat, beats, onNext, onBack }: StepNav) {
   const { state, dispatch } = useStore();

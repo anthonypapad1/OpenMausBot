@@ -80,7 +80,7 @@ describe("ready-made bots gallery", () => {
     expect(host.querySelector("section")).toBeNull();
   });
 
-  it("opens New bot filled in with the chosen bot, and tells Templates to step aside", () => {
+  it("opens New Desk filled in with the chosen bot, and tells Templates to step aside", () => {
     render();
     flushSync(() => button("Add Coach, Sales call coach").click());
     expect(opened.props?.readyBotId).toBe("call-coach");
@@ -98,7 +98,7 @@ describe("ready-made bots gallery", () => {
     expect(opened.dispatch).toHaveBeenCalledWith({ type: "newBot", onCreated: onAdded });
   });
 
-  it("gives Templates its keys back when New bot is closed without creating", () => {
+  it("gives Templates its keys back when New Desk is closed without creating", () => {
     render();
     flushSync(() => button("Add Quill, Writer").click());
     flushSync(() => opened.props!.onClose!());

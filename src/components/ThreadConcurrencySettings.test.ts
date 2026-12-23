@@ -17,7 +17,7 @@ describe("ThreadConcurrencySettings", () => {
     expect(markup.match(/<option /g)).toHaveLength(16);
     expect(markup).toContain('value="16"');
     expect(markup).toContain("Extra messages queue until a slot opens.");
-    expect(markup).toContain("Maximum running threads per bot");
+    expect(markup).toContain("Maximum running threads per Desk");
   });
   it("shows Starter's one thread per bot as a plan limit it cannot raise", () => {
     fixture.limit = 1; fixture.cloudStarter = true;
@@ -25,7 +25,7 @@ describe("ThreadConcurrencySettings", () => {
     fixture.cloudStarter = undefined;
     expect(markup).toContain('value="1" selected=""');
     expect(markup).toContain("disabled");
-    expect(markup).toContain("Your plan runs one thread at a time per bot.");
+    expect(markup).toContain("Your plan runs one thread at a time per Desk.");
   });
   it("shows the confirmed server value", () => {
     fixture.limit = 10;

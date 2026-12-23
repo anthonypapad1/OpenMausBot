@@ -53,7 +53,7 @@ it("opens once the welcome is done and a bot has answered, though the app tour w
 
 it("says it has a Chief of Staff's powers, off a team", async () => {
   await show();
-  expect(document.body.textContent).toContain("Has a Chief of Staff's powers over your bots.");
+  expect(document.body.textContent).toContain("Has a Chief of Staff's powers over your Desks.");
 });
 
 it("on a team, never opens for a member, and tells the Owner nothing about a Chief of Staff", async () => {

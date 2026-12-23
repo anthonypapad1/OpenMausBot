@@ -247,7 +247,7 @@ describe("a team that changes where its apps connect", () => {
     expect((await myGmail(EMAILS.cleo)).reconnect, "Cleo never connected anything").toBeUndefined();
     const line = await host.callRefusal({ threadId: "ada-chat", generation: "g" }, [{ slug: "GMAIL_FETCH_EMAILS" }]);
     expect(line).toMatch(/needs to connect theirs again: Acme changed where its apps connect/);
-    expect(line).toContain('"Connect your Gmail again here: https://cloud.example.test/cloud/team/team-acme-1"');
+    expect(line).toContain('"Connect your Gmail again here: https://cloud.example.test/account/team/team-acme-1"');
     expect(await host.adminExtras()).toMatchObject({ appsLeftOnService: 1 });
     offService();
 

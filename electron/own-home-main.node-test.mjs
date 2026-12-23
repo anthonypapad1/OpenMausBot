@@ -85,7 +85,7 @@ test("a server's circle offers Make my home only once it said it is this person'
 
 test("starting asks the server once more, and keeps this computer's bots here when it isn't theirs alone, isn't signed in or is too old", async () => {
   const cases = [
-    [{ own: false }, "Garage server has other people on it, so your bots stay here."],
+    [{ own: false }, "Garage server has other people on it, so your Desks stay here."],
     [{ signedIn: false }, "This app isn't signed in to Garage server."],
     [{ own: true, move: false }, "Update Corso on Garage server first"],
   ];

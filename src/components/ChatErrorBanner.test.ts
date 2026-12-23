@@ -79,7 +79,7 @@ describe("ChatNotice", () => {
 
   it("says why a pressed Steer left pictures queued", () => {
     const text = markup({ kind: "steer-images", botName: null });
-    expect(text).toContain("Pictures can&#x27;t be steered into this bot&#x27;s running turn. Your message will be sent as the next turn.");
+    expect(text).toContain("Pictures can&#x27;t be steered into this Desk&#x27;s running turn. Your message will be sent as the next turn.");
     expect(text).toContain('role="status"');
   });
 

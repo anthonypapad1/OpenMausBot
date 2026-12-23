@@ -67,10 +67,10 @@ it("the clean workspace's line says the bots are safe in their Cloud, on every l
   ais.instances = [{ ready: true, instanceId: "claude", driver: "claudeCode" }];
   const line = vi.fn().mockResolvedValue({ kind: "clean" });
   await mount(line);
-  await vi.waitFor(() => expect(host.querySelector("[data-home-line='clean']")?.textContent).toBe("Your bots are in the Cloud. Sign in to get them."));
+  await vi.waitFor(() => expect(host.querySelector("[data-home-line='clean']")?.textContent).toBe("Your Desks are in the Cloud. Sign in to get them."));
   expect(host.querySelector("button")).toBeNull();
-  expect(homeLineText({ kind: "clean" })).toBe("Your bots are in the Cloud. Sign in to get them.");
-  expect(homeLineText({ kind: "clean", saved: true })).toBe("Your bots are in your other account's Cloud. Click its icon on the left of the app to get them.");
+  expect(homeLineText({ kind: "clean" })).toBe("Your Desks are in the Cloud. Sign in to get them.");
+  expect(homeLineText({ kind: "clean", saved: true })).toBe("Your Desks are in your other account's Cloud. Click its icon on the left of the app to get them.");
 });
 
 it("with the new-user setup skipped, the clean workspace still offers connecting an AI while none is ready", async () => {
@@ -94,14 +94,14 @@ it("in This computer's own place, the line says it is separate from My Cloud, wh
   await mount(vi.fn().mockResolvedValue({ kind: "profile" }));
   window.ogb = { ...window.ogb, platform: "darwin" } as unknown as typeof window.ogb;
   await vi.waitFor(() => expect(host.querySelector("[data-home-line='profile']")).not.toBeNull());
-  expect(homeLineText({ kind: "profile" })).toBe("This computer starts fresh, separate from My Cloud. The bots you had here are on My Cloud; to bring in an older copy, import its backup in Settings → Import & export.");
+  expect(homeLineText({ kind: "profile" })).toBe("This computer starts fresh, separate from My Cloud. The Desks you had here are on My Cloud; to bring in an older copy, import its backup in Settings → Import & export.");
   expect(host.querySelector("[data-home-line-ai]")?.textContent, "a fresh place offers connecting an AI while none is ready").toBe("Connect an AI");
   setLocale("pt-br");
   expect(homeLineText({ kind: "profile" })).toMatch(/^Este computador começa do zero/);
 });
 
 it("in a workspace added from ＋, the line names it and says it is separate, with its own bots, chats and files", () => {
-  expect(homeLineText({ kind: "profile", name: "Work" })).toBe("Work starts fresh: a separate place on this computer, with its own bots, chats and files.");
+  expect(homeLineText({ kind: "profile", name: "Work" })).toBe("Work starts fresh: a separate place on this computer, with its own Desks, chats and files.");
 });
 
 it("a workspace's line closes for good with its ✕, saved in that workspace's own config; connecting an AI stays offered while none is ready", async () => {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, LoaderCircle, RefreshCw, X } from "lucide-react";
-import { EngineSetup } from "@/components/EngineSetup";
+import { cantRunOnCloud, EngineSetup } from "@/components/EngineSetup";
 import { engineReady } from "@/components/EngineLibrary";
 import { InstanceProviderMark } from "@/components/ProviderIcons";
 import { ModelgoOption } from "@/components/ModelgoOffer";
@@ -83,7 +83,8 @@ export function ConnectAi({ hosted = false, tested, onChoose }: { hosted?: boole
 
   const connected = tested && aiWorks(tested) ? tested.instance : undefined;
   const backup = state.instances.find((instance) => engineReady(instance) && freeFallback(instance));
-  const offered = state.instances.filter((instance) => instance.install && !engineReady(instance));
+  const cloudHome = state.config?.cloudHome === true;
+  const offered = state.instances.filter((instance) => instance.install && !engineReady(instance) && !(cloudHome && cantRunOnCloud(instance)));
   const first = firstAis(state.instances, engineReady).map(({ instance }) => instance).filter((instance) => offered.includes(instance));
   const { recommended } = aiChoices(offered);
   const leading = first.length ? first : recommended ? [recommended] : [];

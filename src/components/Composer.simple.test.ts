@@ -70,7 +70,7 @@ const click = (element: Element | null) => {
   if (!element) throw new Error("nothing to click");
   flushSync(() => (element as HTMLElement).click());
 };
-/** The bot's own button: its bubble's fill and ink, with the darker hover and press steps. */
+/** The Desk's own button: its bubble's fill and ink, with the darker hover and press steps. */
 function expectBotButton(button: HTMLElement | null, color: Bot["color"]) {
   const tone = botButtonTone(color);
   expect(button?.className.split(" ")).toContain(BOT_BUTTON);
@@ -287,7 +287,7 @@ describe("the Simple composer in a group chat", () => {
 
   it("keeps the room's @ hint only when the room answers to mentions", () => {
     render({ group: { ...room, defaultResponder: { kind: "mentions" } }, members: [bot, peer] });
-    expect(container.querySelector("textarea")!.getAttribute("placeholder")).toBe("Message Launch planning (@ to bring a bot in)");
+    expect(container.querySelector("textarea")!.getAttribute("placeholder")).toBe("Message Launch planning (@ to bring a Desk in)");
   });
 });
 

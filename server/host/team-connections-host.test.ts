@@ -205,7 +205,7 @@ describe("apps each person connects", () => {
     // Her installation went (she disconnected, or left): one line with where to connect again.
     const gone = setup();
     gone.host.scopes.set("app", "gmail", "person");
-    expect(gone.host.relayActor({ threadId: "ada-chat", generation: "g", connectorsFor: ADA }).refusal).toMatch(/own apps aren't connected here any more.*"Connect your apps again here: https:\/\/cloud.example.test\/cloud\/team\/team-acme-1"/);
+    expect(gone.host.relayActor({ threadId: "ada-chat", generation: "g", connectorsFor: ADA }).refusal).toMatch(/own apps aren't connected here any more.*"Connect your apps again here: https:\/\/cloud.example.test\/account\/team\/team-acme-1"/);
   });
 
   it("gives a bot a Chief made the Chief's grants, never a connection: each turn still gets only its own person's", async () => {
@@ -243,7 +243,7 @@ describe("apps each person connects", () => {
     const team = { threadId: "main-chat", generation: "g" };
     const nobody = await host.callRefusal(team, [{ slug: "GMAIL_FETCH_EMAILS" }]);
     expect(nobody).toMatch(/Gmail is each person's own in Acme, and this work doesn't act for one person/);
-    expect(nobody, "the fix, in one line, never \"open a private chat\"").toContain("\"Gmail is each person's own, so I can't use it here. Ask me yourself and I'll use yours, or an admin can connect Gmail for the whole team: https://cloud.example.test/cloud/team/team-acme-1/apps.\"");
+    expect(nobody, "the fix, in one line, never \"open a private chat\"").toContain("\"Gmail is each person's own, so I can't use it here. Ask me yourself and I'll use yours, or an admin can connect Gmail for the whole team: https://cloud.example.test/account/team/team-acme-1.\"");
     expect(nobody).toContain("Don't try it another way (the browser or another tool).");
     expect(nobody).not.toMatch(/private chat/);
     const shared = await host.callRefusal({ threadId: "room-chat", generation: "g" }, [{ slug: "GMAIL_FETCH_EMAILS" }]);
@@ -283,8 +283,8 @@ describe("apps each person connects", () => {
   it("answers a connection card for a person's app with the one plain line, never a card", () => {
     const { host } = setup({ requester: { "main-chat": "" } });
     host.scopes.set("app", "gmail", "person");
-    expect(host.connectRefusal({ threadId: "ada-chat", generation: "g" }, ["gmail"])).toContain("\"Connect your Gmail here: https://cloud.example.test/cloud/team/team-acme-1\"");
-    expect(host.connectRefusal({ threadId: "room-chat", generation: "g" }, ["gmail"]), "her own room line: where to connect hers").toContain("\"Connect your Gmail here: https://cloud.example.test/cloud/team/team-acme-1\"");
+    expect(host.connectRefusal({ threadId: "ada-chat", generation: "g" }, ["gmail"])).toContain("\"Connect your Gmail here: https://cloud.example.test/account/team/team-acme-1\"");
+    expect(host.connectRefusal({ threadId: "room-chat", generation: "g" }, ["gmail"]), "her own room line: where to connect hers").toContain("\"Connect your Gmail here: https://cloud.example.test/account/team/team-acme-1\"");
     expect(host.connectRefusal({ threadId: "main-chat", generation: "g" }, ["gmail"])).toMatch(/this work doesn't act for one person/);
     expect(host.connectRefusal({ threadId: "room-chat", generation: "g" }, ["slack"]), "a team app keeps its card").toBeNull();
     expect(host.connectRefusal({ threadId: "ada-chat", generation: "g", connectorsFor: ADA }, ["slack"])).toMatch(/Slack is Acme's, connected once for everyone by its owner or an admin/);
@@ -399,14 +399,14 @@ describe("what the bot and the admins are told", () => {
     expect(shared).toContain("hand that part on: to yourself with start_thread, or to a teammate with coordinate_bots. It runs in that bot's chat with ada@acme.test");
     const cleos = setup({ requester: { "room-chat": CLEO } }).host;
     cleos.scopes.set("app", "gmail", "person");
-    expect(cleos.prompt("room-chat", "g", {}), "Cleo connected nothing yet").toMatch(/and this person hasn't connected any yet\. .*"Connect your <name> here: https:\/\/cloud\.example\.test\/cloud\/team\/team-acme-1"\./);
+    expect(cleos.prompt("room-chat", "g", {}), "Cleo connected nothing yet").toMatch(/and this person hasn't connected any yet\. .*"Connect your <name> here: https:\/\/cloud\.example\.test\/account\/team\/team-acme-1"\./);
     const missing = host.prompt("ada-chat", "g", { custom: {} });
     expect(missing).toContain("Each person connects these for themselves, and ada@acme.test hasn't connected them yet, or their sign-in ended: Gmail, Outlook and mail.");
-    expect(missing).toContain("\"Connect your <name> here: https://cloud.example.test/cloud/team/team-acme-1\"");
+    expect(missing).toContain("\"Connect your <name> here: https://cloud.example.test/account/team/team-acme-1\"");
     expect(missing).toContain("don't try it another way (the browser or another tool)");
     const nobody = host.prompt("main-chat", "g", {});
     expect(nobody).toContain("Gmail, Outlook and mail are each person's own in Acme: they work for the person whose own message started the work");
-    expect(nobody).toContain("Ask me yourself and I'll use yours, or an admin can connect <name> for the whole team: https://cloud.example.test/cloud/team/team-acme-1/apps.");
+    expect(nobody).toContain("Ask me yourself and I'll use yours, or an admin can connect <name> for the whole team: https://cloud.example.test/account/team/team-acme-1.");
     expect(nobody).not.toMatch(/private chat/);
     expect(setup().host.prompt("room-chat", "g", {}), "nothing each person's: nothing said").toBe("");
   });
@@ -507,16 +507,16 @@ describe("who is told to connect a team app", () => {
     expect(one.connectRefusal({ threadId: "ada-chat", generation: "g", connectorsFor: ADA }, ["figma"])).toContain("\"Figma is connected for the whole team by olive@acme.test: ask them to connect it.\"");
   });
 
-  it("sends an owner or an admin to the team's Apps page for their own connections, and a User to their team home", async () => {
+  it("sends everyone to the team's page for their own connections", async () => {
     const { host } = setup({ roster: ROSTER, requester: { "main-chat": OLIVE, "olive-chat": OLIVE } });
     host.scopes.set("app", "gmail", "person");
-    const apps = "https://cloud.example.test/cloud/team/team-acme-1/apps", home = "https://cloud.example.test/cloud/team/team-acme-1";
+    const home = "https://cloud.example.test/account/team/team-acme-1";
     for (const thread of ["olive-chat", "main-chat"]) {
-      expect(host.connectRefusal({ threadId: thread, generation: "g" }, ["gmail"]), thread).toContain(`"Connect your Gmail here: ${apps}"`);
-      expect(await host.callRefusal({ threadId: thread, generation: "g" }, [{ slug: "GMAIL_FETCH_EMAILS" }]), thread).toContain(`"Connect your Gmail here: ${apps}"`);
-      expect(host.prompt(thread, "g", {}), thread).toContain(`"Connect your <name> here: ${apps}"`);
+      expect(host.connectRefusal({ threadId: thread, generation: "g" }, ["gmail"]), thread).toContain(`"Connect your Gmail here: ${home}"`);
+      expect(await host.callRefusal({ threadId: thread, generation: "g" }, [{ slug: "GMAIL_FETCH_EMAILS" }]), thread).toContain(`"Connect your Gmail here: ${home}"`);
+      expect(host.prompt(thread, "g", {}), thread).toContain(`"Connect your <name> here: ${home}"`);
     }
     expect(host.connectRefusal({ threadId: "ada-chat", generation: "g" }, ["gmail"])).toContain(`"Connect your Gmail here: ${home}"`);
-    expect(host.relayActor({ threadId: "olive-chat", generation: "g", connectorsFor: OLIVE }).refusal).toContain(`"Connect your apps again here: ${apps}"`);
+    expect(host.relayActor({ threadId: "olive-chat", generation: "g", connectorsFor: OLIVE }).refusal).toContain(`"Connect your apps again here: ${home}"`);
   });
 });

@@ -19,7 +19,7 @@ function preset(overrides: Partial<BotPreset> = {}): BotPreset {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("presets in New bot", () => {
+describe("presets in New Desk", () => {
   it("lists organization presets under their publisher, then imported ones", () => {
     const groups = presetGroups([
       preset({ id: "o1", source: "org", publisherName: "Acme Partners", name: "Closer" }),

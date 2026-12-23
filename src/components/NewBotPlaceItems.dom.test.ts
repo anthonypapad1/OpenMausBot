@@ -22,7 +22,7 @@ const items = () => [...document.body.querySelectorAll<HTMLElement>("[role=menui
 function Menu() {
   const here = useNewBotHereLabel();
   return createElement("div", null,
-    createElement("button", { role: "menuitem", "data-new-bot-home": "here", onClick: onHere }, here ?? "New bot"),
+    createElement("button", { role: "menuitem", "data-new-bot-home": "here", onClick: onHere }, here ?? "New Desk"),
     here && createElement(NewBotOtherPlaceItem, { itemClass: "item", onClose }));
 }
 const render = async () => { await act(async () => root.render(createElement(Menu))); await act(async () => {}); };
@@ -38,10 +38,10 @@ beforeEach(() => {
 });
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); resetPlacesTogetherForTest(); vi.unstubAllGlobals(); delete (window as { ogb?: unknown }).ogb; });
 
-it("with the switch off it is the one New bot item, and main is asked nothing about the other place", async () => {
+it("with the switch off it is the one New Desk item, and main is asked nothing about the other place", async () => {
   said = { v: 1, available: true, on: false, here: "computer", other: null };
   await render();
-  expect(items().map((item) => item.textContent)).toEqual(["New bot"]);
+  expect(items().map((item) => item.textContent)).toEqual(["New Desk"]);
   await act(async () => items()[0]!.click());
   expect(onHere).toHaveBeenCalledTimes(1);
   expect(page.newBotChoice).not.toHaveBeenCalled();
@@ -51,8 +51,8 @@ it("with the switch off it is the one New bot item, and main is asked nothing ab
 it("on: asks only where the bot lives, the place on screen first, and says what differs there", async () => {
   await render();
   expect(items().map((item) => item.getAttribute("data-new-bot-home"))).toEqual(["here", "cloud"]);
-  expect(items()[0]!.textContent).toBe("New bot on this computer");
-  expect(items()[1]!.textContent).toBe("New bot on My CloudSigned in only there: Included AI. Signed in only here: Codex.");
+  expect(items()[0]!.textContent).toBe("New Desk on this computer");
+  expect(items()[1]!.textContent).toBe("New Desk on My CloudSigned in only there: Included AI. Signed in only here: Codex.");
   await act(async () => items()[0]!.click());
   expect(onHere).toHaveBeenCalledTimes(1);
   expect(page.newBot).not.toHaveBeenCalled();
@@ -67,7 +67,7 @@ it("on My Cloud's page the Cloud comes first; a sleeping Cloud and a place with 
   said = joined("cloud");
   choice = { home: "computer", state: "ready", ais: [] };
   await render();
-  expect(items().map((item) => item.textContent)).toEqual(["New bot on My Cloud", "New bot on this computerNo AI is signed in there yet."]);
+  expect(items().map((item) => item.textContent)).toEqual(["New Desk on My Cloud", "New Desk on this computerNo AI is signed in there yet."]);
   expect(document.body.querySelector("[data-new-bot-differs]")!.textContent).toBe("No AI is signed in there yet.");
   await act(async () => root.unmount());
   resetPlacesTogetherForTest();
@@ -103,7 +103,7 @@ it("a Cloud whose page would not hear the request shows the item disabled with o
   await render();
   const item = items()[1] as HTMLButtonElement;
   expect(item.disabled).toBe(true);
-  expect(item.textContent).toBe("New bot on My CloudMy Cloud needs its next update for this.");
+  expect(item.textContent).toBe("New Desk on My CloudMy Cloud needs its next update for this.");
   await act(async () => item.click());
   expect(page.newBot).not.toHaveBeenCalled();
   expect(onClose).not.toHaveBeenCalled();

@@ -68,6 +68,10 @@ COPY . .
 # build needs more heap than Node gives itself on a 4 GB server, where it ran out
 # of memory: a fixed limit, which such a server meets with swap (docs/deploy-vps.md).
 RUN pnpm build:server && NODE_OPTIONS=--max-old-space-size=6144 pnpm exec vite build && chmod -R go-w dist dist-server skills
+# The texts NOTICE and the web app's fonts ask to travel with every copy (electron-builder.yml ships the same ones).
+RUN mkdir licenses && cp -R LICENSE NOTICE third_party licenses/ \
+  && for font in geist geist-mono instrument-sans inter; do cp "node_modules/@fontsource-variable/$font/LICENSE" "licenses/$font-LICENSE.txt" || exit 1; done \
+  && cp node_modules/katex/LICENSE licenses/katex-LICENSE.txt && chmod -R go-w licenses
 # The Data engine's native modules (server/data/engine.ts), staged like the
 # desktop app's extraResources for the image's CPU (amd64 -> x64, arm64), into
 # one tree the runtime stages copy. pnpm installed both CPUs' packages
@@ -212,6 +216,7 @@ COPY deploy/fly/Caddyfile deploy/fly/Caddyfile.tls deploy/fly/Caddyfile.tunnel d
 # start otherwise (codeTrustProblem), and this check refuses to build.
 # DuckDB and resvg change on a version bump, not per commit: beneath the app files.
 COPY --from=build /src/dist-native/duckdb/target ./duckdb
+COPY --from=build /src/licenses ./licenses
 COPY --from=build /src/dist-server ./dist-server
 COPY --from=build /src/dist ./dist
 # The bundled skills (server/skill-library.ts reads ./skills from /app).

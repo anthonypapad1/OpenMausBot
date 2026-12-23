@@ -119,13 +119,13 @@ describe("the move's row in the account menu", () => {
     expect(onRetry).toHaveBeenCalledOnce();
     expect(onOpen).not.toHaveBeenCalled();
     // Main gave no reason: the tooltip still says what happened.
-    expect(rows(line({ phase: "finishing", failing: { error: null } }))[0]!.title).toBe("Your bots couldn't move to My Cloud yet.");
+    expect(rows(line({ phase: "finishing", failing: { error: null } }))[0]!.title).toBe("Your Desks couldn't move to My Cloud yet.");
   });
 
   it("to a server of the person's own: the same rows, named for it", () => {
     const place = "Garage server";
-    expect(rows(line({ phase: "copy", failing: { error: null }, place }))[0]).toMatchObject({ label: "Try Garage server move again", title: "Your bots couldn't move to Garage server yet." });
-    expect(rows(line({ phase: "copy", place }))[0]).toMatchObject({ label: "Moving to Garage server…", title: "Moving your bots to Garage server…" });
+    expect(rows(line({ phase: "copy", failing: { error: null }, place }))[0]).toMatchObject({ label: "Try Garage server move again", title: "Your Desks couldn't move to Garage server yet." });
+    expect(rows(line({ phase: "copy", place }))[0]).toMatchObject({ label: "Moving to Garage server…", title: "Moving your Desks to Garage server…" });
   });
 
   it("failing: the same one row, disabled with a spinner, while Try again runs, and main's words when it did not answer", () => {
@@ -136,12 +136,12 @@ describe("the move's row in the account menu", () => {
     expect(markup(busy[0]!.icon)).toContain("animate-spin");
     expect(rows(failing, { unanswered: "Corso on this computer did not answer." })[0]!.title).toBe("Corso on this computer did not answer.");
     // Main gave no words: the reason it had stays.
-    expect(rows(failing, { unanswered: "Your bots couldn't move to My Cloud yet." })[0]!.title).toBe("My Cloud did not answer.");
+    expect(rows(failing, { unanswered: "Your Desks couldn't move to My Cloud yet." })[0]!.title).toBe("My Cloud did not answer.");
   });
 
   it("failing with no retry allowed: one row that opens My Cloud's settings", () => {
     const onOpen = vi.fn(), onRetry = vi.fn();
-    const items = rows({ kind: "failed", text: "Your bots couldn't move to My Cloud yet.", extra: [], reason: "My Cloud is full." }, { onOpen, onRetry });
+    const items = rows({ kind: "failed", text: "Your Desks couldn't move to My Cloud yet.", extra: [], reason: "My Cloud is full." }, { onOpen, onRetry });
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ key: "cloud-move", label: "My Cloud move needs you", title: "My Cloud is full." });
     items[0]!.onSelect();
@@ -153,7 +153,7 @@ describe("the move's row in the account menu", () => {
     const onOpen = vi.fn();
     const items = rows(line({ phase: "copy", chats: { done: 34, total: 120 } }), { onOpen });
     expect(items).toHaveLength(1);
-    expect(items[0]).toMatchObject({ key: "cloud-move", label: "Moving to My Cloud…", title: "Moving your bots to My Cloud… 34 of 120 chats" });
+    expect(items[0]).toMatchObject({ key: "cloud-move", label: "Moving to My Cloud…", title: "Moving your Desks to My Cloud… 34 of 120 chats" });
     expect(items[0]).not.toHaveProperty("wrap");
     expect(markup(items[0]!.icon)).toContain("animate-spin");
     expect(rows(line({ phase: "finishing" }))[0]).toMatchObject({ label: "Moving to My Cloud…", title: "Moving to My Cloud… almost done" });
@@ -166,7 +166,7 @@ describe("the move's row in the account menu", () => {
     const done = line({ phase: "done", counts: { bots: 4, skills: 2, logins: 2, onePassword: true, chats: 148, routines: 2 }, phone: true, held: ["OPENAI_API_KEY"] }, "cloud");
     const items = rows(done, { onPairPhone, onClose });
     expect(items.map((item) => item.key)).toEqual(["cloud-move", "cloud-move-phone", "cloud-move-close"]);
-    expect(items[0]!.label).toBe("Everything from this computer is here: 4 bots, 2 skills, 2 logins, 1Password, 148 chats, and 2 routines.");
+    expect(items[0]!.label).toBe("Everything from this computer is here: 4 Desks, 2 skills, 2 logins, 1Password, 148 chats, and 2 routines.");
     expect(items[0]!.note).toContain("OPENAI_API_KEY");
     expect(items[1]!.label).toBe("Pair your phone with My Cloud");
     expect(items[2]!.label).toBe("Got it");
@@ -198,10 +198,10 @@ describe("useAccountMove", () => {
   it("on its way on either page, with nothing to press", async () => {
     const bringing = await shown({ ...notice, move: { phase: "copy", chats: { done: 34, total: 120 } } }, true);
     expect(bringing.kind).toBe("sending");
-    expect(bringing.items.map((item) => [item.label, item.title])).toEqual([["Moving to My Cloud…", "Bringing this computer's bots to My Cloud… 34 of 120 chats"]]);
+    expect(bringing.items.map((item) => [item.label, item.title])).toEqual([["Moving to My Cloud…", "Bringing this computer's Desks to My Cloud… 34 of 120 chats"]]);
     f.values = [];
     const waiting = await shown({ ...notice, move: { phase: "wait", waitingFor: "Scout" } });
-    expect(waiting.items.map((item) => item.title)).toEqual(["Moving your bots to My Cloud… waiting for Scout to finish"]);
+    expect(waiting.items.map((item) => item.title)).toEqual(["Moving your Desks to My Cloud… waiting for Scout to finish"]);
     expect(lineHook().retry).toBeNull();
   });
 

@@ -52,11 +52,13 @@ export function setsUpCloud(viewer: WelcomeViewer | null): boolean {
   return Boolean(viewer?.cloudHome && viewer.canSave && (viewer.teamRole === undefined || viewer.teamRole === "owner"));
 }
 
+/** A new Cloud gives whoever sets it up the same first run as a new Mac: the browser may be all the Corso they have. */
 export function welcomeDue(
   config: { onboarding?: OnboardingStatus } | null | undefined,
-  options: { remoteClient: boolean; legacyDone: boolean; hosted?: boolean; canSave?: boolean; cloudHome?: boolean },
+  options: { remoteClient: boolean; legacyDone: boolean } & Partial<WelcomeViewer>,
 ): boolean {
-  if (options.remoteClient || options.cloudHome) return false;
+  if (options.remoteClient) return false;
+  if (options.cloudHome && (!setsUpCloud({ ...LOCAL_VIEWER, ...options }) || config?.onboarding?.firstTurnAt)) return false;
   if (options.canSave === false) return false;
   if (options.hosted && options.canSave !== true) return false;
   if (!config) return false;
@@ -161,7 +163,7 @@ export function welcomeFinishedThisLaunch(): boolean {
   }
 }
 
-export const DEFAULT_ADMIN_ORIGIN = "https://admin.openmausbot.com";
+export const DEFAULT_ADMIN_ORIGIN = "https://runcorso.ai";
 
 export function organisationSignIn<Bridge>(
   ogb: { organization?: Bridge; remoteClient?: { active?: boolean } } | undefined,

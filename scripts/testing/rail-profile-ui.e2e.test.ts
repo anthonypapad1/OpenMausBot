@@ -150,7 +150,7 @@ function harness(get: () => { world: HomeWorld; shots: string }) {
     await world.rail!.loadURL(`${world.localOrigin}/rail`);
     const found = await until(() => tiles(), (seen) => seen.length === 2, 60_000, "the rail's two tiles");
     expect(found).toEqual([
-      { id: "profile:default", label: "This computer: a separate place on this computer, with its own bots. The bots on My Cloud stay there.", current: false, cloud: false, local: false },
+      { id: "profile:default", label: "This computer: a separate place on this computer, with its own Desks. The Desks on My Cloud stay there.", current: false, cloud: false, local: false },
       { id: cloudEntry, label: expect.stringMatching(/, Cloud$/), current: true, cloud: true, local: false },
     ]);
     const ring = await rail<{ badge: number; ring: string; tile: number }>(`(() => { const badge = document.querySelector('[data-rail-cloud]'); const tile = badge.parentElement;
@@ -222,12 +222,12 @@ function harness(get: () => { world: HomeWorld; shots: string }) {
     await click("[data-local-create]");
     await until(async () => !world.railCovers(), Boolean, 15_000, "the sheet closing once made");
     await shown(`profile:${workId()}`);
-    await until(lineOf, (text) => text === "Work starts fresh: a separate place on this computer, with its own bots, chats and files.", 30_000, "Work's line");
+    await until(lineOf, (text) => text === "Work starts fresh: a separate place on this computer, with its own Desks, chats and files.", 30_000, "Work's line");
     await until(() => page<string | null>("document.querySelector('[data-window-place]')?.textContent ?? null"), (name) => name === "Work", 15_000, "the top bar naming Work");
     expect(world.running()).toBe(profileDir(fx.desktopDataDir, workId()));
     expect(await bots(), "fresh: no Scout").not.toContain("Scout");
     const work = (await tiles()).find((tile) => tile.id === `profile:${workId()}`)!;
-    expect([work.local, work.cloud, work.label]).toEqual([true, false, "Work: a separate place on this computer, with its own bots"]);
+    expect([work.local, work.cloud, work.label]).toEqual([true, false, "Work: a separate place on this computer, with its own Desks"]);
     expect(world.registry!.get(workId())?.color).toBe("rose");
     await picture("05-work-fresh");
   }, hostTimeout(180_000));
@@ -292,7 +292,7 @@ function harness(get: () => { world: HomeWorld; shots: string }) {
     await click("[data-rail-rename]");
     await fill("[data-rail-rename-form] input", "Office");
     await rail("document.querySelector('[data-rail-rename-form]').requestSubmit()");
-    await until(() => tiles(), (seen) => seen.find((entry) => entry.id === tile)?.label === "Office: a separate place on this computer, with its own bots", 10_000, "the tile renamed");
+    await until(() => tiles(), (seen) => seen.find((entry) => entry.id === tile)?.label === "Office: a separate place on this computer, with its own Desks", 10_000, "the tile renamed");
     await menu(tile);
     await click('[data-rail-local-color] [data-swatch="violet"]');
     await until(async () => world.registry!.get(id)?.color, (color) => color === "violet", 10_000, "the colour saved");
@@ -300,7 +300,7 @@ function harness(get: () => { world: HomeWorld; shots: string }) {
     await click("[data-rail-remove-ask]");
     await until(() => rail<boolean>("Boolean(document.querySelector('[data-rail-menu] [role=\"alertdialog\"]'))"), Boolean, 10_000, "Remove asking");
     expect(await rail<string>("document.querySelector('[data-rail-menu] [role=\"alertdialog\"] p').textContent"))
-      .toBe("Remove “Office”? Its bots, chats and files on this computer are deleted. Its folder goes to the Trash first.");
+      .toBe("Remove “Office”? Its Desks, chats and files on this computer are deleted. Its folder goes to the Trash first.");
     await picture("08-remove-asks");
     await click("[data-rail-remove-cancel]");
     await key("rail", "Escape");

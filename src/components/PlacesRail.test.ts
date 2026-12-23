@@ -611,7 +611,7 @@ it("a server of the person's own that main offers as home: its menu's one tap st
   await act(async () => { host.querySelector("[data-rail-menu]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
   const menu = await menuOf("garage");
   const row = menu!.querySelector("[data-rail-make-home-start]");
-  expect(row?.textContent).toBe("Make Garage server my homeMoves this computer's bots, chats, memory and routines to Garage server, and this computer then works for it.");
+  expect(row?.textContent).toBe("Make Garage server my homeMoves this computer's Desks, chats, memory and routines to Garage server, and this computer then works for it.");
   await click(row);
   await settle();
   expect(makeHome).toHaveBeenCalledWith("garage");
@@ -720,12 +720,12 @@ it("once My Cloud is home, This computer is a laptop circle that says what it is
   Object.assign(window, { ogb: { workspaces, cloudAdd, platform: "darwin" } });
   await mount(createElement(PlacesRail));
   const tile = host.querySelector('[data-rail-place="profile:default"]');
-  expect(tile?.getAttribute("aria-label")).toBe("This computer: a separate place on this computer, with its own bots. The bots on My Cloud stay there.");
+  expect(tile?.getAttribute("aria-label")).toBe("This computer: a separate place on this computer, with its own Desks. The Desks on My Cloud stay there.");
   expect(tile?.getAttribute("data-rail-kind")).toBe("computer");
   await click(tile);
   expect(workspaces.open.mock.calls).toEqual([["profile:default"]]);
   Object.assign(window, { ogb: { workspaces, cloudAdd, platform: "win32" } });
-  expect(placeLabel(mac)).toBe("This computer: a separate place on this computer, with its own bots. The bots on My Cloud stay there.");
+  expect(placeLabel(mac)).toBe("This computer: a separate place on this computer, with its own Desks. The Desks on My Cloud stay there.");
   expect(matchingPlaces([mac, ...PLACES], "computer").map((entry) => entry.id)).toEqual(["profile:default"]);
   expect(placeLabel(place("local", "This computer", { kind: "computer" })), "before the move it is This computer, as ever").toBe("This computer");
 });
@@ -745,7 +745,7 @@ it("a small cloud sits at the corner of every Cloud's tile, its own, a team's an
   expect(host.querySelector('[data-rail-place="profile:default"]')?.getAttribute("aria-label")).not.toContain("Cloud,");
   expect(host.querySelector('[data-rail-place="profile:work"] [data-rail-local]'), "a named workspace: a laptop at its corner").toBeTruthy();
   expect(host.querySelector('[data-rail-place="profile:work"]')?.textContent, "its initials, as a place with a name").toBe("W");
-  expect(host.querySelector('[data-rail-place="profile:work"]')?.getAttribute("aria-label")).toBe("Work: a separate place on this computer, with its own bots");
+  expect(host.querySelector('[data-rail-place="profile:work"]')?.getAttribute("aria-label")).toBe("Work: a separate place on this computer, with its own Desks");
   expect(host.querySelector('[data-rail-place="profile:default"] [data-rail-local]'), "This computer is the laptop itself").toBeNull();
   expect(host.querySelector('[data-rail-place="vps2"] [data-rail-server]'), "a server of the person's own keeps its server mark").toBeTruthy();
   const badge = host.querySelector('[data-rail-place="home"] [data-rail-cloud]')!;
@@ -768,7 +768,7 @@ it("＋ offers a new workspace on this computer first, to Cloud owners too: a na
   rail = { places: [mac, place("profile:work", "Work", { kind: "computer", profile: "work", named: true, paint: { swatch: "blue" } }), ...PLACES], add: { cloud: true, link: true, address: false, local: true } };
   Object.assign(window, { ogb: { workspaces: { ...workspaces, local: { create, edit: vi.fn(), remove: vi.fn() } }, cloudAdd, platform: "darwin" } });
   await mount(createElement(PlacesRail));
-  expect(host.querySelector("[data-rail-add]")?.getAttribute("aria-label")).toBe("Add a place for your bots");
+  expect(host.querySelector("[data-rail-add]")?.getAttribute("aria-label")).toBe("Add a place for your Desks");
   await click(host.querySelector("[data-rail-add]"));
   const sheet = document.querySelector("[data-place-add-sheet]")!;
   expect([...sheet.querySelectorAll("[data-place-add-choice]")].map((choice) => choice.getAttribute("data-place-add-choice"))).toEqual(["local", "cloud", "server"]);
@@ -861,7 +861,7 @@ it("a workspace's menu: Rename (Enter saves, Escape leaves it), its colour, and 
   await click(menu.querySelector('[data-rail-local-color] [data-swatch="slate"]'));
   expect(edit.mock.calls.length, "None is This computer's colour already: nothing to save").toBe(3);
   await click(menu.querySelector("[data-rail-remove-ask]"));
-  expect(menu.querySelector("[role='alertdialog'] p")?.textContent).toBe("Remove “This computer”? Its bots, chats and files on this computer are deleted. Its folder goes to the Trash first.");
+  expect(menu.querySelector("[role='alertdialog'] p")?.textContent).toBe("Remove “This computer”? Its Desks, chats and files on this computer are deleted. Its folder goes to the Trash first.");
   await click(menu.querySelector("[data-rail-remove-cancel]"));
   expect(remove, "Cancel: nothing removed").not.toHaveBeenCalled();
   expect(menu.querySelector("[data-rail-remove-ask]"), "and the menu as it was").toBeTruthy();

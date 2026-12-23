@@ -211,8 +211,8 @@ describe("the Update server row", () => {
   it("asks first, saying the server restarts, running work stops, and how much is running", () => {
     const body = "The server restarts to update, so anything running on it stops. This takes a few minutes. If the new version doesn't work, the server goes back to this one by itself.";
     expect(serverUpdateConfirmBody(0)).toBe(body);
-    expect(serverUpdateConfirmBody(1)).toBe(`${body} A bot is answering in 1 chat right now.`);
-    expect(serverUpdateConfirmBody(3)).toBe(`${body} Bots are answering in 3 chats right now.`);
+    expect(serverUpdateConfirmBody(1)).toBe(`${body} A Desk is answering in 1 chat right now.`);
+    expect(serverUpdateConfirmBody(3)).toBe(`${body} Desks are answering in 3 chats right now.`);
   });
 
   it("compares released versions only", () => {

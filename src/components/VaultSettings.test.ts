@@ -67,7 +67,7 @@ describe("Settings → Vault: logins", () => {
     expect(rows[0]).toContain("Also signs in on login.microsoftonline.com");
     expect(rows[0]).toContain("2FA");
     expect(rows[0]).toContain("Saved from a chat · Pepper · Used 2 min ago");
-    expect(rows[1]).toContain("Added here · All bots · Not used yet");
+    expect(rows[1]).toContain("Added here · All Desks · Not used yet");
     expect(rows[1]).toContain("Also signs in on crm.example.org");
     expect(rows[2]).toContain("Only on acme.okta.com");
     expect(host.querySelector("[data-logins-list]")!.querySelectorAll("input")).toHaveLength(0);
@@ -176,7 +176,7 @@ describe("Settings → Vault: logins", () => {
     expect(host.querySelector("[data-onepassword]")!.textContent).toContain("Connected to Shared with OMB · 1 logins, keys and secrets");
     expect(host.innerHTML).not.toContain("ops_fake-typed-token");
     const row = host.querySelector('[data-login-row="example.com"]')!;
-    expect(row.textContent).toContain("From 1Password · All bots");
+    expect(row.textContent).toContain("From 1Password · All Desks");
     expect(row.querySelectorAll("button")).toHaveLength(0);
     await click("Disconnect");
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
@@ -195,7 +195,7 @@ describe("Settings → Vault: logins", () => {
       .mockResolvedValueOnce({ logins: [{ ...VAULT_LOGIN, bots: ["quill"] }], onePassword: narrowed });
     await render();
     const row = () => host.querySelector('[data-vault="Shared with OMB"]')!;
-    expect(row().textContent).toContain("2 website logins · All bots");
+    expect(row().textContent).toContain("2 website logins · All Desks");
     await click("Change who can use Shared with OMB");
     await act(async () => { [...row().querySelectorAll<HTMLInputElement>('input[type="radio"]')][1]!.click(); });
     await act(async () => { [...row().querySelectorAll<HTMLInputElement>('input[type="checkbox"]')][1]!.click(); });
@@ -220,7 +220,7 @@ describe("Settings → Vault: logins", () => {
     const row = () => host.querySelector('[data-login-row="example.com"]')!;
     const editor = () => host.querySelector('[data-onepassword-item="v1:i1"]')!;
     const flush = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
-    expect(row().textContent).toContain("From 1Password · All bots (its vault's choice)");
+    expect(row().textContent).toContain("From 1Password · All Desks (its vault's choice)");
     await click("Change who can use example.com");
     expect(host.querySelector("[data-login-form]"), "a 1Password item's password is not changed here").toBeNull();
     expect(button("Use the vault's choice"), "it already follows its vault").toBeUndefined();
@@ -235,7 +235,7 @@ describe("Settings → Vault: logins", () => {
     await click("Use the vault's choice");
     await flush();
     expect(fixture.api).toHaveBeenNthCalledWith(4, "/api/logins/1password/items/v1/i1", { method: "PATCH", body: JSON.stringify({ bots: null }) });
-    expect(row().textContent).toContain("From 1Password · All bots (its vault's choice)");
+    expect(row().textContent).toContain("From 1Password · All Desks (its vault's choice)");
     expect(host.querySelector("[data-onepassword-item]")).toBeNull();
   });
 
@@ -254,7 +254,7 @@ describe("Settings → Vault: logins", () => {
     fixture.config = { team: { id: "acme", name: "Acme" } };
     fixture.api.mockResolvedValueOnce({ logins: [], secrets: [], onePassword: OFF });
     await render();
-    expect(host.querySelector("[data-onepassword-team]")!.textContent).toBe(`For the whole team: its bots use it in shared and private chats. ${hint}`);
+    expect(host.querySelector("[data-onepassword-team]")!.textContent).toBe(`For the whole team: its Desks use it in shared and private chats. ${hint}`);
     await click("Connect 1Password");
     expect(document.body.querySelector("[data-settings-dialog]")!.textContent).toContain(hint);
     await act(async () => root.unmount());
@@ -299,7 +299,7 @@ describe("Settings → Vault: logins", () => {
       body: JSON.stringify({ serverUrl: "https://vw.example.test", clientId: "user.fake-id", clientSecret: "fake-client-secret", password: "fake-master" }) });
     expect(host.querySelector("[data-bitwarden-line]")!.textContent).toBe("Connected as bots@acme.test · 2 logins and secrets");
     expect(host.innerHTML).not.toContain("fake-master");
-    expect(host.querySelector('[data-secret-row="Stripe"]')!.textContent).toContain("From Bitwarden · All bots");
+    expect(host.querySelector('[data-secret-row="Stripe"]')!.textContent).toContain("From Bitwarden · All Desks");
     const row = host.querySelector('[data-login-row="github.com"]')!;
     expect(row.textContent).toContain("From Bitwarden");
     expect(row.querySelectorAll("button"), "read-only here").toHaveLength(0);
@@ -331,14 +331,14 @@ describe("Settings → Vault: logins", () => {
     fixture.api.mockResolvedValueOnce({ logins: [], secrets: [own], onePassword: OFF }).mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ logins: [], secrets: [], onePassword: OFF });
     await render();
     expect(fixture.api).toHaveBeenCalledWith("/api/vault");
-    expect(host.textContent).toContain("Only you can use them, in your own chats with that bot");
+    expect(host.textContent).toContain("Only you can use them, in your own chats with that Desk");
     expect([...host.querySelectorAll("[data-secret-row]")].map((row) => row.textContent)).toEqual([expect.stringContaining("Saved from a chat · Pepper")]);
     for (const absent of ["Add", "Change Stripe secret key"]) expect(button(absent), absent).toBeUndefined();
     for (const selector of ["[data-onepassword]", "[data-vault-keys]", "[data-vault-filter]"]) expect(host.querySelector(selector), selector).toBeNull();
     await click("Delete Stripe secret key");
     await click("Delete for good");
     expect(fixture.api).toHaveBeenNthCalledWith(2, "/api/vault/secrets/s9", { method: "DELETE" });
-    expect(host.textContent).toContain("A key you type into a bot's card in your own chat shows here.");
+    expect(host.textContent).toContain("A key you type into a Desk's card in your own chat shows here.");
   });
 });
 
@@ -366,7 +366,7 @@ describe("Settings → Vault: keys and secrets", () => {
     expect(shown()).toEqual(["example.com", "Notion token", "Stripe secret key"]);
     expect(host.querySelector('[data-secret-row="Stripe secret key"]')!.textContent).toContain("Saved from a chat · Pepper · Not used yet");
     const linked = host.querySelector('[data-secret-row="Notion token"]')!;
-    expect(linked.textContent).toContain("From 1Password · All bots");
+    expect(linked.textContent).toContain("From 1Password · All Desks");
     expect(linked.querySelectorAll("button")).toHaveLength(0);
     expect(host.querySelector("[data-logins-list]")!.querySelectorAll("input")).toHaveLength(0);
     await fill("[data-vault-search]", "notion");

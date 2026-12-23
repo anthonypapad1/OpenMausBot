@@ -42,7 +42,7 @@ it("saves the rules like About me, to the server's config", async () => {
   await act(async () => root.render(createElement(EveryBotRules)));
   const area = host.querySelector("textarea")!;
   expect(area.value).toBe("Be brief.");
-  expect(host.querySelector("label")?.textContent).toBe("Rules for every bot");
+  expect(host.querySelector("label")?.textContent).toBe("Rules for every Desk");
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(area, "Answer in British English.");
     area.dispatchEvent(new Event("input", { bubbles: true }));

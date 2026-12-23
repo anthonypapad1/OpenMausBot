@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The bot panel's Call button: small, round and named, starting the same call as the composer's, which alone answers
+// The Desk panel's Call button: small, round and named, starting the same call as the composer's, which alone answers
 // the composer's + menu.
 import { createElement } from "react";
 import { flushSync } from "react-dom";

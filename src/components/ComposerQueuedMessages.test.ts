@@ -45,9 +45,9 @@ describe("the queued line", () => {
   const capacity = [{ queueId: "q1", text: "later", reason: "capacity" as const }];
   it("says a free slot elsewhere, and on Starter names the plan and the way to a bigger one", () => {
     const line = (props: object) => renderToStaticMarkup(createElement(QueuedComposerMessages, { items: capacity, onCancel: () => {}, ...props }));
-    expect(line({})).toContain("Starts when this bot has a free thread slot.");
+    expect(line({})).toContain("Starts when this Desk has a free thread slot.");
     const starter = line({ oneThreadPerBot: true, onSeePlans: () => {} });
-    expect(starter).toContain("Starter runs one thread at a time per bot");
+    expect(starter).toContain("Starter runs one thread at a time per Desk");
     expect(starter).toContain("A bigger plan runs more.");
     expect(starter).toContain("See plans");
   });
@@ -84,7 +84,7 @@ describe("QueuedComposerMessages", () => {
       items: [{ queueId: "capacity", text: "Run when there is room", reason: "capacity" }],
       onCancel: () => undefined,
     }));
-    expect(markup).toContain("Queued. Starts when this bot has a free thread slot.");
+    expect(markup).toContain("Queued. Starts when this Desk has a free thread slot.");
     expect(markup).toContain('aria-label="Delete queued message 1 of 1"');
     expect(markup).not.toContain("Steer");
   });
@@ -161,7 +161,7 @@ describe("QueuedComposerMessages", () => {
     );
     expect(interruptMarkup).toContain(">Stop and send</button>");
     expect(interruptMarkup).toContain('aria-label="Stop and send"');
-    expect(interruptMarkup).toContain('title="Stop the running turn and any work it handed to other bots, then send this message now"');
+    expect(interruptMarkup).toContain('title="Stop the running turn and any work it handed to other Desks, then send this message now"');
     expect(interruptMarkup).not.toContain("aria-label=\"Steer queued message now\"");
   });
 
@@ -196,7 +196,7 @@ describe("QueuedComposerMessages", () => {
     );
     expect(markup).toContain(">Stop and send next</button>");
     expect(markup).toContain('aria-label="Stop and send next"');
-    expect(markup).toContain('title="Stop the running turn and any work it handed to other bots, then send the next queued message now"');
+    expect(markup).toContain('title="Stop the running turn and any work it handed to other Desks, then send the next queued message now"');
     expect(markup).not.toContain("aria-label=\"Steer the next queued message now\"");
   });
 
@@ -209,7 +209,7 @@ describe("QueuedComposerMessages", () => {
     }));
     expect(markup).toContain(">Stop and send all</button>");
     expect(markup).toContain('aria-label="Stop and send all"');
-    expect(markup).toContain('title="Stop the running turn and any work it handed to other bots, then send all 2 queued messages now"');
+    expect(markup).toContain('title="Stop the running turn and any work it handed to other Desks, then send all 2 queued messages now"');
   });
 
   it("puts the queue-level Steer action on the head only and keeps every delete distinct", () => {

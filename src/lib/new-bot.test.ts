@@ -47,7 +47,7 @@ async function newBot(request: never, action: Partial<Extract<Action, { type: "n
 beforeEach(() => { fixture.track.mockReset(); fixture.openBot.mockReset(); });
 afterEach(() => { vi.unstubAllGlobals(); setTeamPeople(null); setTeamChats(null); closeBotLimit(); setNewBotNameAsker(null); });
 
-describe("New bot", () => {
+describe("New Desk", () => {
   it("leaves an older server's refusal of a sixth Starter bot to the popup: no error line beside it, and no onError", async () => {
     const onError = vi.fn();
     const request = vi.fn(async (path: string, init?: RequestInit) => {
@@ -80,7 +80,7 @@ describe("New bot", () => {
     expect(sent[0]).toMatchObject({ type: "botAdded", bot: { id: "created" } });
   });
 
-  it("makes a bot at once from the New bot defaults and opens its chat", async () => {
+  it("makes a bot at once from the New Desk defaults and opens its chat", async () => {
     const { calls, request, created } = server();
     const sent = await newBot(request);
     expect(calls.map((call) => `${call.method} ${call.path}`)).toEqual(["GET /api/bot-defaults", "POST /api/bots", "PATCH /api/bots/created"]);
@@ -154,12 +154,12 @@ describe("New bot", () => {
   it.each(["POST", "PATCH"] as const)("a failure (%s) shows one plain error and leaves no bot behind", async (on) => {
     const { calls, request } = server({}, { on, error: "this workspace is limited to 200 bots" });
     const sent = await newBot(request);
-    expect(sent).toEqual([{ type: "error", message: "Couldn't make a new bot: this workspace is limited to 200 bots" }]);
+    expect(sent).toEqual([{ type: "error", message: "Couldn't make a new Desk: this workspace is limited to 200 bots" }]);
     if (on === "PATCH") expect(calls.at(-1)).toMatchObject({ method: "DELETE", path: "/api/bots/created" });
     expect(fixture.track).not.toHaveBeenCalled();
     const onError = vi.fn();
     expect(await newBot(server({}, { on, error: "offline" }).request, { onError })).toEqual([]);
-    expect(onError).toHaveBeenCalledWith("Couldn't make a new bot: offline");
+    expect(onError).toHaveBeenCalledWith("Couldn't make a new Desk: offline");
   });
 
   it("starts a bot whose defaults say Auto on this computer on Ask, and says so", async () => {

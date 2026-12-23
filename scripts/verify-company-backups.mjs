@@ -221,7 +221,7 @@ if (process.versions.electron && process.argv.includes(flag)) {
     const open = async local => {
       const window = new BrowserWindow({ show: false, width: 850, height: 850, webPreferences: {
         preload: join(root, "electron/preload.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false,
-        additionalArguments: [`--omb-local-origin=${local ? localOrigin : "https://remote-fixture.invalid"}`, "--omb-company-desktop=1"],
+        additionalArguments: [`--omb-local-origin=${local ? localOrigin : "https://remote-fixture.invalid"}`, "--omb-company-desktop=1", "--omb-organization-desktop=1"],
       } });
       return window;
     };

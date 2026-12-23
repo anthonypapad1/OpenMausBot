@@ -375,7 +375,7 @@ export function createPlacesTogether({ pref, cloud, powerChecked, computer, loca
 export function installPlacesTogether({ ipcMain, asking, together }) {
   const side = (event) => {
     const page = asking(event);
-    if (!page) throw new Error("Only this computer's page and My Cloud's page list each other's bots.");
+    if (!page) throw new Error("Only this computer's page and My Cloud's page list each other's Desks.");
     return page === "cloud" ? "cloud" : "computer";
   };
   ipcMain.handle("places-together:state", (event) => together.state(side(event)));

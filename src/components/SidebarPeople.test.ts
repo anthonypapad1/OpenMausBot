@@ -49,9 +49,9 @@ describe("the team's people in the sidebar", () => {
   });
 
   it("gives a team's admins Invite someone under People, opening the invite box on the team's People page, even alone on a new team", () => {
-    const team = { id: "team-acme", name: "Acme", cloudPage: "https://cloud.example.test/cloud" };
+    const team = { id: "team-acme", name: "Acme", cloudPage: "https://cloud.example.test/account" };
     const config = { team } as AppState["config"];
-    const invite = 'href="https://cloud.example.test/cloud/team/team-acme/people?do=invite"';
+    const invite = 'href="https://cloud.example.test/account/team/team-acme?do=invite"';
     setTeamPeople({ ...asBen, admin: true });
     const listed = render(createElement(SidebarPeople, { compact: false }), { config });
     expect(listed).toContain(invite);
@@ -67,7 +67,7 @@ describe("the team's people in the sidebar", () => {
   });
 
   it("offers Invite someone to nobody else, and not where no Cloud page runs the team", () => {
-    const config = { team: { id: "team-acme", name: "Acme", cloudPage: "https://cloud.example.test/cloud" } } as AppState["config"];
+    const config = { team: { id: "team-acme", name: "Acme", cloudPage: "https://cloud.example.test/account" } } as AppState["config"];
     setTeamPeople(asBen);
     expect(render(createElement(SidebarPeople, { compact: false }), { config })).not.toContain("Invite someone");
     setTeamPeople({ ...asBen, people: [BEN] });

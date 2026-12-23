@@ -8,7 +8,6 @@ import { cn } from "@/lib/cn";
 import { activeLocale, t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 
-export const CLOUD_CALL_URL = "https://cal.com/milind-soni-002qed/30min";
 const ANSWERS: readonly CloudCancelAnswer[] = ["feature", "price", "setup", "broken", "later", "other"];
 const ANSWER_LABEL: Record<CloudCancelAnswer, LocaleKey> = {
   feature: "cloudCancel.answer.feature", price: "cloudCancel.answer.price", setup: "cloudCancel.answer.setup",
@@ -132,19 +131,17 @@ export function CloudCancelSheet({ renewal, actions, onClose }: { renewal: Cloud
               <legend className="text-[14px] font-medium text-ink">{t("cloudCancel.question")}</legend>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {ANSWERS.map(answer => <button key={answer} type="button" aria-pressed={picked === answer} onClick={() => setPicked(current => current === answer ? null : answer)}
-                  className={cn("ui-button ui-button-pill", picked === answer && "border-accent bg-accent/10 font-medium")}>{t(ANSWER_LABEL[answer])}</button>)}
+                  className={cn("ui-button ui-button-pill", picked === answer && "!border-accent !bg-accent/10 font-medium")}>{t(ANSWER_LABEL[answer])}</button>)}
               </div>
             </fieldset>
             <label className="mt-4 block text-[13px] text-ink">{t("cloudCancel.expected")} <span className="text-ink-secondary">{t("cloudCancel.optional")}</span>
               <textarea rows={2} maxLength={BOX_MAX} value={expected} disabled={busy} onChange={event => setExpected(event.target.value)} className={box} /></label>
             <label className="mt-3 block text-[13px] text-ink">{t("cloudCancel.improve")} <span className="text-ink-secondary">{t("cloudCancel.optional")}</span>
               <textarea rows={2} maxLength={BOX_MAX} value={improve} disabled={busy} onChange={event => setImprove(event.target.value)} className={box} /></label>
-            <p className="mt-3 text-[12px] text-ink-secondary">{t("cloudCancel.talk")}{" "}
-              <a href={CLOUD_CALL_URL} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">{t("cloudCancel.book")}</a></p>
             {alert}
             <div className="mt-5 flex flex-wrap justify-end gap-2">
               <button type="button" className="ui-button" disabled={busy} onClick={close}>{t("cloudCancel.keep")}</button>
-              <button type="button" data-cloud-cancel-confirm className="ui-button border-transparent bg-danger text-white hover:brightness-110" disabled={busy} onClick={cancel}>
+              <button type="button" data-cloud-cancel-confirm className="ui-button !bg-danger !text-(--color-danger-ink)" disabled={busy} onClick={cancel}>
                 {t(busy ? "cloudCancel.cancelling" : renewal.trial ? "cloudCancel.confirmTrial" : "cloudCancel.confirmPlan")}</button>
             </div>
           </>}

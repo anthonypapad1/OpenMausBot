@@ -244,12 +244,14 @@ export function GrokImportSection() {
 
 export function ImportSettings({ client = setupImportApi, children }: { client?: SetupImportClient; children?: ReactNode }) {
   const { state } = useStore();
-  const local = localSetupImport(state.config?.cloudHome === true);
+  const cloudHome = state.config?.cloudHome === true;
+  const local = localSetupImport(cloudHome);
+  const aiApps = !cloudHome && <AiAppsImport client={client} local={local} />;
   if (useContext(SettingsLook)) {
     return (
       <SettingsRows>
         <GrokImportSection />
-        <AiAppsImport client={client} local={local} />
+        {aiApps}
         <OnlineAiSection local={local} />
         {children}
       </SettingsRows>
@@ -258,7 +260,7 @@ export function ImportSettings({ client = setupImportApi, children }: { client?:
   return (
     <div className="flex flex-col gap-4">
       <GrokImportSection />
-      <AiAppsImport client={client} local={local} />
+      {aiApps}
       <OnlineAiSection local={local} />
       {children}
     </div>

@@ -42,6 +42,8 @@ export function cloudWelcomeStage(facts: StageFacts): "none" | "waiting" | "pend
   if (!setsUpCloud(facts.viewer)) return "none";
   if (!facts.connected || !facts.enginesKnown || !facts.onboarding) return "waiting";
   const record = facts.onboarding;
+  // The first run in WelcomeFlow already connected an AI and made the Desks.
+  if (record.completedAt) return "ended";
   const started = hintSeen(record, CLOUD_WELCOME_SHOWN) || WELCOME_STEPS.some((step) => welcomeStepFinished(record, step));
   if (!started && (hintSeen(record, CLOUD_INTENT_ASKED) || record.firstTurnAt)) return "none";
   return hintSeen(record, CLOUD_WELCOME_DONE) || hintSeen(record, CLOUD_SETUP_HIDDEN) ? "ended" : "pending";

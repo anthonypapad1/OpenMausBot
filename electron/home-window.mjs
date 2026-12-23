@@ -601,7 +601,7 @@ export function createHomeWindow(deps) {
           timers.clear(slow);
           if (!wanted(token)) return;
           if (back) return;
-          toScreen({ screen: "offline", name: parkedAt.place, reason: `Your bots are on ${parkedAt.place}.` });
+          toScreen({ screen: "offline", name: parkedAt.place, reason: `Your Desks are on ${parkedAt.place}.` });
           return later();
         } finally { if (recovering === mine) recovering = null; }
       }
@@ -798,7 +798,7 @@ export function createHomeWindow(deps) {
       if (!place && parkedAt?.origin && at === parkedAt.origin) {
         ++opens;
         if (ownMove()) tell();
-        else { opening = null; toScreen({ screen: "offline", name: parkedAt.place, reason: `Your bots are on ${parkedAt.place}.` }); }
+        else { opening = null; toScreen({ screen: "offline", name: parkedAt.place, reason: `Your Desks are on ${parkedAt.place}.` }); }
         later();
         return true;
       }

@@ -103,7 +103,7 @@ describe("what the step says", () => {
       line: "Added 2 skills and 4 tools.",
       done: true,
       notes: [
-        "deploy: switched off until you check what the scan found, in a bot's Skills settings.",
+        "deploy: switched off until you check what the scan found, in a Desk's Skills settings.",
         "Skipped review: a different skill with that name is already here.",
         "Skipped github: a different MCP server with that name is already here.",
         "Couldn't bring in lint and sentry. Try again later from Settings → Import & export → Bring things in → From your AI apps.",

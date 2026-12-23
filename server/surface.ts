@@ -203,7 +203,7 @@ const SURFACE_AUTHORITY =
 /** The one control that moves a bot onto this computer, in the app's own words (en.json chat.botScreen,
  * computer.simple.whereWorks, vm.dest.local). A bot left to guess sent the person to a "Settings → Computers" screen it made up. */
 export function whereWorksControl(bot: string): string {
-  return `open Bot's screen in this chat and choose This computer under “Where ${bot} works”`;
+  return `open the Desk's screen in this chat and choose This computer under “Where ${bot} works”`;
 }
 
 /** Each place as the person's Screen panel names it. */

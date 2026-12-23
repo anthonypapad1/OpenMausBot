@@ -40,34 +40,34 @@ afterEach(() => { vi.unstubAllGlobals(); setLocale("en"); });
 async function ready(state: CloudAccountState = { status: "signed-out" }) { vi.mocked(bridge.state).mockResolvedValueOnce(state); render(); const cleanup = f.effects[0](); await flush(); return cleanup; }
 it("loads optional account state without enrollment/network and delegates sign-in without arguments", async () => {
   await ready(); expect(bridge.begin).not.toHaveBeenCalled(); expect(fetch).not.toHaveBeenCalled();
-  expect(render().html).toContain("Your bots, always on, from any device.");
+  expect(render().html).toContain("Your Desks, always on, from any device.");
   click("Sign in"); await flush(); expect(bridge.begin).toHaveBeenCalledExactlyOnceWith();
 });
 it("a free account starts in the Add a Cloud dialog, but only a verified native update displays Pro; unavailable/revoked states remove it", async () => {
   const onAddCloud = vi.fn();
   await ready(free); render({ onAddCloud }).nodes.find(node => node.type === "button" && node.props.children === "Add a Cloud")!.props.onClick!();
   expect(onAddCloud).toHaveBeenCalledOnce(); expect(bridge.openDashboard).not.toHaveBeenCalled();
-  expect(render().html).not.toContain(">Pro<");
-  push({ ...free, entitlement: { plan: "pro", status: "active", expiresAt: null, version: 1 } }); expect(render().html).toContain(">Pro<");
-  push({ status: "unavailable" }); expect(render().html).not.toContain(">Pro<");
-  push({ status: "reauth-required" }); expect(render().html).not.toContain(">Pro<");
+  expect(render().html).not.toContain(">Corso Cloud<");
+  push({ ...free, entitlement: { plan: "pro", status: "active", expiresAt: null, version: 1 } }); expect(render().html).toContain(">Corso Cloud<");
+  push({ status: "unavailable" }); expect(render().html).not.toContain(">Corso Cloud<");
+  push({ status: "reauth-required" }); expect(render().html).not.toContain(">Corso Cloud<");
 });
 it("names the verified tier; no tier is today's Pro, and a tier newer than the app reads Cloud", async () => {
   await ready(free);
-  for (const [tier, text] of [[undefined, "Pro"], ["personal", "Personal"], ["pro", "Pro"], ["max", "Max"], ["team", "Cloud"], ["constructor", "Cloud"]] as const) {
+  for (const [tier, text] of [[undefined, "Corso Cloud"], ["personal", "Personal"], ["pro", "Corso Cloud"], ["max", "Max"], ["team", "Corso Team"], ["constructor", "Cloud"]] as const) {
     push({ ...free, entitlement: { plan: "pro", ...(tier ? { tier } : {}), status: "active", expiresAt: 1_900_000_000_000, version: 3 } });
     expect(render().html).toContain(`>${text}<`); expect(render().html).toContain("Manage subscription");
   }
   push({ ...free, entitlement: { plan: "pro", tier: "max", status: "inactive", expiresAt: null, version: 4 } });
   expect(render().html).toContain("Max · not active right now"); expect(render().html).not.toContain(">Max<");
   expect(render().html).not.toContain("No plan yet"); expect(render().html).not.toContain("Add a Cloud");
-  expect(cloudPlanLabel()).toBe("Pro"); expect(cloudPlanLabel("toString")).toBe("Cloud");
+  expect(cloudPlanLabel()).toBe("Corso Cloud"); expect(cloudPlanLabel("toString")).toBe("Cloud");
 });
 const confirmDialog = () => render().nodes.find(node => node.type === SignOutConfirm) as ReactElement<{ onConfirm: () => Promise<unknown>; onClose: () => void }> | undefined;
 it("sign-out asks first, says what keeps running, and Cancel keeps you signed in", async () => {
   await ready(free); click("Sign out"); expect(bridge.signOut).not.toHaveBeenCalled();
   expect(render().html).toContain("Sign out of Corso?");
-  expect(render().html).toContain("Your bots keep running on this computer.");
+  expect(render().html).toContain("Your Desks keep running on this computer.");
   confirmDialog()!.props.onClose(); expect(confirmDialog()).toBeUndefined(); expect(bridge.signOut).not.toHaveBeenCalled();
   click("Sign out"); void confirmDialog()!.props.onConfirm(); await flush(); expect(bridge.signOut).toHaveBeenCalledExactlyOnceWith();
   expect(render().html).toContain("Sign in to Corso"); expect(fetch).not.toHaveBeenCalled();
@@ -97,7 +97,7 @@ it("a failed re-check keeps the plan, Cloud and Connect, and only says it is che
 it("OMB Cloud out of reach: the plan last verified stays named, calmly, with no offer to buy", async () => {
   await ready({ status: "unavailable", message: "unreachable", account: { id: "fixture", email: "person@example.test" }, lastPlan: { tier: "personal", active: true } });
   let html = render().html;
-  all(html, ["Personal · checking with Corso Cloud…", "be reached right now, so this app", "Nothing has changed with your plan", "Manage subscription"]);
+  all(html, ["Personal · checking…", "be reached right now, so this app", "Nothing has changed with your plan", "Manage subscription"]);
   none(html, [...BUY, ...ALARM]);
   push({ status: "unavailable", message: "unreachable", account: { id: "fixture", email: "person@example.test" } });
   html = render().html; expect(html).toContain("Open your Plan page"); none(html, [...BUY, ...ALARM]);
@@ -144,7 +144,7 @@ it("a payment problem or a stopped Cloud is never 'Free account' with a plan to 
   html = render().html; all(html, ["Subscribe again on your Plan page", "Open your Plan page"]); none(html, BUY);
   expect(html).not.toContain("shows why and how to fix it");
   push({ ...free, entitlement: { plan: "pro", tier: "pro", status: "inactive", expiresAt: null, version: 4 } });
-  all(render().html, ["Pro · not active right now", "shows why and how to fix it"]);
+  all(render().html, ["Corso Cloud · not active right now", "shows why and how to fix it"]);
 });
 it("a payment being linked says so, with its date, and asks nobody to pay again", async () => {
   await ready({ ...free, purchase: { state: "confirming", tier: "personal", paidAt: Date.UTC(2026, 9, 2, 12) } });
@@ -210,7 +210,7 @@ it("setting up shows the Cloud page's steps, a slow setup and a failed setup's n
   expect(render().html).toContain('data-cloud-home="provisioning"');
   push({ ...paid, machine: { status: "provisioning", setup: { step: "starting" } } });
   let html = render().html;
-  all(html, ['data-cloud-setup="starting"', "Reserving your machine", "Preparing storage", "Starting the Cloud", "Checking it", 'aria-current="step"']);
+  all(html, ['data-cloud-setup="starting"', "Reserving your computer", "Preparing storage", "Starting the Cloud", "Checking it", 'aria-current="step"']);
   expect(html.indexOf('aria-current="step"')).toBeGreaterThan(html.indexOf("Preparing storage"));
   push({ ...paid, machine: { status: "provisioning", setup: { step: "starting", slow: true } } });
   expect(render().html).toContain("taking longer than usual");
@@ -229,7 +229,7 @@ it("on the person's own Cloud, Settings shows the plan read only, with Manage, a
   view().nodes.find(node => node.type === "button" && node.props.children === "Manage subscription")!.props.onClick!();
   await flush(); expect(plan.manage).toHaveBeenCalledExactlyOnceWith();
   plan.state.mockResolvedValueOnce({ status: "checking", tier: "pro" }); f.values = []; view(); f.effects[0](); await flush();
-  expect(view().html).toContain("Pro · checking with Corso Cloud…");
+  expect(view().html).toContain("Corso Cloud · checking…");
   plan.state.mockResolvedValueOnce({ status: "signin", tier: "max" }); f.values = []; view(); f.effects[0](); await flush();
   all(view().html, ["Max plan", "This computer needs to sign in to Corso Cloud again"]); none(view().html, [...BUY, "Could not complete", "Switch to this computer"]);
   expect(view().nodes.filter(node => node.type === "button" && node.props.children === "Sign in again")).toHaveLength(1);
@@ -250,7 +250,7 @@ it("on My Cloud once it is home, Settings is that app's own: the plan is managed
   all(view().html, ["Your plan is managed on your Plan page.", "Your plan is managed on your Plan page.", "Manage subscription"]);
   none(view().html, ["Corso app", "on your computer"]);
   plan.state.mockResolvedValueOnce({ status: "paid", tier: "pro", home: true }); f.values = []; view(); f.effects[0](); await flush();
-  all(view().html, [">Pro<", "Manage subscription"]); none(view().html, ["on your computer"]);
+  all(view().html, [">Corso Cloud<", "Manage subscription"]); none(view().html, ["on your computer"]);
   plan.state.mockResolvedValueOnce({ status: "none" }); f.values = []; view(); f.effects[0](); await flush();
   all(view().html, ["Your plan is managed in the Corso app on your computer."]);
 });
@@ -290,7 +290,7 @@ it("while the bots move to My Cloud, says how the move goes, with nothing to ope
   vi.stubGlobal("window", { ogb: { cloudAccount: bridge, cloudSendPage: { notice: vi.fn(async () => ({ ready: true, bots: [], move })), onNotice: vi.fn(() => () => {}), dismiss: vi.fn() } } });
   const moving = async () => { await ready({ ...pro, machine: { status: "ready", origin } }); f.effects[2](); await flush(); return render(); };
   let view = await moving();
-  all(view.html, ["Moving your bots to My Cloud… 3 of 12 chats", "data-cloud-moving"]);
+  all(view.html, ["Moving your Desks to My Cloud… 3 of 12 chats", "data-cloud-moving"]);
   none(view.html, ["data-plan-open-cloud", "Switch back to This computer", "Sign in there with your AI account"]);
   move = { phase: "finishing" };
   f.values = []; view = await moving();
@@ -312,7 +312,7 @@ it("says why a ready Cloud can't be reached when the Admin knows, with no button
   await ready({ ...pro, machine: { status: "ready", origin, unreachable: { cause: "host", since } } });
   let html = render().html;
   expect(html).toContain('data-cloud-unreachable="host"');
-  expect(html).toContain("Our hosting provider is restarting the machine the Cloud runs on. The Cloud and its files are safe, and it comes back on its own, usually within about 20 minutes.");
+  expect(html).toContain("Our hosting provider is restarting the computer the Cloud runs on. The Cloud and its files are safe, and it comes back on its own, usually within about 20 minutes.");
   expect(html).not.toContain("data-plan-open-cloud");
   expect(html).not.toContain("Sign in there with your AI account");
   push({ ...pro, machine: { status: "ready", origin, unreachable: { cause: "no_answer", since } } });
@@ -457,16 +457,16 @@ it("on the Cloud itself, the plan card has no phone button: pairing a phone is o
 it("on a Team Cloud, sends its admins to the invite box on the team's People page, its Owner to seats too, and tells anyone else to ask an admin", () => {
   const plan = { state: vi.fn().mockRejectedValue(new Error("cloud-plan:state is only available in this app's window")), manage: vi.fn() };
   vi.stubGlobal("window", { ogb: { cloudPlan: plan } });
-  const team = { id: "team-acme", name: "Acme", cloudPage: "https://cloud.example.com/cloud" };
+  const team = { id: "team-acme", name: "Acme", cloudPage: "https://cloud.example.com/account" };
   const onTeam = render({ cloudHome: true, teamHome: team }).nodes;
   expect(onTeam.some(node => node.type === CloudPlanOnCloud), "a team's people and plan are on its Overview, not Plan & billing").toBe(false);
   const html = renderToStaticMarkup(createElement(TeamPeopleCard, { team, admin: true }));
   all(html, ["People and plan", "Invite or remove people in Acme and change their roles on its People page on Corso Cloud.",
-    'href="https://cloud.example.com/cloud/team/team-acme/people?do=invite"', "Invite people"]);
+    'href="https://cloud.example.com/account/team/team-acme?do=invite"', "Invite people"]);
   none(html, ["managed in the Corso app on your computer", "Plan page", "seats"]);
   const owner = renderToStaticMarkup(createElement(TeamPeopleCard, { team, admin: true, owner: true }));
-  all(owner, ["Invite or remove people in Acme, add seats and change roles", 'href="https://cloud.example.com/cloud/team/team-acme/people?do=invite"',
-    'href="https://cloud.example.com/cloud/team/team-acme/people?do=seats"', "Add seats"]);
+  all(owner, ["Invite or remove people in Acme, add seats and change roles", 'href="https://cloud.example.com/account/team/team-acme?do=invite"',
+    'href="https://cloud.example.com/account/team/team-acme?do=seats"', "Add seats"]);
   expect(renderToStaticMarkup(createElement(TeamPeopleCard, { team: { id: "team-acme", name: "Acme" }, admin: true }))).not.toContain("href=");
   const member = renderToStaticMarkup(createElement(TeamPeopleCard, { team, admin: false }));
   all(member, ["Ask a team admin to invite people to Acme."]);
@@ -484,9 +484,9 @@ it("a free trial says what happens and when, in the notice's words, with its nex
   await ready({ ...pro, entitlement: { plan: "pro", tier: "pro", status: "active", expiresAt: ENDS + 3 * DAY, version: 3 }, machine,
     trial: onTrial("ending", { deleteAt: ENDS + 3 * DAY, keep: "portal" }), credit });
   const html = render().html;
-  all(html, [">Pro free trial<", "Your free trial ends on Oct 15", "Renewal is off, so the Cloud stops then and its files are deleted on Oct 18.",
+  all(html, [">Corso Cloud free trial<", "Your free trial ends on Oct 15", "Renewal is off, so the Cloud stops then and its files are deleted on Oct 18.",
     "Trial Claude credit: $3.20 of $5 left.", 'data-cloud-trial="ending"', 'data-cloud-credit="active"']);
-  none(html, ["Pro active", "Manage subscription", ...BUY]);
+  none(html, ["Corso Cloud active", "Manage subscription", ...BUY]);
   click("Subscribe to keep it"); await flush(); expect(bridge.openDashboard).toHaveBeenCalledExactlyOnceWith();
   push({ ...pro, entitlement: { plan: "pro", tier: "pro", status: "active", expiresAt: ENDS + 3 * DAY, version: 4 }, machine, trial: onTrial("active", { chargeAt: ENDS }) });
   expect(render().html).toContain("To cancel, choose Manage subscription before then."); expect(button("Manage subscription")).toBeTruthy();
@@ -498,7 +498,7 @@ it("an ended trial is one message: what happens to the files, and Subscribe to k
     trial: onTrial("ended", { deleteAt: ENDS + 3 * DAY, keep: "checkout" }), credit: { grantedUsd: 5, remainingUsd: 0, state: "used_up" } });
   const html = render().html;
   all(html, ["Your free trial has ended", "The Cloud is stopped. Its files are kept until Oct 18, then deleted.", 'data-cloud-home="stopped"', ">The Cloud is stopped.</p>",
-    "Your $5 trial Claude credit is used up. To keep your bots working, sign in with your own Claude or ChatGPT account in the Cloud, or add an API key there."]);
+    "Your $5 trial Claude credit is used up. To keep your Desks working, sign in with your own Claude or ChatGPT account in the Cloud, or add an API key there."]);
   none(html, ["Subscribe again on your Plan page", "Your plan is not active right now", ...BUY]);
   expect(button("Subscribe to keep it")).toBeTruthy();
 });
@@ -527,11 +527,11 @@ it("on My Cloud, Settings shows the trial and its credit, and its button names t
   const view = () => { f.index = 0; f.effects = []; let tree: ReactNode; function Capture() { tree = CloudPlanOnCloud({ bridge: plan }); return tree; }
     return { html: renderToStaticMarkup(createElement(Capture)), nodes: nodes(tree) }; };
   view(); f.effects[0](); await flush();
-  all(view().html, [">Pro free trial<", "Your free trial ends on Oct 15", "Then Pro is $49/month plus tax, charged on Oct 15.", "Trial Claude credit: $3.20 of $5 left."]);
+  all(view().html, [">Corso Cloud free trial<", "Your free trial ends on Oct 15", "Then Corso Cloud is $49/month, plus any tax, charged on Oct 15.", "Trial Claude credit: $3.20 of $5 left."]);
   view().nodes.find(node => node.type === "button" && node.props.children === "Manage subscription")!.props.onClick!();
   await flush(); expect(plan.manage).toHaveBeenCalledExactlyOnceWith();
   plan.state.mockResolvedValueOnce({ status: "paid", tier: "pro" }); f.values = []; view(); f.effects[0](); await flush();
-  all(view().html, [">Pro<", "Manage subscription"]); none(view().html, ["free trial", "Claude credit"]);
+  all(view().html, [">Corso Cloud<", "Manage subscription"]); none(view().html, ["free trial", "Claude credit"]);
 });
 it("Sign in is the sheet's email code when Settings hands it over; the staging Admin is marked plainly", async () => {
   const onSignIn = vi.fn();
@@ -551,13 +551,13 @@ it("a Team plan has no Cloud of its own: the team's Cloud under its name, Open {
   bridge.openTeam = vi.fn().mockResolvedValue(undefined);
   await ready(onTeam({ status: "ready", origin: "https://omb-t-2.fly.dev" }));
   let html = render().html;
-  all(html, ['data-cloud-team="true"', "Acme is ready. It keeps your team&#x27;s bots running 24/7", "Open Acme"]);
-  none(html, ["Setting up", "Reserving your machine", "Open My Cloud", PHONE, "is not ready yet"]);
+  all(html, ['data-cloud-team="true"', "Acme is ready. It keeps your team&#x27;s Desks running 24/7", "Open Acme"]);
+  none(html, ["Setting up", "Reserving your computer", "Open My Cloud", PHONE, "is not ready yet"]);
   click("Open Acme"); await flush();
   expect(bridge.openTeam).toHaveBeenCalledExactlyOnceWith("team-acme"); expect(bridge.connectHome).not.toHaveBeenCalled();
   push(onTeam({ status: "provisioning", setup: { step: "storage" } }));
   html = render().html;
-  all(html, ["Setting up your team&#x27;s Cloud", 'data-cloud-setup="storage"', "Reserving your machine"]); none(html, ["Open Acme", PHONE]);
+  all(html, ["Setting up your team&#x27;s Cloud", 'data-cloud-setup="storage"', "Reserving your computer"]); none(html, ["Open Acme", PHONE]);
   push({ ...onTeam(null), teams: undefined });
   all(render().html, ["Your team&#x27;s Cloud", "Setting up your team&#x27;s Cloud"]);
   push({ ...onTeam({ status: "ready", origin: "https://omb-t-2.fly.dev" }), entitlement: { plan: "pro", tier: "pro", status: "active", expiresAt: 1_900_000_000_000, version: 3 } });

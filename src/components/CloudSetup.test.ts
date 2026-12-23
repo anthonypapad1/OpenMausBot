@@ -117,7 +117,7 @@ it("when the person steps away from the welcome, it is the welcome's steps in sh
   expect(html).toContain("Set up Corso Cloud");
   expect(html).toContain("1 of 4 done");
   expect(html).toContain("Bring your stuff");
-  expect(html).toContain("Bring your bots, chats and memory, or start fresh.");
+  expect(html).toContain("Bring your Desks, chats and memory, or start fresh.");
   for (const title of ["Create the Cloud", "Connect your AI", "Files and apps"]) expect(html).toContain(title);
   expect(html).not.toContain("Give it a first job");
   expect(statuses()).toEqual({ cloud: "done", move: "todo", engine: "todo", files: "todo" });
@@ -131,7 +131,7 @@ it("when the person steps away from the welcome, it is the welcome's steps in sh
   expect(html).toContain("You&#x27;re on this step");
   f.state.activeView = "routines";
   ({ html } = render());
-  expect(html).toContain("Required. Cloud bots use your own Claude or ChatGPT account, or an API key.");
+  expect(html).toContain("Required. Cloud Desks use your own Claude or ChatGPT account, or an API key.");
   button("Continue setup")!.props.onClick!();
   expect(takeWelcomeRequest()).toBe("engine");
   expect(api).not.toHaveBeenCalled();

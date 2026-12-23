@@ -50,7 +50,7 @@ describe("the Teams popup", () => {
     popup = await show({ kind: "got-it" });
     expect(buttons(popup)).toEqual(["Got it", "See Team plans", "Close"]);
     await act(async () => root?.unmount()); root = null;
-    popup = await show({ kind: "invite", url: "https://admin.example/cloud/team/t/people?do=invite" });
+    popup = await show({ kind: "invite", url: "https://admin.example/account/team/t?do=invite" });
     expect(buttons(popup)).toEqual(["Invite your team", "See Team plans", "Not now", "Close"]);
   });
 
@@ -59,7 +59,7 @@ describe("the Teams popup", () => {
       const popup = await show(action);
       const link = [...popup.querySelectorAll("button")].find(button => button.textContent === "See Team plans");
       await act(async () => { link!.click(); });
-      expect(opened.at(-1), action.kind).toBe("https://www.openmausbot.com/pricing#teams");
+      expect(opened.at(-1), action.kind).toBe("https://runcorso.ai/cloud#plans");
       expect(onStep, action.kind).toHaveBeenLastCalledWith("see_team_plans");
       await act(async () => root?.unmount()); root = null;
     }

@@ -46,7 +46,7 @@ function mainRule() {
   const window = { isDestroyed: () => false, webContents: null };
   const listeners = new Map();
   const signIn = { options: null, state: { status: "signed-out", message: "restoring" } };
-  // The bot link hears every change of the sign-in (bot-link-main.mjs ends a link whose account or Cloud changed).
+  // The Desk link hears every change of the sign-in (bot-link-main.mjs ends a link whose account or Cloud changed).
   const botLink = { look: vi.fn(async () => {}) };
   const context = vm.createContext({
     ipcMain: { handle: () => {}, on: (channel, listener) => listeners.set(channel, listener) },

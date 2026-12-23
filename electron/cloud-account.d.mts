@@ -250,8 +250,8 @@ export declare const CLOUD_ORIGIN: string;
 export declare const STAGING_CLOUD_ORIGIN: string;
 export declare function cloudTarget(env?: Record<string, string | undefined>): {
   origin: string; staging: boolean;
-  /** Under userData: the sign-in, saved servers, Files' folder, the Cloud's chosen name. */
-  file: string; saved: string; places: string; environments: string; sync: string; look: string;
+  /** Under userData: the sign-in, saved servers, Files' folder, the Cloud's chosen name, whether Cloud was last on sale. */
+  file: string; saved: string; places: string; environments: string; sync: string; look: string; offered: string;
 };
 export declare const CHECKOUT_SOURCES: readonly string[];
 export declare const UPGRADE_SOURCES: readonly string[];

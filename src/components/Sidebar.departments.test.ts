@@ -94,7 +94,7 @@ function transfer() {
   return { types: [] as string[], effectAllowed: "", dropEffect: "", setData(type: string, value: string) { data.set(type, value); this.types.push(type); }, getData: (type: string) => data.get(type) ?? "" };
 }
 let carried = transfer();
-/** The bot rows a section's drop zone finds under it, each 54px tall from `top`. */
+/** The Desk rows a section's drop zone finds under it, each 54px tall from `top`. */
 let rowElements: Array<{ dataset: { sidebarBotRow: string }; getBoundingClientRect: () => { top: number; bottom: number; height: number } }> = [];
 const laidOut = (...ids: string[]) => {
   rowElements = ids.map((id, index) => ({ dataset: { sidebarBotRow: id }, getBoundingClientRect: () => ({ top: 30 + index * 56, bottom: 84 + index * 56, height: 54 }) }));
@@ -431,7 +431,7 @@ describe("a department's menu in Simple", () => {
   it("deletes it saying the bots stay, out of any department", () => {
     openMenu("Work").onDelete();
     const dialog = render().find((node) => node.type === ConfirmDialog && node.props.open === true)!;
-    expect(dialog.props.body).toBe("Its bots and group chats stay, with their conversations, outside any department. The department and its shared instructions are deleted. This cannot be undone.");
+    expect(dialog.props.body).toBe("Its Desks and group chats stay, with their conversations, outside any department. The department and its shared instructions are deleted. This cannot be undone.");
   });
 
   it("keeps Advanced's rename dialog", () => {

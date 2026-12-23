@@ -1,5 +1,5 @@
 import { track } from "@/lib/analytics";
-import { CLOUD_PLAN_URL, openExternalLink, withSource } from "@/lib/app-links";
+import { CLOUD_PLAN_URL, openExternalLink, planCheckoutUrl, withSource } from "@/lib/app-links";
 import type { CloudSource } from "@/lib/cloud-plan";
 import { WHATS_NEW_SOURCES } from "@/lib/whats-new";
 
@@ -19,9 +19,7 @@ export function cloudWebHop(request: CloudAddRequest, place: { cloudHome: boolea
     return { url: withSource((place.cloudHome && place.teamCloudPage) || CLOUD_PLAN_URL, request.source), via: "cloud_page" };
   }
   const plan = request.source === WHATS_NEW_SOURCES.team ? "team" : "pro";
-  const buy = new URL("/pro/buy", CLOUD_PLAN_URL);
-  if (plan === "team") buy.searchParams.set("plan", plan);
-  return { url: withSource(buy.href, request.source), via: "web", plan };
+  return { url: withSource(planCheckoutUrl(plan === "team"), request.source), via: "web", plan };
 }
 
 export function openCloudOnWeb(request: CloudAddRequest, place: { cloudHome: boolean; teamCloudPage?: string }): void {

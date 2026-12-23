@@ -9,17 +9,18 @@ export const HELP_CENTER_URL = `${SITE_URL}/support`;
 export const APPROVAL_LEVELS_URL = `${SITE_URL}/docs/approvals`;
 export const FEEDBACK_URL = HELP_CENTER_URL;
 export const RELEASES_URL = `${SITE_URL}/changelog`;
-export const PRICING_URL = "https://www.openmausbot.com/pricing";
-/** The website's Team plans: `#teams` opens the pricing page on its Team tab. */
-export const TEAM_PLANS_URL = `${PRICING_URL}#teams`;
-export const CLOUD_PLAN_URL = "https://cloud.openmausbot.com/cloud";
-/** The Admin's team People page (openmaus-cloud docs/team-seats.md): people, seats and roles are managed there, never in
- * the app. `invite` opens its invite box (Owner and Admins); `seats` its seat stepper (the Owner, whose card pays). */
-export const TEAM_PEOPLE_PAGES = { invite: "people?do=invite", seats: "people?do=seats" } as const;
-/** `cloudPage`: the Admin's Cloud pages for this team's Cloud (`<admin origin>/cloud`), sent by the server. */
+export const PRICING_URL = `${SITE_URL}/cloud`;
+export const TEAM_PLANS_URL = `${PRICING_URL}#plans`;
+export const CLOUD_PLAN_URL = `${SITE_URL}/account`;
+/** The website's page for a team: people, seats and roles are managed there, never in the app. `invite` opens its
+ * invite box (Owner and Admins); `seats` its seats (the Owner, whose card pays). */
+export const TEAM_PEOPLE_PAGES = { invite: "?do=invite", seats: "?do=seats" } as const;
+/** `cloudPage`: the account pages of the website this team's Cloud came from (`<admin origin>/account`), sent by the server. */
 export function teamPeoplePage(team: { id: string; cloudPage?: string } | null | undefined, open: keyof typeof TEAM_PEOPLE_PAGES = "invite"): string | null {
-  return team?.cloudPage ? `${team.cloudPage}/team/${encodeURIComponent(team.id)}/${TEAM_PEOPLE_PAGES[open]}` : null;
+  return team?.cloudPage ? `${team.cloudPage}/team/${encodeURIComponent(team.id)}${TEAM_PEOPLE_PAGES[open]}` : null;
 }
+/** Where the website starts paying for a plan, after its own sign-in. */
+export const planCheckoutUrl = (team: boolean, site = SITE_URL) => `${site}/account/start?plan=${team ? "team" : "cloud"}&from=app`;
 export function withSource(url: string, source: string): string {
   const target = new URL(url);
   target.searchParams.set("src", source);

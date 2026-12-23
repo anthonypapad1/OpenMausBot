@@ -41,7 +41,7 @@ export function WelcomeGate({ viewer }: { viewer: WelcomeViewer | null }) {
   const remoteClient = window.ogb?.remoteClient?.active === true;
   // A welcome finished elsewhere (another window, an older version's record) leaves no draft behind to resume later.
   const finished = Boolean(viewer && state.config) && !welcomeDue(state.config, {
-    remoteClient, legacyDone: emailGateDone(), hosted: viewer?.hosted, canSave: viewer?.canSave, cloudHome: viewer?.cloudHome,
+    remoteClient, legacyDone: emailGateDone(), ...viewer,
   });
   // A first run that was closed halfway, or whose AI account was still settling, may have left Desks to make.
   const leftDesks = finished && !remoteClient && viewer?.hosted === false;
@@ -65,9 +65,7 @@ export function WelcomeGate({ viewer }: { viewer: WelcomeViewer | null }) {
     welcomeDue(state.config, {
       remoteClient,
       legacyDone: emailGateDone(),
-      hosted: viewer.hosted,
-      canSave: viewer.canSave,
-      cloudHome: viewer.cloudHome,
+      ...viewer,
     });
   if (state.appSettingsOpen && (["desktopWorkspaces", "organization"].includes(state.appSettingsSection) ||
     (state.appSettingsSection === "cloudAccount" && state.appSettingsCloudLink > 0))) return null;

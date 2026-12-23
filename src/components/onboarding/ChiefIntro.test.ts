@@ -91,8 +91,8 @@ describe("Create", () => {
   it("on a new install is the only action: Corso, already its Chief, lands in the sidebar and its chat opens", async () => {
     await show();
     expect(text()).toContain("Introducing your Chief of Staff");
-    expect(text()).toContain("Your main point of contact. It checks in on its own and coordinates work with your other bots.");
-    expect(button("Choose an existing bot"), "nothing to choose on a new install").toBeUndefined();
+    expect(text()).toContain("Your main point of contact. It checks in on its own and coordinates work with your other Desks.");
+    expect(button("Choose an existing Desk"), "nothing to choose on a new install").toBeUndefined();
     expect(document.activeElement).toBe(button("Create Chief of Staff"));
     expect(welcoming, "kept out of the sidebar until it lands").toBe("maus");
     await choose("Create Chief of Staff");
@@ -130,12 +130,12 @@ describe("Create", () => {
   });
 });
 
-describe("Choose an existing bot", () => {
+describe("Choose an existing Desk", () => {
   it("sits beside Create where the person has bots, with Create still the one focused", async () => {
     f.state = { ...f.state, bots: [maus(), bot("research", "Research")] };
     await show();
     const actions = [...host.querySelectorAll<HTMLButtonElement>("button")].map((node) => node.textContent);
-    expect(actions).toEqual(["Choose an existing bot", "Create Chief of Staff"]);
+    expect(actions).toEqual(["Choose an existing Desk", "Create Chief of Staff"]);
     expect(document.activeElement).toBe(button("Create Chief of Staff"));
   });
 
@@ -143,7 +143,7 @@ describe("Choose an existing bot", () => {
     f.state = { ...f.state, bots: [maus(), bot("research", "Research"), bot("writer", "Writer", { modelSelection: { instanceId: "chat-only", model: "m" } }),
       bot("sales", "Sales", { section: "Sales" }), bot("gone", "Gone", { hidden: true })] };
     await show();
-    await press("Choose an existing bot");
+    await press("Choose an existing Desk");
     expect(text()).toContain("Choose your Chief of Staff");
     const choices = [...host.querySelectorAll<HTMLElement>("[role=radio]")];
     expect(choices.map((choice) => choice.dataset.chiefChoice)).toEqual(["research", "writer"]);
@@ -168,14 +168,14 @@ describe("Choose an existing bot", () => {
   it("picks with the arrow keys, and goes back to the introduction with Back or Escape", async () => {
     f.state = { ...f.state, bots: [maus(), bot("research", "Research"), bot("inbox", "Inbox")] };
     await show();
-    await press("Choose an existing bot");
+    await press("Choose an existing Desk");
     const dialog = host.querySelector<HTMLElement>("[role=dialog]")!;
     await act(async () => { dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })); });
     await act(async () => { dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })); });
     expect(host.querySelector('[aria-checked="true"]')?.getAttribute("data-chief-choice")).toBe("inbox");
     await press("Back");
     expect(text()).toContain("Introducing your Chief of Staff");
-    await press("Choose an existing bot");
+    await press("Choose an existing Desk");
     await act(async () => { host.querySelector<HTMLElement>("[role=dialog]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
     expect(text()).toContain("Introducing your Chief of Staff");
     expect(f.onDone).not.toHaveBeenCalled();

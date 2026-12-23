@@ -51,8 +51,8 @@ describe("t", () => {
     // Hindi does not translate the department dialogs yet, so they fall back to English with their names and counts.
     setLocale("hi");
     expect(t("team.create")).toBe("Create department");
-    expect(t("team.moveTo", { name: "Research" })).toBe("Move bots to Research");
-    expect(t("team.moveMany", { count: 2 })).toBe("Move 2 bots");
+    expect(t("team.moveTo", { name: "Research" })).toBe("Move Desks to Research");
+    expect(t("team.moveMany", { count: 2 })).toBe("Move 2 Desks");
     expect(t("team.deleteTitle", { name: "Research" })).toBe("Delete Research department?");
     expect(t("team.instructionsTitle", { name: "Research" })).toBe("Research shared instructions");
   });

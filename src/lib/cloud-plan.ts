@@ -4,14 +4,15 @@ import { planTeam, teamPlan } from "../../electron/cloud-team-plan.mjs";
 import { activeLocale, t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 
-const PLAN_LABEL: Record<string, string> = { starter: "Starter", personal: "Personal", pro: "Pro", max: "Max" };
+/** Corso sells one plan for a person, "pro" to the service, and one for a team. */
+const PLAN_LABEL: Record<string, string> = { starter: "Starter", personal: "Personal", pro: "Corso Cloud", max: "Max", team: "Corso Team" };
 const CHEAPEST_FIRST: readonly string[] = ["starter", "personal", "pro", "max"];
 function switchesDown(tier: string | undefined, target: string): boolean {
   const below = CHEAPEST_FIRST.indexOf(target);
   return tier !== undefined && below >= 0 && CHEAPEST_FIRST.indexOf(tier) > below;
 }
 export function cloudPlanLabel(tier?: string): string {
-  return tier === undefined ? "Pro" : Object.hasOwn(PLAN_LABEL, tier) ? PLAN_LABEL[tier] : "Cloud";
+  return tier === undefined ? PLAN_LABEL.pro! : Object.hasOwn(PLAN_LABEL, tier) ? PLAN_LABEL[tier] : "Cloud";
 }
 
 export type CloudPlanView =
@@ -182,16 +183,16 @@ function voiceLine(characters: number): string {
   const hours = Math.round(minutes / 6) / 10;
   return hours === 1 ? t("cloudBuy.plan.voiceHour") : t("cloudBuy.plan.voiceHours", { hours: amount(hours) });
 }
-/** The same rows in the same order on every card, every number from the Admin's allowances. */
+/** The same rows in the same order on every card, every number from the Admin's allowances; none for what a plan doesn't have. */
 export function planCardRows(a: CloudPlanAllowances): CloudPlanCardRow[] {
   const cpus = a.cpuKind === "shared" ? t("cloudBuy.plan.cpusShared", { count: a.cpus }) : t("cloudBuy.plan.cpus", { count: a.cpus });
   return [
     { key: "power", text: a.sleeps ? t("cloudBuy.sleeps") : t("cloudBuy.row.alwaysOn") },
-    { key: "desktops", text: t("cloudBuy.row.desktops"), note: t("cloudBuy.plan.limit", { count: a.computers }) },
-    { key: "hours", text: t("cloudAdd.hours", { hours: amount(a.computerHours) }) },
+    ...(a.computers ? [{ key: "desktops" as const, text: t("cloudBuy.row.desktops"), note: t("cloudBuy.plan.limit", { count: a.computers }) }] : []),
+    ...(a.computerHours ? [{ key: "hours" as const, text: t("cloudAdd.hours", { hours: amount(a.computerHours) }) }] : []),
     { key: "machine", text: t("cloudBuy.row.machine", { cpus, memory: gb(a.memoryMb) }), ...(a.swapMb ? { note: t("cloudBuy.row.swap", { swap: gb(a.swapMb) }) } : {}) },
     { key: "storage", text: a.maxDiskGb > a.diskGb ? t("cloudBuy.row.storageGrows", { gb: a.diskGb, max: a.maxDiskGb }) : t("cloudBuy.row.storage", { gb: a.diskGb }) },
-    { key: "voice", text: voiceLine(a.voiceCharacters) },
+    ...(a.voiceCharacters ? [{ key: "voice" as const, text: voiceLine(a.voiceCharacters) }] : []),
     ...(a.snapshotDays ? [{ key: "backups" as const, text: t("cloudBuy.row.backups", { days: a.snapshotDays }) }] : []),
   ];
 }
@@ -199,7 +200,7 @@ export function planCardRows(a: CloudPlanAllowances): CloudPlanCardRow[] {
 export function trialTerms(days: number, price: string): string {
   return days === 1 ? t("cloudBuy.card.trial.one", { price }) : t("cloudBuy.card.trial.many", { days, price });
 }
-function planCard(plan: CloudOfferPlan, recommended: string, current: string | null): CloudPlanCard {
+function planCard(plan: CloudOfferPlan, recommended: string | null, current: string | null): CloudPlanCard {
   const name = offerPlanLabel(plan), price = usd(plan.amount / 100), mine = plan.tier === current;
   return { tier: plan.tier, name, price, popular: plan.tier === recommended, current: mine,
     promise: Object.hasOwn(PROMISE, plan.tier) ? t(PROMISE[plan.tier]!) : plan.allowances?.seats ? t("cloudBuy.promise.teamPlan") : null,
@@ -215,7 +216,7 @@ export function planCards(offer: CloudOffer, { current = null, own = null }: { c
     const at = plans.findIndex(plan => plan.amount > own.amount);
     plans.splice(at === -1 ? plans.length : at, 0, own);
   }
-  return plans.map(plan => planCard(plan, offer.recommended, current));
+  return plans.map(plan => planCard(plan, plans.length > 1 ? offer.recommended : null, current));
 }
 
 const WEIGHED: ReadonlySet<CloudPlanCardRow["key"]> = new Set(["hours", "storage", "voice"]);
@@ -262,7 +263,7 @@ export function cloudIntroView(offer: CloudOffer | null | undefined): { badge: s
   const cheapest = Math.min(...offer.plans.filter(plan => plan.trialDays).map(plan => plan.amount));
   return {
     badge: days === 1 ? t("cloudIntro.badge.one") : t("cloudIntro.badge.many", { days }),
-    points: [t("cloudIntro.routines"), t("cloudIntro.phone"), offer.creditUsd ? t("cloudIntro.credit", { credit: usd(offer.creditUsd) }) : t("cloudIntro.included")],
+    points: [t("cloudIntro.routines"), t("cloudIntro.phone"), ...(offer.creditUsd ? [t("cloudIntro.credit", { credit: usd(offer.creditUsd) })] : [])],
     price: t("cloudIntro.price", { price: usd(cheapest / 100) }),
     moneyBack: moneyBackLine(offer),
   };

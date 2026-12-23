@@ -434,7 +434,7 @@ test("does not resolve an elevated selection when server confirmation is refused
     type: "approval-trusted-mode-confirm-result",
     requestId: REQUEST_ID,
     ok: false,
-    error: "The bot changed providers",
+    error: "The Desk changed providers",
   });
   await assert.rejects(pending, /changed providers/);
   assert.equal(proc.messages.some((message) => message.type === "approval-trusted-mode-activate"), false);

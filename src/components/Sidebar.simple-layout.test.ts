@@ -118,7 +118,7 @@ describe("Simple-mode sidebar layout", () => {
     expect(lines[0]!.props.onMenu).toBeUndefined();
     expect(lines[1]!.props.onDelete).toBeUndefined();
     expect(lines[1]!.props.onMenu).toBeTypeOf("function");
-    expect(labelled(tree, "Add or remove bots in Work")).toBe(false);
+    expect(labelled(tree, "Add or remove Desks in Work")).toBe(false);
     expect(tree.some((node) => node.type === SidebarTileGrid)).toBe(false);
   });
 
@@ -173,12 +173,12 @@ describe("Simple-mode sidebar layout", () => {
     expect(footer(advanced.tree)).toBe(false);
   });
 
-  it("still offers Add bots under an empty team", () => {
+  it("still offers Add Desks under an empty team", () => {
     fixture.state = { ...fixture.state, sections: ["Work", "Empty"] };
     const { tree } = render();
     expect(headers(tree).map((header) => header.props.name)).toEqual(["Group chats", "Work", "Empty"]);
-    expect(labelled(tree, "Add bots to Empty")).toBe(true);
-    expect(labelled(tree, "Add or remove bots in Work")).toBe(false);
+    expect(labelled(tree, "Add Desks to Empty")).toBe(true);
+    expect(labelled(tree, "Add or remove Desks in Work")).toBe(false);
   });
 
   it("keeps Advanced's headings, trash button and order", () => {
@@ -186,13 +186,13 @@ describe("Simple-mode sidebar layout", () => {
     const { tree } = render();
     expect(sectionOrder(tree)).toEqual([CHANNELS_SECTION_ID, BOTS_SECTION_ID, userSectionId("Work")]);
     const all = headers(tree);
-    expect(all.map((header) => header.props.name)).toEqual(["Group chats", "Bots", "Work"]);
+    expect(all.map((header) => header.props.name)).toEqual(["Group chats", "Desks", "Work"]);
     for (const header of all) {
       expect(header.props.line).toBe(false);
       expect(header.props.onMenu).toBeUndefined();
     }
     expect(all[2]!.props.onDelete).toBeTypeOf("function");
-    expect(labelled(tree, "Add or remove bots in Work")).toBe(true);
+    expect(labelled(tree, "Add or remove Desks in Work")).toBe(true);
   });
 
   it("opens the team menu from the line's ⋯ button, under it, with every team action", () => {
@@ -229,7 +229,7 @@ describe("Simple-mode sidebar layout", () => {
     chats().props.onMove!(-1);
     const { tree } = render();
     expect(sectionOrder(tree)).toEqual([CHANNELS_SECTION_ID, BOTS_SECTION_ID, userSectionId("Work")]);
-    expect(headers(tree).map((header) => header.props.name)).toEqual(["Group chats", "Bots", "Work"]);
+    expect(headers(tree).map((header) => header.props.name)).toEqual(["Group chats", "Desks", "Work"]);
     expect(listedBots(tree)).toEqual(["atlas", "bea", "dodo"]);
     expect(fixture.storage.get(SIDEBAR_SECTION_ORDER_KEY)).toBeUndefined();
   });
@@ -244,7 +244,7 @@ describe("Simple-mode sidebar layout", () => {
   it("toggles a search pill from the round search button, and closing it clears the filter", () => {
     const toggle = () => render().tree.find((node) => node.type === SidebarSearchToggle)!.props as Parameters<typeof SidebarSearchToggle>[0];
     const pill = () => render().tree.find((node) => node.type === SidebarSearchPill)?.props as Parameters<typeof SidebarSearchPill>[0] | undefined;
-    expect(render().tree.some((node) => node.props["aria-label"] === "Search bots and messages" && node.type === "input")).toBe(false);
+    expect(render().tree.some((node) => node.props["aria-label"] === "Search Desks and messages" && node.type === "input")).toBe(false);
     expect(pill()).toBeUndefined();
     expect(toggle().open).toBe(false);
     toggle().onToggle();
@@ -323,7 +323,7 @@ describe("Simple-mode sidebar layout", () => {
     expect(item("Add department"), "Add department is offered in both modes").toBeDefined();
     expect(item("Import…")).toBeDefined();
     expect(item("New chat"), "a new conversation starts from the bot panel").toBeUndefined();
-    expect(item("New bot")).toBeDefined();
+    expect(item("New Desk")).toBeDefined();
     expect(item("New group chat")).toBeDefined();
     expect(item("Templates")).toBeDefined();
     edge(render().tree)!.onAvatars(false);
@@ -331,7 +331,7 @@ describe("Simple-mode sidebar layout", () => {
     expect(render().tree.some((node) => node.type === SimpleRailFooter)).toBe(false);
   });
 
-  it("New bot makes a bot at once in both modes, Chief of Staff or not; both keep Add department and Templates", () => {
+  it("New Desk makes a bot at once in both modes, Chief of Staff or not; both keep Add department and Templates", () => {
     fixture.state = { ...fixture.state, bots: [bot("atlas", { chiefOfStaff: true }), bot("bea")] };
     const openMenu = () => {
       const plus = () => render().tree.find((node) => node.type === "button" && node.props["aria-label"] === "New or share")!;
@@ -339,7 +339,7 @@ describe("Simple-mode sidebar layout", () => {
       const tree = render().tree;
       return (label: string) => tree.find((node) => node.type === "button" && nodes(node.props.children).concat(node).some((part) => Children.toArray(part.props.children).includes(label)));
     };
-    (openMenu()("New bot")!.props.onClick as () => void)();
+    (openMenu()("New Desk")!.props.onClick as () => void)();
     expect(fixture.dispatch.mock.calls.map(([action]) => action)).toEqual([{ type: "newBot" }]);
     fixture.dispatch.mockClear();
     fixture.values = [];
@@ -347,11 +347,11 @@ describe("Simple-mode sidebar layout", () => {
     const item = openMenu();
     expect(item("Add department")).toBeDefined();
     expect(item("Templates")).toBeDefined();
-    (item("New bot")!.props.onClick as () => void)();
+    (item("New Desk")!.props.onClick as () => void)();
     expect(fixture.dispatch.mock.calls.map(([action]) => action)).toEqual([{ type: "newBot" }]);
   });
 
-  const railSearch = (tree: ReactElement<Props>[]) => tree.find((node) => node.type === "button" && node.props["aria-label"] === "Search bots and messages")!.props.onClick as () => void;
+  const railSearch = (tree: ReactElement<Props>[]) => tree.find((node) => node.type === "button" && node.props["aria-label"] === "Search Desks and messages")!.props.onClick as () => void;
 
   it("opens the search pill from the rail's search button by expanding the sidebar", () => {
     setSidebarDensity("icons");

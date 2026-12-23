@@ -260,7 +260,7 @@ export function WorkspaceBackupSettings({ layout = BOTH_ROWS }: { layout?: (rows
           <div className="flex items-center justify-end gap-2">
             <button type="button" className="ui-button" onClick={closeImport}>{t("common.cancel")}</button>
             <button type="button" disabled={disabled || confirmation !== "REPLACE"} onClick={() => void restoreBackup()}
-              className="ui-button !bg-danger !text-danger-ink disabled:opacity-40">{busy === "restore" ? t("backup.restoring") : t("backup.replace")}</button>
+              className="ui-button !bg-danger !text-(--color-danger-ink) disabled:opacity-40">{busy === "restore" ? t("backup.restoring") : t("backup.replace")}</button>
           </div>
         </>}
       </SettingsDialog>

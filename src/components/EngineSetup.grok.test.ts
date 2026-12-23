@@ -49,7 +49,7 @@ describe("signed out: the in-app code", () => {
   it("signs in with xAI's code on a server's page, with no terminal command", () => {
     const html = render(signedOut, undefined);
     expect(html).toContain('data-device-sign-in="grok"');
-    expect(html).toContain("Sign in with your grok.com account so your bots can use Grok");
+    expect(html).toContain("Sign in with your grok.com account so your Desks can use Grok");
     expect(html).toContain("Sign in to Grok");
     expect(html).not.toContain("grok login");
     expect(html).not.toContain("Prefer a terminal?");

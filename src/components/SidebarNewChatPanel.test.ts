@@ -86,7 +86,7 @@ describe("SidebarNewChatPanel", () => {
     const { input } = open();
     expect(document.activeElement).toBe(input);
     const text = container!.textContent ?? "";
-    expect(text).toContain("Create new bot");
+    expect(text).toContain("Create new Desk");
     expect(text).toContain("Create group chat");
     expect(text).toContain("Scout");
     expect(text).not.toContain("Writes the newsletter");
@@ -96,7 +96,7 @@ describe("SidebarNewChatPanel", () => {
 
   it("offers no new bot to someone who can't make one, and Enter still starts with the first bot", () => {
     const { input } = open(false);
-    expect(container!.textContent).not.toContain("Create new bot");
+    expect(container!.textContent).not.toContain("Create new Desk");
     expect(container!.textContent).toContain("Create group chat");
     key(input, "Enter");
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "newTask", botId: "scout" });
@@ -120,7 +120,7 @@ describe("SidebarNewChatPanel", () => {
   it("does nothing on Enter when no bot matches", () => {
     const { props, input } = open();
     type(input, "zzz");
-    expect(container!.textContent).toContain("No bot matches");
+    expect(container!.textContent).toContain("No Desk matches");
     key(input, "Enter");
     expect(fixture.dispatch).not.toHaveBeenCalled();
     expect(props.onNewBot).not.toHaveBeenCalled();

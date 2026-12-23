@@ -148,7 +148,7 @@ export function CloudPlanOnCloud({ bridge, usage = null, upgrade, extra }: { bri
     : plan ? <button type="button" className="ui-button ui-button-primary" data-plan-manage="" onClick={() => act(() => bridge.manage())}>{(plan.trial && !plan.renewal?.cancelled && cloudTrialView(plan.trial).action?.label) || t("settings.plan.manage")}</button> : null;
   return <div data-cloud-plan={plan?.status ?? "loading"} className="contents">
     {planLayout({ title, primary, usage, upgrade, extra,
-      subtitle: plan?.status === "signin" ? t("cloudAccount.onCloudSignIn") : cancelled && plan?.renewal ? endedLine(plan.renewal) : renewalLine(plan?.renewal),
+      subtitle: plan?.status === "signin" ? t("cloudAccount.onCloudSignIn") : cancelled && plan?.renewal ? endedLine(plan.renewal) : plan?.trial ? undefined : renewalLine(plan?.renewal),
       message: trialLines(plan?.trial, plan?.credit) || failed ? <>{trialLines(plan?.trial, plan?.credit)}{failed && <p role="alert" className="text-danger">{t("cloudAccount.actionFailed")}</p>}</> : undefined,
       cancel: plan?.renewal && renewal ? <CancelPlanRow renewal={plan.renewal} actions={renewal} onChanged={() => setReads((count) => count + 1)} /> : undefined })}
   </div>;
@@ -309,11 +309,11 @@ export function CloudAccountSettings({ linkRequest = 0, cloudHome = false, teamH
   const title = !account || view.kind === "unknown" ? t("cloudAccount.loading")
     : view.kind === "signed-out" ? t("cloudAccount.free")
     : view.kind === "paid" && account.status === "connected" ? planTitle(view.label, account.renewal, trialRunning(account.trial))
-    : line ?? t("settings.simple.billing.plan");
+    : line ?? t(view.kind === "connecting" ? "cloudAccount.browser" : "settings.simple.billing.plan");
   return <>
     {planLayout({ title, primary: primary || undefined, usage, upgrade, extra, footnote: moneyBack,
       subtitle: view.kind === "signed-out" ? t("settings.plan.offer") : cancelled && account?.status === "connected" && account.renewal ? endedLine(account.renewal)
-        : view.kind === "paid" && view.checking ? t("cloudAccount.checking") : message ?? (account?.status === "connected" ? renewalLine(account.renewal) : undefined),
+        : view.kind === "paid" && view.checking ? t("cloudAccount.checking") : message ?? (account?.status === "connected" && !account.trial ? renewalLine(account.renewal) : undefined),
       // Only a trial or a staging account has a line here; an empty node would add height to the row.
       message: signed && (account.staging || (account.status === "connected" && trialLines(account.trial, account.credit)))
         ? <>{account.staging && <StagingMark className="mb-1" />}{account.status === "connected" ? trialLines(account.trial, account.credit) : null}</> : undefined,

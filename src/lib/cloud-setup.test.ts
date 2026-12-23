@@ -41,6 +41,10 @@ describe("cloudWelcomeStage", () => {
     expect(cloudWelcomeStage(facts({ onboarding: record(turned) }))).toBe("none");
   });
 
+  it("does not follow a finished first run with a second welcome", () => {
+    expect(cloudWelcomeStage(facts({ onboarding: record({ completedAt: "2026-12-22T08:00:00.000Z", hintsSeen: [CLOUD_WELCOME_SHOWN] }) }))).toBe("ended");
+  });
+
   it("ends for good when done or skipped, and when setup is hidden", () => {
     expect(cloudWelcomeStage(facts({ onboarding: record({ hintsSeen: [CLOUD_WELCOME_DONE] }) }))).toBe("ended");
     expect(cloudWelcomeStage(facts({ onboarding: record({ hintsSeen: [CLOUD_SETUP_HIDDEN] }) }))).toBe("ended");

@@ -55,7 +55,7 @@ describe("Shared with the Cloud", () => {
   it("says what sharing does, shows nothing shared yet, and always offers Add a folder", async () => {
     await mount();
     expect(page()).toContain("Files");
-    expect(page()).toContain("Cloud bots can use these folders, even when this computer is off. They change files here only in folders you let them edit.");
+    expect(page()).toContain("Cloud Desks can use these folders, even when this computer is off. They change files here only in folders you let them edit.");
     expect(page()).toContain("Nothing shared yet.");
     expect(button("Add a folder")).toBeTruthy();
     expect(page()).not.toMatch(/sync/i);
@@ -83,7 +83,7 @@ describe("Shared with the Cloud", () => {
   it("says in its one line, for a week, when a bot's change met the person's own: both kept, and where", async () => {
     const kept = [{ path: "todo.md", beside: "todo (new from My Cloud, 27 Oct 2026).md", at: Date.now() - 60_000 }];
     await mount({ ...base, shared: [folder("synced", { lent: true, kept })] });
-    expect(row("synced").textContent).toContain("Kept both versions of “todo.md”: yours, and the bot's as “todo (new from My Cloud, 27 Oct 2026).md”.");
+    expect(row("synced").textContent).toContain("Kept both versions of “todo.md”: yours, and the Desk's as “todo (new from My Cloud, 27 Oct 2026).md”.");
     expect(row("synced").textContent).not.toContain("Up to date");
     await mount({ ...base, shared: [folder("synced", { lent: true, kept: [{ ...kept[0]!, at: Date.now() - 8 * 24 * 60 * 60_000 }] })] });
     expect(row("synced").textContent).toContain("Up to date");
@@ -150,7 +150,7 @@ describe("Add a folder", () => {
     await mount();
     await click("Add a folder");
     expect(dialog()?.textContent).toContain("Share “Plans” with the Cloud?");
-    expect(dialog()?.textContent).toContain("120 files · 3 MB. The Cloud keeps a copy and updates it when you change files here. Cloud bots can read it.");
+    expect(dialog()?.textContent).toContain("120 files · 3 MB. The Cloud keeps a copy and updates it when you change files here. Cloud Desks can read it.");
     await click("Cancel", dialog()!);
     expect(bridge.share).not.toHaveBeenCalled();
     bridge.pickFolder.mockResolvedValue(check("Plans", { files: 50_000, partial: true }));
@@ -219,12 +219,12 @@ describe("folders a move to My Cloud left here", () => {
   });
 });
 
-describe("Your bots' work", () => {
+describe("Your Desks' work", () => {
   it("switches saving what Cloud bots make, says where it goes, and opens that folder", async () => {
     bridge.setOutputs.mockResolvedValue({ ...base, outputs: { ...base.outputs, enabled: true } });
     await mount();
-    expect(page()).toContain("Save what Cloud bots make to this computer");
-    expect(page()).toContain("In Documents › Corso, one folder for each bot.");
+    expect(page()).toContain("Save what Cloud Desks make to this computer");
+    expect(page()).toContain("In Documents › Corso, one folder for each Desk.");
     expect(button("Open folder")).toBeUndefined();
     const toggle = document.querySelector<HTMLButtonElement>('[role="switch"]')!;
     expect(toggle.getAttribute("aria-checked")).toBe("false");

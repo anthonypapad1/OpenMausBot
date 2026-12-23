@@ -41,15 +41,15 @@ test("what stayed behind is said in the person's words, one line for each thing 
     { label: "Scout", error: "One of its files didn't reach My Cloud." },
     { label: "Scout", error: "Parts of 2 chats didn't reach My Cloud." },
     { label: "Launch room", error: "Part of one chat didn't reach My Cloud." },
-    { label: "linear", error: "It didn't reach My Cloud. Add it there again if a bot needs it." },
+    { label: "linear", error: "It didn't reach My Cloud. Add it there again if a Desk needs it." },
     { label: "An attachment", error: "It didn't reach My Cloud." },
-    { label: "A sign-in or key", error: "It didn't reach My Cloud. Add it there again if a bot needs it." },
+    { label: "A sign-in or key", error: "It didn't reach My Cloud. Add it there again if a Desk needs it." },
   ]);
   const said = JSON.stringify(stayedBehind(report()));
   assert.doesNotMatch(said, /report\.docx|memory\/|alice|example\.test|0b6c9f2e|"t1"|"b1"/u, "never a path, a file name, an id or an account");
   assert.deepEqual(stayedBehind(report({ names: {}, owners: {} })).slice(1, 3), [
-    { label: "A bot", error: "2 of its memory notes didn't reach My Cloud." },
-    { label: "A bot", error: "One of its files didn't reach My Cloud." },
+    { label: "A Desk", error: "2 of its memory notes didn't reach My Cloud." },
+    { label: "A Desk", error: "One of its files didn't reach My Cloud." },
   ], "a bot it can't name is still said");
   assert.deepEqual(stayedBehind({ ok: false }), [], "nothing named, nothing left behind");
 });

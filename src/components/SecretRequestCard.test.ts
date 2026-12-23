@@ -136,16 +136,16 @@ describe("SecretRequestCard ask card", () => {
     const html = view({ provided: true, resumed: true });
     expect(html).toContain('data-ask-card="settled"');
     expect(html).toContain("OpenAI API key saved securely");
-    expect(html).toContain("Bot resumed without seeing the key");
+    expect(html).toContain("Desk resumed without seeing the key");
     expect(html).not.toContain("<input");
     expect(html).not.toContain("<form");
   });
 
   it("keeps a retry on the line when resuming after the save failed", () => {
-    const html = view({ provided: true, error: "The bot could not be resumed." });
+    const html = view({ provided: true, error: "The Desk could not be resumed." });
     expect(html).toContain('data-ask-card="settled"');
     expect(html).toContain("Try again");
-    expect(html).toContain("The bot could not be resumed.");
+    expect(html).toContain("The Desk could not be resumed.");
     expect(html).not.toContain('type="password"');
   });
 });

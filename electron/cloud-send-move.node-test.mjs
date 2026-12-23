@@ -121,7 +121,7 @@ test("a move carries everything: what was once kept here goes, what was removed 
 
 test("a move goes only to a Cloud that says it takes one, and touches nothing on one that doesn't", async () => {
   const old = sides({ here: [bot("ember", { soul: "s1" })], bots: { ember: { soul: "s1" } }, takesMove: false });
-  await assert.rejects(createCloudSend(old.deps).send({ reason: "move" }), /^CloudSendError: My Cloud is updating\. Your bots move there by themselves when it's done\.$/u);
+  await assert.rejects(createCloudSend(old.deps).send({ reason: "move" }), /^CloudSendError: My Cloud is updating\. Your Desks move there by themselves when it's done\.$/u);
   assert.deepEqual(old.calls.filter((call) => !call.startsWith("GET ")), ["logout"]);
 });
 

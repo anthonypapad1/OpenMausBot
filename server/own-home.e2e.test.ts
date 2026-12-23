@@ -50,7 +50,7 @@ it("only a server that is the person's alone says it is theirs, takes a move and
   expect(fx.main.offers(family.place)).toBe(false);
 
   // Asked anyway, the shared one keeps this computer's bots here, and its move routes refuse this sign-in.
-  await expect(fx.main.start(family.place.id)).rejects.toThrow("Family server has other people on it, so your bots stay here.");
+  await expect(fx.main.start(family.place.id)).rejects.toThrow("Family server has other people on it, so your Desks stay here.");
   expect(fx.main.chosen()).toBeNull();
   expect((await family.as("POST", "/api/cloud-send/memory", { v: 1, about: "", teams: [] })).status).toBe(403);
   expect((await family.as("POST", "/api/cloud-send/arrived", { v: 1, computer: "Work laptop", webhooks: [] })).status).toBe(404);

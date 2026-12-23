@@ -112,7 +112,7 @@ function rail(over = {}) {
     organization: { outcome: "added", cloudId: "c-new" } };
   const account = { state: () => w.state, offer: async () => w.offer, addCloud: async (input) => { w.added.push(input); return { outcome: "opened", state: w.state }; },
     addOrganization: async (input) => { w.organized.push(input); return w.organization; },
-    reopenAdd: async () => true, addLink: () => "https://test.checkout.dodopayments.com/x", addDone: () => { w.done = true; }, interest: async () => {} };
+    reopenAdd: async () => true, addLink: () => "https://checkout.stripe.com/c/pay/cs_test_x", addDone: () => { w.done = true; }, interest: async () => {} };
   const installed = installCloudRail({ ipcMain: { handle: (channel, handler) => handlers.set(channel, handler) }, guard: handler => handler, trusted: () => w.trusted,
     lists: () => w.lists, beside: () => w.beside,
     places: () => railPlaces({ saved: saved(), home: HOME, mine: HOME, state: w.state }), open: id => opened.push(id), account: () => account,
@@ -199,7 +199,7 @@ test("buying another Cloud from a page: the plan must be on sale, the name is ch
   assert.deepEqual(r.w.added.slice(1), [{ tier: "pro", interval: "month", name: "Client C", color: "rose", source: "app_whats_new_team" },
     { tier: "pro", interval: "month", name: "Client D", color: "rose" }], "the app's own source goes with it; anything else is left out");
   assert.equal(await r.call("cloud-add:copy-link"), true);
-  assert.deepEqual(r.sent, ["https://test.checkout.dodopayments.com/x"]);
+  assert.deepEqual(r.sent, ["https://checkout.stripe.com/c/pay/cs_test_x"]);
   r.w.state = session({ adding: { cloudId: "c-a", name: "Client A", color: "green", tier: "pro", startedAt: 1, link: true } });
   await r.call("cloud-add:open");
   assert.deepEqual(r.opened, ["cloud:c-a"]);
@@ -334,11 +334,11 @@ test("Make … my home: only on a server connected by hand that main offers it f
   assert.deepEqual(places.filter(place => place.makeHome).map(place => place.id), ["vps"], "never My Cloud, another Cloud or a team's, whatever main says");
   assert.deepEqual(await r.call("workspaces:make-home", "vps"), { started: true });
   for (const id of ["box", "home", "a", "acme", "https://box.example.test", { toString: () => "vps" }]) {
-    assert.throws(() => r.call("workspaces:make-home", id), /can't be your bots' home/, String(id));
+    assert.throws(() => r.call("workspaces:make-home", id), /can't be your Desks' home/, String(id));
   }
   assert.deepEqual(made, ["vps"]);
   offered.clear();
-  assert.throws(() => r.call("workspaces:make-home", "vps"), /can't be your bots' home/, "no longer offered: refused");
+  assert.throws(() => r.call("workspaces:make-home", "vps"), /can't be your Desks' home/, "no longer offered: refused");
   assert.deepEqual(await r.call("workspaces:home-offers"), [], "Settings shows the button for nothing main no longer offers");
   offered.add("vps");
   r.w.lists = false;
@@ -347,7 +347,7 @@ test("Make … my home: only on a server connected by hand that main offers it f
   r.w.trusted = false;
   assert.throws(() => r.call("workspaces:make-home", "vps"), /only available/, "any other page: refused");
   assert.throws(() => r.call("workspaces:home-offers"), /only available/, "nor are the offers listed there");
-  assert.throws(() => rail().call("workspaces:make-home", "vps"), /can't be your bots' home/, "a main that offers it nowhere");
+  assert.throws(() => rail().call("workspaces:make-home", "vps"), /can't be your Desks' home/, "a main that offers it nowhere");
   assert.deepEqual(await rail().call("workspaces:home-offers"), []);
 });
 

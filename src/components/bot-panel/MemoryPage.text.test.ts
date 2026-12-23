@@ -82,24 +82,24 @@ it("opens the whole MEMORY.md as text from What it remembers and saves it agains
 it("never overwrites a note the bot wrote while the text was open: the person reloads or overwrites", async () => {
   await open();
   await type("# Memory\n\n- Mine.\n");
-  files["MEMORY.md"] += "- The bot's note.\n";
+  files["MEMORY.md"] += "- The Desk's note.\n";
   await click(host.querySelector('[data-panel-done="memory-text"]'));
-  expect(files["MEMORY.md"]).toContain("The bot's note.");
+  expect(files["MEMORY.md"]).toContain("The Desk's note.");
   expect(host.textContent).toContain("Scout changed this file while you were editing.");
 
   await click(button("Reload"));
-  expect(textarea()?.value).toContain("The bot's note.");
+  expect(textarea()?.value).toContain("The Desk's note.");
   expect(host.querySelector("[data-memory-draft] pre")?.textContent).toBe("# Memory\n\n- Mine.\n");
   await type(`${textarea()!.value}- Mine.\n`);
   await click(host.querySelector('[data-panel-done="memory-text"]'));
-  expect(files["MEMORY.md"]).toBe("# Memory\n\n- Prefers short replies.\n- The bot's note.\n- Mine.\n");
+  expect(files["MEMORY.md"]).toBe("# Memory\n\n- Prefers short replies.\n- The Desk's note.\n- Mine.\n");
   expect(textarea()).toBeNull();
 });
 
 it("can overwrite the bot's version on purpose", async () => {
   await open();
   await type("# Memory\n\n- Only this.\n");
-  files["MEMORY.md"] += "- The bot's note.\n";
+  files["MEMORY.md"] += "- The Desk's note.\n";
   await click(host.querySelector('[data-panel-done="memory-text"]'));
   await click(button("Overwrite with mine"));
   expect(files["MEMORY.md"]).toBe("# Memory\n\n- Only this.\n");
@@ -130,7 +130,7 @@ it("closes the text when the person moves to another bot, so coming back shows t
 it("keeps every earlier draft when Reload is needed twice", async () => {
   await open();
   await type("# Memory\n\n- First draft.\n");
-  files["MEMORY.md"] += "- The bot's note.\n";
+  files["MEMORY.md"] += "- The Desk's note.\n";
   await click(host.querySelector('[data-panel-done="memory-text"]'));
   await click(button("Reload"));
   await type("# Memory\n\n- Second draft.\n");

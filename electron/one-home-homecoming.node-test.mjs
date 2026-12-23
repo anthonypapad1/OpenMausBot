@@ -77,7 +77,7 @@ function desks({ homecoming = "a" } = {}) {
         async bring() {
           desk.brought++;
           admin.exportAsks[id]++;
-          if (admin.homecoming && admin.homecoming !== id) throw new Error("Your bots came back to MacBook Air. Only that computer brings My Cloud's things home.");
+          if (admin.homecoming && admin.homecoming !== id) throw new Error("Your Desks came back to MacBook Air. Only that computer brings My Cloud's things home.");
           if (admin.starting) return { later: 60_000 };
           // The restore leaves every automation off, with what My Cloud had; then what was on there is switched on.
           desk.server.on = Object.fromEntries(Object.keys(cloudOn).map((key) => [key, false]));

@@ -9,7 +9,7 @@ import { setLocale } from "@/lib/i18n";
 
 vi.mock("./DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({ capabilities: { host: { platform: "darwin" } }, ready: true }) }));
 vi.mock("@/state/store", async original => ({ ...await original<typeof import("@/state/store")>(), useStore: () => ({ state: { bots: [], config: {} }, dispatch: vi.fn() }) }));
-import { CLOUD_CALL_URL, CloudCancelPlan, type CloudRenewalActions } from "./CloudCancelPlan";
+import { CloudCancelPlan, type CloudRenewalActions } from "./CloudCancelPlan";
 import { CloudAccountSettings, CloudPlanOnCloud } from "./CloudAccountSettings";
 
 const NOW = Date.UTC(2026, 9, 28, 12), DAY = 86_400_000, END = NOW + 5 * DAY;
@@ -58,8 +58,7 @@ describe("the cancel sheet", () => {
       ["Not using it right now", "false"], ["Something else", "false"]]);
     expect(document.activeElement?.textContent).toBe("Missing a feature");
     expect([...sheet()!.querySelectorAll("label")].map(label => label.textContent)).toEqual(["What did you expect Corso to do? (optional)", "What could we have done better? (optional)"]);
-    const call = sheet()!.querySelector<HTMLAnchorElement>(`a[href="${CLOUD_CALL_URL}"]`)!;
-    expect([call.textContent, call.getAttribute("target"), call.parentElement!.textContent]).toEqual(["Book 30 minutes with Milind", "_blank", "Rather talk it through? Book 30 minutes with Milind"]);
+    expect(sheet()!.querySelector("a"), "nothing in it leads out of the app").toBeNull();
     // One tap picks a reason; the same tap again lets it go.
     await click(button("Too expensive"));
     await click(button("Too expensive"));
@@ -70,7 +69,7 @@ describe("the cancel sheet", () => {
     expect(actions.cancel).toHaveBeenCalledExactlyOnceWith({ answer: "setup", expected: "To answer my email by itself." });
     expect(sheet()!.querySelector("[role='status']")?.textContent).toBe(`Cancelled. Your trial ends on ${day(END)}, and nothing is charged.`);
     expect(text()).toContain("The Cloud stops then. Its files are kept 3 days, then deleted.");
-    expect(text()).toContain("Thanks. Milind and Omkar read every answer, and we'll write back if it's something we can build.");
+    expect(text()).toContain("Thanks. We read every answer.");
     expect(changed).not.toHaveBeenCalled();
     // Changed your mind? Keep my plan: renewal back on, the sheet closes and the plan is read again.
     expect(text()).toContain("Changed your mind?");
@@ -114,7 +113,7 @@ describe("the cancel sheet", () => {
     expect([sheet(), actions.cancel.mock.calls.length, actions.keep.mock.calls.length, changed.mock.calls.length]).toEqual([null, 0, 0, 0]);
     await click(button("Cancel trial"));
     await click(button("Cancel my trial"));
-    expect(sheet()!.querySelector("[role='status']")?.textContent).toBe("The Cloud page's Billing opened in your browser. You can do it there.");
+    expect(sheet()!.querySelector("[role='status']")?.textContent).toBe("Your billing page opened in your browser. You can do it there.");
     await click(button("Done"));
     expect([sheet(), changed.mock.calls.length]).toEqual([null, 0]);
   });
@@ -148,7 +147,7 @@ describe("the cancel sheet", () => {
     expect([actions.keep.mock.calls.length, changed.mock.calls.length]).toEqual([1, 1]);
     actions.keep.mockResolvedValueOnce({ outcome: "browser" });
     await click(button("Keep my plan"));
-    expect(container.textContent).toContain("The Cloud page's Billing opened in your browser.");
+    expect(container.textContent).toContain("Your billing page opened in your browser.");
     await show(createElement(CloudCancelPlan, { renewal: undefined, actions }));
     expect(container.innerHTML).toBe("");
     await show(createElement(CloudCancelPlan, { renewal: trial, actions: null }));
@@ -181,17 +180,17 @@ describe("the plan cards", () => {
     const bridge = accountBridge(paidState(trial));
     vi.stubGlobal("window", Object.assign(window, { ogb: { cloudAccount: bridge } }));
     await show(createElement(CloudAccountSettings));
-    expect(text()).toContain("Pro");
+    expect(text()).toContain("Corso Cloud");
     expect(button("Manage subscription")).toBeTruthy();
     await click(button("Cancel trial"));
     await click(button("Missing a feature"));
     await click(button("Cancel my trial"));
     expect(bridge.cancelPlan).toHaveBeenCalledExactlyOnceWith({ answer: "feature" });
-    expect(text()).toContain("The Cloud page's Billing opened in your browser.");
+    expect(text()).toContain("Your billing page opened in your browser.");
     await act(async () => root.unmount()); root = createRoot(container);
     vi.stubGlobal("window", Object.assign(window, { ogb: { cloudAccount: accountBridge(paidState()) } }));
     await show(createElement(CloudAccountSettings));
-    expect(text()).toContain("Pro");
+    expect(text()).toContain("Corso Cloud");
     expect(button("Cancel trial")).toBeUndefined();
     expect(button("Cancel plan")).toBeUndefined();
     // Cancelled during the trial: Keep my plan is the way back, so the trial's own button doesn't offer a second one.
