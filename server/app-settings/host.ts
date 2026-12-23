@@ -125,7 +125,7 @@ export function createAppSettings(deps: AppSettingsDeps) {
     const entry = typeof body.id === "string" ? byId.get(body.id) : undefined;
     if (!entry) return refuse(404, `No setting with id ${JSON.stringify(body.id ?? null)}. Use action find first.`);
     const bot = store.bot(turn.botId);
-    if (!bot) return refuse(404, "This bot no longer exists.");
+    if (!bot) return refuse(404, "This Desk no longer exists.");
     if (entry.tier === "owner-only") return refuse(403, personOnly(entry.label, entry.where));
     if (deps.guestDriven(turn.threadId) || deps.turnOwner(turn) === null) return refuse(403, "Settings change only in the owner's own conversation. This turn was not started by the owner here, so nothing changed; you may still read settings.");
     if (entry.tier === "secret") {
@@ -167,7 +167,7 @@ export function createAppSettings(deps: AppSettingsDeps) {
     const themes = deps.themes;
     if (!themes) return refuse(404, "Themes are not available on this server.");
     const bot = store.bot(turn.botId);
-    if (!bot) return refuse(404, "This bot no longer exists.");
+    if (!bot) return refuse(404, "This Desk no longer exists.");
     const person = deps.guestDriven(turn.threadId) ? null : themes.person(turn);
     if (!person) return refuse(403, "A theme changes only for the person who asked, in their own conversation. This turn was not started by them here, so nothing changed.");
     if (body.action === "theme") return themes.overview(person, body.id);
@@ -185,7 +185,7 @@ export function createAppSettings(deps: AppSettingsDeps) {
     if (!isSettingsCardId(body.card)) return refuse(404, `No settings card ${JSON.stringify(body.card ?? null)}. Cards: ${SETTINGS_CARD_IDS.join(", ")}.`);
     const card = SETTINGS_CARDS[body.card];
     const bot = store.bot(turn.botId);
-    if (!bot) return refuse(404, "This bot no longer exists.");
+    if (!bot) return refuse(404, "This Desk no longer exists.");
     if (deps.guestDriven(turn.threadId) || deps.turnOwner(turn) === null) return refuse(403, "A settings card shows only in the owner's own conversation, when they asked. This turn was not started by the owner here, so nothing was shown.");
     if (!deps.cards?.here(body.card)) return reply(200, { text: cardElsewhere(card) });
     if (deps.connectorThread(bot.id, turn.threadId)?.group) return reply(200, { text: cardNotInRoom(card) });

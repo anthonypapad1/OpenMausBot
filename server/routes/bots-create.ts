@@ -108,7 +108,7 @@ export function createBotCreateRoutes(deps: BotCreateRouteDeps): RouteHandler {
       if (req.headers["x-openmausbot-companion"] === "1") {
         const field = adminOnlyBotSetting(askedSettings(body));
         if (field) {
-          return json(res, 403, { error: `forbidden: a paired device may say who a new bot is and how it looks, not "${field}"; set that on the host computer` });
+          return json(res, 403, { error: `forbidden: a paired device may say who a new Desk is and how it looks, not "${field}"; set that on the host computer` });
         }
       }
       if (auth.kind === "session" && !auth.scopes.includes("admin")) {
@@ -133,7 +133,7 @@ export function createBotCreateRoutes(deps: BotCreateRouteDeps): RouteHandler {
       body = { ...body, ...settings, name: settings.name };
       // Custom comes only through the desktop's private channel.
       if (settings.approvalMode === "custom") {
-        return json(res, 403, { error: "Custom approval requires the desktop permission flow. Use the bot creation dialog or choose another level for API creation." });
+        return json(res, 403, { error: "Custom approval requires the desktop permission flow. Use the Desk creation dialog or choose another level for API creation." });
       }
       if (settings.approvalMode === "full" && HOSTED_WORKSPACE) return json(res, 403, { error: HOSTED_FULL_ACCESS_REFUSAL });
       if (settings.computer === "local" && settings.approvalMode === "auto" && body.acknowledgeLocalAuto !== true) {
@@ -154,7 +154,7 @@ export function createBotCreateRoutes(deps: BotCreateRouteDeps): RouteHandler {
         }
         if (body.acknowledgePeerScope !== true) return json(res, 400, userError("serverError.department.confirmExtra"));
         if (auth.kind === "loopback" && !DESKTOP_MANAGED && store.bots.some(bot => bot.busy)) {
-          return json(res, 409, { error: "Stop running bots before granting access to another department" });
+          return json(res, 409, { error: "Stop running Desks before granting access to another department" });
         }
       }
       const checkedCwd = validateBotCwd(settings.cwd ?? null);

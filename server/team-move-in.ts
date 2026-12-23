@@ -87,7 +87,7 @@ export function moveInRefusal(session: Pick<SessionRecord, "moveIn">, method: st
   if (!bot) return null;
   const upper = method.toUpperCase();
   const rule = ALLOWED.find((entry) => entry.methods.includes(upper) && entry.path.test(path));
-  const refused = "This sign-in only moves one bot in.";
+  const refused = "This sign-in only moves one Desk in.";
   if (!rule) return refused;
   const named = rule.path.exec(path)?.groups?.bot;
   if (named !== undefined && named !== bot) return refused;
@@ -205,7 +205,7 @@ export function createTeamMoveIn(deps: TeamMoveInDeps) {
     const bot = moveInBot(ctx.auth);
     if (!bot) return PASS;
     const live = moving(ctx.auth);
-    if (!live) { ctx.req.resume(); ctx.json(ctx.res, 403, { error: `This bot is already in ${deps.team.name}.` }); return; }
+    if (!live) { ctx.req.resume(); ctx.json(ctx.res, 403, { error: `This Desk is already in ${deps.team.name}.` }); return; }
     if (!checks(ctx.method, ctx.path, bot)) return PASS;
     const body = await ctx.readBody(ctx.req, LIMITS[ctx.path] ?? 2 * 1024 * 1024);
     const next = checked(ctx.path, ctx.method, body, bot, live.move);
@@ -218,16 +218,16 @@ export function createTeamMoveIn(deps: TeamMoveInDeps) {
     if (path === "/api/team-move-in" && method === "POST") {
       if (auth.kind !== "session" || auth.session.membershipAuthority !== "team" || !auth.session.email || !auth.session.teamRole || auth.session.moveIn) {
         req.resume();
-        return json(res, 403, { error: `Only someone in ${deps.team.name} can move a bot in.` });
+        return json(res, 403, { error: `Only someone in ${deps.team.name} can move a Desk in.` });
       }
       const parsed = beginSchema.safeParse(await readBody(req, 64 * 1024));
       if (!parsed.success) return json(res, 400, { error: "send { v: 1, bot: { id, name, threadId }, label }" });
       const { bot, label } = parsed.data;
       const person = personKey(auth.session);
       const held = moves[bot.id];
-      if (held && held.person !== person) return json(res, 409, { error: `Someone else is moving this bot into ${deps.team.name}.` });
+      if (held && held.person !== person) return json(res, 409, { error: `Someone else is moving this Desk into ${deps.team.name}.` });
       if (held?.state === "done") return json(res, 200, { v: 1, done: true, name: held.name });
-      if (!held && deps.store.bot(bot.id)) return json(res, 409, { error: `${deps.team.name} already has this bot.` });
+      if (!held && deps.store.bot(bot.id)) return json(res, 409, { error: `${deps.team.name} already has this Desk.` });
       if (!held) {
         const who = personLabel(label, auth.session.email);
         const taken = deps.store.bots.some((other) => other.id !== bot.id && same(other.name, bot.name));
@@ -242,7 +242,7 @@ export function createTeamMoveIn(deps: TeamMoveInDeps) {
     if (done && method === "POST") {
       const bot = done[1]!;
       const live = moving(auth);
-      if (!live || live.bot !== bot) { req.resume(); return json(res, 403, { error: "This sign-in only moves one bot in." }); }
+      if (!live || live.bot !== bot) { req.resume(); return json(res, 403, { error: "This sign-in only moves one Desk in." }); }
       const parsed = doneSchema.safeParse(await readBody(req, 64 * 1024));
       if (!parsed.success) return json(res, 400, { error: "send { v: 1, on: [keys] }" });
       const routines = deps.routines();

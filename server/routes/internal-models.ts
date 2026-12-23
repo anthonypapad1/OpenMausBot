@@ -119,6 +119,6 @@ export function createInternalModelRoutes(deps: {
     if (method !== "GET" || path !== "/api/internal/models") return PASS;
     deps.requireActive();
     const menu = deps.menu(url.searchParams.get("search")?.trim().slice(0, SEARCH_MAX_CHARS) || undefined);
-    return menu ? json(res, 200, menu) : json(res, 404, { error: "This bot no longer exists." });
+    return menu ? json(res, 200, menu) : json(res, 404, { error: "This Desk no longer exists." });
   };
 }

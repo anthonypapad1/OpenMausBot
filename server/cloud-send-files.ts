@@ -160,8 +160,8 @@ async function readPart(dataDir: string, { path, offset, length }: z.infer<typeo
 async function takePart(deps: MoveFilesDeps, req: IncomingMessage, query: z.infer<typeof putSchema>): Promise<{ status: number; body: Record<string, unknown> }> {
   const { path, size, sha256, offset, mode, expect } = query;
   const botId = /^(?:workspaces|task-workspaces)\/([\w-]{1,128})\//u.exec(path)?.[1];
-  if (!movedFilePath(path) || !botId) return { status: 400, body: { error: "not a bot file a move carries" } };
-  if (!deps.bots().some((bot) => bot.id === botId)) return { status: 409, body: { error: "This file's bot is not on My Cloud yet." } };
+  if (!movedFilePath(path) || !botId) return { status: 400, body: { error: "not a Desk file a move carries" } };
+  if (!deps.bots().some((bot) => bot.id === botId)) return { status: 409, body: { error: "This file's Desk is not on My Cloud yet." } };
   const partial = partialPath(deps.dataDir, sha256, size);
   await mkdir(staging(deps.dataDir), { recursive: true, mode: 0o700 });
   const held = (await stat(partial).catch(() => null))?.size ?? 0;
@@ -204,7 +204,7 @@ export async function moveFilesRoute(deps: MoveFilesDeps, { req, res, path, meth
   if (method === "GET" && url.searchParams.has("path")) {
     const part = partSchema.safeParse(Object.fromEntries(url.searchParams));
     const bytes = part.success && movedFilePath(part.data.path) ? await readPart(deps.dataDir, part.data) : null;
-    if (!bytes) { json(res, 404, { error: "no such bot file" }); return true; }
+    if (!bytes) { json(res, 404, { error: "no such Desk file" }); return true; }
     res.writeHead(200, { "content-type": "application/octet-stream", "content-length": String(bytes.length) });
     res.end(bytes);
     return true;

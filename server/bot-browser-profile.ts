@@ -24,7 +24,7 @@ type GuardedBot = { id: string; busy?: boolean; browserProfile?: string };
 export function checkBrowserProfileChange(bot: GuardedBot | null | undefined, requested: unknown, guards: BrowserProfileGuards): BrowserProfileChange {
   const profile = requested === null || requested === "" ? undefined : requested;
   if (bot && (bot.busy || guards.turnRunning?.(bot.id)) && profile !== bot.browserProfile) {
-    return { ok: false, status: 409, error: "stop this bot's turn before changing its browser profile" };
+    return { ok: false, status: 409, error: "stop this Desk's turn before changing its browser profile" };
   }
   if (bot && profile !== bot.browserProfile && guards.heldBy(guards.currentBrowserSession(bot.id, bot.browserProfile))) {
     return { ok: false, status: 409, error: "Release browser control before changing its profile." };

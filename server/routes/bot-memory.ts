@@ -125,13 +125,13 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteHandler {
     if (m && method === "POST" && deps.lendingReview) {
       if (!deps.bot(m[1])) return json(res, 404, { error: "no such Desk" });
       if (!deps.lendingReview.owner(auth)) {
-        return json(res, 403, { error: "Only the owner of this Cloud can review this bot's memory, from one of their own devices." });
+        return json(res, 403, { error: "Only the owner of this Cloud can review this Desk's memory, from one of their own devices." });
       }
       // Bound to what the owner was shown: anything changed since is shown again.
       const parsed = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) }).safeParse(await readBody(req));
       if (!parsed.success) return json(res, 400, { error: "token is required: the lendingReview token the Memory panel was shown" });
       if (!deps.lendingReview.accept(m[1], parsed.data.token)) {
-        return json(res, 409, { error: "This bot's memory changed since you looked. Review it again.", code: "changed",
+        return json(res, 409, { error: "This Desk's memory changed since you looked. Review it again.", code: "changed",
           lendingReview: deps.lendingReview.needed(m[1]) });
       }
       return json(res, 200, { ok: true, lendingReview: false });
@@ -187,7 +187,7 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteHandler {
     if (m && method === "POST") {
       const bot = deps.bot(m[1]);
       if (!bot) return json(res, 404, { error: "no such Desk" });
-      if (!upkeepEnabled(bot)) return json(res, 409, { error: "Switch on Memory upkeep for this bot first." });
+      if (!upkeepEnabled(bot)) return json(res, 409, { error: "Switch on Memory upkeep for this Desk first." });
       const report = await deps.upkeep.tidy(bot.id);
       await flushMemoryJournal(bot.id);
       return json(res, 200, { report, overview: memoryOverview(bot.id) });

@@ -85,7 +85,7 @@ export function createLiveRoutes(deps: LiveRouteDeps): RouteHandler {
       const parsed = sessionBody.safeParse(await bodyOf(req, readBody));
       if (!parsed.success) return json(res, 400, { error: "The call request was not valid." });
       const target = deps.resolveTarget(parsed.data.botId, parsed.data.threadId);
-      if (!target) return json(res, 404, { error: "That bot or chat does not exist." });
+      if (!target) return json(res, 404, { error: "That Desk or chat does not exist." });
       try {
         const device = companionDevice(req);
         const started = await deps.calls.start({ auth, ...(device ? { device } : {}), ...target, client: parsed.data.client, ...(parsed.data.sdp ? { sdp: parsed.data.sdp } : {}) });

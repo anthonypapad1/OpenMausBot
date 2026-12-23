@@ -2602,10 +2602,10 @@ function checkedModelSelection(
   }
   const allowed: readonly string[] = target?.adapter.capabilities.effortLevels ?? [];
   if (target && selection.effort !== undefined && !allowed.includes(selection.effort)) {
-    return { ok: false, status: 400, error: `effort "${selection.effort}" is not offered by this bot's engine` };
+    return { ok: false, status: 400, error: `effort "${selection.effort}" is not offered by this Desk's engine` };
   }
   if (target && selection.variant !== undefined && !target.adapter.capabilities.modelVariants) {
-    return { ok: false, status: 400, error: "model variants are not offered by this bot's engine" };
+    return { ok: false, status: 400, error: "model variants are not offered by this Desk's engine" };
   }
   return { ok: true, selection };
 }
@@ -2716,11 +2716,11 @@ function checkedMemberIds(value: unknown): { ok: true; memberIds: string[] } | {
     return { ok: false, error: `unknown channel member: ${String(value[invalidIndex])}` };
   }
   const memberIds = [...new Set(value as string[])].filter((id) => store.bot(id)); // An address of another place that no record here answers to (server/host/bot-link-rooms.ts) is left out, not refused.
-  if (!memberIds.length) return { ok: false, error: "a channel needs at least one bot" };
+  if (!memberIds.length) return { ok: false, error: "a channel needs at least one Desk" };
   if (memberIds.every((id) => store.bot(id)?.hidden)) {
     return {
       ok: false,
-      error: "a channel needs at least one active bot — every member given is archived",
+      error: "a channel needs at least one active Desk — every member given is archived",
     };
   }
   return { ok: true, memberIds };
@@ -3269,7 +3269,7 @@ function handleDesktopTrustedApprovalMessage(raw: unknown): boolean {
   }
   const existing = store.bot(botId);
   if (!existing) {
-    respond({ ok: false, error: "No such bot" });
+    respond({ ok: false, error: "No such Desk" });
     return true;
   }
   const currentMode = approvalModeFor(existing);
@@ -3427,7 +3427,7 @@ function handleDesktopTrustedApprovalMessage(raw: unknown): boolean {
       : undefined,
   });
   if (!updated) {
-    respond({ ok: false, error: "No such bot" });
+    respond({ ok: false, error: "No such Desk" });
     return true;
   }
   if (emergencyDowngrade) {
@@ -6159,7 +6159,7 @@ function claimManagedBoatMutation(instance: boat.ManagedBoatInventoryInstance): 
 /** One synchronous lane: whichever lifecycle operation starts first excludes the other. */
 function claimBotComputerLifecycle(botId: string, allowPreview = false): () => void {
   if (boatLifecycleBusyBots.has(botId)) {
-    throw Object.assign(new Error("this bot's cloud computer is being changed — wait for it to finish"), { status: 409 });
+    throw Object.assign(new Error("this Desk's cloud computer is being changed — wait for it to finish"), { status: 409 });
   }
   if (!allowPreview && computerPreviews.has(botId)) {
     throw Object.assign(new Error("a screen preview is still refreshing — wait before changing this computer"), { status: 409 });
@@ -7180,7 +7180,7 @@ function directSendRefusal(botId: string, threadId: string): DirectSendRefused |
     return new DirectSendRefused(409, { error: error instanceof Error ? error.message : String(error), code: "spend_cap" });
   }
   if (!store.taskByThread(botId, threadId)) {
-    return new DirectSendRefused(409, { error: "the bot switched tasks before it could receive the message" });
+    return new DirectSendRefused(409, { error: "the Desk switched tasks before it could receive the message" });
   }
   return null;
 }
@@ -7556,7 +7556,7 @@ async function beginTurn(
   }
   if (!opts?.continuesRun) usageCapGate.assertTurn(botId, personWaiting({ ...opts, peerAsk: opts?.peerAsk ?? opts?.userMessage?.peerAsk }, threadStanding(botId, threadId)) || activeRoutineRunForThread(threadId)?.byPerson === true, threadLanguage(threadId));
   if (boatLifecycleBusyBots.has(botId)) {
-    const changing = "this bot's cloud computer is being changed — wait for it to finish";
+    const changing = "this Desk's cloud computer is being changed — wait for it to finish";
     if (!answer.incident) throw Object.assign(new Error(changing), { status: 409, code: "settling" });
     computerSkipped ??= changing;
   }
@@ -8926,20 +8926,20 @@ async function cloudRoutineReadiness(botId: string, threadId?: string): Promise<
   const projected = threadId ? store.projectBotForTask(botId, threadId) : store.bot(botId);
   const selection = threadId ? turnSelection(botId, threadId) : projected?.modelSelection;
   const bot = projected && selection ? { ...projected, modelSelection: selection } : projected;
-  if (!bot || bot.hidden) return { ready: false, reason: "The routine's target bot no longer exists." };
+  if (!bot || bot.hidden) return { ready: false, reason: "The routine's target Desk no longer exists." };
   if (!boat.boatConfigured(cfg)) {
     return {
       ready: false,
-      reason: `${boatNotConfigured(bot, "routine").message} For the bot's configured computer, including a self-hosted VPS, set run_on="maus" instead.`,
+      reason: `${boatNotConfigured(bot, "routine").message} For the Desk's configured computer, including a self-hosted VPS, set run_on="maus" instead.`,
     };
   }
   const instance = registry.get(bot.modelSelection.instanceId);
-  if (!instance) return { ready: false, reason: "The target bot's model is unavailable. Choose another model in the bot's settings." };
+  if (!instance) return { ready: false, reason: "The target Desk's model is unavailable. Choose another model in the Desk's settings." };
   const unsupported = cloudPlaceRefusal(cloudEngine(instance, bot.modelSelection.model), "routine", bot.name);
   if (unsupported) return { ready: false, reason: unsupported.message };
   try {
     if ((await instance.snapshot()).state !== "available") {
-      return { ready: false, reason: "The target bot's model is not ready to use the cloud computer." };
+      return { ready: false, reason: "The target Desk's model is not ready to use the cloud computer." };
     }
     const teamComputer = inheritedTeamComputer(bot);
     const ownerId = teamComputer ? teamComputerOwner(teamComputer.id) : bot.id;
@@ -8952,7 +8952,7 @@ async function cloudRoutineReadiness(botId: string, threadId?: string): Promise<
   } catch (error) {
     return {
       ready: false,
-      reason: `The target bot's cloud computer could not be checked: ${redactSecretsInText(error instanceof Error ? error.message : String(error))}`,
+      reason: `The target Desk's cloud computer could not be checked: ${redactSecretsInText(error instanceof Error ? error.message : String(error))}`,
     };
   }
 }
@@ -8983,34 +8983,34 @@ async function deleteBotWithLifecycle(botId: string, revalidate: () => void = ()
       if (!bot) return deletionResponse( 404, { error: "no such Desk" }); if (bot.defaultBot) return deletionResponse(409, { error: defaultBotRefusal(bot.name) });
       const heldRefusal = sharedVm.deletionRefusal(bot.id); if (heldRefusal) return deletionResponse(409, { error: heldRefusal });
       if (computerProviderConfigTransitions.size > 0) {
-        return deletionResponse( 409, { error: "computer provider settings are being updated — wait before deleting this bot" });
+        return deletionResponse( 409, { error: "computer provider settings are being updated — wait before deleting this Desk" });
       }
       if (localVmModeChangeBusy) {
-        return deletionResponse(409, { error: "Local VM settings are being updated — wait before deleting this bot" });
+        return deletionResponse(409, { error: "Local VM settings are being updated — wait before deleting this Desk" });
       }
       if (boatLifecycleBusyBots.has(bot.id)) {
-        return deletionResponse( 409, { error: "wait for this bot's cloud computer action to finish before deleting the bot" });
+        return deletionResponse( 409, { error: "wait for this Desk's cloud computer action to finish before deleting the Desk" });
       }
       const activeRoutine = routines!.activeRunForBot(bot.id);
       if (activeRoutine) {
         return deletionResponse( 409, {
-          error: "stop this bot's active routine before deleting the bot",
+          error: "stop this Desk's active routine before deleting the Desk",
         });
       }
       const activeGroup = activeGroupTurnForBot(bot.id);
       if (activeGroup) {
         return deletionResponse( 409, {
-          error: `stop this bot's work in channel ${activeGroup.group.name} before deleting the bot`,
+          error: `stop this Desk's work in channel ${activeGroup.group.name} before deleting the Desk`,
         });
       }
       if ((boat.boatConfigured(cfg) || vpsSshAliasForBot(cfg, bot)) && (bot.busy || hasDirectDispatch(bot.id))) {
-        return deletionResponse( 409, { error: "stop this bot's work before checking and deleting its cloud computer" });
+        return deletionResponse( 409, { error: "stop this Desk's work before checking and deleting its cloud computer" });
       }
       const botBoatRecovery = boatCreateRecoverySnapshot().filter((entry) => entry.botId === bot.id);
       const botBoatDeletions = boatDeletionSnapshot().filter((entry) => entry.ownerBotId === bot.id);
       if (botBoatRecovery.some((entry) => !entry.resolved)) {
         return deletionResponse( 409, {
-          error: "finish reconciling this bot's pending cloud computer creation before deleting it — check boat.dev, then retry Boat setup",
+          error: "finish reconciling this Desk's pending cloud computer creation before deleting it — check boat.dev, then retry Boat setup",
         });
       }
       // Claim the bot, its channels and its computer lifecycle before the first await, so a save cannot begin halfway through teardown.
@@ -9018,7 +9018,7 @@ async function deleteBotWithLifecycle(botId: string, revalidate: () => void = ()
       const releasePhoneSecretMutation = claimPhoneSecretBotDeletion(bot.id);
       if (!releasePhoneSecretMutation) {
         releaseComputerLifecycle();
-        return deletionResponse( 409, { error: "this bot or one of its channels is securely saving a credential" });
+        return deletionResponse( 409, { error: "this Desk or one of its channels is securely saving a credential" });
       }
       let claimedLocalVmTarget: LocalVmTarget | null = null;
       try {
@@ -9026,10 +9026,10 @@ async function deleteBotWithLifecycle(botId: string, revalidate: () => void = ()
         if (localVmMode(cfg) === "per-bot") {
           const target = perBotLocalVmTarget(bot.id);
           if (localVmActiveThreads.has(target.key) || localVmLifecycleBusy.has(target.key)) {
-            return deletionResponse( 409, { error: "stop this bot's Local VM turn or setup action before deleting the bot" });
+            return deletionResponse( 409, { error: "stop this Desk's Local VM turn or setup action before deleting the Desk" });
           }
           if (localVmLeaseFor(target).current(localVmOwnerBusy)) {
-            return deletionResponse(409, { error: "stop this bot's Local VM turn before deleting the bot" });
+            return deletionResponse(409, { error: "stop this Desk's Local VM turn before deleting the Desk" });
           }
           // Hold the target from preflight through deletion, so nothing recreates the container in between.
           localVmLifecycleBusy.add(target.key);
@@ -9037,12 +9037,12 @@ async function deleteBotWithLifecycle(botId: string, revalidate: () => void = ()
           const vm = await containerComputerStatus(undefined, undefined, target);
           if (!vm.daemonUp && existsSync(target.workspaceDir)) {
             return deletionResponse( 409, {
-              error: "start the container runtime so Corso can remove this bot's Local VM while deleting it",
+              error: "start the container runtime so Corso can remove this Desk's Local VM while deleting it",
             });
           }
           if (vm.container !== "missing" && !vm.managed) {
             return deletionResponse(409, {
-              error: `The container named ${vm.container_name} was not created by Corso. Remove it manually before deleting this bot`,
+              error: `The container named ${vm.container_name} was not created by Corso. Remove it manually before deleting this Desk`,
             });
           }
           localVmCleanup = {
@@ -9058,13 +9058,13 @@ async function deleteBotWithLifecycle(botId: string, revalidate: () => void = ()
 
         if ((botBoatRecovery.length > 0 || botBoatDeletions.length > 0) && !boat.boatConfigured(cfg)) {
           return deletionResponse(409, {
-            error: "Reconnect the Boat account that owns this bot's remembered cloud computer, then retry deletion",
+            error: "Reconnect the Boat account that owns this Desk's remembered cloud computer, then retry deletion",
           });
         }
         const cloudInventory = await boat.listManagedBoats(cfg, managedBoatOwners());
         if (cloudInventory.configured && !cloudInventory.available) {
           return deletionResponse( 503, {
-            error: `${cloudInventory.problem ?? "cloud computer inventory is unavailable"}. The bot was kept so its computer can be retried safely`,
+            error: `${cloudInventory.problem ?? "cloud computer inventory is unavailable"}. The Desk was kept so its computer can be retried safely`,
           });
         }
         const ownedBoatComputers = cloudInventory.instances.filter((instance) => instance.ownerBotId === bot.id);
@@ -9101,7 +9101,7 @@ async function deleteBotWithLifecycle(botId: string, revalidate: () => void = ()
           for (const task of store.tasks(bot.id)) {
             purgeTurnAttachmentsForThread(task.threadId);
             clearTurnDigestState(task.threadId);
-            settleDirectFollowup(directTurnGenerationByThread.get(task.threadId), { ok: false, text: "The bot was deleted while it was working" });
+            settleDirectFollowup(directTurnGenerationByThread.get(task.threadId), { ok: false, text: "The Desk was deleted while it was working" });
             directTurnGenerationByThread.delete(task.threadId);
             directTurnBots.delete(task.threadId);
           }
@@ -9215,7 +9215,7 @@ const teamSetupRequests = new TeamSetupRequestService({
 async function resolveAndSendTeamSetup(res: ServerResponse, args: { botId: string; threadId: string; requestId: string; behavior: string }, ownerReview: boolean): Promise<boolean> {
   const card = store.messagesFor(args.threadId).find((item) => item.card?.requestId === args.requestId && item.card.teamSetupRequest)?.card;
   if (!card) return false;
-  if (args.behavior === "allow" && !ownerReview) { json(res, 403, { error: "Approve team setup or deletion from the desktop app or a paired Full-access device. In a local browser, wait until every bot is idle." }); return true; }
+  if (args.behavior === "allow" && !ownerReview) { json(res, 403, { error: "Approve team setup or deletion from the desktop app or a paired Full-access device. In a local browser, wait until every Desk is idle." }); return true; }
   if (args.behavior === "allow" && !card.answered && !card.dismissed && !card.expired) {
     for (const operation of card.teamSetupRequest!.operations) {
       const before = store.bot(operation.botId);
@@ -9277,7 +9277,7 @@ function resolveAndSendRoutine(res: ServerResponse, args: { botId: string; botNa
   if (!message?.card) return false;
   if (message.card.answered) return sendRoutineResolution(res, { claimed: true, state: "already_settled", behavior: message.card.answered });
   store.patchMessage(args.threadId, message.id, { card: { ...message.card, expired: true, options: [] } });
-  json(res, 410, { error: "This routine request is from before triggers applied on their own. Ask the bot again and it will set it up directly." });
+  json(res, 410, { error: "This routine request is from before triggers applied on their own. Ask the Desk again and it will set it up directly." });
   return true;
 }
 function resolveAndSendProfile(
@@ -9538,7 +9538,7 @@ const ROOM_POST_MAX_CHARS = 4_000;
 const approvalBus: YourComputerBus = { store, notify };
 
 // A bot resets a stuck cloud computer: its own, or as a Chief one of a bot it manages; Settings' reset, at once.
-const cloudComputerResets = createCloudComputerResetAsks({ language: threadLanguage, store, refusal: (from, target) => target.id !== from.id && !(chiefLevel(from) && canManage(from, target)) ? "You can ask to reset only your own cloud computer; a Chief of Staff can also ask for a bot in a department it manages." : noOwnCloudComputer(target, boat.boatConfigured(cfg), Boolean(inheritedTeamComputer(target))), computer: async (botId) => (await ownCloudComputer(cfg, botId, managedBoatOwners()))?.boxId ?? null, reset: async (botId, boxId) => { if (boatLifecycleBusyBots.has(botId)) throw Object.assign(new Error("this bot's cloud computer is being changed — wait for it to finish"), { status: 409 }); return resetBotCloudComputer(cfg, botId, managedBoatOwners(), (instance) => { if (computerProviderConfigTransitions.has("box")) throw Object.assign(new Error(providerTransitionMessage("box")), { status: 409 }); workspaceMaintenance.assertAvailable(); return claimManagedBoatMutation(instance); }, boxId); } });
+const cloudComputerResets = createCloudComputerResetAsks({ language: threadLanguage, store, refusal: (from, target) => target.id !== from.id && !(chiefLevel(from) && canManage(from, target)) ? "You can ask to reset only your own cloud computer; a Chief of Staff can also ask for a bot in a department it manages." : noOwnCloudComputer(target, boat.boatConfigured(cfg), Boolean(inheritedTeamComputer(target))), computer: async (botId) => (await ownCloudComputer(cfg, botId, managedBoatOwners()))?.boxId ?? null, reset: async (botId, boxId) => { if (boatLifecycleBusyBots.has(botId)) throw Object.assign(new Error("this Desk's cloud computer is being changed — wait for it to finish"), { status: 409 }); return resetBotCloudComputer(cfg, botId, managedBoatOwners(), (instance) => { if (computerProviderConfigTransitions.has("box")) throw Object.assign(new Error(providerTransitionMessage("box")), { status: 409 }); workspaceMaintenance.assertAvailable(); return claimManagedBoatMutation(instance); }, boxId); } });
 const { quotaSwitch, harnessCardOutcome } = createQuotaSwitchHost({ store, coordinator, registry, turnStops, hostedModels, providerConfigs, policyModelRefusal, checkedTaskModelSwitch, threadBusy, directRequestOwners, startOrQueueDirectMessage, takeover: limitTakeover, ownCards: (requestId, behavior) => computerAsks?.asks.answer(requestId, behavior) ?? false });
 
 // Consent cards live only in memory: settle every card still open on disk, or it locks the composer forever.
@@ -11317,7 +11317,7 @@ function resolveSkillRequest(args: {
     return {
       claimed: true,
       status: 409,
-      error: "this proposal was created by an older build — deny it and ask the bot to create it again",
+      error: "this proposal was created by an older build — deny it and ask the Desk to create it again",
     };
   }
   if (args.reviewedSha256 !== request.sha256) {
@@ -12360,7 +12360,7 @@ ROUTES.push(createBrowserViewerRoutes({
   browser: async (botId, audience) => {
     const bot = store.bot(botId);
     if (!bot) return { status: 404, error: "no such Desk" };
-    if (!builtInBrowserEnabled(cfg) || bot.browser === false) return { status: 409, error: "Enable this bot's browser in its profile first." };
+    if (!builtInBrowserEnabled(cfg) || bot.browser === false) return { status: 409, error: "Enable this Desk's browser in its profile first." };
     const browser = await browserIntegration(bot.id, bot.browserProfile, undefined, audience);
     return browser ? { botId: bot.id, session: browser.session, spec: browser.spec } : { status: 503, error: "Install the browser first." };
   },
@@ -12378,7 +12378,7 @@ const dealStore = openDealStore(DATA_DIR); ROUTES.push(createDealRoutes({ store:
 // Live calls: the client holds the WebRTC audio; the key never leaves the harness, which creates the session.
 function liveBotFor(botId: string): LiveBot {
   const bot = store.bot(botId);
-  if (!bot) throw new LiveSessionError("That bot no longer exists.", 404);
+  if (!bot) throw new LiveSessionError("That Desk no longer exists.", 404);
   return { name: bot.name, title: bot.title, description: bot.description };
 }
 function liveHistoryFor(threadId: string): LiveHistoryMessage[] {
@@ -12874,7 +12874,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         const source = computerSelectionTurns.get(internalCapability.threadId);
         const bot = store.projectBotForTask(internalSender.id, internalCapability.threadId);
         const canSelect = Boolean(source && source.generation === internalCapability.generation && bot && bot.computer !== "off");
-        if (!bot) return json(res, 403, { error: "Computer selection belongs to a direct bot conversation." });
+        if (!bot) return json(res, 403, { error: "Computer selection belongs to a direct Desk conversation." });
         const asked = method === "POST" ? (await readInternalBody()).surface : undefined, browserOnly = canSelect && Boolean(source?.handoff);
         if (browserOnly && method === "POST" && !handoffSurface(asked)) return json(res, 403, { error: HANDOFF_BROWSER_ONLY }); const requested = browserOnly && method === "POST" ? handoffSurface(asked) : asked;
         const request = directRequestOwners.get(internalCapability.threadId);
@@ -12924,7 +12924,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
           return json(res, 400, { error: "Expected a saved result id and a non-negative integer offset." });
         }
         const result = toolResults.read(internalCapability, id, offset);
-        return result ? json(res, 200, result) : json(res, 404, { error: "Saved result unavailable in this bot's conversation, expired, or offset out of range. Do not repeat an action to retrieve its output." });
+        return result ? json(res, 200, result) : json(res, 404, { error: "Saved result unavailable in this Desk's conversation, expired, or offset out of range. Do not repeat an action to retrieve its output." });
       }
       if (method === "POST" && path === "/api/internal/options-card") {
         if (!connectorThread(internalSender.id, internalCapability.threadId)) {
@@ -12949,7 +12949,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
           return json(res, 403, { error: "Notes can only be saved from a conversation that only the owner of this Cloud has written in." });
         }
         if (internalSender.memoryEnabled === false) {
-          return json(res, 403, { error: "Memory is disabled for this bot." });
+          return json(res, 403, { error: "Memory is disabled for this Desk." });
         }
         if (cloudGuestDriven(internalCapability.threadId)) {
           const proposed = path.endsWith("/log") ? { status: 403, body: { error: OUTSIDE_STAYS_HERE } } : outsideWrites.submitMemory(internalSender, internalCapability.threadId, await readInternalBody());
@@ -12977,7 +12977,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         const body = await readInternalBody();
         const bot = store.bot(internalCapability.botId);
         if (!bot || bot.browser === false || bot.computer === "off" || !builtInBrowserEnabled(cfg)) {
-          return json(res, 403, { error: "browser tools are not enabled for this bot" });
+          return json(res, 403, { error: "browser tools are not enabled for this Desk" });
         }
         const browser = await browserIntegration(bot.id, bot.browserProfile, undefined, teamHost.browserAudience(internalCapability.threadId));
         if (!browser || browser.session !== internalCapability.browserSession) {
@@ -13075,7 +13075,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         if (!parsed.success) return json(res, 400, { error: "Invalid shared computer operation" });
         // The bot's own "no computer" setting holds on a lent screen too.
         if (["computer_tools", "computer_call"].includes(parsed.data.action) && store.bot(internalCapability.botId)?.computer === "off") {
-          return json(res, 403, { error: "This bot has no computer: its Works on is Off. Change Works on in Bot's screen to use a shared computer's apps and screen." });
+          return json(res, 403, { error: "This Desk has no computer: its Works on is Off. Change Works on in Desk's screen to use a shared computer's apps and screen." });
         }
         const principal = sharedComputerPrincipal(internalCapability);
         const why = (CLOUD_TEAM ? managedPolicy.computerRefusal("thisComputer") : null) ?? (CLOUD_HOME && !principal ? cloudLendingRefusalForBot(internalCapability) : null);
@@ -13803,7 +13803,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         }
         if (store.groupByThread(threadId)) return json(res, 400, { error: "that is a room thread — use coordinate_bots in the room instead" });
         const task = store.taskByThread(target.id, threadId);
-        if (!task || (CLOUD_TEAM && !teamHost.readableFrom(fromThreadId)(threadId))) return json(res, 404, { error: "no such thread on that bot" });
+        if (!task || (CLOUD_TEAM && !teamHost.readableFrom(fromThreadId)(threadId))) return json(res, 404, { error: "no such thread on that Desk" });
         if (!outsideLineage.mayReach(fromThreadId, threadId)) return json(res, 403, { error: OUTSIDE_STAYS_HERE });
         requireActiveInternalCapability();
         try {
@@ -13996,10 +13996,10 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
           return json(res, 403, { error: "source conversation does not belong to sender" });
         }
         if (!chiefLevel(chief)) {
-          return json(res, 403, { error: "only a section's Chief of Staff can create operator bots" });
+          return json(res, 403, { error: "only a section's Chief of Staff can create operator Desks" });
         }
         if (internalCapability.createdBots >= MAX_CREATED_BOTS_PER_TURN) {
-          return json(res, 429, { error: `You can create at most ${MAX_CREATED_BOTS_PER_TURN} bots in one turn. Use the team you have before adding more.` });
+          return json(res, 429, { error: `You can create at most ${MAX_CREATED_BOTS_PER_TURN} Desks in one turn. Use the team you have before adding more.` });
         }
         if (store.bots.length >= MAX_WORKSPACE_BOTS) {
           return json(res, 409, { error: botLimitRefusal(MAX_WORKSPACE_BOTS) });
@@ -14035,10 +14035,10 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         }
         // Discovery can yield; check current authority and capacity again before writing.
         if (store.bot(chief.id) !== chief || chief.hidden || !chiefLevel(chief) || !connectorThread(chief.id, fromThreadId)) {
-          return json(res, 403, { error: "only an active Chief of Staff can create operator bots" });
+          return json(res, 403, { error: "only an active Chief of Staff can create operator Desks" });
         }
         if (internalCapability.createdBots >= MAX_CREATED_BOTS_PER_TURN) {
-          return json(res, 429, { error: `You can create at most ${MAX_CREATED_BOTS_PER_TURN} bots in one turn. Use the team you have before adding more.` });
+          return json(res, 429, { error: `You can create at most ${MAX_CREATED_BOTS_PER_TURN} Desks in one turn. Use the team you have before adding more.` });
         }
         if (store.bots.length >= MAX_WORKSPACE_BOTS) return json(res, 409, { error: botLimitRefusal(MAX_WORKSPACE_BOTS) });
         const recheck = body.copyFromBotId === undefined ? fields : createBotFields(body, chief, store.bots); if ("error" in recheck) return json(res, recheck.status, { error: recheck.error }); const duplicate = store.bots.find(
@@ -14197,7 +14197,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         // Advertisement is presentation only: re-check the capability here.
         const voiceBot = botForThread(internalSender.id, internalCapability.threadId) ?? internalSender;
         if (voiceBot.voiceNotes === false) {
-          return json(res, 403, { error: "voice notes are turned off for this bot" });
+          return json(res, 403, { error: "voice notes are turned off for this Desk" });
         }
         try {
           const audio = await tts.speak(cfg, text, voiceBot.voice, undefined, callSignal);
@@ -14225,7 +14225,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         // Re-read the live bot right before relay, so turning Connected Apps off wins over a request authenticated under the old value.
         let currentSender = store.bot(internalCapability.botId);
         if (!currentSender || currentSender.composio === false || !composio.configured(cfg)) {
-          return json(res, 403, { error: "connected apps are not enabled for this bot" });
+          return json(res, 403, { error: "connected apps are not enabled for this Desk" });
         }
         // Security: a member's own bridge reaches only their own installation, and only in their own turn.
         const actor = teamConnections.relayActor(internalCapability); if (actor.refusal) return json(res, 200, { jsonrpc: "2.0", id: (body as { id?: unknown }).id ?? null, result: { content: [{ type: "text", text: actor.refusal }], isError: true } });
@@ -14256,7 +14256,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
           serviceSlugs = await composio.connectedServiceSlugs(...teamConnections.via(actor.access));
           requireActiveInternalCapability();
           currentSender = store.bot(internalCapability.botId);
-          if (!currentSender || currentSender.composio === false || !composio.configured(cfg)) return json(res, 403, { error: "connected apps are no longer enabled for this bot" });
+          if (!currentSender || currentSender.composio === false || !composio.configured(cfg)) return json(res, 403, { error: "connected apps are no longer enabled for this Desk" });
           const verdict = evaluateConnectorTools(call.names, currentSender.connectorTools, serviceSlugs);
           if (!verdict.allowed) {
             for (const denial of verdict.denials) {
@@ -14528,7 +14528,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       const call = calendarCalls!.get(calendarCallRoomMatch[1]);
       if (!call) return json(res, 404, { error: "no such scheduled call" });
       if (call.botIds.length < 2) {
-        return json(res, 400, { error: "single-bot events open that bot's chat directly" });
+        return json(res, 400, { error: "single-bot events open that Desk's chat directly" });
       }
       const group = ensureCalendarCallRoom(call);
       return json(res, 200, { group: { ...personRooms.groupForAuth(auth, publicGroupState(group)), messages: store.messagesFor(group.threadId) } });
@@ -14661,7 +14661,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       const bot = store.bot(m[1]);
       if (!bot) return json(res, 404, { error: "no such Desk" });
       if (body?.expectedRevision !== profileRevision(bot)) {
-        return json(res, 409, { error: "This bot's profile changed; reload and look again" });
+        return json(res, 409, { error: "This Desk's profile changed; reload and look again" });
       }
       const drift = readSoulDrift(bot.id, bot.soul ?? "", bot.soulHash ?? "");
       if (!drift.drift) return json(res, 409, { error: "SOUL.md matches the record; nothing to apply" });
@@ -14685,7 +14685,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       const bot = store.bot(m[1]);
       if (!bot) return json(res, 404, { error: "no such Desk" });
       if (body?.expectedRevision !== profileRevision(bot)) {
-        return json(res, 409, { error: "This bot's profile changed; reload and look again" });
+        return json(res, 409, { error: "This Desk's profile changed; reload and look again" });
       }
       const drift = readSoulDrift(bot.id, bot.soul ?? "", bot.soulHash ?? "");
       if (!drift.drift || typeof body?.fileText !== "string" || body.fileText !== drift.fileText) {
@@ -14735,7 +14735,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       const bot = store.bot(m[1]);
       if (!bot) return json(res, 404, { error: "no such Desk" });
       if (body?.expectedRevision !== profileRevision(bot)) {
-        return json(res, 409, { error: "This bot's profile changed; reload history before undoing" });
+        return json(res, 409, { error: "This Desk's profile changed; reload history before undoing" });
       }
       const row = typeof body?.id === "string"
         ? readHistory(bot.id, Number.MAX_SAFE_INTEGER).find((r) => r.id === body.id && r.field === "soul")
@@ -14998,7 +14998,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         if (controlKey === null) return json(res, 409, { error: "This conversation does not show that desktop" });
         if (action === "release") return json(res, 200, shown(computerControl.release(controlKey)));
         if (boatLifecycleBusyBots.has(bot.id) || boatLifecycleBusyBots.has(boatKey)) {
-          return json(res, 409, { error: "this bot's cloud computer is being changed — wait before taking control" });
+          return json(res, 409, { error: "this Desk's cloud computer is being changed — wait before taking control" });
         }
         const refusal = sharedVm.takeRefusal(controlKey);
         if (refusal) return json(res, 409, { error: refusal });
@@ -15042,7 +15042,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         return json(res, 409, { error: providerTransitionMessage(remoteProvider) });
       }
       if (boatLifecycleBusyBots.has(botId)) {
-        return json(res, 409, { error: "this bot's cloud computer is being changed — wait for it to finish" });
+        return json(res, 409, { error: "this Desk's cloud computer is being changed — wait for it to finish" });
       }
       const teamComputer = inheritedTeamComputer(bot);
       if (teamComputer) {
@@ -15079,7 +15079,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
             return json(res, 409, { error: "Auto may start this VPS only after Start VPS automatically is enabled" });
           }
           if ((m[2] === "sleep" || m[2] === "remove") && (bot.busy || activeVpsThreads.has(botId))) {
-            return json(res, 409, { error: "the VPS computer is being used by this bot — interrupt the turn first" });
+            return json(res, 409, { error: "the VPS computer is being used by this Desk — interrupt the turn first" });
           }
           if (m[2] === "join") {
             const remote = auth.kind !== "loopback";

@@ -545,7 +545,7 @@ describe("steer-queue module", () => {
     expect(queuedSteeredMessage(bot.id, bot.threadId, "send_1234567890123456")).toBeNull();
   });
 
-  it("holds the queue while the bot is busy and drains it once when idle", () => {
+  it("holds the queue while the Desk is busy and drains it once when idle", () => {
     const bot = fakeBot("bot-b", "thread-b", true);
     const store = fakeStore([bot]);
     const first = queueSteeredMessage(bot.id, bot.threadId, "first note");

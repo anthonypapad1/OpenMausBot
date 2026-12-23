@@ -534,7 +534,7 @@ describe("WaitManager", () => {
     expect(h.reload().list("bot-1")).toHaveLength(10);
   });
 
-  it("starts a bot_idle wait that was made while the bot is busy as already seen busy", async () => {
+  it("starts a bot_idle wait that was made while the Desk is busy as already seen busy", async () => {
     const h = harness();
     h.busy.set("coder", true);
     const created = await h.create({ kind: "bot_idle", botId: "coder", botName: "Coder" }, { label: "Coder's review" });

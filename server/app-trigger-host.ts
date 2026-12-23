@@ -126,7 +126,7 @@ export function createAppTriggerHost(deps: AppTriggerHostDeps) {
         const bot = deps.store.bot(typeof body.botId === "string" ? body.botId : "");
         if (!bot) return json(res, 404, { error: "no such Desk" });
         const app = typeof body.app === "string" ? body.app.trim().toLowerCase() : "";
-        if (!botMayWatchApp(bot, app)) return json(res, 403, { error: `${bot.name} has not been given access to ${appLabel(app)}. Allow it in the bot's Access settings first.` });
+        if (!botMayWatchApp(bot, app)) return json(res, 403, { error: `${bot.name} has not been given access to ${appLabel(app)}. Allow it in the Desk's Access settings first.` });
         const trigger = await manager.create({
           botId: bot.id, name: String(body.name ?? ""), prompt: String(body.prompt ?? ""), app, event: String(body.event ?? ""),
           ...(typeof body.account === "string" ? { account: body.account } : {}),
@@ -206,7 +206,7 @@ export function createAppTriggerHost(deps: AppTriggerHostDeps) {
     const app = input.operation.action === "create" && input.operation.trigger && typeof input.operation.trigger === "object"
       ? String((input.operation.trigger as { app?: unknown }).app ?? "").toLowerCase() : "";
     if (owner && app && !botMayWatchApp(owner, app)) {
-      return json(res, 403, { error: `${owner.name} has not been given access to ${appLabel(app)}. Ask the person to allow it under the bot's Access settings; do not retry until they have.` });
+      return json(res, 403, { error: `${owner.name} has not been given access to ${appLabel(app)}. Ask the person to allow it under the Desk's Access settings; do not retry until they have.` });
     }
     try {
       const applied = await requests.submit({ botId: input.from.id, threadId: input.threadId, operation: { ...input.operation, forBot: input.forBot }, from: input.sender, canCommit: input.canCommit });

@@ -104,7 +104,7 @@ async function fixture(over: Partial<Record<keyof BotMessageRouteDeps, unknown>>
     cloudHome: false,
     DirectSendRefused,
     acceptDirectSend: accept,
-    directSendRefusal: (botId: string, thread: string) => (store.taskByThread(botId, thread) ? null : { status: 409, body: { error: "the bot switched tasks before it could receive the message" } }),
+    directSendRefusal: (botId: string, thread: string) => (store.taskByThread(botId, thread) ? null : { status: 409, body: { error: "the Desk switched tasks before it could receive the message" } }),
     usageTriggerFor: () => ({ kind: "user" }),
     messageSender: () => undefined,
     cloudGuestSendRefusal: () => null,

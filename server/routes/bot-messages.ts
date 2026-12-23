@@ -259,7 +259,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
         ? { kind: "user", ...(onBehalfOf.email ? { email: onBehalfOf.email } : {}), ...(onBehalfOf.name ? { label: onBehalfOf.name } : {}) }
         : usageTriggerFor(auth);
       // Security invariant: another bot's thread answers like a missing one, before anything reads a widget in it.
-      if (pressed && !store.taskByThread(bot.id, threadId)) return json(res, 409, { error: "the bot switched tasks before it could receive the message" });
+      if (pressed && !store.taskByThread(bot.id, threadId)) return json(res, 409, { error: "the Desk switched tasks before it could receive the message" });
       const phone = fromPhone(auth);
       // A phone's send without an id gets one, so the turn it starts can be known as the phone's.
       const sendId = parseSendId(body.sendId) ?? (phone ? randomUUID() : undefined);
@@ -845,7 +845,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
         bot.threadId !== expectedThreadId &&
         directClaim?.threadId !== expectedThreadId
       ) {
-        return json(res, 409, { error: "the bot switched tasks before it could be interrupted" });
+        return json(res, 409, { error: "the Desk switched tasks before it could be interrupted" });
       }
       if (!stopReachesLiveTurn(turnId, liveTurn(expectedThreadId ?? bot.threadId))) return json(res, 200, { ok: true, outcome: "already-stopped" });
       if (stopRefused(expectedThreadId ?? bot.threadId)) return;

@@ -38,7 +38,7 @@ export function createBotHoldRoutes(deps: BotHoldRouteDeps): RouteHandler {
       if (!parsed.success) return void json(res, 400, { error: "Send all: true, or botIds: the bots whose work to stop." });
       const botIds = "all" in parsed.data ? deps.bots() : [...new Set(parsed.data.botIds)];
       const missing = botIds.filter((id) => deps.named("bot", id) === null);
-      if (missing.length) return void json(res, 404, { error: `No such bot: ${missing.join(", ")}.`, missing });
+      if (missing.length) return void json(res, 404, { error: `No such Desk: ${missing.join(", ")}.`, missing });
       return void json(res, 200, { botIds, stopped: await deps.stop(botIds) });
     }
     if (path !== "/api/paused") return PASS;
@@ -49,7 +49,7 @@ export function createBotHoldRoutes(deps: BotHoldRouteDeps): RouteHandler {
     const { kind, paused } = parsed.data;
     const id = parsed.data.kind === "all" ? ALL.id : parsed.data.id;
     const name = parsed.data.kind === "all" ? ALL.name : deps.named(parsed.data.kind, id);
-    if (name === null) return void json(res, 404, { error: kind === "bot" ? "No such bot." : "No such department." });
+    if (name === null) return void json(res, 404, { error: kind === "bot" ? "No such Desk." : "No such department." });
     const { state, newlyHeld } = deps.holds.set(kind, id, paused);
     const stopped = paused && newlyHeld.length ? await deps.stop(newlyHeld) : 0;
     deps.audit({ kind, id, name, paused }, auth, req);

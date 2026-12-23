@@ -70,7 +70,7 @@ describe("a move-in's sign-in", () => {
     for (const [method, path] of [["GET", "/api/bots"], ["PATCH", `/api/bots/${OTHER}`], ["POST", `/api/bots/${OTHER}/skill-template`], ["GET", "/api/logins"],
       ["GET", "/api/config"], ["POST", `/api/team-move-in/${OTHER}/done`], ["POST", "/api/team-move-in"], ["GET", "/api/cloud-send/kind"], ["POST", "/api/cloud-send/memory"],
       ["GET", "/api/threads/x/messages"], ["DELETE", `/api/bots/${SCOUT}`]] as const) {
-      expect(moveInRefusal(own, method, path, url(path)), `${method} ${path}`).toBe("This sign-in only moves one bot in.");
+      expect(moveInRefusal(own, method, path, url(path)), `${method} ${path}`).toBe("This sign-in only moves one Desk in.");
     }
     expect(moveInRefusal(own, "POST", "/api/cloud-send/files", url(`/api/cloud-send/files?path=workspaces/${SCOUT}/a.md`))).toBeNull();
     expect(moveInRefusal(own, "POST", "/api/cloud-send/files", url(`/api/cloud-send/files?path=task-workspaces/${SCOUT}/t1/a.md`))).toBeNull();
@@ -98,10 +98,10 @@ describe("beginning a move-in", () => {
 
   it("refuses a bot the team already has, one someone else is moving, a sign-in that is not a member's own, and says done once it arrived", async () => {
     const { moveIn } = setup();
-    expect((await call(moveIn.routes, "POST", "/api/team-move-in", session(), { v: 1, bot: { id: OTHER, name: "Inbox" } })).answer).toEqual({ status: 409, body: { error: "Acme already has this bot." } });
+    expect((await call(moveIn.routes, "POST", "/api/team-move-in", session(), { v: 1, bot: { id: OTHER, name: "Inbox" } })).answer).toEqual({ status: 409, body: { error: "Acme already has this Desk." } });
     await call(moveIn.routes, "POST", "/api/team-move-in", session(), { v: 1, bot: { id: SCOUT, name: "Scout" } });
     const cleo = session({ email: "cleo@acme.test" });
-    expect((await call(moveIn.routes, "POST", "/api/team-move-in", cleo, { v: 1, bot: { id: SCOUT, name: "Scout" } })).answer).toEqual({ status: 409, body: { error: "Someone else is moving this bot into Acme." } });
+    expect((await call(moveIn.routes, "POST", "/api/team-move-in", cleo, { v: 1, bot: { id: SCOUT, name: "Scout" } })).answer).toEqual({ status: 409, body: { error: "Someone else is moving this Desk into Acme." } });
     expect((await call(moveIn.routes, "POST", "/api/team-move-in", moveInSession(), { v: 1, bot: { id: "x-00000001", name: "X" } })).answer?.status).toBe(403);
     expect((await call(moveIn.routes, "POST", "/api/team-move-in", session({ membershipAuthority: undefined }), { v: 1, bot: { id: "x-00000001", name: "X" } })).answer?.status).toBe(403);
     expect((await call(moveIn.routes, "POST", "/api/team-move-in", { kind: "loopback", scopes: ["admin", "client"] }, { v: 1, bot: { id: "x-00000001", name: "X" } })).answer?.status).toBe(403);

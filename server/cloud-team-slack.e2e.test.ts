@@ -293,7 +293,7 @@ it("a bot private to its owner is refused in a channel; a bot the member can't c
   }
   const missing = await slack(priyaSlack, { audience: "team", bot: { id: "bot_that_never_was" }, text: "hello" });
   expect(missing.status).toBe(404);
-  expect(missing.body).toEqual({ error: "No such bot.", code: "no_such_bot" });
+  expect(missing.body).toEqual({ error: "No such Desk.", code: "no_such_bot" });
   for (const audience of ["team", "member"] as const) {
     for (const bot of [{ id: vault.id }, { name: "Vault" }, { id: payroll.id }, { name: "Payroll" }, { name: "Nobody" }]) {
       const refused = await slack(priyaSlack, { audience, bot, text: "hello" });

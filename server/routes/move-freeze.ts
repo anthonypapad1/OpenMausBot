@@ -34,7 +34,7 @@ export function createMoveFreezeRoutes({ freeze, busy, restart, automationsOff, 
     if (path === "/api/move/forget") {
       if (auth.kind !== "loopback") return json(res, 403, { error: "Only Corso on this computer can do this." });
       if (method !== "POST") return json(res, 405, { error: "method not allowed" });
-      if (!freeze.forget()) return json(res, 409, { error: "Only a computer whose bots moved to My Cloud deletes its copy." });
+      if (!freeze.forget()) return json(res, 409, { error: "Only a computer whose Desks moved to My Cloud deletes its copy." });
       json(res, 200, { forgot: true });
       restart();
       return;
@@ -51,7 +51,7 @@ export function createMoveFreezeRoutes({ freeze, busy, restart, automationsOff, 
         if (!body.success) return json(res, 400, { error: "send { cloud, place? }: the home's address, and its name when it is a server of the person's own" });
         if (!freeze.frozen()) {
           const who = busy();
-          if (who !== null) return json(res, 409, { error: "A bot is still working.", busy: who.name, what: who.what });
+          if (who !== null) return json(res, 409, { error: "A Desk is still working.", busy: who.name, what: who.what });
           freeze.freeze(body.data.cloud ?? null, body.data.place ?? null);
         }
         return json(res, 200, { frozen: true });

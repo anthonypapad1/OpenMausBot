@@ -1976,7 +1976,7 @@ describe("harness HTTP API", () => {
       for (const memberIds of [[], ["no-such-bot"]]) {
         const attempted = await api("PATCH", `/api/groups/${room.id}`, { memberIds });
         expect(attempted.status).toBe(400);
-        expect(attempted.body.error).toMatch(/at least one bot|unknown room member/i);
+        expect(attempted.body.error).toMatch(/at least one Desk|unknown room member/i);
       }
       const state = (await api("GET", "/api/bots")).body;
       expect(state.groups.find((group: { id: string }) => group.id === room.id).memberIds).toEqual([bot.id]);
@@ -1994,7 +1994,7 @@ describe("harness HTTP API", () => {
     try {
       const refused = await api("POST", "/api/groups", { name: "All archived", memberIds: [archived.id] });
       expect(refused.status).toBe(400);
-      expect(refused.body.error).toMatch(/at least one active bot/i);
+      expect(refused.body.error).toMatch(/at least one active Desk/i);
 
       const created = await api("POST", "/api/groups", {
         name: "Mixed roster",
@@ -2629,7 +2629,7 @@ describe("harness HTTP API", () => {
       const nonChief = await createOperator(outsiderChannel.threadId, "Non-Chief Operator", outsider.id);
       expect(nonChief).toEqual({
         status: 403,
-        body: { error: "only a section's Chief of Staff can create operator bots" },
+        body: { error: "only a section's Chief of Staff can create operator Desks" },
       });
       const denied = await createOperator(outsiderChannel.threadId, "Forbidden Operator");
       expect(denied).toEqual({
@@ -10716,7 +10716,7 @@ describe("harness HTTP API", () => {
       expect(blocked.body.error).toMatch(/stop .* turn/i);
       const switched = await api("PATCH", `/api/bots/${bot.id}`, { browserProfile: null });
       expect(switched.status).toBe(409);
-      expect(switched.body.error).toMatch(/stop this bot's turn before changing its browser profile/i);
+      expect(switched.body.error).toMatch(/stop this Desk's turn before changing its browser profile/i);
       const state = (await api("GET", "/api/bots")).body;
       expect(state.bots.find((candidate: { id: string }) => candidate.id === bot.id)?.browserProfile).toBe("active");
     } finally {
@@ -10891,7 +10891,7 @@ describe("harness HTTP API", () => {
 
   it.each([
     { testedMode: "shared", refusal: expect.not.stringMatching(/take control|pool mode|per-bot Local VM/i) },
-    { testedMode: "pool", refusal: "Phone control is not available in pool mode. Select shared or per-bot mode in Settings → Desktops & browser." },
+    { testedMode: "pool", refusal: "Phone control is not available in pool mode. Select shared or per-Desk mode in Settings → Desktops & browser." },
   ])("answers Local VM phone joins in $testedMode mode for direct and companion callers past the mode check only when it is not pool", async ({ testedMode, refusal }) => {
     const { mode, maxInstances } = (await api("GET", "/api/config")).body.localVm;
     const previous = { mode, maxInstances };
@@ -12988,7 +12988,7 @@ describe("harness HTTP API", () => {
       const blocked = await pending;
       pending = undefined;
       expect(blocked.status).toBe(409);
-      expect(blocked.body.error).toMatch(/stop this bot's turn before changing its memory setting/);
+      expect(blocked.body.error).toMatch(/stop this Desk's turn before changing its memory setting/);
       const current = (await api("GET", "/api/bots?messages=0")).body.bots.find((bot: { id: string }) => bot.id === botId);
       expect(current.memoryEnabled).toBe(!enabled);
       expect(current.connectorTools).toBeUndefined();

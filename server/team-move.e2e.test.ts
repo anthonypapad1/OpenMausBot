@@ -270,12 +270,12 @@ it("refuses a team the person isn't in, any page but My Cloud's, and Ada leaving
 it("refuses someone else's bot: Acme's own, one another person moves, and anything but its own bot to a move-in sign-in", async () => {
   const olives = (await onTeam("olive")("POST", "/api/bots", { name: "Inbox Helper" })).body.bot as Bot;
   const begin = (who: string, id: string, name = "Mine") => onTeam(who)("POST", "/api/team-move-in", { v: 1, bot: { id, name }, label: who });
-  expect(await begin("ada", olives.id)).toMatchObject({ status: 409, body: { error: "Acme already has this bot." } });
+  expect(await begin("ada", olives.id)).toMatchObject({ status: 409, body: { error: "Acme already has this Desk." } });
   expect((await begin("cleo", scout.bot.id)).status, "Ada moved Scout in; Cleo can't take it over").toBe(409);
   const id = `own-${randomBytes(6).toString("hex")}`;
   const ada = await begin("ada", id);
   expect(ada.status, JSON.stringify(ada.body)).toBe(200);
-  expect((await begin("cleo", id)).body.error).toBe("Someone else is moving this bot into Acme.");
+  expect((await begin("cleo", id)).body.error).toBe("Someone else is moving this Desk into Acme.");
   const moveIn = (method: string, path: string, body?: unknown) => team.as(ada.body.token as string, method, path, body);
   expect((await moveIn("PATCH", `/api/bots/${olives.id}`, { soul: "Hijacked." })).status).toBe(403);
   expect((await moveIn("GET", "/api/bots")).status).toBe(403);

@@ -4,6 +4,8 @@ import { isCloudComputerBusyMessage } from "../../shared/computer-contention";
 
 export function isRemoteScreenshotContention(error: { status: number; message: string }): boolean {
   return error.status === 409 && [
+    "this Desk's cloud computer is being changed — wait for it to finish",
+    // A Cloud on an older version says "bot".
     "this bot's cloud computer is being changed — wait for it to finish",
     "the VPS is being prepared — try again shortly",
     "VPS connection settings are being updated — wait for them to finish",

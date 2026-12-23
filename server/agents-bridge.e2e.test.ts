@@ -288,7 +288,7 @@ it("leaves every gate and limit where it was: a tool selection, a Chief-only too
       const scout = { name: "Scout", role: "Ops", instructions: "Work." };
       const direct = await call(ask, "create_bot", scout);
       const throughBridge = await use(ask, "create_bot", scout);
-      expect(refusalOf(throughBridge)).toContain("only a section's Chief of Staff can create operator bots");
+      expect(refusalOf(throughBridge)).toContain("only a section's Chief of Staff can create operator Desks");
       expect(throughBridge.result).toEqual(direct.result);
     });
 

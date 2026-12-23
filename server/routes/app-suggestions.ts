@@ -37,7 +37,7 @@ export function createAppFindRoute(deps: AppFindDeps): RouteHandler {
     const query = typeof body?.query === "string" ? body.query.trim().slice(0, MAX_QUERY) : "";
     if (!query) return json(res, 400, { error: "find must say what the app is for." });
     const bot = deps.bot(deps.botId);
-    if (!bot) return json(res, 409, { error: "connected apps are not enabled for this bot" });
+    if (!bot) return json(res, 409, { error: "connected apps are not enabled for this Desk" });
     return json(res, 200, { text: await deps.host.find({ query, bot, refusal: deps.refusal }) });
   };
 }

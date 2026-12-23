@@ -193,7 +193,7 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
         }
         const checked = validateBotCwd(body.cwd);
         if (!checked.ok) return json(res, 400, { error: checked.error });
-        if (!checked.cwd) return json(res, 400, { error: "Choose an existing working folder, or omit cwd to use the bot's default" });
+        if (!checked.cwd) return json(res, 400, { error: "Choose an existing working folder, or omit cwd to use the Desk's default" });
         cwd = checked.cwd;
       }
       if (body.approvalMode !== undefined && body.approvalMode !== "ask" && body.approvalMode !== "full") {
@@ -203,7 +203,7 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
         return json(res, 403, { error: "A new task cannot start with Full access; change it on the task once it exists" });
       }
       if (phoneSecretSubmissions.hasBot(bot.id)) {
-        return json(res, 409, { error: "this bot is securely saving a credential — try again when it finishes" });
+        return json(res, 409, { error: "this Desk is securely saving a credential — try again when it finishes" });
       }
       if (body.projectId !== undefined && (typeof body.projectId !== "string" || !store.project(bot.id, body.projectId))) {
         return json(res, 400, { error: "projectId must belong to this bot" });
@@ -238,7 +238,7 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
       const bot = store.bot(m[1]);
       if (!bot) return json(res, 404, { error: "no such Desk" });
       if (phoneSecretSubmissions.hasBot(bot.id)) {
-        return json(res, 409, { error: "this bot is securely saving a credential — try again when it finishes" });
+        return json(res, 409, { error: "this Desk is securely saving a credential — try again when it finishes" });
       }
       // Navigation only: execution owns its thread, never this selected id.
       const requestedMessages = url.searchParams.get("messages");
@@ -269,7 +269,7 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
       // On a Cloud home only the owner decides whether a bot may act without asking, even in someone else's conversation.
       if (CLOUD_HOME && !cloudOwnerSession(auth) &&
         (body.approvalMode !== undefined || body.autoApprove !== undefined || body.acknowledgeLocalAuto !== undefined || body.updateBotDefault === true || body.refreshPermissions === true)) {
-        return json(res, 403, { error: "On this Cloud only its owner can change how a bot asks for approval, or its default model." });
+        return json(res, 403, { error: "On this Cloud only its owner can change how a Desk asks for approval, or its default model." });
       }
       if (body.updateBotDefault === true && !ownerOrAdmin(auth)) {
         return json(res, 403, userError("serverError.model.defaultAdmin"));
@@ -291,7 +291,7 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
         if (extra.length) return json(res, 400, { error: "refreshPermissions cannot be combined with other thread settings" });
         const profile = store.bot(m[1]);
         if (!profile) return json(res, 404, { error: "no such Desk" });
-        if (profile.approvalGrant) return json(res, 409, { error: "the bot's approval mode is still being confirmed" });
+        if (profile.approvalGrant) return json(res, 409, { error: "the Desk's approval mode is still being confirmed" });
         const nextMode = approvalModeFor({ ...profile, approvalGrant: undefined });
         // Custom never travels over the bot-reachable HTTP surface; only the desktop's private channel copies it.
         if (nextMode === "custom") {
@@ -314,7 +314,7 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
         const widensAllow = nextAllow.some((key) => !(current.alwaysAllow ?? []).includes(key));
         // Full has no OMB-side guard here; the narrower levels keep this one.
         if (nextMode !== "full" && (widensMode || widensAllow) && auth.kind === "loopback" && !DESKTOP_MANAGED && !req.headers.origin && store.bots.some((bot) => bot.busy)) {
-          return json(res, 409, { error: "Change approval mode from the app or a paired device while bots are working." });
+          return json(res, 409, { error: "Change approval mode from the app or a paired device while Desks are working." });
         }
         const task = store.refreshTaskPermissions(profile.id, m[2]);
         if (!task) return json(res, 404, { error: "no such task" });
@@ -367,7 +367,7 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
         else return json(res, 400, { error: "pinnedMessageId must belong to this thread" });
       }
       if (body.modelSelection !== undefined) {
-        if (current.approvalGrant) return json(res, 409, { error: "the bot's approval mode is still being confirmed" });
+        if (current.approvalGrant) return json(res, 409, { error: "the Desk's approval mode is still being confirmed" });
         const checked = checkedModelSelection(body.modelSelection, { selection: current.modelSelection, busy: threadBusy(current.id, current.threadId) }, body.requireAvailableModel === true);
         if (!checked.ok) return json(res, checked.status, refusalBody(checked));
         patch.modelSelection = checked.selection;
@@ -383,9 +383,9 @@ export function createTaskRoutes(deps: TaskRouteDeps): RouteHandler & { deleteTa
         if (!supportsApprovalMode(patch.modelSelection ?? current.modelSelection, mode)) {
           return json(res, 400, { error: "This provider does not support the selected approval level" });
         }
-        if (current.approvalGrant) return json(res, 409, { error: "the bot's approval mode is still being confirmed" });
+        if (current.approvalGrant) return json(res, 409, { error: "the Desk's approval mode is still being confirmed" });
         if (mode === "auto" && approvalModeFor(current) !== "auto" && auth.kind === "loopback" && !DESKTOP_MANAGED && !req.headers.origin && store.bots.some((bot) => bot.busy)) {
-          return json(res, 409, { error: "Change approval mode from the app or a paired device while bots are working." });
+          return json(res, 409, { error: "Change approval mode from the app or a paired device while Desks are working." });
         }
         if (mode === "auto" && current.computer === "local" && approvalModeFor(current) !== "auto" && body.acknowledgeLocalAuto !== true) {
           return json(res, 400, { error: "Auto mode on this computer requires confirming the warning first (acknowledgeLocalAuto)" });

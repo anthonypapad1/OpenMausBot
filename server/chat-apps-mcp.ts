@@ -185,7 +185,7 @@ export function createChatAppsMcp(deps: ChatAppsMcpDeps): ChatAppsMcp {
     // No row for an unmounted server, one outside the bot's scope or one whose apps are off; the observer reads nothing
     // back.
     const bot = store.bot(args.bot.id);
-    if (!bot) return { ok: false, status: 404, error: "No such bot." };
+    if (!bot) return { ok: false, status: 404, error: "No such Desk." };
     const name = input.server;
     const definition = input.definition;
     const call = input.call;

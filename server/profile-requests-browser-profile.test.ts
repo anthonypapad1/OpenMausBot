@@ -107,7 +107,7 @@ describe("propose_profile browserProfile", () => {
     const { service, chief, addBot, held } = harness({ autoApply: fullAccess });
     const busy = addBot("Busy", { busy: true });
     expect(() => service.submit({ botId: chief.id, threadId: chief.threadId, targetBotId: busy.id, changes: { browserProfile: "work" }, reason: "asked" }))
-      .toThrow("@Busy: stop this bot's turn before changing its browser profile");
+      .toThrow("@Busy: stop this Desk's turn before changing its browser profile");
     expect(busy.browserProfile).toBeUndefined();
 
     const controlled = addBot("Controlled");
@@ -133,7 +133,7 @@ describe("propose_profile browserProfile", () => {
     const peer = addBot("Peer");
     running.add(peer.id);
     expect(() => service.propose({ botId: chief.id, threadId: chief.threadId, targetBotId: peer.id, changes: { browserProfile: "work" }, reason: "asked" }))
-      .toThrow("@Peer: stop this bot's turn before changing its browser profile");
+      .toThrow("@Peer: stop this Desk's turn before changing its browser profile");
 
     running.delete(peer.id);
     const card = service.propose({ botId: chief.id, threadId: chief.threadId, targetBotId: peer.id, changes: { browserProfile: "work" }, reason: "asked" });
@@ -148,7 +148,7 @@ describe("propose_profile browserProfile", () => {
     const applied = applying.service.submit({ botId: applying.chief.id, threadId: applying.chief.threadId, targetBotId: other.id, changes: { browserProfile: "work" }, reason: "asked" });
     applying.running.add(other.id);
     expect(applying.service.undo({ botId: applying.chief.id, threadId: applying.chief.threadId, requestId: applied.requestId }))
-      .toMatchObject({ state: "invalid", status: 409, error: "stop this bot's turn before changing its browser profile" });
+      .toMatchObject({ state: "invalid", status: 409, error: "stop this Desk's turn before changing its browser profile" });
     expect(other.browserProfile).toBe("work");
     applying.running.delete(other.id);
     expect(applying.service.undo({ botId: applying.chief.id, threadId: applying.chief.threadId, requestId: applied.requestId })).toMatchObject({ state: "undone" });

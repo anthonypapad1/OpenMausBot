@@ -762,7 +762,7 @@ describe("the upkeep loop", () => {
     expect((await upkeep().tidy(BOT.id)).note).toBe(NO_TEXT_ENGINE);
   });
 
-  it("runs the nightly tidy once a day after the hour, never while the bot is busy", async () => {
+  it("runs the nightly tidy once a day after the hour, never while the Desk is busy", async () => {
     ensureWorkspace(BOT.id);
     writeMemoryFile(BOT.id, "- 2026-09-01 · Trip · until 2026-09-02\n");
     const loop = upkeep();

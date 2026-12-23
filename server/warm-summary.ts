@@ -6,7 +6,7 @@
 // cache. A summary written in the idle gap after the turn before takes that off the person's wait.
 //
 // After a turn that leaves a conversation big enough, a summary is due a few minutes later (sooner when the next turn would
-// summarize anyway). It is skipped while background work is about to wake the conversation, retried while the bot is busy,
+// summarize anyway). It is skipped while background work is about to wake the conversation, retried while the Desk is busy,
 // and given up once the cache has gone cold. A turn that starts meanwhile wins: the summary is abandoned, except when that
 // turn would summarize at its start anyway, which then waits for the summary already being written rather than start its own.
 // How a summary is written (the engine's own compaction on a fork of its session, or Corso's fold) and what it keeps

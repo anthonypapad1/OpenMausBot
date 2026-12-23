@@ -37,7 +37,7 @@ describe("ask_for_computer on the person's own Cloud", () => {
   it("refuses an ended turn, a need it doesn't know, a bot with no computer, and a conversation that can't use the computer", async () => {
     expect(await fixture({ active: false }).host.call(turn, { need: "screen" })).toMatchObject({ status: 401 });
     expect(await fixture().host.call(turn, { need: "printer" })).toMatchObject({ status: 400 });
-    expect(await fixture({ computer: "off" }).host.call(turn, { need: "screen" })).toMatchObject({ status: 403, body: { error: expect.stringContaining("This bot has no computer") } });
+    expect(await fixture({ computer: "off" }).host.call(turn, { need: "screen" })).toMatchObject({ status: 403, body: { error: expect.stringContaining("This Desk has no computer") } });
     const files = fixture({ computer: "off" });
     files.lending.lendingNow.mockReturnValue([{ id: "pc-1", name: "PC", computer: false, terminal: false }]);
     expect(await files.host.call(turn, { need: "folders" }), "files need no computer setting").toMatchObject({ status: 200, body: { state: "ready" } });

@@ -104,10 +104,10 @@ export function keepInBotFolder(server: StoredStdioMcpServer, use: BotFolderUse,
     mkdirSync(tools, { recursive: true, mode: 0o700 });
     // Security: a bot may have made tools/ a link to somewhere else; files are only ever written inside its own folder.
     if (!lstatSync(tools).isDirectory() || segments(realpathSync(tools), realpathSync(own))?.length !== 1) {
-      return { ok: false, error: "Its tools folder is not a plain folder inside this bot's own folder." };
+      return { ok: false, error: "Its tools folder is not a plain folder inside this Desk's own folder." };
     }
   } catch {
-    return { ok: false, error: "This bot's own folder could not be prepared." };
+    return { ok: false, error: "This Desk's own folder could not be prepared." };
   }
   const moved: Array<{ from: string; to: string }> = [];
   for (const from of use.temporary) {
@@ -148,12 +148,12 @@ export function keepForBot(server: StoredStdioMcpServer, botId: string, dataDir:
   // Security: boxed, the data folder is not there for a bot; a command that names the server's own files is asking the
   // server to show them (the box shows none of them, whatever a command line says: bot-box/plan.ts).
   if (boxed && serverFileUse(server, dataDir)) {
-    return { ok: false, status: 400, error: "That command names a file of the server's own, which no bot can reach. Use files in your own folder." };
+    return { ok: false, status: 400, error: "That command names a file of the server's own, which no Desk can reach. Use files in your own folder." };
   }
   const use = botFolderUse(server, dataDir);
   const theirs = use !== null && (use === "several" || use.botId !== botId);
   if (theirs && boxed) {
-    return { ok: false, status: 400, error: "That command uses files in another bot's folder, which only that bot can reach. Use files in your own folder." };
+    return { ok: false, status: 400, error: "That command uses files in another Desk's folder, which only that Desk can reach. Use files in your own folder." };
   }
   if (!use || theirs) return { ok: true, server, moved: [] };
   const kept = keepInBotFolder(server, use, dataDir);

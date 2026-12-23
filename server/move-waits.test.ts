@@ -221,10 +221,10 @@ describe("POST /api/move/freeze with the move's own rule", () => {
       const { state, busy } = world(() => [...coordinator.active(), ...extra]);
       const freeze = createMoveFreeze({ dataDir: dir });
       const route = createMoveFreezeRoutes({ freeze, busy, restart() {} });
-      expect(await post(route)).toEqual({ status: 409, body: { error: "A bot is still working.", busy: "Jev", what: "bot" } });
+      expect(await post(route)).toEqual({ status: 409, body: { error: "A Desk is still working.", busy: "Jev", what: "bot" } });
       extra = [];
       state.signingIn = true;
-      expect(await post(route)).toEqual({ status: 409, body: { error: "A bot is still working.", busy: "", what: "sign-in" } });
+      expect(await post(route)).toEqual({ status: 409, body: { error: "A Desk is still working.", busy: "", what: "sign-in" } });
       state.signingIn = false;
       expect(await post(route)).toEqual({ status: 200, body: { frozen: true } });
       expect(freeze.frozen()).toBe(true);

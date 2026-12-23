@@ -117,7 +117,7 @@ describe("a cancelled turn", () => {
     expect(retry()).toBeTruthy();
   });
 
-  it("offers Retry only on the latest turn, and not while the bot is busy", () => {
+  it("offers Retry only on the latest turn, and not while the Desk is busy", () => {
     const task = bot.tasks![0]!;
     render({
       ...bot,

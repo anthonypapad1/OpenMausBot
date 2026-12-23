@@ -410,7 +410,7 @@ describe("internal mcp_server route, Full access", () => {
     const { post, stored } = fixture({ servers: { notes: theirs } });
     for (const action of ["update", "enable", "disable", "sign_out", "remove", "test"]) {
       const out = await post({ action, name: "notes", args: ["x"] });
-      expect(out, action).toEqual({ status: 403, body: { error: "That server belongs to another bot." } });
+      expect(out, action).toEqual({ status: 403, body: { error: "That server belongs to another Desk." } });
     }
     expect(stored("notes")).toMatchObject({ args: ["-y", "notes-mcp"], enabled: true, bot: "scout" });
     expect(probe).not.toHaveBeenCalled();
@@ -644,7 +644,7 @@ describe("internal mcp_server route, Full access", () => {
     mkdirSync(dirname(theirs), { recursive: true });
     writeFileSync(theirs, "");
     expect(await boxed.post({ action: "update", name: "notes", command: "python3", args: [theirs] })).toEqual({
-      status: 400, body: { error: "That command uses files in another bot's folder, which only that bot can reach. Use files in your own folder." },
+      status: 400, body: { error: "That command uses files in another Desk's folder, which only that Desk can reach. Use files in your own folder." },
     });
     expect(boxed.stored("notes")).toMatchObject({ command: "npx" });
 
@@ -1015,7 +1015,7 @@ describe("internal mcp_server route, below Full access", () => {
 
   it("sign_in to another bot's own web connection is refused and posts no card", async () => {
     const { post, signIns, lines } = fixture({ servers: { linear: { ...linear, bot: "scout" } } });
-    expect(await post({ action: "sign_in", name: "linear" })).toEqual({ status: 403, body: { error: "That server belongs to another bot." } });
+    expect(await post({ action: "sign_in", name: "linear" })).toEqual({ status: 403, body: { error: "That server belongs to another Desk." } });
     expect(signIns).toEqual([]);
     expect(lines).toEqual([]);
   });

@@ -85,7 +85,7 @@ beforeAll(async () => {
   await settle();
 });
 beforeEach(() => {
-  respond = () => json({ error: "the bot is busy" }, 500);
+  respond = () => json({ error: "the Desk is busy" }, 500);
   requests.length = 0;
   cardWrites.length = 0;
   flushSync(() => dispatch({ type: "closeForkPanel" }));

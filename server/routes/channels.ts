@@ -618,11 +618,11 @@ export function createChannelRoutes(deps: ChannelRouteDeps): RouteHandler {
     if (m && method === "POST") {
       const group = store.group(m[1]);
       if (!group) return json(res, 404, { error: "no such room" });
-      if (!group.memberIds.includes(m[2])) return json(res, 404, { error: "that bot is not in this room" });
+      if (!group.memberIds.includes(m[2])) return json(res, 404, { error: "that Desk is not in this room" });
       const notYours = cloudThreadRefusal(auth, group.threadId);
       if (notYours) return json(res, 403, { error: notYours });
       if (!roomMemberContexts.request(group.threadId, m[2])) {
-        return json(res, 409, { error: "this bot has no measured context in this room yet" });
+        return json(res, 409, { error: "this Desk has no measured context in this room yet" });
       }
       const visible = publicGroupState(store.group(group.id) ?? group);
       broadcast({ kind: "group", group: visible });

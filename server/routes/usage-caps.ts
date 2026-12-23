@@ -32,7 +32,7 @@ export function createUsageCapRoutes(deps: UsageCapRouteDeps): RouteHandler {
     const parsed = usageCapsSchema.safeParse(await readBody(req, 65_536).catch(() => null));
     if (!parsed.success) return void json(res, 400, { error: schemaIssue(parsed.error, "Send stops (unattended or everything), server and bots, each cap a number of dollars or tokens.") });
     const unknown = Object.keys(parsed.data.bots ?? {}).find((botId) => !deps.botExists(botId));
-    if (unknown) return void json(res, 404, { error: `No such bot: ${unknown}` });
+    if (unknown) return void json(res, 404, { error: `No such Desk: ${unknown}` });
     const bots = Object.fromEntries(Object.entries(parsed.data.bots ?? {}).map(([botId, limits]) => [botId, setLimits(limits)] as const).filter(([, limits]) => Object.keys(limits).length));
     deps.save({ stops: parsed.data.stops ?? "unattended", server: setLimits(parsed.data.server), bots });
     json(res, 200, deps.view());

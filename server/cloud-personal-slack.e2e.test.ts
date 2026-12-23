@@ -227,7 +227,7 @@ it("a direct message is an ordinary conversation too, with the owner's Corso by 
   expect(gone.body).toEqual({ error: "No such conversation.", code: "no_such_conversation" });
   const missing = await slack(ownerSlack, { audience: "team", bot: { id: "bot_that_never_was" }, text: "hello" });
   expect(missing.status).toBe(404);
-  expect(missing.body).toEqual({ error: "No such bot.", code: "no_such_bot" });
+  expect(missing.body).toEqual({ error: "No such Desk.", code: "no_such_bot" });
   // The channel's conversation, though written in last, is still not that chat.
   expect((await botOf(scout.id)).mainThreadId).toBe(named.body.conversationId);
 }, hostTimeout(180_000));

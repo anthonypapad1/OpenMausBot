@@ -115,7 +115,7 @@ export function parseRoomPostPayload(raw: unknown, limits: RoomPostDeps["limits"
 
 /** Voice is staged first: a refused or failed voice note must not leave stored image files behind. */
 async function stageVoiceNote(deps: RoomPostDeps, botId: string, text: string): Promise<{ path: string; mime: string }> {
-  if (!deps.voiceAllowed(botId)) fail(403, "voice notes are turned off for this bot");
+  if (!deps.voiceAllowed(botId)) fail(403, "voice notes are turned off for this Desk");
   const audio = await deps.synthesize(botId, text);
   return deps.saveAudio(Buffer.from(audio.bytes), audio.mime);
 }

@@ -27,7 +27,7 @@ export function createThreadModelRoutes(deps: ThreadModelRouteDeps): RouteHandle
     if (!m || method !== "POST") return PASS;
     const bot = deps.bot(m[1]!);
     if (!bot) return json(res, 404, { error: "no such Desk" });
-    if (!deps.mayChangeModel(auth)) return json(res, 403, { error: "On this Cloud only its owner can change a bot's model." });
+    if (!deps.mayChangeModel(auth)) return json(res, 403, { error: "On this Cloud only its owner can change a Desk's model." });
     const body = await readBody(req);
     if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some((key) => key !== "threadIds")) {
       return json(res, 400, { error: "send {} or { threadIds }" });
@@ -39,7 +39,7 @@ export function createThreadModelRoutes(deps: ThreadModelRouteDeps): RouteHandle
     const tasks = bot.tasks ?? [];
     const ids = new Set(tasks.map((task) => task.threadId));
     const foreign = (raw as string[] | undefined)?.find((id) => !ids.has(id));
-    if (foreign !== undefined) return json(res, 400, { error: `"${foreign}" is not one of this bot's threads` });
+    if (foreign !== undefined) return json(res, 400, { error: `"${foreign}" is not one of this Desk's threads` });
     if (bot.approvalGrant) return json(res, 409, { error: "wait for the approval-level change to finish before changing models" });
     const listed = raw === undefined ? null : new Set(raw as string[]);
     const own = tasks.filter((task) => (!listed || listed.has(task.threadId)) &&

@@ -98,7 +98,7 @@ describe("Switch them too", () => {
     const base = await serve(store);
     const response = await post(base, bot.id, { threadIds: [onCodex, othersThread] });
     expect(response.status).toBe(400);
-    expect(await response.json()).toMatchObject({ error: expect.stringContaining("not one of this bot's threads") });
+    expect(await response.json()).toMatchObject({ error: expect.stringContaining("not one of this Desk's threads") });
     expect(store.taskByThread(bot.id, onCodex)?.modelSelection).toEqual(codex);
     expect(store.taskByThread(other.id, othersThread)?.modelSelection).toEqual(codex);
   });

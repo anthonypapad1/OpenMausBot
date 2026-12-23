@@ -50,12 +50,12 @@ export function createCloudComputerRecoveryRoutes(deps: CloudComputerRecoveryRou
     }
     const action = (await readBody(req))?.action;
     if (action !== "restart" && action !== "replace") return json(res, 400, { error: "action must be restart or replace" });
-    if (bot.cloudBackend === "vps") return json(res, 409, { error: "This bot uses a VPS, not a cloud computer." });
+    if (bot.cloudBackend === "vps") return json(res, 409, { error: "This Desk uses a VPS, not a cloud computer." });
     if (owner !== bot.id) return json(res, 409, { error: "Manage this shared computer from the Team map" });
     if (deps.computerProviderConfigTransitions.has("box")) return json(res, 409, { error: deps.providerTransitionMessage("box") });
     // A turn may be waiting on the computer that stopped answering; a working computer is left alone while it is used.
     if (deps.botHasActiveTurn(bot.id) && !deps.boatRecovery.stuck(owner)) {
-      return json(res, 409, { error: "this bot is using its cloud computer — interrupt it first" });
+      return json(res, 409, { error: "this Desk is using its cloud computer — interrupt it first" });
     }
     const release = deps.claimBotComputerLifecycle(bot.id, true);
     try {

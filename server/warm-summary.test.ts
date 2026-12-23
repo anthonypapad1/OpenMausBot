@@ -100,9 +100,9 @@ describe("warm summary scheduling", () => {
     expect(runs).toHaveLength(1);
   });
 
-  it("looks again while the bot is busy or a routine is due, until the cache would be cold", async () => {
+  it("looks again while the Desk is busy or a routine is due, until the cache would be cold", async () => {
     let busy = true;
-    const { time, warm, runs } = setup({ hold: () => (busy ? { reason: "the bot is busy", retry: true } : null) });
+    const { time, warm, runs } = setup({ hold: () => (busy ? { reason: "the Desk is busy", retry: true } : null) });
     warm.turnCompleted(target, { ok: true, contextTokens: 150_000 });
     await time.advance(WARM_SUMMARY_IDLE_MS + WARM_SUMMARY_RETRY_MS);
     expect(runs).toHaveLength(0);
@@ -110,11 +110,11 @@ describe("warm summary scheduling", () => {
     await time.advance(WARM_SUMMARY_RETRY_MS);
     expect(runs).toHaveLength(1);
 
-    const stuck = setup({ hold: () => ({ reason: "the bot is busy", retry: true }) });
+    const stuck = setup({ hold: () => ({ reason: "the Desk is busy", retry: true }) });
     stuck.warm.turnCompleted(target, { ok: true, contextTokens: 150_000 });
     await stuck.time.advance(WARM_SUMMARY_GIVE_UP_MS * 2);
     expect(stuck.runs).toHaveLength(0);
-    expect(stuck.warm.state("t1")?.last?.outcome).toBe("skipped: the bot is busy");
+    expect(stuck.warm.state("t1")?.last?.outcome).toBe("skipped: the Desk is busy");
   });
 
   it("abandons a running summary when a turn starts, and arms nothing until that turn ends", async () => {

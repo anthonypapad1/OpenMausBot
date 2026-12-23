@@ -159,7 +159,7 @@ describe("a turn's Email tools", () => {
 
   it("re-reads the bot on every call: a bot gone or narrowed is refused, before any mail is read", async () => {
     const gone = await fixture(ALL_READS, null);
-    expect((await gone.call("EMAIL_LIST_MESSAGES")).content[0]!.text).toBe("This bot no longer exists.");
+    expect((await gone.call("EMAIL_LIST_MESSAGES")).content[0]!.text).toBe("This Desk no longer exists.");
     expect(gone.marked).toEqual([]);
   });
 
@@ -291,7 +291,7 @@ describe("a send waits on the person's OK", () => {
   it("goes by the bot, its mailbox and its turn as they are after the OK, not as they were when it asked", async () => {
     const changes: Array<[string, string, (held: Awaited<ReturnType<typeof asking>>) => void]> = [
       ["the bot may only read mail now", "read", ({ person }) => { person.bot = { ...mailBot, connectorScopes: { apps: { email: "read" } } }; }],
-      ["the bot is gone", "This bot no longer exists.", ({ person }) => { person.bot = null; }],
+      ["the bot is gone", "This Desk no longer exists.", ({ person }) => { person.bot = null; }],
       ["the mailbox was disconnected", "request_credential", ({ service }) => { service.disconnect("me@shop.example"); }],
     ];
     for (const [change, said, make] of changes) {

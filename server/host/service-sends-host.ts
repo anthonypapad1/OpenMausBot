@@ -43,7 +43,7 @@ export function createServiceSendsHost<Grant extends Turn>(deps: ServiceSendsDep
     const { botId, threadId } = turn;
     const refused = (text: string) => ({ ok: false as const, text });
     const bot = deps.bot(botId);
-    if (!bot) return refused("This bot no longer exists.");
+    if (!bot) return refused("This Desk no longer exists.");
     const tool = `mcp__${server}__${name}`;
     const deletes = !sendsThroughService(name, args ?? {});
     // A service's other changes follow the bot's approval level; only a daily limit promises that deleting asks.

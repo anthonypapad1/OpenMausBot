@@ -90,7 +90,7 @@ export function createCloudSendRoutes(deps: CloudSendRouteDeps): RouteHandler {
     const bot = scoped ?? (/^[\w-]{1,128}$/u.test(url.searchParams.get("bot") ?? "") ? url.searchParams.get("bot")! : undefined);
     const scopeToken = url.searchParams.get("scope");
     const scope = scopeToken === null ? undefined : scopes.get(scopeToken);
-    if (scope === null) { req.resume(); return json(res, 409, { error: "This move's bots are no longer known here." }); }
+    if (scope === null) { req.resume(); return json(res, 409, { error: "This move's Desks are no longer known here." }); }
     if (await moveScopeRoute(scopes, ctx)) return;
     if (deps.chats && await cloudSendChatsRoute({ ...deps.chats, ...(bot ? { bot } : {}), ...(scope ? { scope } : {}) }, ctx)) return;
     if (move && await moveKindsRoute(move, ctx)) return;

@@ -74,7 +74,7 @@ export function createMeetingsHost(deps: MeetingsHostDeps, routeDeps: () => Meet
     speech: (record) => speechSource(cfg, { local: record.local === true }),
     async computerFor(record) {
       const bot = store.bot(record.botId);
-      if (!bot) return { error: "The bot is gone." };
+      if (!bot) return { error: "The Desk is gone." };
       if (!boat.boatConfigured(cfg)) return { error: "Meeting notes need a cloud computer, and none is set up here." };
       const machine = record.owner === bot.id
         ? await deps.power().start(bot, { threadId: `meeting:${record.id}`, generation: record.id }, { budgetMs: START_BUDGET_MS })
@@ -118,7 +118,7 @@ export function createMeetingsHost(deps: MeetingsHostDeps, routeDeps: () => Meet
     meetings: () => meetings,
     computerOwner(botId) {
       const bot = store.bot(botId);
-      if (!bot) return { error: "The bot is gone." };
+      if (!bot) return { error: "The Desk is gone." };
       if (!boat.boatConfigured(cfg)) return { error: MEETINGS_NEED_CLOUD_COMPUTER };
       return deps.computerOwner(bot);
     },

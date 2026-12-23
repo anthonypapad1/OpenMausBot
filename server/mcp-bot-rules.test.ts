@@ -26,7 +26,7 @@ describe("mcpOwner and botMayChange", () => {
   });
   it("another bot's server is refused", () => {
     expect(owner(stdio({ bot: "bot2" }))).toBe("theirs");
-    expect(botMayChange("theirs")).toEqual({ ok: false, error: "That server belongs to another bot." });
+    expect(botMayChange("theirs")).toEqual({ ok: false, error: "That server belongs to another Desk." });
   });
   it("a web connection that is another bot's own is theirs, not shared", () => {
     expect(owner(remote({ bot: "bot2" }))).toBe("theirs");

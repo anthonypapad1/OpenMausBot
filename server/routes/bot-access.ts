@@ -67,7 +67,7 @@ export function createBotAccessRoutes(deps: BotAccessRouteDeps): RouteHandler {
     const one = method === "PUT" ? ONE_BOT.exec(path) : null;
     if (!one) return PASS;
     const { team, people, store } = deps;
-    if (!team || !people) return json(res, 400, { error: "Only a team's bots are shared." });
+    if (!team || !people) return json(res, 400, { error: "Only a team's Desks are shared." });
     const bot = store.bot(one[1]!);
     if (!bot) return json(res, 404, userError("serverError.bot.missing"));
     if (deps.levelOf(auth, bot.id) !== "edit") return json(res, 403, refusalFor(bot.name, "edit"));
