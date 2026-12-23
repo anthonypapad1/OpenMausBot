@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, Check, Copy, Download, ExternalLink, KeyRound, Loader2, LogIn, TerminalSquare, X } from "lucide-react";
 import { api, ApiError, type InstanceInfo, useStore } from "@/state/store";
 import { cn } from "@/lib/cn";
@@ -154,7 +154,7 @@ export function CommandRow({
   );
 }
 
-function ServerEngineInstall({ instance, mode, command, quiet = false }: { instance: InstanceInfo; mode: "install" | "update"; command: string | null; quiet?: boolean }) {
+function ServerEngineInstall({ instance, mode, command, quiet = false, trouble }: { instance: InstanceInfo; mode: "install" | "update"; command: string | null; quiet?: boolean; trouble?: ReactNode }) {
   const { state, dispatch, refreshModels } = useStore();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -208,10 +208,11 @@ function ServerEngineInstall({ instance, mode, command, quiet = false }: { insta
       {done && !busy && <p role="status" className="text-center text-[11px] text-success">{t("engineSetup.installVerified")}</p>}
       {!busy && <AppCopyNotice instance={instance} />}
       {error && <p role="alert" className="whitespace-pre-wrap text-[12px] leading-relaxed text-danger">{error}</p>}
-      {terminalCommand && (
-        <details className="rounded-lg border border-hairline/50 bg-app px-2.5 py-2 text-[12px] text-ink-secondary">
-          <summary className="cursor-pointer select-none">{t("engineSetup.preferTerminal")}</summary>
-          <CommandRow command={terminalCommand} actionLabel={t(mode === "update" ? "engineSetup.openUpdate" : "engineSetup.openInstall")} compact allowTerminal={state.config?.cloudHome !== true} />
+      {(terminalCommand || trouble) && (
+        <details className={trouble ? "text-[12px] text-ink-secondary" : "rounded-lg border border-hairline/50 bg-app px-2.5 py-2 text-[12px] text-ink-secondary"}>
+          <summary className="cursor-pointer select-none">{t(trouble ? "engineSetup.trouble" : "engineSetup.preferTerminal")}</summary>
+          {trouble}
+          {terminalCommand && <CommandRow command={terminalCommand} actionLabel={t(mode === "update" ? "engineSetup.openUpdate" : "engineSetup.openInstall")} compact allowTerminal={state.config?.cloudHome !== true} />}
         </details>
       )}
     </div>
@@ -588,6 +589,8 @@ export function EngineSetup({
   const cloudCantInstall = cloudHome && !signInOnly && cantRunOnCloud(instance);
   /** A Cloud's "not installed" reason only says to install it in a terminal or use Set CLI; the card says what to do instead. */
   const cloudReasonHidden = cloudCantInstall || (cloudHome && !signInOnly && Boolean(install?.server) && instance.snapshot.notEngineCli !== true);
+  /** The app installs it with one button: why it isn't here yet, and doing it by hand, wait under Having trouble. */
+  const oneButton = !signInOnly && intent === "cloud" && Boolean(install?.server) && instance.snapshot.notEngineCli !== true;
   const deviceSignIn = signInOnly && instance.authentication?.method === "device-code";
   const engineBrowserSignIn = signInOnly && instance.authentication?.method === "browser";
   const browserSignIn = signInOnly && instance.authentication?.method === "browser-pkce";
@@ -667,7 +670,7 @@ export function EngineSetup({
         </div>
       </div>
 
-      {instance.snapshot.state === "unavailable" && instance.snapshot.reason && !cloudReasonHidden && (quiet ? (
+      {instance.snapshot.state === "unavailable" && instance.snapshot.reason && !cloudReasonHidden && !oneButton && (quiet ? (
         <details data-engine-setup-reason className="mt-2 text-[12px] leading-4 text-ink-tertiary">
           <summary className="cursor-pointer select-none hover:text-ink-secondary">{t("engineSetup.details")}</summary>
           <p className="mt-1 whitespace-pre-wrap">{instance.snapshot.reason}</p>
@@ -693,7 +696,14 @@ export function EngineSetup({
       ) : pasteSignIn ? (
         <ClaudeSignIn key={instance.instanceId} instanceId={instance.instanceId} onStart={signInStarted} />
       ) : install.server && !signInOnly ? (
-        <ServerEngineInstall instance={instance} mode="install" command={installCommand} />
+        <ServerEngineInstall instance={instance} mode="install" command={installCommand} trouble={oneButton && !cloudHome ? (
+          <>
+            {instance.snapshot.reason && <p className="mt-2">{instance.snapshot.reason}</p>}
+            <p className="mt-2 leading-relaxed">{t("engineSetup.sameMachine")}</p>
+            {needsCli(instance) && <p className="mt-2 leading-relaxed">{t("engineSetup.pathHint")}</p>}
+            <RefreshEngines key={instance.instanceId} />
+          </>
+        ) : undefined} />
       ) : install.managed ? (
         <ManagedEngineSetup instance={instance} signInOnly={signInOnly} />
       ) : cloudCantInstall ? (
@@ -723,7 +733,7 @@ export function EngineSetup({
         </p>
       )}
 
-      {(install.command || signInCommand) && !deviceSignIn && !browserSignIn && !pasteSignIn && !install.managed && (
+      {(install.command || signInCommand) && !deviceSignIn && !browserSignIn && !pasteSignIn && !install.managed && !(oneButton && !cloudHome) && (
         <div className="mt-3 border-t border-hairline/40 pt-2">
           {!cloudHome && <p className="mb-1 text-[12px] leading-relaxed text-ink-secondary">{t("engineSetup.sameMachine")}</p>}
           {!cloudHome && needsCli(instance) && <p className="mb-1 text-[12px] leading-relaxed text-ink-secondary">{t("engineSetup.pathHint")}</p>}

@@ -23,7 +23,7 @@
   "scripts": {
     "clean": "node scripts/clean.mjs",
     "prepare": "node scripts/install-git-hooks.mjs",
-    "lint": "oxlint --deny-warnings .",
+    "lint": "oxlint --deny-warnings . && oxlint -c .oxlint-hooks.json --deny-warnings src",
     "check:contrast": "node scripts/check-skin-contrast.mjs",
     "i18n:check": "node scripts/generate-locale.mjs --check",
     "dev": "vite",

@@ -156,12 +156,13 @@ describe("connecting an AI in the welcome", () => {
 
 describe("the welcome's first three ways to connect an AI", () => {
   type Row = { id: string; driverKind: string; access?: string; readOnly?: boolean; ready?: boolean;
-    authentication?: { method?: string }; snapshot?: { authenticationUnavailableReason?: string } };
+    authentication?: { method?: string }; snapshot?: { state?: string; authenticationUnavailableReason?: string } };
   const row = (id: string, driverKind: string, extra: Partial<Row> = {}): Row => ({ id, driverKind, ...extra });
   const first = (rows: Row[]) => firstAis(rows, (r) => r.ready === true).map(({ kind, instance }) => [kind, instance.id]);
 
-  it("are Claude, ChatGPT and OpenCode, in that order, whatever order they are listed in", () => {
-    expect(first([row("opencodeGo", "opencodeGo"), row("grok", "grokAgent"), row("codex", "codex"), row("claude", "claudeAgent")]))
+  it("are Claude, then ChatGPT, then OpenCode only where it is on this computer already", () => {
+    expect(first([row("opencodeGo", "opencodeGo"), row("codex", "codex"), row("claude", "claudeAgent")])).toEqual([["claude", "claude"], ["chatgpt", "codex"]]);
+    expect(first([row("opencodeGo", "opencodeGo", { snapshot: { state: "available" } }), row("grok", "grokAgent"), row("codex", "codex"), row("claude", "claudeAgent")]))
       .toEqual([["claude", "claude"], ["chatgpt", "codex"], ["opencode", "opencodeGo"]]);
     expect(first([row("grok", "grokAgent")])).toEqual([]);
   });
@@ -251,6 +252,7 @@ describe("the first run's screens", () => {
     expect(beatsFor({})).toEqual(["meet", "ai", "about", "voice", "firstJob", "done", "chief"]);
     expect(beatsFor({ hosted: false, local: true })).toEqual(["meet", "ai", "here", "away", "about", "voice", "firstJob", "done", "chief"]);
     expect(beatsFor({ local: true, mac: true })).toEqual(["meet", "ai", "here", "away", "access", "about", "voice", "firstJob", "done", "chief"]);
+    expect(beatsFor({ local: true, nothingHere: true }), "nothing to bring in").toEqual(["meet", "ai", "away", "about", "voice", "firstJob", "done", "chief"]);
     expect(progressBeats(beatsFor({})), "the Chief step is a dialog, not a screen").not.toContain("chief");
     expect(resumeBeat(beatsFor({}), "voice")).toBe("voice");
     expect(resumeBeat(beatsFor({}), "access"), "not offered here").toBe("meet");

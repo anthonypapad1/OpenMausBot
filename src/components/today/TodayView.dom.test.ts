@@ -71,6 +71,15 @@ it("says the person is all caught up when nothing needs them, with no Needs you 
   expect(host.querySelector("[aria-labelledby='today-team']")?.textContent).toContain("What your Desks finish shows up here.");
 });
 
+it("asks for an AI instead of saying all caught up while none is connected", async () => {
+  await draw({ view: calm, noAi: true });
+  expect(text("h1")).toBe("Your team is ready. It needs an AI.");
+  expect(host.querySelector("[data-today-no-ai] button")?.textContent).toBe("Connect an AI");
+  await draw({ noAi: true });
+  expect(text("h1"), "deadlines still come first").toBe("2 things need you today.");
+  expect(host.querySelector("[data-today-no-ai]")).not.toBeNull();
+});
+
 it("puts the overdue deadline first, on the urgent tint, and opens Deal Desk's chat from its button", async () => {
   const props = await draw({});
   const cards = [...host.querySelectorAll<HTMLElement>("[data-today-card]")];

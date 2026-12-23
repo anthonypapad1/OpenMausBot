@@ -33,6 +33,7 @@ export function VaultChoices({ kind, botId, botName, threadId, messageId }: {
     setUsing(choice.id);
     setError(null);
     try {
+      // oxlint-disable-next-line react/rules-of-hooks -- an API call, not a hook
       await useSaved(kind, { botId, threadId, messageId }, choice.id);
       returnFocusToComposer();
     } catch (cause) {

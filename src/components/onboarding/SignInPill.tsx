@@ -23,7 +23,7 @@ const QUIET_PILL = "ui-button ui-button-pill ui-button-lg w-[288px] max-w-full";
 
 type Slot =
   | { kind: "start" }
-  | { kind: "busy" }
+  | { kind: "busy"; settingUp?: true }
   | { kind: "waiting"; flowId: string; link: string | null }
   | { kind: "paste"; flowId: string; link: string | null }
   | { kind: "code"; flowId: string; code: string; link: string | null };
@@ -65,15 +65,20 @@ export function useSignInPill(instance: InstanceInfo | undefined, place: Connect
     setSlot({ kind: "start" });
   };
 
-  const install = async () => {
-    setSlot({ kind: "busy" });
+  /** True when its sign-in now has to go on in the Connect an AI dialog. */
+  const install = async (): Promise<boolean> => {
+    setSlot({ kind: "busy", settingUp: true });
     setError(null);
     try {
-      await api(`${base}/install`, { method: "POST" });
+      const answer: { instances?: InstanceInfo[] } | undefined = await api(`${base}/install`, { method: "POST" });
       try { await refreshInstances(); } catch {}
+      const installed = answer?.instances?.find((candidate) => candidate.instanceId === id);
+      // The person pressed Sign in: once its program is here, the sign-in follows by itself.
+      if (live.current && installed && needsSignIn(installed) && pillWay(installed) === "sign-in") { await start(); return false; }
       try { await refreshModels(id); } catch {}
       if (live.current) setSlot({ kind: "start" });
-    } catch (cause) { fail(cause); }
+      return live.current && installed !== undefined && needsSignIn(installed) && pillWay(installed) === "dialog";
+    } catch (cause) { fail(cause); return false; }
   };
 
   const start = async () => {
@@ -221,14 +226,16 @@ export function SignInPill({ pill, instance, name = instance?.displayName ?? "",
     return (
       <button type="button" data-sign-in="waiting" className={look} aria-disabled={!link}
         onClick={() => link && void openExternalLink(link).catch(() => {})}>
-        <LoaderCircle size={14} aria-hidden="true" className="shrink-0 animate-spin" />{t("onboarding.meet.waiting", { name })}
+        <LoaderCircle size={14} aria-hidden="true" className="shrink-0 animate-spin" />{t(slot.kind === "busy" && slot.settingUp ? "onboarding.meet.settingUp" : "onboarding.meet.waiting", { name })}
       </button>
     );
   }
   if (slot.kind === "paste") return <div className="[&>:first-child]:w-full"><PasteSlot name={name} onSubmit={(code) => void submit(code)} /><OpenPage name={name} link={slot.link} /></div>;
   if (slot.kind === "code") return <div className="[&>:first-child]:w-full"><CodeSlot code={slot.code} /><OpenPage name={name} link={slot.link} /></div>;
   const way = instance && engineReady(instance) ? "use" : pillWay(instance);
-  const label = setUp && (way === "install" || way === "dialog") ? t("onboarding.meet.setUp", { name })
+  const signsInNext = way === "install" && instance?.authentication?.method !== undefined;
+  const label = signsInNext ? t("onboarding.meet.signIn", { name })
+    : setUp && (way === "install" || way === "dialog") ? t("onboarding.meet.setUp", { name })
     : way === "install" ? t("onboarding.meet.install", { name })
     : way === "sign-in" ? t("onboarding.meet.signIn", { name })
     : instance ? t("onboarding.meet.connectNamed", { name }) : t("onboarding.meet.connectAi");
@@ -237,7 +244,7 @@ export function SignInPill({ pill, instance, name = instance?.displayName ?? "",
       onClick={() => {
         step("chosen", { driverKind: instance?.driverKind ?? "" });
         onPick?.();
-        if (way === "install") void install();
+        if (way === "install") void install().then((dialog) => { if (dialog) onDialog(); });
         else if (way === "sign-in") void start();
         else if (way === "dialog") onDialog();
       }}>

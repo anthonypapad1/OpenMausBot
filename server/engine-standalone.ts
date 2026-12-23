@@ -687,10 +687,16 @@ export async function replaceFile(from: string, to: string): Promise<void> {
 /** A folder of the app's own: created when missing, refused when it is a link or anything but a real folder, since
  * removing things inside a link would remove the person's own files. */
 async function realFolder(path: string, release: StandaloneRelease): Promise<void> {
-  const info = await lstat(path).catch(() => null);
+  let info = await lstat(path).catch(() => null);
   if (!info) {
-    await mkdir(path, { mode: 0o700 });
-    return;
+    try {
+      await mkdir(path, { mode: 0o700 });
+      return;
+    } catch (error) {
+      // Another AI's install, started at the same moment, made it first: it is checked like any folder found here.
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+      info = await lstat(path);
+    }
   }
   if (!info.isDirectory()) {
     throw Object.assign(new StandaloneInstallError(`Corso's folder for ${release.name} is not a plain folder (${path}), so nothing was changed. Move it away, then try again.`), userErrorFields(userError("serverError.install.notPlainFolder", { name: release.name, path: path })));

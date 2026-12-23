@@ -33,7 +33,7 @@ it("opens the dialog when there is nothing the pill can do itself", () => {
 it("keeps a way to the provider's page while its code is due, for a browser that blocked the tab", () => {
   const link = "https://claude.ai/oauth/authorize";
   const html = (slot: ReturnType<typeof useSignInPill>["slot"]) => renderToStaticMarkup(createElement(SignInPill, {
-    pill: { slot, error: null, install: async () => {}, start: async () => undefined, submit: async () => undefined }, instance: signedOut("paste-code"), name: "Claude", waiting: false, onDialog: () => {} }));
+    pill: { slot, error: null, install: async () => false, start: async () => undefined, submit: async () => undefined }, instance: signedOut("paste-code"), name: "Claude", waiting: false, onDialog: () => {} }));
   expect(html({ kind: "paste", flowId: "f", link })).toContain("Open the Claude sign-in page");
   expect(html({ kind: "code", flowId: "f", code: "ABCD-1234", link })).toContain("Open the Claude sign-in page");
   expect(html({ kind: "paste", flowId: "f", link: null })).not.toContain("data-sign-in-page");

@@ -107,6 +107,33 @@ describe("the cards", () => {
   });
 });
 
+describe("the notice on a first run", () => {
+  it("waits behind the first screen's dialog and comes up once that closes", async () => {
+    vi.useFakeTimers();
+    vi.doMock("@/state/store", async (original) => ({ ...(await original<object>()), useStore: () => ({ state: {} }) }));
+    vi.doMock("./AppNotices", () => ({ AppNotices: () => null }));
+    vi.doMock("@/lib/corner-popup", async (original) => ({ ...(await original<object>()), cornerPopupWaits: () => false }));
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.checkVisibility = () => true;
+    try {
+      install();
+      document.body.append(dialog);
+      const { SharingNotices } = await import("./SharingNotices");
+      await render(createElement(SharingNotices, { quiet: false, viewer: null }));
+      await act(async () => vi.advanceTimersByTime(1_100));
+      expect(document.body.textContent).not.toContain("Nothing is sent until you close this.");
+      dialog.remove();
+      await act(async () => vi.advanceTimersByTime(1_100));
+      expect(document.body.textContent).toContain("Nothing is sent until you close this.");
+    } finally {
+      dialog.remove();
+      vi.doUnmock("@/state/store"); vi.doUnmock("./AppNotices"); vi.doUnmock("@/lib/corner-popup");
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("what's been shared", () => {
   it("shows each request in plain words and, opened, exactly as it was sent", async () => {
     install({ noticed: true });

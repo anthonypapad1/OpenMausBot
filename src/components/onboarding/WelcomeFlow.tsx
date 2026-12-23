@@ -3,7 +3,7 @@ import { setEmailGateDone, track } from "@/lib/analytics";
 import { productName } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { EMPTY_INTAKE, intakeAnswered, mergeAboutMe, type FirstJobId, type IntakeAnswers } from "@/lib/corso-intake";
-import { firstRunMakesDesks, pathDesks } from "@/lib/desks/path-desks";
+import { pathDesks, welcomeDeskAnswers } from "@/lib/desks/path-desks";
 import { createFirstRunDesks } from "@/lib/first-run-desks";
 import { chiefChoices, chiefFor, chiefStepFits, createChiefPatch, holdBotCount, myDefaultBot, setChiefStepOpen, stageIntro, useViewerEmail } from "@/lib/default-bot";
 import { appendComposerDraft } from "@/lib/drafts";
@@ -11,6 +11,7 @@ import { t } from "@/lib/i18n";
 import { beatsFor, completionPatch, firstRunPatch, markWelcomeFinished, resumeBeat, showWelcome, SKIPPABLE_BEATS, type BeatId } from "@/lib/onboarding";
 import { setupAnswerApi } from "@/lib/setup-answer";
 import { localSetupImport, setupImportApi } from "@/lib/setup-import";
+import { detectionCount } from "../../../shared/setup-import";
 import { clearSetupImport } from "@/lib/setup-import-run";
 import { clearWelcomeDraft, readWelcomeDraft, saveWelcomeDraft } from "@/lib/welcome-draft";
 import { api, useStore } from "@/state/store";
@@ -87,9 +88,23 @@ export function WelcomeFlow({
   const keepsDraft = !replay && !embedded && !hosted;
   const local = localSetupImport(hosted || state.config?.cloudHome === true);
   const mac = local && window.ogb?.platform === "darwin" && window.ogb.permComputer !== undefined;
-  const beats = useMemo(() => beatsFor({ hosted, local, mac }), [hosted, local, mac]);
+  // Most people have no other AI's setup on this Mac, so that screen shows only once a look, taken while they read the
+  // first one, hasn't come back empty. A run already on it (a reload) keeps it.
+  const [nothingHere, setNothingHere] = useState(false);
+  const beats = useMemo(() => beatsFor({ hosted, local, mac, nothingHere }), [hosted, local, mac, nothingHere]);
   const [saved] = useState(() => (keepsDraft ? readWelcomeDraft() : null));
   const [beat, setBeat] = useState<BeatId>(() => resumeBeat(beats, initialBeat ?? saved?.beat));
+  const beatNow = useRef(beat);
+  beatNow.current = beat;
+  useEffect(() => {
+    if (!local) return;
+    const controller = new AbortController();
+    setupImportApi.detect(controller.signal).then(
+      (found) => { if (!controller.signal.aborted && detectionCount(found) === 0 && beatNow.current !== "here") setNothingHere(true); },
+      () => {},
+    );
+    return () => controller.abort();
+  }, [local]);
   const root = useRef<HTMLDivElement>(null);
   const finishing = useRef(false);
   const record = useRef(state.config?.onboarding);
@@ -108,6 +123,9 @@ export function WelcomeFlow({
   const bots = useRef(state.bots);
   bots.current = state.bots;
   const firstRun = !replay && !embedded && !hosted;
+  const empty = firstRun && !state.bots.some((bot) => !bot.hidden && bot.id !== maus?.id);
+  const desksFor = useRef<IntakeAnswers | null>(null);
+  desksFor.current = embedded || hosted ? null : welcomeDeskAnswers(answers, empty);
   const desksCounted = useRef<(() => void) | null>(null);
   useEffect(() => {
     if (!firstRun) return;
@@ -146,7 +164,7 @@ export function WelcomeFlow({
       const lead = bots.current.find((bot) => bot.id === botId) ?? maus;
       if (firstJob.current && lead) appendComposerDraft(`bot:${lead.id}:${lead.threadId}`, t(FIRST_JOB_KEYS[firstJob.current]));
       // the path's Desks join the sidebar behind the Chief's chat
-      if (!embedded && !hosted && firstRunMakesDesks(intake.current)) void createFirstRunDesks(intake.current, dispatch);
+      if (desksFor.current) void createFirstRunDesks(desksFor.current, dispatch);
       desksCounted.current?.();
       try {
         const patch = replay ? completionPatch() : firstRunPatch(record.current, new Date());
@@ -271,7 +289,7 @@ export function WelcomeFlow({
       ) : beat === "access" ? (
         <AccessStep {...nav} onRestart={restart} />
       ) : beat === "done" ? (
-        <DoneStep {...nav} lead={lead} desks={firstRunMakesDesks(answers) ? pathDesks(answers).map((desk) => desk.name) : []}
+        <DoneStep {...nav} lead={lead} desks={desksFor.current ? pathDesks(desksFor.current).map((desk) => desk.name) : []}
           firstJob={job !== null} hasAi={state.instances.some(aiRuns)} />
       ) : (
         <WelcomeStep {...nav} hosted={hosted} />

@@ -1,7 +1,7 @@
 // The Today page: what needs the person, what each bot on their team is doing, their deals and what got done. It reads the
 // shared deal list and the report of every bot's work. People who aren't technical land here every morning, so it reads
 // larger than the rest of the app.
-import { useCallback, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { activeLocale, intlLocale, t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { localizedRelativeTime } from "@/lib/relative-time";
@@ -12,6 +12,9 @@ import { refreshDealsToday, refreshTeamToday, useDealsToday, useTeamToday } from
 import { openBot, openThread, useStore, type Bot } from "@/state/store";
 import type { DealComingUp, DealTimeline, DealTodayView } from "../../../shared/deals";
 import type { TodayReport } from "../../../shared/today";
+import { engineReady } from "../EngineLibrary";
+import { ConnectAiDialog } from "../onboarding/ConnectAi";
+import { ConnectAiPlaceContext } from "@/lib/connect-ai-events";
 import { WindowDragStrip } from "../DesktopCapabilities";
 import { AnswerReminder } from "../setup-answer/AnswerReminder";
 import { SkillUpdates } from "./SkillUpdates";
@@ -35,6 +38,8 @@ export interface TodayPageProps {
   onOpenNeed: (item: TeamNeed) => void;
   onRetry: () => void;
   reminder?: ReactNode;
+  /** No AI works yet, and this person can connect one here. */
+  noAi?: boolean;
 }
 
 export function TodayView() {
@@ -48,11 +53,14 @@ export function TodayView() {
     if (item.threadId) openThread(dispatch, { botId: needBot(item), threadId: item.threadId }, state, showThreads);
     else if (bot) onOpenBot(bot);
   };
-  return <TodayPage view={view} report={report} failed={failed} bots={state.bots} routines={state.routines} now={Date.now()} onOpenBot={onOpenBot} onOpenNeed={onOpenNeed} reminder={<><AnswerReminder /><SkillUpdates /></>}
+  // An organization's shared server brings its own AI, so only this computer or the person's own Cloud asks for one.
+  const mine = window.ogb?.remoteClient?.active === false || (state.config?.cloudHome === true && !state.config.team);
+  const noAi = mine && state.instances.length > 0 && !state.instances.some(engineReady);
+  return <TodayPage noAi={noAi} view={view} report={report} failed={failed} bots={state.bots} routines={state.routines} now={Date.now()} onOpenBot={onOpenBot} onOpenNeed={onOpenNeed} reminder={<><AnswerReminder /><SkillUpdates /></>}
     onRetry={() => { void refreshDealsToday(); void refreshTeamToday(); }} />;
 }
 
-export function TodayPage({ view, report, failed, bots, routines, now, onOpenBot, onOpenNeed, onRetry, reminder }: TodayPageProps) {
+export function TodayPage({ view, report, failed, bots, routines, now, onOpenBot, onOpenNeed, onRetry, reminder, noAi = false }: TodayPageProps) {
   const locale = intlLocale();
   const cards = view ? todayCards(view, locale) : [];
   const needs = teamNeeds(report, bots);
@@ -70,11 +78,12 @@ export function TodayPage({ view, report, failed, bots, routines, now, onOpenBot
         <TodaySky bots={bots} waitingIds={waiting} onOpenBot={onOpenBot}>
           <header>
             <p className="text-[15px] leading-[22px]">{view ? `${greeting} ${longDate(today, locale)}` : longDate(today, locale)}</p>
-            <h1 className="mt-1 text-balance text-[44px] font-normal leading-[48px] tracking-[-0.03em] [word-spacing:0.06em]">{view ? t(headlineKey(count), { count }) : greeting}</h1>
+            <h1 className="mt-1 text-balance text-[44px] font-normal leading-[48px] tracking-[-0.03em] [word-spacing:0.06em]">{view ? t(noAi && count === 0 ? "today.headline.noAi" : headlineKey(count), { count }) : greeting}</h1>
           </header>
         </TodaySky>
         <div className="mx-auto w-full max-w-[1120px] px-4 pb-16 sm:px-8 lg:px-14">
           {failed && <LoadProblem shown={view !== null} onRetry={onRetry} />}
+          {noAi && <NoAi />}
           {reminder}
           {view && (
             <div className="mt-8 flex flex-col gap-12 xl:flex-row xl:items-start xl:gap-14">
@@ -90,6 +99,18 @@ export function TodayPage({ view, report, failed, bots, routines, now, onOpenBot
         </div>
       </div>
     </main>
+  );
+}
+
+/** Nothing on the team can work before an AI is connected, so the page says so and connects one here. */
+function NoAi() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div data-today-no-ai="" className="mt-6 flex flex-col items-start gap-4">
+      <p className="max-w-[560px] text-[15px] leading-[22px] text-ink">{t("today.noAi")}</p>
+      <button type="button" onClick={() => setOpen(true)} className="ui-button ui-button-lg ui-button-pill ui-button-primary">{t("onboarding.meet.connectAi")}</button>
+      {open && <ConnectAiPlaceContext.Provider value="today"><ConnectAiDialog tested={null} onClose={() => setOpen(false)} /></ConnectAiPlaceContext.Provider>}
+    </div>
   );
 }
 

@@ -49,12 +49,13 @@ export function NotesQuestion({ onDone }: { onDone: () => void }) {
 /** The two privacy cards come before the app's other notices, which stay quiet while one is up. */
 export function SharingNotices({ quiet, viewer }: { quiet: boolean; viewer: WelcomeViewer | null }) {
   const { state } = useStore();
+  const updater = useUpdaterState();
   const sharing = useSharing();
   const [asking, setAsking] = useState(false);
   const noticeDue = Boolean(sharing?.sends && !sharing.noticed);
   const askDue = Boolean(sharing?.askNotes);
   const blocked = useOtherDialogOpen(noticeDue || (askDue && !asking));
-  const free = !blocked && !cornerPopupWaits(state, useUpdaterState(), { quiet, idle: true, viewer });
+  const free = !blocked && !cornerPopupWaits(state, updater, { quiet, idle: true, viewer });
   useEffect(() => { if (askDue && free) setAsking(true); }, [askDue, free]);
   const card = noticeDue && free ? <SharingNotice usage={sharing!.usage} /> : asking && !quiet ? <NotesQuestion onDone={() => setAsking(false)} /> : null;
   return <>

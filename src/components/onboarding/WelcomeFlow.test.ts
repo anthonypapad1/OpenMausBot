@@ -231,6 +231,16 @@ describe("on the desktop app's own Mac", () => {
     expect(bridge.permComputerRequest).not.toHaveBeenCalled();
   });
 
+  it("leaves out bringing things in from this Mac when there is nothing to bring", async () => {
+    const answer = f.api.getMockImplementation()!;
+    f.api.mockImplementation(async (path: string, init?: { method?: string; body?: string }) => path === "/api/setup-import" ? { skills: [], tools: [], notes: [] } : answer(path, init));
+    await toHere();
+    expect(text()).toContain("Step 3 of 8");
+    expect(title()).toBe("Bring in what your online AIs know");
+    await on("Back");
+    expect(title()).toBe("Connect your AI");
+  });
+
   it("brings in the AIs left ticked while the person carries on, and says how it went", async () => {
     await toHere();
     expect(host.querySelector('[data-here-source="claudeCode"]')?.textContent).toContain("Standing instructions, 3 memory notes, and 1 skill");
@@ -411,6 +421,14 @@ describe("the kind of work the person does", () => {
     await press("Continue");
     await meetChief();
     expect(f.draft, "the consumer's job went with its path").not.toHaveBeenCalled();
+    expect(made()!.map((desk) => desk.name), "nobody new is left with an empty street").toEqual(["Deal Desk", "Listing Desk", "Inbox Desk", "Compliance Desk", "Marketing Desk"]);
+  });
+
+  it("makes no Desks for someone who skipped the question with a team already here, and says so at the end", async () => {
+    f.state = { ...f.state, bots: [maus, own] };
+    await show();
+    await toEnd();
+    expect(host.querySelectorAll("[data-done-street] li")).toHaveLength(1);
     expect(f.desks).not.toHaveBeenCalled();
   });
 });
@@ -465,8 +483,6 @@ describe("What's new", () => {
     vi.stubGlobal("ogb", { remoteClient: { active: false }, cloudAccount: { offer: vi.fn() }, desktopNotices: { seen } });
     await show();
     await toQuestions();
-    await act(async () => {});
-    await on();
     await on("Skip for now");
     await throughQuestions();
     await on("Open Today");
@@ -493,30 +509,37 @@ describe("with no AI working yet", () => {
     await on("Set up later");
     expect(title()).toBe("Tell us about your business");
     await throughQuestions();
-    expect(text()).toContain("No AI is connected yet.");
+    expect(text()).toContain("your team needs an AI before it can work");
   });
 
-  it("offers Claude, ChatGPT and OpenCode as equal pills, Claude first and the one Enter presses", async () => {
+  it("offers Claude and ChatGPT as equal pills, Claude first and the one Enter presses, and leaves installing OpenCode to the other ways", async () => {
     const plan = { instanceId: "chatgpt", driverKind: "codex", displayName: "ChatGPT plan", install: { docsUrl: "https://example.test" },
       snapshot: { state: "available", authenticated: false }, authentication: { method: "browser-pkce" }, models: { default: "m", options: [] } } as InstanceInfo;
     f.state = { ...f.state, instances: [signIn(), plan, notInstalledOpenCode] };
     await showAi();
     const pills = [...host.querySelectorAll("[data-first-ais] button")].map((node) => node.textContent);
-    expect(pills).toEqual(["Sign in with Claude", "Sign in with ChatGPT", "Install OpenCode"]);
+    expect(pills).toEqual(["Sign in with Claude", "Sign in with ChatGPT"]);
     expect([...host.querySelectorAll("[data-primary]")].map((node) => node.textContent), "one primary pill").toEqual(["Sign in with Claude"]);
     expect(button("Other ways to connect")).toBeDefined();
     expect(button("Set up later")).toBeDefined();
   });
 
-  it("says Set up ChatGPT, not Install, while Codex isn't on this computer yet", async () => {
+  it("says Sign in while their programs aren't on this computer yet, then sets one up and goes straight on to its sign-in", async () => {
     const plan = { instanceId: "chatgpt", driverKind: "codex", displayName: "ChatGPT plan", snapshot: { state: "unavailable" },
       install: { docsUrl: "https://example.test", server: { package: "@openai/codex" } }, authentication: { method: "browser-pkce" }, models: { default: "m", options: [] } } as InstanceInfo;
     const claudeToInstall = { ...claude(false), install: { docsUrl: "https://example.test", server: { package: "@anthropic-ai/claude-code" } } } as InstanceInfo;
     f.state = { ...f.state, instances: [claudeToInstall, plan, { ...plan, instanceId: "codex", install: { docsUrl: "https://example.test" } }] };
     await showAi();
-    expect([...host.querySelectorAll("[data-first-ais] button")].map((node) => node.textContent)).toEqual(["Install Claude", "Set up ChatGPT"]);
-    await press("Set up ChatGPT");
+    expect([...host.querySelectorAll("[data-first-ais] button")].map((node) => node.textContent)).toEqual(["Install Claude", "Sign in with ChatGPT"]);
+    const answer = f.api.getMockImplementation()!;
+    f.api.mockImplementation(async (path: string, init?: { method?: string; body?: string }) => path.endsWith("/install") ? { instances: [{ ...plan, snapshot: { state: "available", authenticated: false } }] }
+      : path.endsWith("/auth/start") ? { auth: { phase: "waiting", flowId: "f1", authorizationUrl: null } } : answer(path, init));
+    await press("Sign in with ChatGPT");
+    await act(async () => {});
     expect(f.api).toHaveBeenCalledWith("/api/instances/chatgpt/install", { method: "POST" });
+    expect(f.api, "no second press").toHaveBeenCalledWith("/api/instances/chatgpt/auth/start", { method: "POST" });
+    await act(async () => root.unmount());
+    root = createRoot(host);
     // Without an install the app can run, it opens the dialog under the same label.
     f.state = { ...f.state, instances: [claudeToInstall, { ...plan, install: { docsUrl: "https://example.test" } }] };
     await showAi();
@@ -524,11 +547,13 @@ describe("with no AI working yet", () => {
     expect(host.querySelector("[data-connect-ai]")).not.toBeNull();
   });
 
-  it("installs OpenCode from its pill and counts its free model once it answered, since the person picked it", async () => {
+  it("installs OpenCode from the other ways and counts its free model once it answered, since the person picked it", async () => {
     f.state = { ...f.state, instances: [signIn(), notInstalledOpenCode] };
     await showAi();
-    await press("Install OpenCode");
-    expect(f.api).toHaveBeenCalledWith("/api/instances/opencodeGo/install", { method: "POST" });
+    await press("Other ways to connect");
+    await press("OpenCode");
+    await act(async () => { host.querySelector<HTMLElement>('[data-engine-setup="opencodeGo"]')!.click(); });
+    await act(async () => { host.querySelector("[data-connect-ai]")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
     // Installed, still listing its models: its pill waits.
     f.state = { ...f.state, instances: [signIn(), { ...freeOpenCode, snapshot: { state: "available", authenticated: true }, models: { default: "", options: [] }, aiTest: undefined }] };
     await showAi();

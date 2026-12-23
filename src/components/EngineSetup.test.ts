@@ -171,20 +171,24 @@ describe("install from Settings on the server", () => {
     const markup = render(npmEngine({ state: "unavailable", reason: "`kimi` CLI not found" }));
     expect(markup).toContain("Install Kimi here");
     expect(markup).toContain("the computer your Desks run on");
-    expect(markup).toContain("Prefer a terminal?");
     expect(markup).toContain("npm install -g kimi-fixture");
     expect(markup).not.toContain("needs");
+    // Why it isn't here and doing it by hand are for someone the button didn't work for.
+    const trouble = markup.slice(markup.indexOf("<details"), markup.indexOf("</details>"));
+    for (const word of ["Having trouble?", "CLI not found", "npm install -g kimi-fixture", "Set CLI", "Check again"]) {
+      expect(trouble).toContain(word);
+      expect(markup.replace(trouble, "")).not.toContain(word);
+    }
   });
 
   it("keeps a quiet setup's probe reason behind Details, in plain grey, never as an alert", () => {
     vi.stubGlobal("window", { ogb: { platform: "linux" } });
     const reason = "`kimi` isn't installed, or isn't on this app's PATH.";
-    const engine = npmEngine({ state: "unavailable", reason });
+    const engine = npmEngine({ state: "unavailable", reason }, false);
     const quiet = renderToStaticMarkup(createElement(StoreProvider, null, createElement(EngineSetup, { instance: engine, quiet: true })));
     expect(quiet).toMatch(/<details data-engine-setup-reason="true" class="[^"]*text-ink-tertiary"><summary[^>]*>Details<\/summary><p[^>]*>`kimi` isn&#x27;t installed/);
     expect(quiet).not.toContain('role="alert"');
     expect(quiet).not.toContain("text-danger");
-    expect(quiet).toContain("Install Kimi here");
     expect(render(engine)).toMatch(/role="alert" class="[^"]*text-danger">`kimi` isn&#x27;t installed/);
   });
 
@@ -215,7 +219,7 @@ describe("install from Settings on the server", () => {
     expect(standalone).toContain("About 80 MB download");
     expect(render(opencode({ standalone: { version: "1.19.4", downloadBytes: 64_291_659 } }))).toContain("About 64 MB download");
     const withNpm = render(opencode({ standalone: { version: "1.19.4", downloadBytes: 79_667_571 }, package: "opencode-ai" }));
-    expect(withNpm).toContain("Prefer a terminal?");
+    expect(withNpm).toContain("Having trouble?");
     expect(withNpm).toContain("npm install -g opencode-ai");
     const neither = render(opencode());
     expect(neither).not.toContain("Install OpenCode here");

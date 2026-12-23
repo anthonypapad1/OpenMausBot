@@ -18,6 +18,7 @@ function scopedSource(value: StoreValue): StoreSource {
 
 /** useStore only reads a context, and a component stays on one side of this branch, so calling it here is safe. */
 function useStoreSource(): StoreSource {
+  // oxlint-disable-next-line react/rules-of-hooks -- see above
   return useContext(StoreSourceContext) ?? scopedSource(useStore());
 }
 

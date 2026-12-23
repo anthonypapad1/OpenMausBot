@@ -110,12 +110,12 @@ export const INTAKE_BEATS: readonly BeatId[] = ["about", "voice", "firstJob"];
 export const SKIPPABLE_BEATS: readonly BeatId[] = ["here", "away", "access", ...INTAKE_BEATS];
 
 /** The welcome, connecting an AI, what the person's other AIs know (`local`: the desktop app on its own server, the only
- * place that can read this computer), the Mac's permissions (`mac`), Corso's questions, and the end. The Chief step comes
+ * place that can read this computer; not `nothingHere`, when they know nothing), the Mac's permissions (`mac`), Corso's questions, and the end. The Chief step comes
  * after the end only where there is a bot to choose. A hosted place's admin only meets the app: their team's bots, Chief and
  * answers are already set up. */
-export function beatsFor(options: { hosted?: boolean; local?: boolean; mac?: boolean }): BeatId[] {
+export function beatsFor(options: { hosted?: boolean; local?: boolean; mac?: boolean; nothingHere?: boolean }): BeatId[] {
   if (options.hosted) return ["meet"];
-  return BEAT_ORDER.filter((beat) => (beat === "here" || beat === "away" ? options.local === true : beat === "access" ? options.mac === true : true));
+  return BEAT_ORDER.filter((beat) => (beat === "here" ? options.local === true && !options.nothingHere : beat === "away" ? options.local === true : beat === "access" ? options.mac === true : true));
 }
 
 /** The screens the progress counts: the Chief step is a dialog over the app, after the last of them. */
@@ -192,17 +192,17 @@ export function aiChoices<Instance extends AiChoice>(instances: readonly Instanc
   return { recommended, others: instances.filter((instance) => instance !== recommended) };
 }
 
-export type FirstAiKind = "claude" | "chatgpt" | "opencode";
+export type FirstAiKind = "claude" | "chatgpt" | "gemini" | "opencode";
 
 interface FirstAi extends AiChoice {
   authentication?: { method?: string };
-  snapshot?: { freeFallback?: boolean; authenticationUnavailableReason?: string };
+  snapshot?: { state?: string; freeFallback?: boolean; authenticationUnavailableReason?: string };
 }
 
-const FIRST_AIS: ReadonlyArray<[FirstAiKind, string]> = [["claude", "claudeAgent"], ["chatgpt", "codex"], ["opencode", "opencodeGo"]];
+const FIRST_AIS: ReadonlyArray<[FirstAiKind, string]> = [["claude", "claudeAgent"], ["chatgpt", "codex"], ["gemini", "antigravityAgent"], ["opencode", "opencodeGo"]];
 
-/** The welcome's three first ways to connect an AI, in this order: a Claude account, a ChatGPT account through Codex and
- * OpenCode. Each is the provider's own sign-in that can work here: one already `ready` first, then ChatGPT's plan sign-in
+/** The welcome's first ways to connect an AI, in this order: a Claude account, a ChatGPT account through Codex, a
+ * Google account through Gemini, and OpenCode only where it is on this computer already (installing it waits under the other ways). Each is the provider's own sign-in that can work here: one already `ready` first, then ChatGPT's plan sign-in
  * in the browser, else the first listed (on a Cloud, which refuses the plan sign-in, Codex's own). */
 export function firstAis<Instance extends FirstAi>(
   instances: readonly Instance[],
@@ -212,6 +212,7 @@ export function firstAis<Instance extends FirstAi>(
     && !instance.snapshot?.authenticationUnavailableReason);
   return FIRST_AIS.flatMap(([kind, driverKind]) => {
     const group = own.filter((instance) => instance.driverKind === driverKind);
+    if (kind === "opencode" && !group.some((candidate) => ready(candidate) || candidate.snapshot?.state === "available")) return [];
     const instance = group.find(ready) ?? group.find((candidate) => candidate.authentication?.method === "browser-pkce") ?? group[0];
     return instance ? [{ kind, instance }] : [];
   });

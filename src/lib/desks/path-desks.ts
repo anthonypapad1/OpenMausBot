@@ -277,6 +277,16 @@ export function pathDesks(answers: IntakeAnswers): ReadyBot[] {
   return DESK_BOTS;
 }
 
-/** Whether the first run makes the path's Desks: once the person picked a path, residential included. Skipping the
- * question makes none; the gallery still offers them, one Add each. */
-export const firstRunMakesDesks = (answers: IntakeAnswers): boolean => answers.path != null;
+/** The answers whose Desks the welcome makes, or null for none: a picked path's always. Someone who skipped the question
+ * on an install with no Desks yet (`empty`) gets the residential ones, as the questions after it assume; anyone else who
+ * skips keeps the team they have. */
+export function welcomeDeskAnswers(answers: IntakeAnswers, empty: boolean): IntakeAnswers | null {
+  if (answers.path != null) return answers;
+  return empty ? { ...answers, path: "residential" } : null;
+}
+
+/** The catalog Desk `bot` was made as, while it keeps that Desk's name and description. */
+export function catalogDesk(bot: { name: string; description?: string }): ReadyBot | undefined {
+  return [...DESK_BOTS, ...COMMERCIAL_DESKS, ...PROPERTY_DESKS, MY_MOVE_DESK, officeComplianceDesk()]
+    .find((desk) => desk.name === bot.name && desk.description === bot.description);
+}

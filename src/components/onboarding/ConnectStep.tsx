@@ -56,7 +56,7 @@ export function ConnectStep({ beat, beats, onNext, onBack }: StepNav) {
   const [picked, setPicked] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
-  const [dialog, setDialog] = useState(false);
+  const [dialog, setDialog] = useState<{ lead?: string } | null>(null);
   const pickedWorks = state.instances.some((instance) => instance.instanceId === picked && aiRuns(instance));
   const tested = useWelcomeAi(pickedWorks ? state.instances.filter((instance) => instance.instanceId === picked) : state.instances, true, picked, "meet");
   const connected = aiWorks(tested);
@@ -77,6 +77,7 @@ export function ConnectStep({ beat, beats, onNext, onBack }: StepNav) {
   const pills = {
     claude: useSignInPill(choice("claude") ?? lead, "meet"),
     chatgpt: useSignInPill(choice("chatgpt"), "meet"),
+    gemini: useSignInPill(choice("gemini"), "meet"),
     opencode: useSignInPill(choice("opencode"), "meet"),
   };
   const shown = first.length ? first : ready.length ? [] : [{ kind: "claude" as const, instance: lead }];
@@ -115,18 +116,18 @@ export function ConnectStep({ beat, beats, onNext, onBack }: StepNav) {
             <div data-first-ais="" className="flex flex-col items-start gap-2 [&>*]:w-full [&>*]:max-w-[320px]">
               {shown.map(({ kind, instance }, index) => (
                 <SignInPill key={kind} pill={pills[kind]} instance={instance} quiet={index > 0 || ready.length > 0}
-                  name={kind === "chatgpt" ? t("cloudSignIn.codex") : undefined}
+                  name={kind === "chatgpt" ? t("cloudSignIn.codex") : kind === "gemini" ? "Google Gemini" : undefined}
                   setUp={kind === "chatgpt" && instance?.snapshot.state !== "available"}
                   waiting={(testing !== null && instance?.instanceId === testing) || settling(instance)}
-                  onDialog={() => setDialog(true)} onPick={instance && (() => setPicked(instance.instanceId))} />
+                  onDialog={() => setDialog({ lead: instance?.instanceId })} onPick={instance && (() => setPicked(instance.instanceId))} />
               ))}
             </div>
           </section>
         )}
-        <button type="button" onClick={() => setDialog(true)} className="mt-4 rounded text-[13px] leading-[18px] text-accent-text hover:underline">{t("onboarding.meet.otherWays")}</button>
+        <button type="button" onClick={() => setDialog({})} className="mt-4 rounded text-[13px] leading-[18px] text-accent-text hover:underline">{t("onboarding.meet.otherWays")}</button>
         {failure && <p role="alert" className="mt-3 text-[13px] leading-[18px] text-danger">{failure}</p>}
       </StepFrame>
-      {dialog && <ConnectAiDialog tested={tested} onChoose={setPicked} onClose={() => setDialog(false)} />}
+      {dialog && <ConnectAiDialog tested={tested} lead={dialog.lead} onChoose={setPicked} onClose={() => setDialog(null)} />}
     </ConnectAiPlaceContext.Provider>
   );
 }
