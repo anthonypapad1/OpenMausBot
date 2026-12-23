@@ -187,7 +187,7 @@ export async function explain(error: unknown, baseUrl?: string, context: Refusal
     const unsigned = !context.botShell && (context.identity === undefined || context.identity.kind === "none");
     return new HeadlessError(`not allowed: ${said.replace(/^forbidden: /, "")}`, unsigned ? EXIT.needsLogin : EXIT.notAllowed, signInHint(context));
   }
-  if (status === 404 && /^no such (bot|channel|conversation|task|message)\b/i.test(message)) {
+  if (status === 404 && /^no such (bot|desk|channel|conversation|task|message)\b/i.test(message)) {
     return new HeadlessError(message, EXIT.notFound, "openmausbot bots and openmausbot channels list the ids");
   }
   if (status === 409) return new HeadlessError(message, EXIT.conflict, "it is busy: stop it first (openmausbot stop BOT), or try again when it finishes");

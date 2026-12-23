@@ -204,7 +204,7 @@ describe("finished work in a person's inbox", () => {
 });
 
 describe("what still waits on the person", () => {
-  const question = (requestId: string) => ({ title: "Your bot has a question", subtitle: "Which landing page?", options: ["Home", "Pricing"], requestId, requestType: "question" as const });
+  const question = (requestId: string) => ({ title: "Your Desk has a question", subtitle: "Which landing page?", options: ["Home", "Pricing"], requestId, requestType: "question" as const });
   const asked = (f: ReturnType<typeof fixture>, threadId: string, requestId: string, made: ReturnType<typeof card | typeof question> = card(requestId)) => {
     if (!f.bots.find((bot) => bot.id === "reporter")!.tasks.some((task) => task.threadId === threadId)) f.bots.find((bot) => bot.id === "reporter")!.tasks.push({ threadId, title: threadId });
     const line = f.store.appendMessage(threadId, { role: "bot", kind: "options", text: made.title, card: made });

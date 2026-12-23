@@ -150,12 +150,12 @@ describe("Edit Profile boundary markers in sections", () => {
       createElement(StoreProvider, null, createElement(AccessSection, { bot: makeBot(), derived: makeDerived() })),
     );
     expect(markup).toContain(
-      'Where this bot runs its shell and file tools.</div><div class="mt-1 text-[12px] leading-snug text-ink-secondary">Chief-proposable',
+      'Where this Desk runs its shell and file tools.</div><div class="mt-1 text-[12px] leading-snug text-ink-secondary">Chief-proposable',
     );
     expect(markup).toContain(
       'Where Scout works: Chooses for you</div><div class="mt-1 text-[12px] leading-snug text-ink-secondary">Owner-only',
     );
-    expect(markup).toContain("Inbound triggers wired to this bot.");
+    expect(markup).toContain("Inbound triggers wired to this Desk.");
   });
 
   it("shows no Access markers without a covering Chief", () => {

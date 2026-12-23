@@ -169,13 +169,13 @@ describe("Automations page", () => {
   it("opens the New box, and shows the bot filter only for a long list shared by several bots", () => {
     click(buttons(page()).get("New"));
     expect(page().find(named("NewAutomation"))!.props.initialText).toBe("");
-    expect(page().some((node) => node.props["aria-label"] === "All bots")).toBe(false);
+    expect(page().some((node) => node.props["aria-label"] === "All Desks")).toBe(false);
     const many = Array.from({ length: 9 }, (_, index) => ({ ...routine, id: `r${index}`, botId: index % 2 ? bot.id : "other" }));
     fixture.state = { ...fixture.state!, routines: many, bots: [bot, { ...bot, id: "other", name: "Other" }] };
-    expect(page().some((node) => node.props["aria-label"] === "All bots")).toBe(true);
+    expect(page().some((node) => node.props["aria-label"] === "All Desks")).toBe(true);
   });
 
-  it("starts Set it up yourself with the bot the New box would have asked, else the only bot, so Save is not dead", () => {
+  it("starts Set it up yourself with the Desk the New box would have asked, else the only Desk, so Save is not dead", () => {
     click(buttons(page()).get("New"));
     (page().find(named("NewAutomation"))!.props.onSetUpYourself as (kind: string, botId: string) => void)("schedule", bot.id);
     const editor = page().find(named("RoutineEditor"))!;
@@ -213,7 +213,7 @@ describe("Automations page", () => {
   it("greets an empty list, and its example fills the New box", () => {
     fixture.state = { ...fixture.state!, hydrated: true, routines: [], webhooks: [], routineRuns: [], routinesLoadState: "ready" };
     const html = markup(createElement(RoutinesPage, { onBack: vi.fn(), onOpenRoom: vi.fn() }));
-    expect(html).toContain("Your bots can do things on their own.");
+    expect(html).toContain("Your Desks can do things on their own.");
     expect(html).toContain("Try: every morning, summarize my inbox");
     click(buttons(page()).get("Try: every morning, summarize my inbox"));
     expect(page().find(named("NewAutomation"))!.props.initialText).toBe("every morning, summarize my inbox");
@@ -223,7 +223,7 @@ describe("Automations page", () => {
 describe("routine drawer", () => {
   it("shows bot, plain schedule, instructions, where it runs, results and the last three runs", () => {
     const { html } = details(routineItem(routine));
-    for (const text of ["Bot", "Runner", "Schedule", scheduleLabel(routine.schedule), "What to do", routine.prompt,
+    for (const text of ["Desk", "Runner", "Schedule", scheduleLabel(routine.schedule), "What to do", routine.prompt,
       "Runs on", "This computer", "Post results to", "Morning briefs", "Run logs", "Active"]) {
       expect(html, text).toContain(text);
     }
@@ -279,7 +279,7 @@ describe("routine editor", () => {
     seed: { kind: "routine", at: Date.now() + 3_600_000, durationMinutes: 30, botIds: [bot.id], routine: routineToEdit },
     bots: [bot], onClose: vi.fn(), onSavedCall: vi.fn(),
   }));
-  const hidden = ['<select aria-label="Repeat"', "Routine safety limit", "Runs the whole job on the bot&#x27;s cloud desktop", "Add attachment", "Post results to", "Routine type"];
+  const hidden = ['<select aria-label="Repeat"', "Routine safety limit", "Runs the whole job on the Desk&#x27;s cloud desktop", "Add attachment", "Post results to", "Routine type"];
 
   it("keeps Simple mode to the basics with everything else behind More options", () => {
     const html = editor();
@@ -319,8 +319,8 @@ describe("routine editor", () => {
     const ownGoal: Routine = { ...routine, id: "own-goal", name: "Ship the fix", target: "room-goal", groupId: undefined, resultsThreadId: undefined };
     const html = editor(ownGoal);
     expect(html).toContain("Where it runs");
-    expect(html).toMatch(/<option value="" selected="">Just the bot, in its own chat<\/option>/);
-    expect(html).toContain("The bot works on the goal in its own chat until it is done.");
+    expect(html).toMatch(/<option value="" selected="">Just the Desk, in its own chat<\/option>/);
+    expect(html).toContain("The Desk works on the goal in its own chat until it is done.");
     expect(html).toContain("Runner");
     expect(html).not.toContain("Create a group from the sidebar first");
 
@@ -382,14 +382,14 @@ describe("routine editor", () => {
     fixture.advanced = true;
     const { resultsThreadId: _chosen, ...unchosen } = routine;
     const destination = (html: string) => html.slice(html.indexOf("Post results to")).match(/^[\s\S]*?<\/select>/)![0];
-    expect(destination(editor(unchosen))).toContain('<option value="new" selected="">The bot&#x27;s main thread</option>');
+    expect(destination(editor(unchosen))).toContain('<option value="new" selected="">The Desk&#x27;s main thread</option>');
     expect(destination(editor(routine))).toContain('<option value="brief-thread" selected="">Morning briefs</option>');
   });
 
   it("leaves the Advanced editor as it was", () => {
     fixture.advanced = true;
     const html = editor();
-    for (const text of ['placeholder="Add title"', '<select aria-label="Repeat"', "Assign a bot", "Runs the whole job on the bot&#x27;s cloud desktop", "Post results to", "Routine type", "New event"]) {
+    for (const text of ['placeholder="Add title"', '<select aria-label="Repeat"', "Assign a Desk", "Runs the whole job on the Desk&#x27;s cloud desktop", "Post results to", "Routine type", "New event"]) {
       expect(html, text).toContain(text);
     }
     expect(html).not.toContain("More options");

@@ -56,7 +56,7 @@ const approval = (bot?: Bot) => {
 const question: Message = {
   id: "question-1", role: "bot", kind: "options", at: 1,
   card: {
-    title: "Your bot has a question", subtitle: "", options: [], requestId: "request-2",
+    title: "Your Desk has a question", subtitle: "", options: [], requestId: "request-2",
     questionRequest: { version: 1, questions: [
       { question: "Which page?", header: "Page", options: [{ label: "Home" }, { label: "Pricing" }] },
       { question: "Which tone?", header: "Tone", options: [{ label: "Calm" }, { label: "Bold" }] },

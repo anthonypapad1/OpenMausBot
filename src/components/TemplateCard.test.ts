@@ -65,7 +65,7 @@ describe("a template's chat card", () => {
 
   it("counts the bots of a department and says how many items were redacted", () => {
     const words = shown({ ...draft, scope: "department", counts: { bots: 3, skills: 1, routines: 0, apps: 0 }, redacted: 2 });
-    expect(words).toContain("3 bots · 1 skill");
+    expect(words).toContain("3 Desks · 1 skill");
     expect(words).not.toContain("routines");
     expect(words).toContain("2 items redacted");
   });

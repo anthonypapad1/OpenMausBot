@@ -169,7 +169,7 @@ describe("Local VM inventory UI", () => {
     expect(markup).toContain("Current destination: Cloud");
     expect(markup).toContain("Current destination: Off");
     expect(markup).toContain("In use");
-    expect(markup).toContain("Stop this bot&#x27;s turn before deleting its desktop.");
+    expect(markup).toContain("Stop this Desk&#x27;s turn before deleting its desktop.");
     expect(markup).toContain("disabled=\"\"");
     expect(markup).not.toMatch(/viewer_url|workspace_path|password=/);
   });
@@ -270,9 +270,9 @@ describe("cloud computer inventory UI", () => {
     });
 
     expect(markup).toContain("Research");
-    expect(markup).toContain("Owned by this bot");
+    expect(markup).toContain("Owned by this Desk");
     expect(markup).toContain("Left-behind desktop");
-    expect(markup).toContain("Its bot no longer exists");
+    expect(markup).toContain("Its Desk no longer exists");
     expect(markup).toContain("Running");
     expect(markup).toContain("Sleeping");
     expect(markup).toContain("ogb-current0-a1b2c3");
@@ -283,7 +283,7 @@ describe("cloud computer inventory UI", () => {
     const markup = renderCard({ instances: [{ ...ownedCloudComputer, inUse: true }] });
 
     expect(markup).toContain("In use");
-    expect(markup).toContain("Stop this bot&#x27;s work before changing its desktop.");
+    expect(markup).toContain("Stop this Desk&#x27;s work before changing its desktop.");
     expect(markup.match(/disabled=""/g)).toHaveLength(2);
   });
 
@@ -482,9 +482,9 @@ describe("VPS computer inventory UI", () => {
 
     expect(markup).toContain("SSH host: production-vps");
     expect(markup).toContain("Research");
-    expect(markup).toContain("Owned by this bot");
+    expect(markup).toContain("Owned by this Desk");
     expect(markup).toContain("Leftover desktop · ID ef123456");
-    expect(markup).toContain("Its bot no longer exists");
+    expect(markup).toContain("Its Desk no longer exists");
     expect(markup).toContain("Running");
     expect(markup).toContain("Stopped");
     expect(markup).not.toMatch(new RegExp(`${ownedVps.name}|${orphanName}|containerId|VNC_PW|password`));
@@ -499,7 +499,7 @@ describe("VPS computer inventory UI", () => {
     const markup = renderCard({ instances: [{ ...ownedVps, inUse: true }] });
 
     expect(markup).toContain("In use");
-    expect(markup).toContain("Stop this bot&#x27;s work before removing its desktop.");
+    expect(markup).toContain("Stop this Desk&#x27;s work before removing its desktop.");
     expect(markup).toContain("disabled=\"\"");
   });
 

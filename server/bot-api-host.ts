@@ -174,7 +174,7 @@ export function createBotApiHost(deps: BotApiHostDeps) {
       // Asks from the start, with none of the bot's saved allowances: nothing may answer an approval for an outside caller.
       // A key acting as the owner opens it at the bot's own level with its saved allowances instead, as the owner's work.
       const task = store.createTask(botId, message.slice(0, 80), false, undefined, undefined, owned ? undefined : "ask", undefined, undefined, (created) => deps.opened?.(created.threadId));
-      if (!task) fail(404, "no such bot");
+      if (!task) fail(404, "no such Desk");
       threadId = task.threadId;
       opened = true;
       store.patchTask(botId, threadId, owned ? { botApi: true, botApiAsOwner: true } : { botApi: true, outside: true });
@@ -316,7 +316,7 @@ export function createBotApiHost(deps: BotApiHostDeps) {
     if (!match) return PASS;
     const botId = match[1]!;
     const bot = deps.store.bot(botId);
-    if (!bot) return answer(res, 404, { error: "no such bot" });
+    if (!bot) return answer(res, 404, { error: "no such Desk" });
     if (method === "GET" && !match[2]) return answer(res, 200, view(botId, auth));
     if (method !== "POST") return PASS;
     const refusal = deps.manageRefusal(auth, botId);

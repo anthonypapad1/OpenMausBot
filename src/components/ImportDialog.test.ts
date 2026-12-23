@@ -87,7 +87,7 @@ describe("Import", () => {
       await vi.waitFor(() => expect(document.body.textContent).toContain("From Acme's templates"));
       const row = document.querySelector("[data-team-template=quill]")!;
       expect(row.textContent).toContain("Quill");
-      expect(row.textContent).toContain("Bot");
+      expect(row.textContent).toContain("Desk");
       expect(row.textContent).toContain("Added by Olive · 2 hr ago");
       expect(document.querySelector("[data-team-template=sales-desk]")!.textContent).toContain("Department");
       document.querySelector<HTMLButtonElement>("[aria-label='Remove Sales desk']")!.click();
@@ -133,7 +133,7 @@ describe("a department's Share", () => {
       : { ...card, status: "published", link: LINK, prUrl: "https://github.com/milind-soni/openmausbot-teams/pull/9" });
     const view = mount(createElement(ShareDepartmentDialog, { department: "Sales desk", onClose: vi.fn() }));
     try {
-      await vi.waitFor(() => expect(document.body.textContent).toContain("2 bots · 1 skill · 1 routine (paused)"));
+      await vi.waitFor(() => expect(document.body.textContent).toContain("2 Desks · 1 skill · 1 routine (paused)"));
       expect(api).toHaveBeenCalledWith("/api/share/export", { method: "POST", body: JSON.stringify({ department: "Sales desk" }) });
       expect(document.body.textContent).toContain("Publishing makes it public on GitHub.");
       expect(document.querySelector("input[type=checkbox]")).toBeNull();

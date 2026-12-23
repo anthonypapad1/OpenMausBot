@@ -57,7 +57,7 @@ describe("a bot's backup models", () => {
     for (const enabled of [true, false]) {
       recovery.enabled = enabled;
       const markup = renderToStaticMarkup(createElement(FallbackChain, { bot: bot([{ instanceId: "codex", model: "gpt-a" }]), onChange: vi.fn() }));
-      expect(markup).toContain("Used in order, with no other setting, when this bot&#x27;s AI is at its usage limit or the provider proves a request never started.");
+      expect(markup).toContain("Used in order, with no other setting, when this Desk&#x27;s AI is at its usage limit or the provider proves a request never started.");
       expect(markup).not.toMatch(/Automatic recovery|inactive/);
     }
     recovery.enabled = true;
@@ -123,7 +123,7 @@ describe("a bot's backup models", () => {
 });
 
 describe("the bot's model in Bot settings", () => {
-  const hint = "A new bot starts on this installation&#x27;s default model unless you pick another here. To switch automatically when this model is at its usage limit, add backup models below.";
+  const hint = "A new Desk starts on this installation&#x27;s default model unless you pick another here. To switch automatically when this model is at its usage limit, add backup models below.";
   const render = (draft: boolean) => renderToStaticMarkup(createElement(BotEditorContext.Provider, { value: { request: vi.fn() as never, draft } },
     createElement(ModelSection, { bot: bot(undefined) })));
 

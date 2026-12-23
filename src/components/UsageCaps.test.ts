@@ -21,12 +21,12 @@ describe("the usage caps card", () => {
 
   it("says no cap is set, and offers the two choices with unattended work first", () => {
     const markup = render(view());
-    expect(markup).toContain("Usage caps");
-    expect(markup).toContain("No cap is set, so nothing is stopped.");
-    expect(markup).toContain("Unattended work only: routines, webhooks, app events, Bot API calls and hand-offs nobody is waiting on");
+    expect(markup).toContain("Spending limits");
+    expect(markup).toContain("No limit is set, so nothing is stopped.");
+    expect(markup).toContain("Only work nobody is waiting on: routines, work started by your apps, the Bot API, and jobs Desks hand to each other");
     expect(markup).toContain("Everything, including your own messages");
     for (const label of ["Per day (USD)", "Per day (tokens)", "Per month (USD)", "Per month (tokens)"]) expect(markup).toContain(`All Desks together: ${label}`);
-    expect(markup).toContain("Add a cap for a Desk");
+    expect(markup).toContain("Add a limit for a Desk");
     expect(markup).toContain(">Ada</option>");
     expect(markup).not.toContain("Hidden");
     expect(markup).not.toContain("set in this installation’s environment");
@@ -44,12 +44,12 @@ describe("the usage caps card", () => {
     expect(markup).toContain("All Desks together, today");
     expect(markup).toContain("$2.00 of $10.00 (20%)");
     expect(markup).toContain("All Desks together, this month");
-    expect(markup).toContain("At 81% of the cap");
+    expect(markup).toContain("At 81% of the limit");
     expect(markup).toContain("Ada, this month");
     expect(markup).toContain("2.5M tokens of 2M tokens (125%)");
     expect(markup).toContain("Reached: the work it covers is skipped and starts again");
     expect(markup).toContain('aria-valuenow="100"');
-    expect(markup.match(/At \d+% of the cap/g)).toHaveLength(1);
+    expect(markup.match(/At \d+% of the limit/g)).toHaveLength(1);
     expect(markup).toContain('value="10"');
     expect(markup).toContain('value="2000000"');
     expect([capTone(cap({})), capTone(cap({ warn: true })), capTone(cap({ warn: true, reached: true }))]).toEqual(["quiet", "warning", "danger"]);

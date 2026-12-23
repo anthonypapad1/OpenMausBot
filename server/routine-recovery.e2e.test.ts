@@ -13,7 +13,7 @@ import { hostTimeout } from "./testing/host-timeout.ts";
 import { openSse, type SseRecorder } from "./testing/sse.ts";
 
 const STALLED = "No activity for 20 minutes — the routine was stopped";
-const SIGN_IN = "This bot's AI is signed out. Sign in again in Settings → AI.";
+const SIGN_IN = "This Desk's AI is signed out. Sign in again in Settings → AI.";
 const ROUTINE_HEADER = '[Routine "Inbox brief" — do this now:]';
 const DEAD_TOOL_SERVER = "MCP server could not start; check its command and installation";
 
@@ -280,7 +280,7 @@ it("waits for a usage limit that says when it resets, instead of failing", async
   });
   await expect.poll(() => s.notified(), { timeout: hostTimeout(15_000) }).toEqual([
     expect.objectContaining({ kind: "routine-deferred", title: "Inbox bot's routine is waiting",
-      body: expect.stringMatching(/^Inbox brief: This bot's AI reached its usage limit\. This run starts again at /) }),
+      body: expect.stringMatching(/^Inbox brief: This Desk's AI reached its usage limit\. This run starts again at /) }),
   ]);
   expect((await s.run(id)).error).toBeUndefined();
   expect((await s.api("GET", "/api/routines")).routines[0].failureStreak).toBeUndefined();

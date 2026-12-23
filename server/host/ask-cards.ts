@@ -113,7 +113,7 @@ export function createAskCards(deps: AskCardsDeps) {
     const asked = withDefault(question);
     const bot = store.bot(node.botId);
     const options = asked.default && !card.answeredBy ? [asked.default] : [];
-    const full: OptionCardData = { title: "Your bot has a question", subtitle: asked.question, options, requestId, requestType: "question", ...card };
+    const full: OptionCardData = { title: "Your Desk has a question", subtitle: asked.question, options, requestId, requestType: "question", ...card };
     const from = node.groupId && bot ? { from: { botId: bot.id, name: bot.name, color: bot.color } } : {};
     const since = node.startedAt ?? node.createdAt;
     const asking = askersLines(node).findLast((message) => message.role === "bot" && message.kind === "text" && message.at >= since

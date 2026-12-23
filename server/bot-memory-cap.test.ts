@@ -327,7 +327,7 @@ describe("the line a stopped turn ends with", () => {
     emit({ threadId: "tb", turnId: "t", type: "turn.completed", ok: false, stopReason: "exit_before_result" });
     emit({ threadId: "tc", turnId: "t", type: "runtime.error", message: "its own failure" });
     emit({ threadId: "ta", turnId: "t", type: "runtime.error", message: "something else" });
-    const line = "Researcher used more memory than this computer allows for one bot (3300 MB of 2000 MB) while memory was running short, so I stopped this task to keep the other bots running. "
+    const line = "Researcher used more memory than this computer allows for one Desk (3300 MB of 2000 MB) while memory was running short, so I stopped this task to keep the other Desks running. "
       + "Send the message again to start over; if it keeps happening, give this task less to do at once, or give this computer more memory.";
     expect(shown()).toEqual([line, "turn.completed", "its own failure", "something else"]);
     expect(seen[0]).toMatchObject({ text: { key: "chat.notice.botMemoryCap", params: { bot: "Researcher", used: "3300", cap: "2000" } } });

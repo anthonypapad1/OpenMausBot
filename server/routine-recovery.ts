@@ -76,9 +76,9 @@ const REFUSED_KINDS = new Set(["refused", "tool_schema", "tool_count"]);
 const OWNER_CAUSES = new Set<RoutineOwnerCause>(["signed_out", "credits", "usage_limit", "setup"]);
 
 const OWNER_ACTION: Record<Exclude<RoutineOwnerCause, "setup">, string> = {
-  signed_out: "This bot's AI is signed out. Sign in again in Settings → AI.",
-  credits: "This bot's AI account is out of credit. Add credit with the provider, or choose another AI for this bot.",
-  usage_limit: "This bot's AI reached its usage limit. Its routines work again once it resets, or choose another AI for this bot now.",
+  signed_out: "This Desk's AI is signed out. Sign in again in Settings → AI.",
+  credits: "This Desk's AI account is out of credit. Add credit with the provider, or choose another AI for this Desk.",
+  usage_limit: "This Desk's AI reached its usage limit. Its routines work again once it resets, or choose another AI for this Desk now.",
 };
 const TRIAL_ACTION = "The trial Claude credit can't run this. Sign in with your own Claude or ChatGPT account, or add an API key.";
 const RETRY_WHY: Record<Exclude<RoutineRetryCause, "usage_limit" | "restarted">, RoutineLineKey> = {
@@ -250,7 +250,7 @@ export function recoverRun(run: RoutineRun, failure: string, facts: RoutineFailu
   // A recurring routine's next scheduled run, due within one interval after the reset, does the same work: no start at the reset.
   const nextCovers = reset !== undefined && facts.nextScheduled !== undefined && facts.nextScheduled.at <= reset + facts.nextScheduled.interval;
   if (reset && !nextCovers && reset > now && reset - now <= LIMIT_WAIT_MS && requeueOnce(run, "usage_limit", failure, now, reset + AFTER_RESET_MS)) {
-    return { queued: true, ...(first ? { alert: { detail: `This bot's AI reached its usage limit. This run starts again at ${when(reset + AFTER_RESET_MS)}.` } } : {}) };
+    return { queued: true, ...(first ? { alert: { detail: `This Desk's AI reached its usage limit. This run starts again at ${when(reset + AFTER_RESET_MS)}.` } } : {}) };
   }
   run.ownerCause = verdict.cause;
   const action = verdict.cause === "setup" ? failure : verdict.cause === "credits" && facts.trialCredit ? TRIAL_ACTION : OWNER_ACTION[verdict.cause];

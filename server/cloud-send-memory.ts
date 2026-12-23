@@ -148,7 +148,7 @@ export async function moveMemoryRoute(deps: MoveMemoryDeps, { req, res, path, me
   if (method === "GET") {
     const botId = url.searchParams.get("bot");
     if (botId === null) json(res, 200, { v: 1, about: learnedState(), teams: teamsHere(deps.teamMemory) });
-    else if (!/^[\w-]{1,128}$/u.test(botId) || !deps.bot(botId)) json(res, 404, { error: "no such bot" });
+    else if (!/^[\w-]{1,128}$/u.test(botId) || !deps.bot(botId)) json(res, 404, { error: "no such Desk" });
     else json(res, 200, { v: 1, files: memoryFiles(botId), journal: readMemoryJournal(botId, JOURNAL_ROWS).map(({ before: _before, ...entry }) => entry) });
     return true;
   }

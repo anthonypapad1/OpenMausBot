@@ -54,7 +54,7 @@ describe("how a wait for memory reads", () => {
 describe("how a held send reads", () => {
   it("says why, and offers a bigger plan only where the plan is what holds it", () => {
     expect(words(true).waits.queued("t", "capacity")).toContain("A bigger plan runs more");
-    expect(words(false).waits.queued("t", "capacity")).toBe("Queued. Starts when this bot has a free thread slot.");
+    expect(words(false).waits.queued("t", "capacity")).toBe("Queued. Starts when this Desk has a free thread slot.");
     expect(words(true).waits.queued("t", "group-turn")).toContain("room turn");
     expect(words(true).waits.queued("t", undefined)).toBeUndefined();
   });

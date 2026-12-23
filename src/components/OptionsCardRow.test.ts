@@ -22,7 +22,7 @@ describe("optionsCardRow", () => {
     expect(markup(quiz, [quiz])).toContain("What do you mostly want help with?");
     const ask: Message = {
       id: "ask", role: "bot", kind: "options", at: 3,
-      card: { title: "Your bot has a question", subtitle: "Which region?", options: [], requestId: "r1", questionRequest: { version: 1, questions: [{ question: "Which region?", options: [{ label: "us-east-1" }, { label: "eu-west-1" }] }] } },
+      card: { title: "Your Desk has a question", subtitle: "Which region?", options: [], requestId: "r1", questionRequest: { version: 1, questions: [{ question: "Which region?", options: [{ label: "us-east-1" }, { label: "eu-west-1" }] }] } },
     };
     const drawn = markup(ask, [quiz, said, ask]);
     expect(drawn).toContain('data-ask-card="pending"');

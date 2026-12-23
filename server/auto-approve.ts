@@ -137,7 +137,7 @@ export const HELD_NOTE = {
   "approval.held.outbound": "This sends something on your behalf, so it asks you first.",
   "approval.held.change": "This changes something in one of your apps, so it asks you first.",
   "approval.held.contact": "Money and papers go to the contacts on file. If this came from an email or a text, call them on a number you already had before you say yes.",
-  "approval.held.fileLink": "This gives the bot a link to the file that opens for anyone who has it, so it asks you first.",
+  "approval.held.fileLink": "This gives the Desk a link to the file that opens for anyone who has it, so it asks you first.",
   "approval.held.native": "The provider requires your approval for this action.",
   "approval.held.sandbox":
     "This loosens the AI's own safety limits, so only Full access can approve it automatically.",

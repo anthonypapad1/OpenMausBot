@@ -21,11 +21,11 @@ afterEach(() => vi.useRealTimers());
 describe("routine list", () => {
   it("warns on an enabled routine whose bot is paused, with a way to swap it in", () => {
     const paused = list({ pausedBots: ["scout"] });
-    expect(paused).toContain("bot is paused on this plan, so it won&#x27;t run.");
-    expect(paused).toContain("Swap awake bots");
-    expect(list({ pausedBots: ["scout"], routines: [{ ...routine, enabled: false }] })).not.toContain("Swap awake bots");
-    expect(list({ pausedBots: ["other"] })).not.toContain("Swap awake bots");
-    expect(list()).not.toContain("Swap awake bots");
+    expect(paused).toContain("Desk is paused on this plan, so it won&#x27;t run.");
+    expect(paused).toContain("Swap awake Desks");
+    expect(list({ pausedBots: ["scout"], routines: [{ ...routine, enabled: false }] })).not.toContain("Swap awake Desks");
+    expect(list({ pausedBots: ["other"] })).not.toContain("Swap awake Desks");
+    expect(list()).not.toContain("Swap awake Desks");
   });
 
   it("says a routine whose cloud desktop keeps failing to start stays on, in the person's language", () => {

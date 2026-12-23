@@ -31,7 +31,7 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
     // Imports land DISABLED: a person enables one after reading SKILL.md and its scan warnings.
     m = path.match(/^\/api\/bots\/([\w-]+)\/skill-template$/);
     if (m && method === "POST") {
-      if (!store.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      if (!store.bot(m[1])) return json(res, 404, { error: "no such Desk" });
       const checked = botSkillTemplateSchema.safeParse(await readBody(req));
       if (!checked.success) return json(res, 400, { error: checked.error.message });
       const input = checked.data;
@@ -47,12 +47,12 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/corso-skills$/);
     if (m && method === "GET") {
-      if (!store.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      if (!store.bot(m[1])) return json(res, 404, { error: "no such Desk" });
       return json(res, 200, { skills: installedCorsoSkills(m[1]!) });
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/corso-skills\/([a-z0-9-]{1,64})$/);
     if (m && method === "POST") {
-      if (!store.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      if (!store.bot(m[1])) return json(res, 404, { error: "no such Desk" });
       const checked = corsoSkillUpdateSchema.safeParse(await readBody(req));
       if (!checked.success) return json(res, 400, { error: checked.error.message });
       const replaced = replaceCorsoSkill(m[1]!, m[2]!, checked.data.text, checked.data.from);
@@ -61,7 +61,7 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
     m = path.match(/^\/api\/bots\/([\w-]+)\/skills$/);
     if (m && method === "GET") {
       const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       // The thread names a folder on disk: only one of this bot's own threads may pick it.
       const asked = url.searchParams.get("threadId");
       const threadId = asked && store.taskByThread(bot.id, asked) ? asked : bot.threadId;
@@ -81,7 +81,7 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
       });
     }
     if (m && method === "POST") {
-      if (!store.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      if (!store.bot(m[1])) return json(res, 404, { error: "no such Desk" });
       const parsed = z.object({ source: z.string().min(1).max(2000) }).safeParse(await readBody(req));
       if (!parsed.success) return json(res, 400, { error: "source must be a GitHub or skills.sh URL, or owner/repo" });
       const fetched = await fetchSkillFromSource(parsed.data.source);
@@ -123,7 +123,7 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
     }
     if (m && method === "DELETE") {
       const bot = store.bot(m[1]!);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       const name = m[2]!;
       const removed = removeSkill(bot.id, name);
       if (!("error" in removed)) return json(res, 200, { ok: true });
@@ -205,7 +205,7 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
     m = path.match(/^\/api\/bots\/([\w-]+)\/skills-library$/);
     if (m && method === "PUT") {
       if (!skillsLibraryEnabled(cfg)) return json(res, 404, { error: "skills library is not enabled" });
-      if (!store.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      if (!store.bot(m[1])) return json(res, 404, { error: "no such Desk" });
       const parsed = z.object({ skills: z.array(z.string().min(1).max(64)).max(200) }).safeParse(await readBody(req));
       if (!parsed.success) return json(res, 400, { error: "skills must be a list of skill names" });
       const index = readSkillLibraryIndex();

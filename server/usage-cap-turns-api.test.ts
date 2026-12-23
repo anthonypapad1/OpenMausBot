@@ -149,7 +149,7 @@ describe("usage cap through real turns", () => {
       }
       await adminStream.until((frame) => frame.kind === "notify" && frame.notification?.title === "Usage cap reached", 20_000);
       expect(spendNotices(adminStream.frames).map((frame) => frame.notification)).toEqual([
-        expect.objectContaining({ kind: "spend", botId, title: "Usage cap reached", body: expect.stringContaining("the monthly usage cap for all bots") }),
+        expect.objectContaining({ kind: "spend", botId, title: "Usage cap reached", body: expect.stringContaining("the monthly usage cap for all Desks") }),
       ]);
       expect(memberStream.frames.some((frame) => frame.kind === "notify" && frame.notification?.kind === "done")).toBe(true);
       expect(spendNotices(memberStream.frames)).toEqual([]);
@@ -159,7 +159,7 @@ describe("usage cap through real turns", () => {
     }
     const refused = await send(botId, "third");
     expect(refused.status).toBe(409);
-    expect(await refused.json()).toMatchObject({ code: "spend_cap", error: expect.stringContaining("the monthly usage cap for all bots") });
+    expect(await refused.json()).toMatchObject({ code: "spend_cap", error: expect.stringContaining("the monthly usage cap for all Desks") });
 
     const usage = (await (await api("/api/usage?groupBy=bot")).json()) as any;
     expect(usage.caps.caps).toEqual([expect.objectContaining({ limit: 0.015, used: expect.closeTo(0.02, 6), reached: true, warn: true })]);

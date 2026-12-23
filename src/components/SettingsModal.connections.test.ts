@@ -34,7 +34,7 @@ describe("Settings → Connections", () => {
   it("points OpenCode users at `opencode auth login` for other providers", async () => {
     const { SettingsModal } = await import("./SettingsModal");
     const html = renderToStaticMarkup(createElement(SettingsModal));
-    expect(html).toContain("More providers for OpenCode bots");
+    expect(html).toContain("More providers for OpenCode Desks");
     expect(html).toContain('<code class="font-mono">opencode auth login</code>');
   });
 

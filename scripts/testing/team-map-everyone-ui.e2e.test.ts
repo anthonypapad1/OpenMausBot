@@ -54,17 +54,17 @@ type Bot = { id: string; name: string; threadId: string; chiefOfStaff?: boolean;
     }
     await expect.poll(pageText, { timeout: 20_000 }).toContain("Calendar");
     if (!await press("Team map")) await press("Tools");
-    await expect.poll(() => press("Team map").then(() => evaluate("Boolean(document.querySelector('textarea[aria-label=\"Message bots on the map\"]'))")), { timeout: 20_000 }).toBe(true);
+    await expect.poll(() => press("Team map").then(() => evaluate("Boolean(document.querySelector('textarea[aria-label=\"Message Desks on the map\"]'))")), { timeout: 20_000 }).toBe(true);
     const before = new Map(await Promise.all((await bots()).map(async (bot) => [bot.id, (await linesTo(bot)).length] as const)));
     const say = async (text: string) => {
-      await ui("type", "--name", "Message bots on the map", "--text", text);
+      await ui("type", "--name", "Message Desks on the map", "--text", text);
       await ui("press", "--keys", "Escape");
     };
     const send = () => ui("press", "--keys", "Enter");
 
     // An ordinary line: the Chief gets it and says it passes it on; no other bot gets a line, so none takes a turn.
     await say("@everyone we need to fetch and send mail today");
-    await expect.poll(pageText).toContain(`Goes to ${chief.name}, who passes it on to the bots it concerns`);
+    await expect.poll(pageText).toContain(`Goes to ${chief.name}, who passes it on to the Desks it concerns`);
     await shot("everyone-before-send");
     await send();
     await expect.poll(pageText).toContain(`Sent to ${chief.name}, who passes it on`);

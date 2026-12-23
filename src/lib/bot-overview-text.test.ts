@@ -33,7 +33,7 @@ describe("the server's other overview lines", () => {
     "Connected apps could not be checked.",
     "Works in /Users/me/project.",
     "Command approvals follow the provider's custom configuration.",
-    "Asks before contacting other bots.",
+    "Asks before contacting other Desks.",
     "Can't use a computer.",
     "Profile proposal cards require your approval.",
     "Knows how to triage incoming bug reports.",
@@ -114,7 +114,7 @@ describe("coordination lines from a server of any version", () => {
 });
 
 describe("coordination across every department", () => {
-  const lines = ["Can talk to all 3 other bots, in any department.", "Also in charge of these departments: General, Research.", "Can talk to the other bot.", "Talks only to the bots chosen for it."];
+  const lines = ["Can talk to all 3 other Desks, in any department.", "Also in charge of these departments: General, Research.", "Can talk to the other Desk.", "Talks only to the Desks chosen for it."];
 
   it("keeps the server's English and translates the current coordination lines", () => {
     for (const line of lines) expect(overviewLineText(line, ["", "Research"])).toBe(line);

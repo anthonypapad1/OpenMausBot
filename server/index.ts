@@ -2217,7 +2217,7 @@ function unattendedDispatchState(botId: string): "ready" | "busy" | "missing" {
 
 function requestedTaskBot(botId: string, rawThreadId: unknown): BotRecord {
   const profile = store.bot(botId);
-  if (!profile) throw Object.assign(new Error("no such bot"), { status: 404 });
+  if (!profile) throw Object.assign(new Error("no such Desk"), { status: 404 });
   if (rawThreadId !== undefined && (typeof rawThreadId !== "string" || !/^[\w-]+$/.test(rawThreadId))) {
     throw Object.assign(new Error("threadId must be a task id"), { status: 400 });
   }
@@ -2870,7 +2870,7 @@ const wireBot = (bot: BotRecord, onlyThreadId?: string): WireBot => {
 
 function toolScopeForTurn(botId: string) {
   const bot = store.bot(botId);
-  if (!bot) throw Object.assign(new Error("no such bot"), { status: 404 });
+  if (!bot) throw Object.assign(new Error("no such Desk"), { status: 404 });
   const parsed = parseToolScope(bot.toolScope);
   if (!parsed.ok) throw Object.assign(new Error("This bot's tool selection is invalid. Open Access settings and save a valid selection before starting a turn."), { status: 409, code: "tool_scope" });
   return parsed.scope;
@@ -3321,7 +3321,7 @@ function handleDesktopTrustedApprovalMessage(raw: unknown): boolean {
     const target = typeof threadId === "string" ? store.projectBotForTask(botId, threadId) : null;
     const savedMode = approvalModeFor({ ...existing, approvalGrant: undefined });
     if (message.threadOnly !== true || !target || message.allThreads === true || message.modelSelection !== undefined || message.updateBotDefault !== undefined || savedMode !== mode) {
-      respond({ ok: false, error: "Choose this bot's approval level in bot settings before refreshing a thread" });
+      respond({ ok: false, error: "Choose this Desk's approval level in Desk settings before refreshing a thread" });
       return true;
     }
     if (existing.approvalGrant) {
@@ -3397,7 +3397,7 @@ function handleDesktopTrustedApprovalMessage(raw: unknown): boolean {
     const target = typeof threadId === "string" && /^[\w-]{1,128}$/.test(threadId)
       ? store.projectBotForTask(botId, threadId) : null;
     if (!target || (mode !== "full" && mode !== "custom") || currentMode !== mode || existing.approvalGrant) {
-      respond({ ok: false, error: "Choose this bot's approval level in bot settings before applying it to an existing thread" });
+      respond({ ok: false, error: "Choose this Desk's approval level in Desk settings before applying it to an existing thread" });
       return true;
     }
     if (registry.cliTarget(target.modelSelection.instanceId)?.driverKind !== registry.cliTarget(existing.modelSelection.instanceId)?.driverKind) {
@@ -3407,7 +3407,7 @@ function handleDesktopTrustedApprovalMessage(raw: unknown): boolean {
   }
   const emergencyDowngrade = existing.busy && isEmergencyApprovalDowngrade(currentMode, mode);
   if (!supportsApprovalMode(existing.modelSelection, mode)) {
-    respond({ ok: false, error: "Custom approval settings are available only for Codex bots" });
+    respond({ ok: false, error: "Custom approval settings are available only for Codex Desks" });
     return true;
   }
   if (
@@ -6568,7 +6568,7 @@ bus.subscribe((event: RuntimeEvent) => {
               ? "Local computer approval"
               : permission
                 ? "Approval needed"
-                : "Your bot has a question",
+                : "Your Desk has a question",
           ...runtimeRequestCardFields(event, {
             permission, guestDriven, commandAllowlist: command ?? undefined, allowKey: toolAllowKey ?? undefined,
             held: approvalHeldReason(heldContext) ?? (permission && guestDriven && routineRun ? confinedWhy(event.threadId) : undefined),
@@ -7233,7 +7233,7 @@ async function acceptDirectSend(
         registry.forgetSnapshots(); await refreshUnsetModelSelections();
       }
       const currentAtStart = store.projectBotForTask(botId, threadId);
-      if (!currentAtStart) throw Object.assign(new Error("no such bot"), { status: 404 });
+      if (!currentAtStart) throw Object.assign(new Error("no such Desk"), { status: 404 });
       if (!store.taskByThread(currentAtStart.id, threadId)) {
         throw Object.assign(new Error("the target task no longer exists"), { status: 409 });
       }
@@ -7267,7 +7267,7 @@ async function acceptDirectSend(
         }
         // steer() awaits the adapter: re-check ownership before appending, or a late acknowledgement writes into a task the bot no longer owns.
         const current = store.projectBotForTask(botId, threadId);
-        if (!current) throw Object.assign(new Error("no such bot"), { status: 404 });
+        if (!current) throw Object.assign(new Error("no such Desk"), { status: 404 });
         if (!store.taskByThread(botId, threadId)) {
           throw Object.assign(new Error("the target task no longer exists"), { status: 409 });
         }
@@ -7524,7 +7524,7 @@ async function beginTurn(
 ) {
   workspaceMaintenance.assertAvailable(); moveFreeze.assertTurns();
   const profile = store.bot(botId); assertBotHere(profile);
-  if (!profile) throw Object.assign(new Error("no such bot"), { status: 404 });
+  if (!profile) throw Object.assign(new Error("no such Desk"), { status: 404 });
   const threadId = opts?.threadId ?? profile.threadId, paused = botHolds.text(botId, threadLanguage(threadId)) ?? starterCaps.pausedText(botId, threadLanguage(threadId)); if (paused) throw Object.assign(new Error(paused), { status: 409, code: botHolds.held(botId) ? BOT_HELD_CODE : BOT_PAUSED_CODE });
   const continuingRoutine = opts?.cardContinuation ? activeRoutineRunForThread(threadId) : null;
   if (continuingRoutine) {
@@ -8980,7 +8980,7 @@ async function deleteBotWithLifecycle(botId: string, revalidate: () => void = ()
   const deletionResponse = (status: number, body: { error?: string; ok?: boolean; notice?: string }) => ({ status, body });
       revalidate();
       const bot = store.bot(botId); if (bot?.home) return deletionResponse(409, { error: botMoveRefusal(bot)! });
-      if (!bot) return deletionResponse( 404, { error: "no such bot" }); if (bot.defaultBot) return deletionResponse(409, { error: defaultBotRefusal(bot.name) });
+      if (!bot) return deletionResponse( 404, { error: "no such Desk" }); if (bot.defaultBot) return deletionResponse(409, { error: defaultBotRefusal(bot.name) });
       const heldRefusal = sharedVm.deletionRefusal(bot.id); if (heldRefusal) return deletionResponse(409, { error: heldRefusal });
       if (computerProviderConfigTransitions.size > 0) {
         return deletionResponse( 409, { error: "computer provider settings are being updated — wait before deleting this bot" });
@@ -12359,7 +12359,7 @@ ROUTES.push(createBrowserViewerRoutes({
   audience: (auth, threadId) => teamHost.viewerBrowserAudience({ threadId, sees: (id) => visibleTo(viewerFor(auth)).thread(id), person: auth.kind === "session" ? actorKey(auth) : null }),
   browser: async (botId, audience) => {
     const bot = store.bot(botId);
-    if (!bot) return { status: 404, error: "no such bot" };
+    if (!bot) return { status: 404, error: "no such Desk" };
     if (!builtInBrowserEnabled(cfg) || bot.browser === false) return { status: 409, error: "Enable this bot's browser in its profile first." };
     const browser = await browserIntegration(bot.id, bot.browserProfile, undefined, audience);
     return browser ? { botId: bot.id, session: browser.session, spec: browser.spec } : { status: 503, error: "Install the browser first." };
@@ -13939,7 +13939,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         }
         const toBotId = typeof body.toBotId === "string" && body.toBotId.trim() ? body.toBotId.trim() : from.id;
         const target = store.bot(toBotId);
-        if (!target) return json(res, 404, { error: "no such bot" });
+        if (!target) return json(res, 404, { error: "no such Desk" });
         const folder = typeof body.folder === "string" ? body.folder.trim() : "";
         let projectId: string | undefined;
         if (folder) {
@@ -14394,7 +14394,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       if (path === "/api/internal/computer-control") {
         const botId = url.searchParams.get("botId") ?? "";
         const bot = store.bot(botId);
-        if (!bot) return json(res, 404, { error: "no such bot" });
+        if (!bot) return json(res, 404, { error: "no such Desk" });
         if (method === "GET") { savedSteps.gateChecked(internalCapability);
           const abort = new AbortController();
           res.once("close", () => { if (!res.writableEnded) abort.abort(); });
@@ -14642,7 +14642,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
     m = path.match(/^\/api\/bots\/([\w-]+)\/soul$/);
     if (m && method === "GET") {
       const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       const soul = bot.soul ?? "";
       const drift = readSoulDrift(bot.id, soul, bot.soulHash ?? "");
       return json(res, 200, {
@@ -14659,7 +14659,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
     if (m && method === "POST") {
       const body = await readBody(req);
       const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       if (body?.expectedRevision !== profileRevision(bot)) {
         return json(res, 409, { error: "This bot's profile changed; reload and look again" });
       }
@@ -14673,7 +14673,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       // store.bot() returns the live record and setSoul mutates it in place: snapshot before the call.
       const beforeProfile = profileSnapshot(bot);
       const updated = store.setSoul(bot.id, parsed.patch.soul ?? "");
-      if (!updated) return json(res, 404, { error: "no such bot" });
+      if (!updated) return json(res, 404, { error: "no such Desk" });
       recordProfileChange(bot.id, "file", "ui", beforeProfile, profileSnapshot(updated));
       const visible = wireBot(updated);
       broadcast({ kind: "bot", bot: visible });
@@ -14683,7 +14683,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
     if (m && method === "POST") {
       const body = await readBody(req);
       const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       if (body?.expectedRevision !== profileRevision(bot)) {
         return json(res, 409, { error: "This bot's profile changed; reload and look again" });
       }
@@ -14700,19 +14700,19 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
     m = path.match(/^\/api\/bots\/([\w-]+)\/system-prompt$/);
     if (m && method === "GET") {
       const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       return json(res, 200, previewSystemPrompt(bot));
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/overview$/);
     if (m && method === "GET") {
       const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       return json(res, 200, await botOverview(bot, { routine: (routine) => routineVisible(routine, visible), run: (run) => routineRunVisible(run, visible) }));
     }
 
     m = path.match(/^\/api\/bots\/([\w-]+)\/history$/);
     if (m && method === "GET") {
-      if (!store.bot(m[1])) return json(res, 404, { error: "no such bot" });
+      if (!store.bot(m[1])) return json(res, 404, { error: "no such Desk" });
       // Profile rows land asynchronously; flush so a client sees its own change.
       await flushProfileHistory(m[1]);
       const limit = Math.min(500, Math.max(1, Number(url.searchParams.get("limit")) || 100));
@@ -14725,7 +14725,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         return rest;
       });
       const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       return json(res, 200, { rows, revision: profileRevision(bot) });
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/history\/rollback$/);
@@ -14733,7 +14733,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       const body = await readBody(req);
       await flushProfileHistory(m[1]);
       const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       if (body?.expectedRevision !== profileRevision(bot)) {
         return json(res, 409, { error: "This bot's profile changed; reload history before undoing" });
       }
@@ -14750,7 +14750,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       if (!parsed.ok) return json(res, 400, { error: parsed.error });
       const before = profileSnapshot(bot);
       const updated = store.setSoul(bot.id, parsed.patch.soul ?? "");
-      if (!updated) return json(res, 404, { error: "no such bot" });
+      if (!updated) return json(res, 404, { error: "no such Desk" });
       recordProfileChange(bot.id, "user", "rollback", before, profileSnapshot(updated));
       const visible = wireBot(updated);
       broadcast({ kind: "bot", bot: visible });
@@ -14945,7 +14945,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
     m = path.match(/^\/api\/bots\/([\w-]+)\/computer$/);
     if (m && method === "GET") {
       const bot = computerPreviewBot(m[1], url);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       const surface = url.searchParams.has("threadId") ? await computerPreviewSurface(bot, bot.threadId) : "cloud";
       if (surface !== "cloud") return json(res, 200, { surface, configured: false, backend: bot.cloudBackend === "vps" ? "vps" : "box" });
       const teamComputer = inheritedTeamComputer(bot);
@@ -14959,20 +14959,20 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
     if (m) {
       const named = url.searchParams.get("threadId"), gone = Boolean(named && store.bot(m[1]) && !store.projectBotForTask(m[1], named));
       if (gone && method === "POST") url.searchParams.delete("threadId");
-      if (!computerPreviewBot(m[1], url)) return json(res, 404, { error: "no such bot" });
+      if (!computerPreviewBot(m[1], url)) return json(res, 404, { error: "no such Desk" });
       if (method === "POST" && !String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
         return json(res, 415, { error: "content-type must be application/json" });
       }
       const body = method === "POST" ? await readBody(req) : undefined;
       const bot = computerPreviewBot(m[1], url);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       const threadId = url.searchParams.get("threadId") ?? undefined;
       const shown = <T extends ControlSnapshot>(snapshot: T) => sharedVm.shown(snapshot, bot.id, (id) => visibleTo(viewerFor(auth)).hides(id));
       if (method === "GET") return json(res, 200, shown(sharedVm.botSnapshot(bot.id)));
       if (method === "POST") {
         const action = String(body.action ?? "");
         const currentBot = store.bot(bot.id);
-        if (!currentBot) return json(res, 404, { error: "no such bot" });
+        if (!currentBot) return json(res, 404, { error: "no such Desk" });
         const boatKey = botComputerControlKey(currentBot);
         const leaseResult =
           body.controlLeaseId === undefined
@@ -15012,7 +15012,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
     m = path.match(/^\/api\/bots\/([\w-]+)\/computer\/viewer-close$/);
     if (m && method === "POST") {
       const bot = computerPreviewBot(m[1], url);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       if (!String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
         return json(res, 415, { error: "content-type must be application/json" });
       }
@@ -15025,7 +15025,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       const botId = m[1];
       const previewOnly = m[2] === "screenshot" || m[2] === "join";
       const bot = previewOnly ? computerPreviewBot(botId, url) : store.bot(botId);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       const threadPreview = previewOnly && url.searchParams.has("threadId");
       if (threadPreview && await computerPreviewSurface(bot, bot.threadId) !== "cloud") {
         return json(res, 409, { error: "This conversation is not using the cloud computer" });

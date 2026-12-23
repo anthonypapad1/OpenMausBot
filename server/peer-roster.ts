@@ -201,7 +201,7 @@ export interface WiderReach<T extends RosterMember> {
 }
 
 /** A name resolves only inside reachablePeers, so it can never reach a bot its id could not. `elsewhere(name)`: why no bot
- * here has that name past "no such bot", when one of the person's other places has it, or when they work as one place. */
+ * here has that name past "no such Desk", when one of the person's other places has it, or when they work as one place. */
 export function resolveTeammate<T extends RosterMember>(
   bots: readonly T[],
   from: RosterMember,

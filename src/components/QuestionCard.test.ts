@@ -52,7 +52,7 @@ function message(card: Partial<NonNullable<Message["card"]>> = {}, extra: Partia
     kind: "options",
     at: 1,
     card: {
-      title: "Your bot has a question",
+      title: "Your Desk has a question",
       subtitle: "Which model should Hazelnut run on by default?",
       options: [],
       requestId: "req-1",

@@ -28,7 +28,7 @@ export function createSkillShareRoutes(deps: SkillShareRouteDeps): RouteHandler 
     m = path.match(/^\/api\/bots\/([\w-]+)\/skills\/([a-z0-9-]+)\/share$/);
     if (m) {
       if (!deps.enabled()) return json(res, 404, { error: "sharing learned skills is not enabled" });
-      if (!deps.botExists(m[1]!)) return json(res, 404, { error: "no such bot" });
+      if (!deps.botExists(m[1]!)) return json(res, 404, { error: "no such Desk" });
       const shared = deps.shareFromBot(m[1]!, m[2]!);
       if ("error" in shared) return json(res, 422, { error: shared.error });
       return json(res, 200, { ok: true, shared });

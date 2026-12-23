@@ -23,7 +23,7 @@ const secret = `sk-ant-${"Ab1c".repeat(9)}`;
 
 describe("fixed runtime notices", () => {
   it.each([
-    ["refusal", "chat.notice.stop.refusal", "Grok refused to go on with this request (stop reason: refusal). Try again, reword the request, or switch this bot to another AI.", "se recusou a continuar"],
+    ["refusal", "chat.notice.stop.refusal", "Grok refused to go on with this request (stop reason: refusal). Try again, reword the request, or switch this Desk to another AI.", "se recusou a continuar"],
     ["max_tokens", "chat.notice.stop.maxTokens", "Grok's reply reached its maximum length before it finished (stop reason: max_tokens). Ask it to continue, or ask for a shorter answer.", "atingiu o tamanho máximo"],
     ["max_turn_requests", "chat.notice.stop.maxRequests", "The turn made as many model requests as one turn may before it finished (stop reason: max_turn_requests). Ask it to carry on from where it stopped, or split the task.", "limite de pedidos"],
   ])("keeps the complete English and codes ACP stop %s", (reason, key, english, portuguese) => {
@@ -57,7 +57,7 @@ describe("fixed runtime notices", () => {
   it.each([1, 2, 7])("preserves Codex's exact plural and six-name cap for %s tools", (count) => {
     const tools = Array.from({ length: count }, (_, i) => `app.TOOL_${i}`);
     const named = tools.slice(0, 6).join(", ") + (count > 6 ? ` and ${count - 6} more` : "");
-    const english = `Codex could not run ${count === 1 ? "the tool" : "the tools"} ${named} ("unsupported call"): the AI provider sent the call back without the tool's app name, so it never reached the tool. Pick a model for this bot whose provider handles tool calls fully.`;
+    const english = `Codex could not run ${count === 1 ? "the tool" : "the tools"} ${named} ("unsupported call"): the AI provider sent the call back without the tool's app name, so it never reached the tool. Pick a model for this Desk whose provider handles tool calls fully.`;
     const failed = unsupportedCallsFailure(tools);
     expect(failed.message).toBe(english);
     expect(unsupportedCallsNotice(tools)).toBe(english);

@@ -40,11 +40,11 @@ describe("a Send with no AI on a team", () => {
   it("tells a User who connects it, as the app's own kind of refusal, and tells the owner in their inbox", () => {
     const { notice, lines } = fixture();
     const refused = notice.refusal("t1", said(DANA));
-    expect(refused).toMatchObject({ status: 409, code: "no_ai", message: "Olive needs to connect an AI before bots can answer. I've told them." });
+    expect(refused).toMatchObject({ status: 409, code: "no_ai", message: "Olive needs to connect an AI before Desks can answer. I've told them." });
     expect(lines).toHaveLength(1);
     expect(lines[0]!.to).toBe(key(OLIVE.email));
     expect(lines[0]!.delivery).toMatchObject({ kind: "notice", from: { name: "Dana", email: DANA.email }, title: "Connect an AI for Acme",
-      text: "Dana tried to use a bot in Acme, but no AI is connected yet. Connect one so bots can answer." });
+      text: "Dana tried to use a Desk in Acme, but no AI is connected yet. Connect one so Desks can answer." });
   });
 
   it("tells the owner at most once a day for each person, and still says so to them", () => {
@@ -70,7 +70,7 @@ describe("a Send with no AI on a team", () => {
   it("never says it told an owner it can't reach: it says it will, and does when they first open the team", () => {
     const { notice, make, lines, world, dataDir } = fixture();
     world.people = [DANA, MARA];
-    expect(notice.refusal("t1", said(DANA))?.message).toBe("The team's owner needs to connect an AI before bots can answer. I'll tell them when they first open the team.");
+    expect(notice.refusal("t1", said(DANA))?.message).toBe("The team's owner needs to connect an AI before Desks can answer. I'll tell them when they first open the team.");
     notice.refusal("t1", said(DANA));
     expect(lines).toEqual([]);
     notice.flush();
@@ -98,8 +98,8 @@ describe("a Send with no AI on a team", () => {
 
   it("asks an admin to connect one, and a run nobody started by hand says nothing can run; neither tells anyone", () => {
     const { notice, lines } = fixture();
-    expect(notice.refusal("t1", said(BEN))?.message).toBe("Connect an AI first, so bots can answer.");
-    expect(notice.refusal("t1", said(OLIVE))?.message).toBe("Connect an AI first, so bots can answer.");
+    expect(notice.refusal("t1", said(BEN))?.message).toBe("Connect an AI first, so Desks can answer.");
+    expect(notice.refusal("t1", said(OLIVE))?.message).toBe("Connect an AI first, so Desks can answer.");
     expect(notice.refusal("t1", undefined)).toMatchObject({ code: "no_ai", message: "No AI is connected yet, so nothing can run." });
     expect(lines).toEqual([]);
   });

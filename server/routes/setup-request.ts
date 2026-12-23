@@ -36,7 +36,7 @@ export function createSetupRequestRoutes(deps: SetupRequestRouteDeps): RouteHand
     const body = await readBody(req, 2048);
     const threadId = typeof body?.threadId === "string" ? body.threadId : "";
     if (!ID.test(threadId)) return json(res, 400, { error: "threadId is required" });
-    if (!deps.store.bot(botId)) return json(res, 404, { error: "no such bot" });
+    if (!deps.store.bot(botId)) return json(res, 404, { error: "no such Desk" });
     const refused = deps.sendRefusal(auth, threadId);
     if (refused) return json(res, 403, { error: refused });
     if (method === "DELETE") {

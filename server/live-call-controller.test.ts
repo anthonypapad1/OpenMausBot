@@ -738,8 +738,8 @@ describe("LiveCallController lifecycle", () => {
 
   it("frees the slot when setting up the call fails after the session exists", async () => {
     let fail = true;
-    const t = setup({ activity: () => { if (fail) throw new Error("no such bot"); return "idle"; } });
-    await expect(t.controller.start({ auth: owner, ...BOT, client: "desktop", sdp: "a" })).rejects.toThrow("no such bot");
+    const t = setup({ activity: () => { if (fail) throw new Error("no such Desk"); return "idle"; } });
+    await expect(t.controller.start({ auth: owner, ...BOT, client: "desktop", sdp: "a" })).rejects.toThrow("no such Desk");
     expect(t.controller.current()).toBeNull();
     expect(t.frames.at(-1)).toMatchObject({ status: "ended", endReason: "error" });
     const orphan = t.socket();
@@ -757,7 +757,7 @@ describe("LiveCallController lifecycle", () => {
     const boom = (what: string) => { if (failing) throw new Error(what); };
     const t = setup({
       speakable: () => { throw new Error("tts prep broke"); },
-      activity: () => { boom("no such bot"); return "idle"; },
+      activity: () => { boom("no such Desk"); return "idle"; },
       broadcast: () => boom("sse down"),
     });
     await t.start();
@@ -1637,7 +1637,7 @@ describe("LiveCallController relay", () => {
 
     it("answers a bot question with the next request", async () => {
       const t = await live();
-      t.message({ id: "q1", kind: "options", card: { title: "Your bot has a question", subtitle: "Which account?", options: ["Main", "Savings"], requestId: "r7" } });
+      t.message({ id: "q1", kind: "options", card: { title: "Your Desk has a question", subtitle: "Which account?", options: ["Main", "Savings"], requestId: "r7" } });
       await vi.advanceTimersByTimeAsync(0);
       expect(t.socket().appends("instructions").at(-1)).toMatchObject({ content: expect.stringContaining("Which account?") });
       hear(t, "savings", 5_000);
@@ -1648,7 +1648,7 @@ describe("LiveCallController relay", () => {
 
     it("leaves the voice's own question, heard back, out of the answer", async () => {
       const t = await live();
-      t.message({ id: "q1", kind: "options", card: { title: "Your bot has a question", subtitle: "Which account?", options: ["Main", "Savings"], requestId: "r7" } });
+      t.message({ id: "q1", kind: "options", card: { title: "Your Desk has a question", subtitle: "Which account?", options: ["Main", "Savings"], requestId: "r7" } });
       await vi.advanceTimersByTimeAsync(0);
       t.socket().receive({ type: "session.output_transcript.delta", delta: "Which account? Main or Savings?", start_ms: 4_000, end_ms: 6_000 });
       hear(t, "which account main or savings ", 4_100, 5_900);
@@ -1659,7 +1659,7 @@ describe("LiveCallController relay", () => {
 
     it("keeps an answer said over the voice", async () => {
       const t = await live();
-      t.message({ id: "q1", kind: "options", card: { title: "Your bot has a question", subtitle: "Which account?", options: ["Main", "Savings"], requestId: "r7" } });
+      t.message({ id: "q1", kind: "options", card: { title: "Your Desk has a question", subtitle: "Which account?", options: ["Main", "Savings"], requestId: "r7" } });
       await vi.advanceTimersByTimeAsync(0);
       t.socket().receive({ type: "session.output_transcript.delta", delta: "Which account? Main or Savings?", start_ms: 4_000, end_ms: 6_000 });
       hear(t, "savings", 5_000, 5_500);

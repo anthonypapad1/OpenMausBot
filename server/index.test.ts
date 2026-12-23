@@ -880,7 +880,7 @@ beforeAll(async () => {
           role: "bot",
           kind: "options",
           card: {
-            title: "Your bot has a question",
+            title: "Your Desk has a question",
             subtitle: "Which file should I update?",
             options: ["README", "Guide"],
             requestId: "cancel-question-request",
@@ -2902,7 +2902,7 @@ describe("harness HTTP API", () => {
       const body = await response.json() as { id?: string; warning?: string };
       expect(response.status, JSON.stringify(body)).toBe(201);
       createdId = body.id;
-      expect(body.warning).toBe('Dana Reyes is also a person here, so "@dana reyes" reaches Dana Reyes, not this bot. Rename the bot to keep them apart.');
+      expect(body.warning).toBe('Dana Reyes is also a person here, so "@dana reyes" reaches Dana Reyes, not this Desk. Rename the Desk to keep them apart.');
       const made = ((await api("GET", "/api/bots?messages=20")).body.bots as Array<{ id: string; messages: Array<{ tool?: { name?: string } }> }>)
         .find((bot) => bot.id === createdId)!;
       expect(made.messages.filter((message) => message.tool?.name?.startsWith("notice: Dana Reyes is also a person here"))).toHaveLength(1);
@@ -5145,7 +5145,7 @@ describe("harness HTTP API", () => {
       expect(messages.at(-1)).toMatchObject({
         kind: "activity",
         tool: {
-          name: "No active room members can respond — restore an archived bot or add an active member.",
+          name: "No active room members can respond — restore an archived Desk or add an active member.",
           ok: false,
         },
       });
@@ -9763,7 +9763,7 @@ describe("harness HTTP API", () => {
         expect(bot.messages[0].setupOffer).toBeUndefined();
         expect((await api("PATCH", `/api/bots/${bot.id}`, { modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).status).toBe(200);
         expect(await api("POST", `/api/bots/${bot.id}/setup-request`, { threadId: bot.threadId })).toEqual({
-          status: 409, body: { error: "This bot already has instructions. To change its job, type /setup and what you'd like it to do.", errorKey: "serverError.setup.hasInstructions" },
+          status: 409, body: { error: "This Desk already has instructions. To change its job, type /setup and what you'd like it to do.", errorKey: "serverError.setup.hasInstructions" },
         });
       } finally {
         await api("DELETE", `/api/bots/${bot.id}`);
@@ -9776,7 +9776,7 @@ describe("harness HTTP API", () => {
         // A plain chat model with its tools off cannot propose a profile.
         expect((await api("PATCH", `/api/bots/${bot.id}`, { modelSelection: { instanceId: "plainApi", model: "fixture-plain-model" } })).status).toBe(200);
         expect(await api("POST", `/api/bots/${bot.id}/setup-request`, { threadId: bot.threadId })).toEqual({
-          status: 409, body: { error: "This bot's AI can't set it up by itself. Tell the bot what you'd like it to do instead.", errorKey: "serverError.setup.noTools" },
+          status: 409, body: { error: "This Desk's AI can't set it up by itself. Tell the Desk what you'd like it to do instead.", errorKey: "serverError.setup.noTools" },
         });
         expect(await messages(bot.threadId)).toHaveLength(1);
       } finally {

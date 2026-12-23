@@ -57,8 +57,8 @@ describe("buildBotOverview", () => {
 
   it("says a bot can talk to every other bot", () => {
     const open = baseFacts({ bot: baseFacts().bot, engine: { agentsMcp: true }, sectionPeers: 3 });
-    expect(buildBotOverview(open).reaches).toContain("Can talk to all 3 other bots, in any department.");
-    expect(buildBotOverview({ ...open, sectionPeers: 1 }).reaches).toContain("Can talk to the other bot.");
+    expect(buildBotOverview(open).reaches).toContain("Can talk to all 3 other Desks, in any department.");
+    expect(buildBotOverview({ ...open, sectionPeers: 1 }).reaches).toContain("Can talk to the other Desk.");
   });
   it("yields all five wont lines in order and no does lines for a bot on Ask", () => {
     const overview = buildBotOverview(baseFacts({ bot: { ...baseFacts().bot, approvalMode: "ask" } }));

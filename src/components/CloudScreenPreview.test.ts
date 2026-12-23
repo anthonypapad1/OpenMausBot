@@ -34,7 +34,7 @@ describe("cloud screen connection feedback", () => {
 
   it("distinguishes starting the computer from waiting for a frame", () => {
     const html = renderToStaticMarkup(createElement(CloudScreenPreview, { ...defaults, starting: true }));
-    expect(html).toContain("Starting your bot&#x27;s desktop…");
+    expect(html).toContain("Starting your Desk&#x27;s desktop…");
     expect(html).not.toContain("Connecting to the screen…");
   });
 

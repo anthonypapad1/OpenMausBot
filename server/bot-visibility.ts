@@ -389,7 +389,7 @@ export function bodyThreadIds(body: unknown, depth = 1): string[] {
 /** The same "not found" an unknown id gets, so a member cannot tell a restricted bot from a missing one. */
 export function notFoundFor(subject: PathSubject): string {
   switch (subject.kind) {
-    case "bot": return "no such bot";
+    case "bot": return "no such Desk";
     case "thread": return "no such conversation";
     case "group": return "no such channel";
     case "routine": return "no such routine";

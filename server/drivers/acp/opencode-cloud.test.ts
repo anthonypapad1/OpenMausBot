@@ -134,7 +134,7 @@ describe("a model that takes a limited number of tools", () => {
     expect(done).toMatchObject({ ok: false });
     expect(prompts(f.scratch)).toEqual(["session/prompt", "session/prompt.error", "session/prompt", "session/prompt.error"]);
     expect(events.filter((event) => event.type === "runtime.error")).toEqual([expect.objectContaining({
-      message: expect.stringContaining("this model takes at most 128 tools and this bot offers more, even with its tool lists trimmed"),
+      message: expect.stringContaining("this model takes at most 128 tools and this Desk offers more, even with its tool lists trimmed"),
     })]);
   });
 });

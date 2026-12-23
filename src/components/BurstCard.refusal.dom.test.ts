@@ -38,7 +38,7 @@ describe("a burst card press the server refuses", () => {
   it("says why when the server names the reason, such as only the Cloud's owner may answer", async () => {
     const { ApiError } = await import("@/state/api");
     const body = { error: "refused", errorKey: "serverError.card.cloudOwnerOnly" };
-    const text = await pressRun(new ApiError("Only the owner of this Cloud can answer this card. Chats started by other people always ask the owner first, whatever the bot's access level.", 403, body));
+    const text = await pressRun(new ApiError("Only the owner of this Cloud can answer this card. Chats started by other people always ask the owner first, whatever the Desk's access level.", 403, body));
     expect(text).toContain("Only the owner of this Cloud can answer this card.");
     expect(text).not.toContain("That didn't work. Try again in a moment.");
   });

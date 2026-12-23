@@ -182,7 +182,7 @@ describe("optional desktop Organisation settings", () => {
     fixture.store.bots = [bot("personal-bot", "personal"), bot("stuck-bot", "missing")];
     await ready(connected);
     expect(fixture.store.dispatch).not.toHaveBeenCalled();
-    button("Use Company · Fixture Company · Claude for 1 bot that can’t run").props.onClick!(); await flush();
+    button("Use Company · Fixture Company · Claude for 1 Desk that can’t run").props.onClick!(); await flush();
     expect(fixture.store.dispatch).toHaveBeenCalledExactlyOnceWith({ type: "setModel", botId: "stuck-bot", selection: { instanceId: "company.fixture.anthropic", model: "model-a" } });
     button("Disconnect…").props.onClick!(); button("Disconnect from organization").props.onClick!(); await flush();
     expect(bridge.disconnect).toHaveBeenCalledOnce();

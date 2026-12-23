@@ -41,7 +41,7 @@ describe("the card", () => {
   it("gives the top plan a tip instead of an offer", () => {
     expect(view({ room: { id: "tip-1", cause: { kind: "memory", waits: 0, waitMinutes: 0, stopped: 2 }, tip: true } })).toEqual({ id: "tip-1", kind: "memory",
       title: "This Cloud is short on room", cause: "2 tasks were stopped today to keep everything else running.", offer: null,
-      tip: "You're on the biggest plan. To give it more room, run fewer bots at once and close browsers you're not using." });
+      tip: "You're on the biggest plan. To give it more room, run fewer Desks at once and close browsers you're not using." });
   });
 
   it("counts a running turn as busy, unless a task is waiting for memory, which is when it speaks", () => {

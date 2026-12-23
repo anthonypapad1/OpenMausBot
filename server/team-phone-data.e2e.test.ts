@@ -8,7 +8,7 @@ import { launchCloudSendFixture } from "../scripts/testing/cloud-send-fixture.ts
 import { DATA_ROUTES } from "../shared/data-surface.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 
-const NO_SUCH_BOT = { status: 404, body: { error: "no such bot" } };
+const NO_SUCH_BOT = { status: 404, body: { error: "no such Desk" } };
 
 it("lets a member's phone read a visible bot's Data, and nothing of a bot they can't see", async () => {
   // DuckDB and the chart renderer join the fixture's native tree (a fake 1Password SDK) before the Team Cloud starts: its

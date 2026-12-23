@@ -139,7 +139,7 @@ describe("Adding an MCP server from one paste box", () => {
     await click("Add");
     expect(calls("POST", "/api/mcp/servers")[0]?.body).toEqual({ name: "acme", type: "http", url: "https://mcp.acme.example/mcp", headers: {} });
     expect(calls("PATCH")).toEqual([]);
-    expect(host.textContent).toContain("Saved, but off: the test failed. Could not reach this address. Check the URL and your network. Your bots can use it once it's on.");
+    expect(host.textContent).toContain("Saved, but off: the test failed. Could not reach this address. Check the URL and your network. Your Desks can use it once it's on.");
     expect(host.querySelector('[role="switch"][aria-label="Turn acme on"]')?.getAttribute("aria-checked")).toBe("false");
     expect(button("Fix the keys")).toBeUndefined();
 
@@ -157,7 +157,7 @@ describe("Adding an MCP server from one paste box", () => {
     await type("input[aria-label='CF-Access-Client-Secret']", "wrong-secret-value");
     await click("Add");
     expect(host.textContent).toContain(
-      "Saved, but off: the test failed. The server didn't accept the keys (HTTP 403). Check the values of CF-Access-Client-Id and CF-Access-Client-Secret. Your bots can use it once it's on.");
+      "Saved, but off: the test failed. The server didn't accept the keys (HTTP 403). Check the values of CF-Access-Client-Id and CF-Access-Client-Secret. Your Desks can use it once it's on.");
     expect(button("Try again")).toBeUndefined();
     expect(host.innerHTML).not.toContain("wrong-secret-value");
     expect(host.innerHTML).not.toContain(ID);

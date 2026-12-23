@@ -1433,7 +1433,7 @@ it("his own line in a thread a bot opened gets the card; Allow lets that line th
   const [card, ...more] = await cardsIn(thread);
   expect(more).toEqual([]);
   expect(card.card.lendingLift).toMatchObject({ outside: true, botOpened: true });
-  expect(card.card.subtitle).toContain("A bot opened this conversation with work for this bot.");
+  expect(card.card.subtitle).toContain("A Desk opened this conversation with work for this Desk.");
   // Only the owner answers it.
   expect((await local("POST", `/api/threads/${thread}/respond`, { requestId: card.card.requestId, behavior: "allow" })).status).toBe(403);
   expect((await sees(mine)).computers).toEqual([]);

@@ -72,7 +72,7 @@ export function createBotSettingsRoutes(deps: BotSettingsRouteDeps): RouteHandle
     m = path.match(/^\/api\/bots\/([\w-]+)\/avatar\/generate$/);
     if (m && method === "POST") {
       const existing = store.bot(m[1]);
-      if (!existing) return json(res, 404, { error: "no such bot" });
+      if (!existing) return json(res, 404, { error: "no such Desk" });
       // Snapshot the fields this request owns before the first await, so a late result cannot win.
       const initialAvatar = snapshotAvatarGenerationState(existing);
       const parsed = avatarGenerationRequestSchema.safeParse(await readBody(req));
@@ -81,7 +81,7 @@ export function createBotSettingsRoutes(deps: BotSettingsRouteDeps): RouteHandle
       }
       const generated = await generateAvatarImage(cfg, existing, parsed.data.prompt);
       const current = store.bot(existing.id);
-      if (!current) return json(res, 404, { error: "no such bot" });
+      if (!current) return json(res, 404, { error: "no such Desk" });
       if (!avatarGenerationStateMatches(initialAvatar, current)) {
         return json(res, 409, { error: "avatar changed while generation was in progress" });
       }
@@ -94,7 +94,7 @@ export function createBotSettingsRoutes(deps: BotSettingsRouteDeps): RouteHandle
       const bot = store.patchBot(current.id, { avatarUrl, avatarCrop });
       if (!bot) {
         deleteAttachment(saved.path);
-        return json(res, 404, { error: "no such bot" });
+        return json(res, 404, { error: "no such Desk" });
       }
       const visible = wireBot(bot);
       broadcast({ kind: "bot", bot: visible });
@@ -117,7 +117,7 @@ export function createBotSettingsRoutes(deps: BotSettingsRouteDeps): RouteHandle
       }
       const beforeProfile = existingBot ? profileSnapshot(existingBot) : undefined;
       const bot = store.patchBotProfile(m[1], parsed.patch);
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       if (beforeProfile) recordProfileChange(bot.id, "user", "api", beforeProfile, profileSnapshot(bot));
       const visible = wireBot(bot);
       broadcast({ kind: "bot", bot: visible });
@@ -133,7 +133,7 @@ export function createBotSettingsRoutes(deps: BotSettingsRouteDeps): RouteHandle
         if (unsupported) return json(res, 400, { error: `unsupported model field: ${unsupported}` });
       }
       const existing = store.bot(m[1]);
-      if (!existing) return json(res, 404, { error: "no such bot" });
+      if (!existing) return json(res, 404, { error: "no such Desk" });
       requirePinnedClientThread(existing.id, undefined);
       const selected = requestedTaskBot(existing.id, undefined);
       if (existing.approvalGrant) {
@@ -159,7 +159,7 @@ export function createBotSettingsRoutes(deps: BotSettingsRouteDeps): RouteHandle
         });
       }
       const bot = store.patchBot(existing.id, { modelSelection: checked.selection });
-      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (!bot) return json(res, 404, { error: "no such Desk" });
       store.patchTask(bot.id, selected.threadId, { modelSelection: undefined,
         ...hostedModels?.resetTask(selected.modelSelection, checked.selection) });
       return json(res, 200, { bot: wireBot(bot) });

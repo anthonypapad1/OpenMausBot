@@ -330,14 +330,14 @@ describe("the Automations list switch", () => {
       fixture.state.webhooks = [];
       fixture.state.routines = Array.from({ length: 9 }, (_, index) => ({ ...routine, id: `r-${index}`, name: `Check ${index}`, botId: index < 5 ? "bot-a" : "bot-b" }));
       mountPage();
-      const bots = () => container.querySelector<HTMLSelectElement>('select[aria-label="All bots"]')!;
+      const bots = () => container.querySelector<HTMLSelectElement>('select[aria-label="All Desks"]')!;
       const change = (select: HTMLSelectElement, value: string) => { select.value = value; select.dispatchEvent(new Event("change", { bubbles: true })); };
-      expect([...bots().options].map((option) => option.textContent)).toEqual(["All bots", "Scout", "Ledger", "Atlas"]);
+      expect([...bots().options].map((option) => option.textContent)).toEqual(["All Desks", "Scout", "Ledger", "Atlas"]);
       flushSync(() => change(bots(), "bot-a"));
       expect(container.querySelectorAll("[data-automation]")).toHaveLength(5);
       flushSync(() => pick("Dev"));
       expect(bots().value).toBe("all");
-      expect([...bots().options].map((option) => option.textContent)).toEqual(["All bots", "Ledger"]);
+      expect([...bots().options].map((option) => option.textContent)).toEqual(["All Desks", "Ledger"]);
       expect(container.querySelectorAll("[data-automation]")).toHaveLength(4);
     });
 
@@ -347,7 +347,7 @@ describe("the Automations list switch", () => {
       fixture.state.webhooks = [];
       fixture.state.routines = Array.from({ length: 9 }, (_, index) => ({ ...routine, id: `r-${index}`, name: `Check ${index}`, botId: index < 5 ? "bot-a" : "bot-b" }));
       mountPage();
-      const bots = () => container.querySelector<HTMLSelectElement>('select[aria-label="All bots"]')!;
+      const bots = () => container.querySelector<HTMLSelectElement>('select[aria-label="All Desks"]')!;
       flushSync(() => pick("Dev"));
       flushSync(() => { bots().value = "bot-b"; bots().dispatchEvent(new Event("change", { bubbles: true })); });
       expect(container.querySelectorAll("[data-automation]")).toHaveLength(4);

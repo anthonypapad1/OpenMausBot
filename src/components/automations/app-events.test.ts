@@ -116,7 +116,7 @@ describe("app events, set up by the person", () => {
   it("points to connecting an app when the bot has none with events", async () => {
     fixture.api.mockResolvedValue({ apps: [], notConnected: catalog.notConnected });
     const container = mount(createElement(AppEventEditor, { bots: [scout], onClose: vi.fn() }));
-    await vi.waitFor(() => expect(container.textContent).toContain("No connected app this bot may use has events yet."));
+    await vi.waitFor(() => expect(container.textContent).toContain("No connected app this Desk may use has events yet."));
     flushSync(() => button(container, "Connect an app").click());
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "togglePlugins", open: true, surface: "apps" });
   });

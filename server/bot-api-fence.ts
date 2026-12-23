@@ -18,10 +18,10 @@ const ROUTES: ReadonlySet<string> = new Set([
   "POST /api/internal/hook",
 ]);
 
-export const BOT_API_REFUSAL = "This call came in through the Bot API, so it can only answer from what this bot already knows.";
+export const BOT_API_REFUSAL = "This call came in through the Bot API, so it can only answer from what this Desk already knows.";
 
 /** What a person hears on typing into an API thread whose engine can't be confined: the thread is why, not their Cloud. */
-export const BOT_API_ENGINE_REFUSAL = "This thread came in through the Bot API, and this bot's AI can't work in it. Start a new conversation.";
+export const BOT_API_ENGINE_REFUSAL = "This thread came in through the Bot API, and this Desk's AI can't work in it. Start a new conversation.";
 
 export function botApiRouteRefused(method: string, path: string): boolean {
   return !ROUTES.has(`${method.toUpperCase()} ${path}`);

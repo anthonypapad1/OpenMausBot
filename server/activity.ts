@@ -238,7 +238,7 @@ function researchCallLabel(input: unknown): { label: string; labelKey: string } 
 const ownApp = (app: string): Pick<Described, "app" | "appKey"> => ({ app, ...(Object.hasOwn(APP_KEYS, app) ? { appKey: APP_KEYS[app] } : {}) });
 
 const ownAction = (app: string, action: string, keys: Record<string, string>): Described =>
-  ({ ...ownApp(app), label: humanize(action), ...(Object.hasOwn(keys, action) ? { labelKey: keys[action] } : {}) });
+  ({ ...ownApp(app), label: humanize(action).replace(/\bbot(s?)\b/g, "Desk$1"), ...(Object.hasOwn(keys, action) ? { labelKey: keys[action] } : {}) });
 
 export function describeTool(name: string, input?: unknown): { app: string | null; label: string } {
   const { app, label } = describedTool(name, input);

@@ -75,7 +75,7 @@ describe("the setup card under a new bot's greeting", () => {
   });
 
   it("offers its own answers on an older greeting that carries none", () => {
-    expect(renderOffer(greeting).choices.map((node) => label(node).split("|")[0])).toEqual(["Research and digging into topics", "Keeping an eye on things for me", "Email, calendar and messages", "Bookings, shopping and errands", "Data, spreadsheets and reports", "Something else"]);
+    expect(renderOffer(greeting).choices.map((node) => label(node).split("|")[0])).toEqual(["Comps, neighborhoods and market research", "Watching for new listings and price changes", "Email, calendar and follow-ups", "Showings, open houses and vendors", "Spreadsheets, commissions and reports", "Something else"]);
   });
 
   it("is not shown for a bot given a role or instructions, when the AI cannot set the bot up, or once closed", () => {

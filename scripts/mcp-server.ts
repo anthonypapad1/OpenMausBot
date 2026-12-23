@@ -204,7 +204,7 @@ export const TOOLS: McpToolDefinition[] = [
   },
   {
     name: "create_bot",
-    description: "Create a new bot and optionally configure its profile, section, and exact model selection.",
+    description: "Create a new Desk and optionally configure its profile, section, and exact model selection.",
     inputSchema: {
       type: "object",
       properties: {

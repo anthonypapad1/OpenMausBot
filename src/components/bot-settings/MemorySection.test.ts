@@ -165,7 +165,7 @@ describe("MemoryUpkeepCard", () => {
     const rooms = { enabled: false, saving: false, error: "", onToggle: noop };
     const on = render(createElement(MemoryUpkeepCard, { enabled: true, status: null, tidying: false, onToggle: noop, onTidy: noop, rooms }));
     expect(on).toContain("Learn from group chats");
-    expect(on).toContain("fewer people can see than the bot never feeds its memory");
+    expect(on).toContain("fewer people can see than the Desk never feeds its memory");
     expect(on).toContain('aria-label="Learn from group chats"');
     const failed = render(createElement(MemoryUpkeepCard, { enabled: true, status: null, tidying: false, onToggle: noop, onTidy: noop, rooms: { ...rooms, error: "Could not save the group chat setting." } }));
     expect(failed).toContain('role="alert"');
@@ -194,7 +194,7 @@ describe("LendingReviewNotice", () => {
   it("says plainly why the bot cannot use the Mac, names what changed, and marks it reviewed in one click", () => {
     const onReviewed = vi.fn();
     const markup = render(createElement(LendingReviewNotice, { changed, stale: false, busy: false, onReviewed }));
-    expect(markup).toContain("This bot's memory was changed in a conversation you didn't write, so it can't use your computer.");
+    expect(markup).toContain("This Desk's memory was changed in a conversation you didn't write, so it can't use your computer.");
     expect(markup).toContain("Changed:");
     for (const file of changed) expect(markup).toContain(`>${file}<`);
     expect(markup).toContain(">Mark reviewed<");

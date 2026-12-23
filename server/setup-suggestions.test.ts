@@ -158,6 +158,7 @@ describe("the card's answers", () => {
     expect(s.calls).toHaveLength(1);
     expect(s.calls[0]!.options?.timeoutMs).toBeLessThanOrEqual(6000);
     expect(s.calls[0]!.prompt).toContain("Bot name: Bookkeeper");
+    expect(s.calls[0]!.prompt).toContain("About the person: I work in residential real estate.");
     expect(s.greeting().setupChoicesPending).toBeUndefined();
     expect(s.greeting().setupChoices).toEqual(["Find missing receipts in Stripe", "Draft payment reminders", "Sort my order emails", "Check my weekly sales", "Remind me to pay suppliers"]);
     expect(s.patches).toEqual([{ setupChoicesPending: true }, { setupChoicesPending: undefined, setupChoices: expect.any(Array) }]);
@@ -169,7 +170,7 @@ describe("the card's answers", () => {
       s.suggestions.personalise(s.bot.id);
       await vi.advanceTimersByTimeAsync(0);
       expect(s.greeting().setupChoicesPending).toBeUndefined();
-      expect(s.greeting().setupChoices?.[0]).toBe("Research and digging into topics");
+      expect(s.greeting().setupChoices?.[0]).toBe("Comps, neighborhoods and market research");
     }
     let answer!: (text: string) => void;
     const late = setup({ reply: () => new Promise<string>((resolve) => { answer = resolve; }) });
@@ -179,7 +180,7 @@ describe("the card's answers", () => {
     expect(late.greeting().setupChoicesPending).toBeUndefined();
     answer(REPLY);
     await vi.advanceTimersByTimeAsync(0);
-    expect(late.greeting().setupChoices?.[0]).toBe("Research and digging into topics");
+    expect(late.greeting().setupChoices?.[0]).toBe("Comps, neighborhoods and market research");
     expect(late.patches).toHaveLength(2);
   });
 

@@ -69,7 +69,7 @@ it("with thousands of bots, shows a page at a time, finds any by name, and Selec
   expect(q("[data-move-select-all]")!.textContent).toBe("Clear");
   await click(q("[data-move-select-all]"));
   expect((q("[data-move-chosen]") as HTMLButtonElement).disabled).toBe(true);
-  await type("no such bot");
+  await type("no such Desk");
   expect(q('[data-move-bots]')!.textContent).toBe("No Desks match.");
 });
 

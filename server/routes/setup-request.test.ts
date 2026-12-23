@@ -60,32 +60,32 @@ describe("the Set me up route", () => {
     expect(await s.call("DELETE", { threadId: s.bot.threadId })).toEqual({ status: 200, body: { ok: true } });
     expect(s.waiting()).toBeUndefined();
     expect(s.store.messagesFor(s.bot.threadId)[0]?.setupOffer).toBeUndefined();
-    expect(await s.call("POST", { threadId: s.bot.threadId, text: "Research and digging into topics" })).toMatchObject({ status: 409 });
+    expect(await s.call("POST", { threadId: s.bot.threadId, text: "Comps, neighborhoods and market research" })).toMatchObject({ status: 409 });
   });
 
   it("runs a pick at once: its words are sent as the person's line and read as setup, with no line from the bot", async () => {
     const s = setup();
-    const picked = await s.call("POST", { threadId: s.bot.threadId, text: "  Research and digging into topics " });
-    expect(picked).toMatchObject({ status: 200, body: { ok: true, message: { role: "user", text: "Research and digging into topics", setupRequest: true } } });
-    expect(s.sent).toEqual(["Research and digging into topics"]);
-    expect(setupTurnText(picked === "pass" ? ({} as never) : picked.body.message, false)).toBe("/setup Research and digging into topics");
+    const picked = await s.call("POST", { threadId: s.bot.threadId, text: "  Comps, neighborhoods and market research " });
+    expect(picked).toMatchObject({ status: 200, body: { ok: true, message: { role: "user", text: "Comps, neighborhoods and market research", setupRequest: true } } });
+    expect(s.sent).toEqual(["Comps, neighborhoods and market research"]);
+    expect(setupTurnText(picked === "pass" ? ({} as never) : picked.body.message, false)).toBe("/setup Comps, neighborhoods and market research");
     expect(s.store.messagesFor(s.bot.threadId).map((message) => message.role)).toEqual(["bot", "user"]);
     expect(s.waiting()).toBeUndefined();
-    expect(await s.call("POST", { threadId: s.bot.threadId, text: "Data, spreadsheets and reports" })).toMatchObject({ status: 409 });
+    expect(await s.call("POST", { threadId: s.bot.threadId, text: "Spreadsheets, commissions and reports" })).toMatchObject({ status: 409 });
     expect(s.sent).toHaveLength(1);
   });
 
   it("sends one message for a double pick, a letter key during sending, or a second tab", async () => {
     let release!: () => void;
     const s = setup(null, { hold: new Promise<void>((resolve) => { release = resolve; }) });
-    const first = s.call("POST", { threadId: s.bot.threadId, text: "Research and digging into topics" });
+    const first = s.call("POST", { threadId: s.bot.threadId, text: "Comps, neighborhoods and market research" });
     await Promise.resolve();
-    expect(await s.call("POST", { threadId: s.bot.threadId, text: "Research and digging into topics" })).toEqual({ status: 409, body: { error: "That answer is already on its way.", errorKey: "serverError.chat.answerSent" } });
+    expect(await s.call("POST", { threadId: s.bot.threadId, text: "Comps, neighborhoods and market research" })).toEqual({ status: 409, body: { error: "That answer is already on its way.", errorKey: "serverError.chat.answerSent" } });
     expect(await s.call("POST", { threadId: s.bot.threadId })).toMatchObject({ status: 409 });
     release();
     expect(await first).toMatchObject({ status: 200 });
-    expect(await s.call("POST", { threadId: s.bot.threadId, text: "Research and digging into topics" })).toMatchObject({ status: 409 });
-    expect(s.sent).toEqual(["Research and digging into topics"]);
+    expect(await s.call("POST", { threadId: s.bot.threadId, text: "Comps, neighborhoods and market research" })).toMatchObject({ status: 409 });
+    expect(s.sent).toEqual(["Comps, neighborhoods and market research"]);
     expect(s.store.messagesFor(s.bot.threadId).filter((message) => message.role === "user")).toHaveLength(1);
   });
 
@@ -94,7 +94,7 @@ describe("the Set me up route", () => {
     for (const text of ["", "   ", 7, "x".repeat(501)]) expect(await s.call("POST", { threadId: s.bot.threadId, text })).toMatchObject({ status: 400 });
     expect(s.waiting()).toBeUndefined();
     const busy = setup(null, { sendFails: true });
-    expect(await busy.call("POST", { threadId: busy.bot.threadId, text: "Research and digging into topics" })).toEqual({ status: 409, body: { error: "Ava is busy." } });
+    expect(await busy.call("POST", { threadId: busy.bot.threadId, text: "Comps, neighborhoods and market research" })).toEqual({ status: 409, body: { error: "Ava is busy." } });
     expect(busy.waiting()).toBeUndefined();
     expect(openSetupOffer(busy.store, busy.bot.id, busy.bot.threadId)).not.toBeNull();
   });
@@ -134,7 +134,7 @@ describe("the Set me up route", () => {
     s.as("member-a");
     expect(await s.call("POST", { threadId: s.bot.threadId })).toMatchObject({ status: 200 });
     s.as("owner", admin);
-    expect(await s.call("POST", { threadId: s.bot.threadId })).toEqual({ status: 409, body: { error: "Someone else is setting this bot up.", errorKey: "serverError.setup.someoneElse" } });
+    expect(await s.call("POST", { threadId: s.bot.threadId })).toEqual({ status: 409, body: { error: "Someone else is setting this Desk up.", errorKey: "serverError.setup.someoneElse" } });
     expect(await s.call("DELETE", { threadId: s.bot.threadId })).toEqual({ status: 200, body: { ok: true } });
     expect(s.waiting()).toBeUndefined();
   });
@@ -142,7 +142,7 @@ describe("the Set me up route", () => {
   it("refuses the press, in plain words, when the bot's AI cannot set it up", async () => {
     const s = setup(null, { canSetUp: false });
     expect(await s.call("POST", { threadId: s.bot.threadId })).toEqual({
-      status: 409, body: { error: "This bot's AI can't set it up by itself. Tell the bot what you'd like it to do instead.", errorKey: "serverError.setup.noTools" },
+      status: 409, body: { error: "This Desk's AI can't set it up by itself. Tell the Desk what you'd like it to do instead.", errorKey: "serverError.setup.noTools" },
     });
     expect(s.store.messagesFor(s.bot.threadId)).toHaveLength(1);
     expect(s.waiting()).toBeUndefined();

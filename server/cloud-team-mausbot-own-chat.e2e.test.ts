@@ -75,7 +75,7 @@ it("is the person's own: private on the wire, its notes in their layer, and nobo
 }, hostTimeout(120_000));
 
 it.each([
-  ["en", "This note moved here from where the bot kept it before, so it can't be reverted here."],
+  ["en", "This note moved here from where the Desk kept it before, so it can't be reverted here."],
   ["pt-br", "Esta nota veio de onde o bot a guardava antes, então não é possível reverter a alteração aqui."],
 ])("moves earlier notes to their person's layer in %s when the server is English", async (language, reason) => {
   expect((await team.as(olive, "PUT", "/api/config", { language: "en" })).status).toBe(200);

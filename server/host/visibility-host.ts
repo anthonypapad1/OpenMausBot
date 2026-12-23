@@ -111,7 +111,7 @@ export function createVisibilityHost(deps: VisibilityHostDeps) {
   function hiddenRoutineTarget(body: unknown, visible: VisibleSet): string | null {
     if (visible.everything || !body || typeof body !== "object") return null;
     const { botId, groupId } = body as { botId?: unknown; groupId?: unknown };
-    if (typeof botId === "string" && store.bot(botId) && !visible.bot(botId)) return "no such bot";
+    if (typeof botId === "string" && store.bot(botId) && !visible.bot(botId)) return "no such Desk";
     if (typeof groupId === "string" && store.group(groupId) && !visible.group(groupId)) return "no such channel";
     return null;
   }

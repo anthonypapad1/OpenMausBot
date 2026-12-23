@@ -91,7 +91,7 @@ describe("the bot's Activity log", () => {
       { tool: "use_tool", app: null, label: "Use tool", outcome: "ran" },
       { tool: "mcp__notes__use_tool", app: "Notes", label: "Use tool", outcome: "ran" },
       { tool: "mcp__agents__find_tool", app: "Team", label: "Find tool", outcome: "ran" },
-      { tool: "mcp__agents__list_bots", app: "Team", label: "List bots", outcome: "ran" },
+      { tool: "mcp__agents__list_bots", app: "Team", label: "List Desks", outcome: "ran" },
     ]);
   });
 });

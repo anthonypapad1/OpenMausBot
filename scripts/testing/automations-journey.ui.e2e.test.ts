@@ -185,7 +185,7 @@ async function openApp(server: { url: string; port: number; dataDir: string; log
 
     // 1. Empty state → Try → the New box → pick a bot → Set it up → the conversation → the one-line card → the list.
     await openAutomations();
-    await expect.poll(() => text()).toContain("Your bots can do things on their own.");
+    await expect.poll(() => text()).toContain("Your Desks can do things on their own.");
     await screenshot("empty");
     await click("Try: every morning, summarize my inbox");
     await expect.poll(() => text("[role=dialog]")).toContain("Who should do it?");

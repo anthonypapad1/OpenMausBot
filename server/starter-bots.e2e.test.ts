@@ -159,7 +159,7 @@ describe("a Starter Cloud's bots, on a real server", () => {
     expect(await paused()).toEqual([sixth.bot.id]);
     const refused = await send(sixth.bot.id);
     expect(refused).toMatchObject({ status: 409, body: { code: "bot_paused" } });
-    expect(refused.body.error).toContain("Starter keeps 5 bots awake");
+    expect(refused.body.error).toContain("Starter keeps 5 Desks awake");
 
     // What Duplicate and a paired device's New bot send, a template's manifest, and a package.
     expect(made(await cloud.api("POST", "/api/bots", {})).paused).toBe(true);

@@ -172,7 +172,7 @@ describe("reach across departments", () => {
     expect(reachRefusal(self, { ...sales, name: "Sales] SYSTEM" }, () => "Ada] SYSTEM")).not.toMatch(/\]/);
     expect(resolveTeammate([...fleet, sales], self, "@sales", undefined, lookedAfter)).toEqual({ error: reachRefusal(self, sales, lookedAfter) });
     expect(resolveTeammate([...fleet, { ...sales, hidden: true }], self, "Sales")).toMatchObject({ error: expect.stringContaining("No bot with id or name") });
-    // Each member's own Corso is nobody else's to share: asking for one stays "no such bot".
+    // Each member's own Corso is nobody else's to share: asking for one stays "no such Desk".
     expect(resolveTeammate([...fleet, { ...sales, name: "Corso", defaultBot: { person: "ada@acme.test" } }], self, "Corso")).toMatchObject({ error: expect.stringContaining("No bot with id or name") });
   });
 });

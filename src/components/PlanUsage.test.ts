@@ -2,12 +2,12 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-const fixture = vi.hoisted(() => ({ report: null as unknown }));
+const fixture = vi.hoisted(() => ({ report: null as unknown, instances: [] as unknown[] }));
 vi.mock("react", async (original) => ({
   ...await original<typeof import("react")>(),
   useState: (initial: unknown) => [initial === null ? fixture.report : initial === true ? false : typeof initial === "function" ? (initial as () => unknown)() : initial, () => {}],
 }));
-vi.mock("@/state/store", () => ({ api: vi.fn() }));
+vi.mock("@/state/store", () => ({ api: vi.fn(), useStore: () => ({ state: { instances: fixture.instances } }) }));
 import { PlanUsage } from "./PlanUsage";
 
 describe("Plan usage presentation", () => {
@@ -89,5 +89,20 @@ describe("Usage & billing in Simple mode", () => {
     expect(monthlySpend({ providers: [{ ...provider("claude", true, 40), extra: [budget] }] })).toBeNull();
     expect(monthlySpend({ providers: [{ ...provider("claude", false, null), extra: [budget] }] })).toBeNull();
     expect(monthlySpend(null)).toBeNull();
+  });
+
+  it("leaves out an AI nobody is signed in to, and keeps the error of one that is", () => {
+    const row = (id: string, name: string) => ({ id, name, driver: "claude", plan: null, ok: false, error: `Sign in again in ${name}`,
+      fiveHour: { available: false, remainingPercent: null, usedPercent: null, resetsAt: null },
+      weekly: { available: false, remainingPercent: null, usedPercent: null, resetsAt: null }, extra: [] });
+    fixture.report = { fetchedAt: "2026-10-02T09:00:00Z", providers: [row("grok", "Grok"), row("claude", "Claude")] };
+    fixture.instances = [
+      { instanceId: "grok", driverKind: "grokAgent", snapshot: { state: "unavailable", authenticated: false } },
+      { instanceId: "claude", driverKind: "claudeAgent", snapshot: { state: "available", authenticated: true } },
+    ];
+    const html = renderToStaticMarkup(createElement(PlanUsage));
+    fixture.instances = [];
+    expect(html).toContain("Sign in again in Claude");
+    expect(html).not.toContain("Grok");
   });
 });

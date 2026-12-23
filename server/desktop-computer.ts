@@ -53,7 +53,7 @@ export const desktopComputer = createDesktopComputer();
 /** Why a turn cannot use this computer, in words for the person and the bot alike. */
 export function thisComputerNotReady(desktop: DesktopComputer = desktopComputer, platform: NodeJS.Platform = process.platform): string {
   if (!desktop.granted()) {
-    return "Only the Corso app on this computer can let a bot use it. Open the app here, or let the bot work in its own browser or on a cloud desktop instead.";
+    return "Only the Corso app on this computer can let a Desk use it. Open the app here, or let the Desk work in its own browser or on a cloud desktop instead.";
   }
   const reason = desktop.unavailableReason();
   if (!reason) return `${THIS_COMPUTER_NOT_READY}make sure Corso has the permissions it asks for, then restart it`;
