@@ -535,18 +535,20 @@ async function decryptArchive(inputPath: string, plaintext: string, password: st
 
 async function inspectTar(path: string): Promise<Map<string, { type: string; size: number }>> {
   const fd = openSync(path, "r");
-  const signature = Buffer.alloc(4);
-  try { readSync(fd, signature, 0, 4, 0); } finally { closeSync(fd); }
-  // Uncompressed tar only: reject gzip/zstd before tar can inflate an authenticated decompression bomb.
-  if ((signature[0] === 0x1f && signature[1] === 0x8b) || signature.equals(Buffer.from([0x28, 0xb5, 0x2f, 0xfd]))) {
+  const first = Buffer.alloc(512);
+  let read = 0;
+  try { read = readSync(fd, first, 0, 512, 0); } finally { closeSync(fd); }
+  const tar = await import("tar");
+  // Uncompressed tar only. tar unpacks gzip, zstd and brotli by itself, and brotli has no signature to look for, so the
+  // file must start with a tar header: an authenticated decompression bomb is refused before tar sees it.
+  if (read !== 512 || first.toString("latin1", 257, 262) !== "ustar" || !new tar.Header(first).cksumValid) {
     throw new Error("Compressed payloads are not supported in this workspace backup version.");
   }
   const entries = new Map<string, { type: string; size: number }>();
   const names = new Set<string>();
   let bytes = 0;
   let problem = "";
-  const tar = await import("tar");
-  await tar.t({ file: path, strict: true, brotli: false, zstd: false, onReadEntry(entry) {
+  await tar.t({ file: path, strict: true, onEntry(entry) {
     const name = entry.type === "Directory" ? entry.path.replace(/\/$/, "") : entry.path;
     const expectedRoot = name === "manifest.json" || name === "data" || name.startsWith("data/");
     // ReadEntry normalizes backslashes on Windows; the raw header is checked too.
@@ -624,7 +626,7 @@ export async function stageWorkspaceBackup(dataDir: string, archivePath: string,
     const staged = join(job.directory, "staged");
     folder(staged);
     const tar = await import("tar");
-    await tar.x({ file: plaintext, cwd: staged, strict: true, preservePaths: false, umask: 0o077, noChmod: true, brotli: false, zstd: false });
+    await tar.x({ file: plaintext, cwd: staged, strict: true, preservePaths: false, umask: 0o077, noChmod: true });
     const manifest = validateStaged(staged, expected);
     const versions = [manifest.summary.appVersion, options.currentAppVersion ?? ""].map((version) => /^(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/.exec(version)?.slice(1).map(Number));
     if (versions[0] && versions[1]) {

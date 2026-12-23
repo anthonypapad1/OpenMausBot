@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { createServer as createNetServer } from "node:net";
-import { gzipSync } from "node:zlib";
+import { brotliCompressSync, gzipSync } from "node:zlib";
 import { Header } from "tar";
 import { browserProfilesRoot } from "./browser-engine.ts";
 import { openDealStore } from "./deals/store.ts";
@@ -634,6 +634,7 @@ describe("encrypted full workspace backups", () => {
     ["duplicate", () => Buffer.concat([tarEntry("data/file"), tarEntry("data/file")])],
     ["case collision", () => Buffer.concat([tarEntry("data/FILE"), tarEntry("data/file")])],
     ["gzip payload", () => gzipSync(Buffer.alloc(1024))],
+    ["brotli payload", () => brotliCompressSync(tarEntry("data/file"))],
   ] as const)("rejects authenticated hostile archives: %s", async (_name, payload) => {
     const root = directory();
     const path = encryptedPayload(root, Buffer.concat([payload(), Buffer.alloc(1024)]));
