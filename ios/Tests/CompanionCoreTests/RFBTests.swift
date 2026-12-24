@@ -14,6 +14,9 @@ final class RFBTests: XCTestCase {
         return data
     }
 
+    /// Joined here rather than with a chain of `+`, which takes the compiler minutes.
+    private func bytes(_ parts: [UInt8]...) -> [UInt8] { parts.flatMap { $0 } }
+
     private func u16(_ value: Int) -> [UInt8] { [UInt8(value >> 8 & 0xFF), UInt8(value & 0xFF)] }
     private func s32(_ value: Int32) -> [UInt8] {
         let bits = UInt32(bitPattern: value)
@@ -52,9 +55,9 @@ final class RFBTests: XCTestCase {
         // SetPixelFormat: 32 bpp, depth 24, little-endian, true colour, BGRX.
         XCTAssertEqual(Array(out[0 ..< 20]), [0, 0, 0, 0, 32, 24, 0, 1, 0, 255, 0, 255, 0, 255, 16, 8, 0, 0, 0, 0])
         // SetEncodings: CopyRect, Raw, DesktopSize.
-        XCTAssertEqual(Array(out[20 ..< 36]), [2, 0, 0, 3] + s32(1) + s32(0) + s32(-223))
+        XCTAssertEqual(Array(out[20 ..< 36]), bytes([2, 0, 0, 3], s32(1), s32(0), s32(-223)))
         // A full, non-incremental first request.
-        XCTAssertEqual(Array(out[36 ..< 46]), [3, 0, 0, 0, 0, 0] + u16(1280) + u16(800))
+        XCTAssertEqual(Array(out[36 ..< 46]), bytes([3, 0, 0, 0, 0, 0], u16(1280), u16(800)))
     }
 
     func testAnswersAVNCPasswordChallenge() throws {
@@ -105,7 +108,7 @@ final class RFBTests: XCTestCase {
 
     func testAppliesARawRectangleOnlyOnceItHasAllArrived() throws {
         let client = try connected(width: 4, height: 3)
-        var update: [UInt8] = [0, 0] + u16(1) + u16(1) + u16(1) + u16(2) + u16(2) + s32(0)
+        var update: [UInt8] = bytes([0, 0], u16(1), u16(1), u16(1), u16(2), u16(2), s32(0))
         update += [1, 2, 3, 0, 4, 5, 6, 0, 7, 8, 9, 0, 10, 11, 12, 0]
         // Split mid-rectangle, the way WebSocket messages arrive.
         XCTAssertEqual(try client.receive(Data(update.prefix(20))), [])
@@ -116,16 +119,16 @@ final class RFBTests: XCTestCase {
         let row2 = Array(client.framebuffer[32 ..< 48])
         XCTAssertEqual(row1, [0, 0, 0, 0, 1, 2, 3, 0, 4, 5, 6, 0, 0, 0, 0, 0])
         XCTAssertEqual(row2, [0, 0, 0, 0, 7, 8, 9, 0, 10, 11, 12, 0, 0, 0, 0, 0])
-        XCTAssertEqual(client.takeOutgoing(), Data([3, 1, 0, 0, 0, 0] + u16(4) + u16(3)), "asks for the next change")
+        XCTAssertEqual(client.takeOutgoing(), Data(bytes([3, 1, 0, 0, 0, 0], u16(4), u16(3))), "asks for the next change")
     }
 
     func testCopiesARectangleAndFollowsADesktopResize() throws {
         let client = try connected(width: 2, height: 1)
-        try client.receive(Data([0, 0] + u16(1) + u16(0) + u16(0) + u16(1) + u16(1) + s32(0) + [9, 8, 7, 0]))
-        try client.receive(Data([0, 0] + u16(1) + u16(1) + u16(0) + u16(1) + u16(1) + s32(1) + u16(0) + u16(0)))
+        try client.receive(Data(bytes([0, 0], u16(1), u16(0), u16(0), u16(1), u16(1), s32(0), [9, 8, 7, 0])))
+        try client.receive(Data(bytes([0, 0], u16(1), u16(1), u16(0), u16(1), u16(1), s32(1), u16(0), u16(0))))
         XCTAssertEqual(client.framebuffer, [9, 8, 7, 0, 9, 8, 7, 0])
 
-        let events = try client.receive(Data([0, 0] + u16(1) + u16(0) + u16(0) + u16(3) + u16(2) + s32(-223)))
+        let events = try client.receive(Data(bytes([0, 0], u16(1), u16(0), u16(0), u16(3), u16(2), s32(-223))))
         XCTAssertEqual(events, [.updated(resized: true)])
         XCTAssertEqual(client.width, 3)
         XCTAssertEqual(client.height, 2)
@@ -138,21 +141,21 @@ final class RFBTests: XCTestCase {
         XCTAssertThrowsError(try client.receive(serverInit(width: 65_000, height: 65_000)))
 
         let resized = try connected()
-        XCTAssertThrowsError(try resized.receive(Data([0, 0] + u16(1) + u16(0) + u16(0) + u16(60_000) + u16(60_000) + s32(-223))))
+        XCTAssertThrowsError(try resized.receive(Data(bytes([0, 0], u16(1), u16(0), u16(0), u16(60_000), u16(60_000), s32(-223)))))
     }
 
     func testCopiesOverlappingRectanglesWithoutSmearing() throws {
         let client = try connected(width: 3, height: 1)
-        try client.receive(Data([0, 0] + u16(1) + u16(0) + u16(0) + u16(3) + u16(1) + s32(0) + [1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0]))
+        try client.receive(Data(bytes([0, 0], u16(1), u16(0), u16(0), u16(3), u16(1), s32(0), [1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0])))
         // Shift the first two pixels right by one: source and target overlap.
-        try client.receive(Data([0, 0] + u16(1) + u16(1) + u16(0) + u16(2) + u16(1) + s32(1) + u16(0) + u16(0)))
+        try client.receive(Data(bytes([0, 0], u16(1), u16(1), u16(0), u16(2), u16(1), s32(1), u16(0), u16(0))))
         XCTAssertEqual(client.framebuffer.enumerated().filter { $0.offset % 4 == 0 }.map(\.element), [1, 1, 2])
     }
 
     func testRefusesRawRectanglesOutsideTheDesktopBeforeWaitingForPixels() throws {
         for (x, y, w, h) in [(0, 0, 65_535, 65_535), (3, 0, 2, 1), (0, 2, 1, 2)] {
             let client = try connected(width: 4, height: 3)
-            let header = Data([0, 0] + u16(1) + u16(x) + u16(y) + u16(w) + u16(h) + s32(0))
+            let header = Data(bytes([0, 0], u16(1), u16(x), u16(y), u16(w), u16(h), s32(0)))
             XCTAssertThrowsError(try client.receive(header)) { error in
                 XCTAssertEqual(error as? RFBError, .malformed("rectangle bounds"))
             }
@@ -161,9 +164,9 @@ final class RFBTests: XCTestCase {
 
     func testAcceptsRawPixelsAfterAResizeInTheSameUpdate() throws {
         let client = try connected(width: 2, height: 1)
-        let resize = u16(0) + u16(0) + u16(3) + u16(2) + s32(-223)
+        let resize = bytes(u16(0), u16(0), u16(3), u16(2), s32(-223))
         let pixels = [UInt8](repeating: 7, count: 3 * 2 * 4)
-        let raw = u16(0) + u16(0) + u16(3) + u16(2) + s32(0) + pixels
+        let raw = bytes(u16(0), u16(0), u16(3), u16(2), s32(0)) + pixels
         XCTAssertEqual(try client.receive(Data([0, 0] + u16(2) + resize + raw)), [.updated(resized: true)])
         XCTAssertEqual(client.framebuffer, pixels)
     }
@@ -174,7 +177,7 @@ final class RFBTests: XCTestCase {
         let frameBytes = width * height * 4
         var update = Data([0, 0] + u16(2))
         for value: UInt8 in [7, 9] {
-            update.append(contentsOf: u16(0) + u16(0) + u16(width) + u16(height) + s32(0))
+            update.append(contentsOf: bytes(u16(0), u16(0), u16(width), u16(height), s32(0)))
             update.append(Data(repeating: value, count: frameBytes))
         }
         XCTAssertGreaterThan(update.count, frameBytes + (1 << 20))
@@ -196,7 +199,7 @@ final class RFBTests: XCTestCase {
 
     func testRefusesAnEncodingItDidNotAskFor() throws {
         let client = try connected()
-        XCTAssertThrowsError(try client.receive(Data([0, 0] + u16(1) + u16(0) + u16(0) + u16(1) + u16(1) + s32(7)))) { error in
+        XCTAssertThrowsError(try client.receive(Data(bytes([0, 0], u16(1), u16(0), u16(0), u16(1), u16(1), s32(7))))) { error in
             XCTAssertEqual(error as? RFBError, .unsupportedEncoding(7))
         }
     }
@@ -210,7 +213,7 @@ final class RFBTests: XCTestCase {
     func testSendsPointerAndKeysClampedToTheDesktop() throws {
         let client = try connected(width: 100, height: 50)
         client.pointer(x: 150, y: -4, buttons: [.left])
-        XCTAssertEqual(client.takeOutgoing(), Data([5, 1] + u16(99) + u16(0)))
+        XCTAssertEqual(client.takeOutgoing(), Data(bytes([5, 1], u16(99), u16(0))))
         client.tap(RFBKey.returnKey)
         XCTAssertEqual(client.takeOutgoing(), Data([4, 1, 0, 0, 0, 0, 0xFF, 0x0D, 4, 0, 0, 0, 0, 0, 0xFF, 0x0D]))
     }
