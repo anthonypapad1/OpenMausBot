@@ -56,7 +56,7 @@ struct LiveCallSettingsSheet: View {
                 Section {
                     Toggle("Read replies to typed messages", isOn: readTypedReplies)
                 } footer: {
-                    Text("When this is off, messages you type during a call and the bot's answers to them are not sent to OpenAI.")
+                    Text("When this is off, messages you type during a call and the Desk's answers to them are not sent to OpenAI.")
                 }
 
                 Section {
@@ -84,7 +84,7 @@ struct LiveCallSettingsSheet: View {
                             .accessibilityIdentifier("live-call-key")
                     }
                 } footer: {
-                    Text("A Live call sends your voice to OpenAI, along with the chat's recent messages, the bot's answers and the details of any approval it asks for. The OpenAI key stays on your computer.")
+                    Text("A Live call sends your voice to OpenAI, along with the chat's recent messages, the Desk's answers and the details of any approval it asks for. The OpenAI key stays on your computer.")
                 }
             }
             // On the Form, not the stack: an outer identifier replaces the

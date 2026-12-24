@@ -98,7 +98,7 @@ public enum Chat: Identifiable, Hashable, Codable, Sendable {
     public var subtitle: String {
         switch self {
         case let .bot(bot): return bot.title
-        case let .room(room): return "\(room.memberIds.count) bots"
+        case let .room(room): return "\(room.memberIds.count) Desks"
         }
     }
 
@@ -128,8 +128,8 @@ public enum Chat: Identifiable, Hashable, Codable, Sendable {
 
     public var color: String {
         switch self {
-        case let .bot(bot): return bot.color
-        case .room: return "blue"
+        case let .bot(bot): return bot.houseColor
+        case .room: return "desk-indigo"
         }
     }
 }

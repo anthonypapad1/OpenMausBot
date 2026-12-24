@@ -19,10 +19,10 @@
     "As of %@" : {
       "extractionState" : "manual"
     },
-    "Bot" : {
+    "Desk" : {
       "extractionState" : "manual"
     },
-    "Bots waiting on your answer, replyable right from the home screen." : {
+    "Desks waiting on your answer, replyable right from the home screen." : {
       "extractionState" : "manual"
     },
     "Chat" : {
@@ -46,16 +46,16 @@
     "One chat's status at a glance — pick which one on the widget's settings." : {
       "extractionState" : "manual"
     },
-    "Open MausBot first" : {
+    "Open Corso first" : {
       "extractionState" : "manual"
     },
-    "Open MausBot to answer" : {
+    "Open Corso to answer" : {
       "extractionState" : "manual"
     },
-    "Open MausBot to pair" : {
+    "Open Corso to pair" : {
       "extractionState" : "manual"
     },
-    "The bots working right now and how long each has been at it — even when the app is closed." : {
+    "The Desks working right now and how long each has been at it, even when the app is closed." : {
       "extractionState" : "manual"
     },
     "This request has changed. Open the chat to review it." : {

@@ -18,12 +18,12 @@ struct TasksRoutinesView: View {
                 }
                 .font(.subheadline)
             } footer: {
-                Text("No cron syntax. Every run uses the agent's existing model, tools, permissions, computer, and connected apps. Times follow the paired computer's local timezone.")
+                Text("No cron syntax. Every run uses the Desk's existing model, tools, permissions, computer, and connected apps. Times follow the paired computer's local timezone.")
             }
 
             Section("Routines") {
                 if routines.isEmpty && !loading {
-                    EmptyStateView("No routines", systemImage: "calendar.badge.plus", description: Text("Schedule recurring or one-time agent work."))
+                    EmptyStateView("No routines", systemImage: "calendar.badge.plus", description: Text("Schedule recurring or one-time Desk work."))
                 }
                 ForEach(routines) { routine in
                     let canToggle = routine.canToggle()
@@ -136,11 +136,11 @@ private struct RoutineRow: View {
     var body: some View {
         let canToggle = routine.canToggle()
         HStack(spacing: 12) {
-            if let bot { BotAvatarView(bot: bot, size: 42, state: routine.enabled ? .idle : .sleeping, animated: false) }
+            if let bot { BotAvatarView(bot: bot, size: 42, mood: routine.enabled ? .awake : .asleep, animated: false) }
             else { Image(systemName: "calendar.badge.exclamationmark").frame(width: 42, height: 42) }
             VStack(alignment: .leading, spacing: 3) {
                 Text(routine.name).font(.headline)
-                ((bot.map { Text(verbatim: $0.name) } ?? Text("Deleted agent"))
+                ((bot.map { Text(verbatim: $0.name) } ?? Text("Deleted Desk"))
                     + Text(verbatim: " · \(routine.schedule.summary) · ")
                     + Text(LocalizedStringKey(routine.runLocation.label)))
                     .font(.caption).foregroundStyle(.secondary).lineLimit(2)
@@ -179,7 +179,7 @@ private struct RoutineRunRow: View {
                 Image(systemName: run.status.routineStatusSymbol).foregroundStyle(run.status.routineStatusTint)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(run.routineName)
-                    ((bot.map { Text(verbatim: $0.name) } ?? Text("Deleted agent"))
+                    ((bot.map { Text(verbatim: $0.name) } ?? Text("Deleted Desk"))
                         + Text(verbatim: " · \(Date(timeIntervalSince1970: run.scheduledFor / 1_000).formatted(date: .abbreviated, time: .shortened))"))
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -248,11 +248,11 @@ struct RoutineEditorView: View {
             Form {
                 Section("Work") {
                     TextField("Routine name", text: $name)
-                    Picker("Agent", selection: $botId) {
-                        Text("Choose an agent").tag("")
+                    Picker("Desk", selection: $botId) {
+                        Text("Choose a Desk").tag("")
                         ForEach(session.state.bots.filter { $0.hidden != true }) { bot in Text(bot.name).tag(bot.id) }
                     }
-                    TextField("What should the agent do?", text: $prompt, axis: .vertical).lineLimit(4...10)
+                    TextField("What should the Desk do?", text: $prompt, axis: .vertical).lineLimit(4...10)
                 }
 
                 Section {
@@ -275,11 +275,11 @@ struct RoutineEditorView: View {
                     Text("Where does it run?")
                 } footer: {
                     if runOn == .maus {
-                        Text("Uses this agent's selected model and computer setting on the paired computer.")
+                        Text("Uses this Desk's selected model and computer setting on the paired computer.")
                     } else if runAvailability?.cloudReady(engine: botEngine) == true {
-                        Text("Runs on this bot's own model, which uses the bot's cloud computer. The cloud computer wakes for each run; keep OpenMausBot running so its scheduler can start the job.")
+                        Text("Runs on this Desk's own model, which uses the Desk's cloud computer. The cloud computer wakes for each run; keep Corso running so its scheduler can start the job.")
                     } else {
-                        Text("This Cloud VM choice is kept, but it can't run until the paired computer has cloud computers and this bot's model can use a computer.")
+                        Text("This Cloud VM choice is kept, but it can't run until the paired computer has cloud computers and this Desk's model can use a computer.")
                     }
                 }
 
@@ -355,7 +355,7 @@ struct RoutineEditorView: View {
                         DatePicker("Starting", selection: $intervalAnchor)
                     } else {
                         Label(
-                            "This routine uses a schedule added by a newer OpenMausBot. Choose One time, Selected days, or Every X minutes before saving.",
+                            "This routine uses a schedule added by a newer Corso. Choose One time, Selected days, or Every X minutes before saving.",
                             systemImage: "exclamationmark.triangle"
                         )
                         .font(.footnote)

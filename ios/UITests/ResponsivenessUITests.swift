@@ -207,7 +207,7 @@ final class ResponsivenessUITests: XCTestCase {
             }
             roster.swipeUp()
         }
-        XCTFail("No busy fixture bot reached on the roster")
+        XCTFail("No busy fixture Desk reached on the roster")
         return "busy-preview-0"
     }
 

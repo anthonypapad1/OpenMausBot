@@ -50,7 +50,7 @@ struct TeamMemoryView: View {
             }
             if let page, page.entries.filter({ $0.status == "accepted" }).isEmpty, proposed.isEmpty {
                 Section {
-                    Text("Nothing shared yet. Every bot proposal waits for an admin's review before it is shared. Your own additions are shared immediately.")
+                    Text("Nothing shared yet. Every Desk proposal waits for an admin's review before it is shared. Your own additions are shared immediately.")
                         .foregroundStyle(.secondary)
                 }
             }
@@ -87,7 +87,7 @@ struct TeamMemoryView: View {
                         Text("Term").tag("term")
                     }
                     TextField("Name", text: $draftName)
-                    TextField("What every bot should know about it", text: $draftDetail, axis: .vertical)
+                    TextField("What every Desk should know about it", text: $draftDetail, axis: .vertical)
                         .lineLimit(2...4)
                     HStack {
                         Button("Add") { Task { await add() } }

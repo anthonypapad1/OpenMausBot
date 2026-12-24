@@ -9,14 +9,14 @@ final class StopButtonUITests: XCTestCase {
     func testTheComposerOffersStopOnlyWhileTheBotIsWorking() {
         let app = launchPreview()
 
-        open("Forge", in: app)
-        XCTAssertTrue(app.buttons["composer-stop"].waitForExistence(timeout: 5), "Forge is working in the preview")
-        recordScreenshot("Stop beside the composer while Forge works", in: app)
+        open("Listing Desk", in: app)
+        XCTAssertTrue(app.buttons["composer-stop"].waitForExistence(timeout: 5), "the Listing Desk is working in the preview")
+        recordScreenshot("Stop beside the composer while the Listing Desk works", in: app)
 
         app.buttons["Back"].tap()
-        open("Pixel", in: app)
+        open("Corso", in: app)
         XCTAssertTrue(app.descendants(matching: .any)["message-input"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["composer-stop"].exists, "an idle bot has nothing to stop")
+        XCTAssertFalse(app.buttons["composer-stop"].exists, "an idle Desk has nothing to stop")
     }
 
     @MainActor

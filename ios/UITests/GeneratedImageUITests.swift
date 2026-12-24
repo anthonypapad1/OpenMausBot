@@ -17,7 +17,7 @@ final class GeneratedImageUITests: XCTestCase {
         app.buttons["thread.preview-gmail"].tap()
         let image = app.buttons["Image: screenshot.png"]
         let appeared = image.waitForExistence(timeout: 5)
-        record("Agent image in transcript", app)
+        record("Desk image in transcript", app)
         XCTAssertTrue(appeared)
         guard appeared else { return }
         let loaded = NSPredicate(format: "enabled == true AND value == %@", "Loaded")
@@ -26,7 +26,7 @@ final class GeneratedImageUITests: XCTestCase {
         image.tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.otherElements["Image canvas"].waitForExistence(timeout: 10))
-        record("Agent image full screen", app)
+        record("Desk image full screen", app)
         app.buttons["Done"].tap()
         XCTAssertTrue(image.waitForExistence(timeout: 5))
     }

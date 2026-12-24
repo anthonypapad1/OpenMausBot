@@ -95,7 +95,7 @@ struct LocalVmControlView: View {
                 .padding(.horizontal, 16)
                 .frame(height: 44)
                 .glassCapsule()
-                .accessibilityHint("Gives the computer back to the bot")
+                .accessibilityHint("Gives the computer back to the Desk")
 
             Spacer(minLength: 4)
             VStack(spacing: 2) {

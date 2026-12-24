@@ -15,7 +15,7 @@ enum WalkieVoicePrefs {
 }
 
 enum WalkieVoiceKey {
-    private static let service = "com.openmausbot.walkie.elevenlabs"
+    private static let service = "ai.runcorso.app.walkie.elevenlabs"
     private static let account = "api-key"
 
     private static var identity: [String: Any] {
@@ -112,7 +112,7 @@ struct WalkieVoiceSheet: View {
 
                 if hasKey {
                     Section {
-                        Toggle("Each agent speaks in its own voice", isOn: $useAgentVoices)
+                        Toggle("Each Desk speaks in its own voice", isOn: $useAgentVoices)
                         Picker("Voice", selection: $voiceId) {
                             Text("George (default)").tag("")
                             ForEach(voices) { voice in
@@ -123,7 +123,7 @@ struct WalkieVoiceSheet: View {
                     } header: {
                         Text("Who speaks")
                     } footer: {
-                        Text("Agents with an ElevenLabs voice picked on your computer use it when this is on. Everyone else uses the voice above.")
+                        Text("Desks with an ElevenLabs voice picked on your computer use it when this is on. Everyone else uses the voice above.")
                     }
                 }
             }

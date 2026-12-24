@@ -390,7 +390,7 @@ struct ChatView: View {
         // settings sheet's sentence). Start call remembers it on this phone;
         // Cancel starts nothing and leaves it for the next try.
         .alert(
-            Text("A Live call sends your voice to OpenAI, along with the chat's recent messages, the bot's answers and the details of any approval it asks for. The OpenAI key stays on your computer."),
+            Text("A Live call sends your voice to OpenAI, along with the chat's recent messages, the Desk's answers and the details of any approval it asks for. The OpenAI key stays on your computer."),
             isPresented: Binding(
                 get: { disclosingLiveCall != nil },
                 set: { if !$0 { disclosingLiveCall = nil } }
@@ -717,7 +717,7 @@ struct ChatView: View {
                     Color.clear
                 }
             }
-            ChatAvatarView(chat: current, size: faceSize, state: MausState.forChat(current, in: session.state), animated: MausState.forChat(current, in: session.state).showsActivity || islandExpanded, comets: islandExpanded)
+            ChatAvatarView(chat: current, size: faceSize, mood: HouseMood.forChat(current, in: session.state), animated: HouseMood.forChat(current, in: session.state).showsActivity || islandExpanded)
                 .offset(y: faceCentre - faceSize / 2)
                 .allowsHitTesting(false)
         }
@@ -1053,14 +1053,14 @@ struct ChatView: View {
                 .allowsHitTesting(!islandVisible)
                 .accessibilityHidden(islandVisible)
                 .accessibilityLabel("Open \(current.name) settings")
-                .accessibilityHint("Changes this bot's model, profile, notifications, and voice")
+                .accessibilityHint("Changes this Desk's model, profile, notifications, and voice")
             } else if case let .room(room) = current {
                 // A room's face says whose room this is: the header has no
                 // other place for its name and members.
                 Color.clear
                     .frame(width: 60, height: 60)
                     .accessibilityElement()
-                    .accessibilityLabel("\(room.name), \(room.memberIds.count) bots")
+                    .accessibilityLabel("\(room.name), \(room.memberIds.count) Desks")
                     .accessibilityIdentifier("header-room")
             }
         }
@@ -1160,7 +1160,7 @@ struct ChatView: View {
                 subtitle: "Switch, rename or remove one"
             ) { showingTasks = true })
             out.append(PlusAction(
-                id: "settings", systemImage: "gearshape", title: "Bot settings",
+                id: "settings", systemImage: "gearshape", title: "Desk settings",
                 subtitle: "Model, profile, voice and notifications"
             ) { showingProfile = true })
             out.append(PlusAction(
@@ -1726,7 +1726,7 @@ struct ChatView: View {
                     : CommandSkillHUDView.defaultCommands.filter {
                         $0.id != "computer" && (current.supportsTasks || $0.id != "tasks")
                     },
-                accentColor: MausPalette.color(current.color)
+                accentColor: DeskPalette.color(current.color)
             ) { command in
                 switch command.id {
                 case "computer":
@@ -1741,7 +1741,7 @@ struct ChatView: View {
             .transition(.move(edge: .bottom).combined(with: .opacity))
         } else if text.wrappedValue.isEmpty && attachments.isEmpty && !current.busy
                     && !pendingApproval && !storedChips.isEmpty {
-            PredictiveActionChipsView(chips: storedChips, accentColor: MausPalette.color(current.color)) { chip in
+            PredictiveActionChipsView(chips: storedChips, accentColor: DeskPalette.color(current.color)) { chip in
                 submit(chip.prompt)
             }
             .transition(.opacity)
@@ -2223,7 +2223,7 @@ struct MessageRow: View, Equatable {
             // A turn that failed because Claude Code is too old for the
             // model: offer to run the updater for the engine this thread uses.
             if message.tool?.claudeUpdate == true, let instanceId = context.claudeInstanceId {
-                ClaudeUpdateCard(instanceId: instanceId, tint: MausPalette.color(context.color), actions: actions)
+                ClaudeUpdateCard(instanceId: instanceId, tint: DeskPalette.color(context.color), actions: actions)
             }
         case .compaction:
             ReceiptChip(icon: "square.3.layers.3d", label: message.compaction?.chipText ?? message.text ?? "") {
@@ -2246,7 +2246,7 @@ struct MessageRow: View, Equatable {
                 RoutineRunCardView(
                     card: card,
                     at: message.date,
-                    tint: MausPalette.color(context.color),
+                    tint: DeskPalette.color(context.color),
                     openRun: routineRun.map { ref in { actions.openThread(ref) } }
                 )
             } else if let text = message.text, !text.isEmpty {
@@ -2321,10 +2321,10 @@ struct TextBubble: View {
                 if let speaker, !mine {
                     Text(speaker.name)
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(MausPalette.color(speaker.color))
+                        .foregroundStyle(DeskPalette.color(speaker.color))
                 }
                 ForEach(message.voiceNotes) { note in
-                    VoiceNoteBubble(note: note, tint: MausPalette.color(context.color), actions: actions)
+                    VoiceNoteBubble(note: note, tint: DeskPalette.color(context.color), actions: actions)
                 }
                 ForEach(message.generatedImages, id: \.path) { attachment in
                     TranscriptAttachmentView(
@@ -2528,7 +2528,7 @@ struct CredentialRequestCardView: View {
         let requestKey: String?
     }
 
-    private var tint: Color { MausPalette.color(message.from?.color ?? context.color) }
+    private var tint: Color { DeskPalette.color(message.from?.color ?? context.color) }
     private var requester: String { message.from?.name ?? context.name }
     private var label: String { visible(secret.label) ?? "API credential" }
     private var accessibilityStatus: Text {
@@ -2817,7 +2817,7 @@ struct CredentialRequestCardView: View {
             Label("Pair again to enter here", systemImage: "qrcode")
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(tint)
-            Text("This pairing predates secure phone entry. Scan a fresh QR from OpenMausBot, or finish this request on your computer.")
+            Text("This pairing predates secure phone entry. Scan a fresh QR from Corso, or finish this request on your computer.")
                 .font(.system(size: 13))
                 .foregroundStyle(Color.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -2973,7 +2973,7 @@ struct CardView: View {
     /// choice above so the two cannot drift apart.
     private static func isRefusal(_ option: String) -> Bool { OptionCard.isRefusal(option) }
 
-    private var tint: Color { MausPalette.color(context.color) }
+    private var tint: Color { DeskPalette.color(context.color) }
 
     var body: some View {
         if let card = message.card {
@@ -3040,7 +3040,7 @@ struct CardView: View {
                         }
                     } else {
                         Label(
-                            "This proposal was created by an older build and cannot be safely applied. Deny it and ask the bot to create it again.",
+                            "This proposal was created by an older build and cannot be safely applied. Deny it and ask the Desk to create it again.",
                             systemImage: "exclamationmark.shield"
                         )
                         .font(.system(size: 12))
@@ -3373,8 +3373,8 @@ struct StreamingBubble: View {
                 if let reasoning, !reasoning.isEmpty, text?.isEmpty != false {
                     AgentThoughtChamberView(
                         reasoning: reasoning,
-                        botName: "Bot",
-                        mascotColor: MausPalette.color(color),
+                        botName: "Desk",
+                        mascotColor: DeskPalette.color(color),
                         isStreaming: true
                     )
                     .equatable()
@@ -3447,7 +3447,7 @@ private struct QueuedSendList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if showsCapacityNote {
-                Text("Queued — starts when this bot has a free thread slot.")
+                Text("Queued — starts when this Desk has a free thread slot.")
                     .font(.system(size: 12))
                     .foregroundStyle(Color.secondary)
             }

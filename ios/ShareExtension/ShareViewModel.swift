@@ -122,8 +122,8 @@ final class ShareViewModel: ObservableObject {
               !selectedDestination.supportsImages
         else { return nil }
         return selectedDestination.kind == .channel
-            ? "Every bot that may answer in this channel must use a model that supports images."
-            : "\(selectedDestination.name)'s current model doesn't support images. Choose another bot or share without the image."
+            ? "Every Desk that may answer in this channel must use a model that supports images."
+            : "\(selectedDestination.name)'s current model doesn't support images. Choose another Desk or share without the image."
     }
 
     var instructionValidationMessage: String? {
@@ -166,7 +166,7 @@ final class ShareViewModel: ObservableObject {
         } else if items != nil {
             phase = .loading
             do {
-                let registry = OpenMausSharedConnectionStore.loadRegistry()
+                let registry = CorsoSharedConnectionStore.loadRegistry()
                 let selected = selectedComputerID.flatMap { registry.connection(id: $0) }
                     ?? registry.activeConnection
                 guard let selected else { throw ShareExtensionError.notPaired }
@@ -197,7 +197,7 @@ final class ShareViewModel: ObservableObject {
     func chooseComputer(_ id: String) async {
         guard id != selectedComputerID,
               phase == .ready || phase == .failed,
-              let selected = OpenMausSharedConnectionStore.loadRegistry().connection(id: id)
+              let selected = CorsoSharedConnectionStore.loadRegistry().connection(id: id)
         else { return }
         requestedComputerID = id
         selectedComputerID = id
@@ -347,7 +347,7 @@ final class ShareViewModel: ObservableObject {
                 ignoredCount: loaded.ignoredCount
             )
 
-            let registry = OpenMausSharedConnectionStore.loadRegistry()
+            let registry = CorsoSharedConnectionStore.loadRegistry()
             computers = registry.connections.map {
                 ShareComputer(id: $0.id, name: $0.name, routeLabel: "Automatic")
             }
@@ -386,7 +386,7 @@ final class ShareViewModel: ObservableObject {
             }
             try Task.checkCancellation()
             if let connection {
-                OpenMausSharedConfiguration.sharedDefaults?.set(
+                CorsoSharedConfiguration.sharedDefaults?.set(
                     delivery.destination.id,
                     forKey: destinationKey(for: connection.id)
                 )
@@ -423,7 +423,7 @@ final class ShareViewModel: ObservableObject {
     }
 
     private func connect(to selectedConnection: Connection) async throws {
-        guard let pairedToken = try OpenMausSharedKeychain.token(for: selectedConnection.id) else {
+        guard let pairedToken = try CorsoSharedKeychain.token(for: selectedConnection.id) else {
             throw ShareExtensionError.notPaired
         }
         connection = selectedConnection
@@ -454,7 +454,7 @@ final class ShareViewModel: ObservableObject {
         )
         guard !destinations.isEmpty else { throw ShareExtensionError.noDestinations }
 
-        let remembered = OpenMausSharedConfiguration.sharedDefaults?
+        let remembered = CorsoSharedConfiguration.sharedDefaults?
             .string(forKey: destinationKey(for: selectedConnection.id))
         rememberedDestinationID = remembered
         selectedDestinationID = destinations.contains(where: { $0.id == remembered })
@@ -628,14 +628,14 @@ final class ShareViewModel: ObservableObject {
     private func friendlyMessage(for error: Error) -> String {
         if let apiError = error as? APIError {
             if apiError.isUnauthorized {
-                return "This phone's pairing has expired. Open OpenMausBot and pair it again."
+                return "This phone's pairing has expired. Open Corso and pair it again."
             }
             if isAmbiguousTransport(error) {
-                return "Couldn't reach your computer. Keep OpenMausBot open and Phone access on, then try again."
+                return "Couldn't reach your computer. Keep Corso open and Phone access on, then try again."
             }
         }
         return (error as? LocalizedError)?.errorDescription
-            ?? "OpenMausBot couldn't send this. Please try again."
+            ?? "Corso couldn't send this. Please try again."
     }
 
     private func destinationKey(for connectionID: String) -> String {
@@ -654,7 +654,7 @@ final class ShareViewModel: ObservableObject {
                 return ShareDestination(
                     id: "bot:\(bot.id)", routeID: bot.id, threadID: bot.threadId,
                     name: bot.name,
-                    subtitle: task.map { "Bot · \($0)" } ?? "Bot",
+                    subtitle: task.map { "Desk · \($0)" } ?? "Desk",
                     kind: .bot,
                     latestActivity: bot.messages?.map(\.at).max() ?? bot.createdAt,
                     supportsImages: imageCapableInstances.contains(bot.modelSelection.instanceId)
@@ -706,13 +706,13 @@ private enum ShareExtensionError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notPaired:
-            return "Open the OpenMausBot app once after updating. If this phone still isn't connected, pair it before sharing."
+            return "Open the Corso app once after updating. If this phone still isn't connected, pair it before sharing."
         case .noDestinations:
-            return "There aren't any bots or channels to send this to yet. Create one on your computer first."
+            return "There aren't any Desks or channels to send this to yet. Create one on your computer first."
         case .imageSupportUnavailable:
-            return "Update OpenMausBot on this computer before sharing images."
+            return "Update Corso on this computer before sharing images."
         case let .offline(name):
-            return "Couldn't reach \(name). Keep OpenMausBot open and Phone access on, then try again."
+            return "Couldn't reach \(name). Keep Corso open and Phone access on, then try again."
         case .sendTimedOut:
             return "Sending took too long. Check your connection and try again."
         }

@@ -11,14 +11,14 @@ struct CompanionWelcomeView: View {
 
                 ZStack {
                     RoundedRectangle(cornerRadius: 32, style: .continuous)
-                        .fill(MausPalette.color("blue").opacity(0.12))
+                        .fill(DeskPalette.accent.opacity(0.12))
                         .frame(width: 148, height: 148)
-                    MausAvatar(color: "blue", size: 108, state: .happy, animated: false)
+                    HouseAvatar(color: "desk-plum", size: 108, mood: .awake, animated: false)
                         .accessibilityHidden(true)
                 }
 
                 VStack(spacing: 12) {
-                    Text("Take your bots with you")
+                    Text("Take your Desks with you")
                         .font(.largeTitle.bold())
                         .multilineTextAlignment(.center)
                     Text("Open chats, approve actions, and send new work from this device.")
@@ -35,8 +35,8 @@ struct CompanionWelcomeView: View {
                     )
                     WelcomeBenefit(
                         icon: "checkmark.circle.fill",
-                        title: "Respond when a bot needs you",
-                        detail: "Review approvals without going back to your desk."
+                        title: "Respond when a Desk needs you",
+                        detail: "Review approvals from wherever you are."
                     )
                     WelcomeBenefit(
                         icon: "lock.shield.fill",
@@ -54,7 +54,7 @@ struct CompanionWelcomeView: View {
         }
         .background {
             LinearGradient(
-                colors: [MausPalette.color("blue").opacity(0.10), Color.clear],
+                colors: [DeskPalette.accent.opacity(0.10), Color.clear],
                 startPoint: .top,
                 endPoint: .center
             )
@@ -90,7 +90,7 @@ private struct WelcomeBenefit: View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
                 .font(.title3)
-                .foregroundStyle(MausPalette.color("blue"))
+                .foregroundStyle(DeskPalette.accent)
                 .frame(width: 30, height: 30)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
@@ -117,24 +117,24 @@ struct UnpairedHomeView: View {
 
                     ZStack {
                         Circle()
-                            .fill(MausPalette.color("blue").opacity(0.12))
+                            .fill(DeskPalette.accent.opacity(0.12))
                             .frame(width: 112, height: 112)
                         Image(systemName: "laptopcomputer.and.iphone")
                             .font(.system(size: 42, weight: .medium))
-                            .foregroundStyle(MausPalette.color("blue"))
+                            .foregroundStyle(DeskPalette.accent)
                     }
                     .accessibilityHidden(true)
 
                     VStack(spacing: 8) {
                         Text("Connect when you're ready")
                             .font(.title2.bold())
-                        Text("Pair this device with OpenMausBot to see your chats and respond to your bots.")
+                        Text("Pair this device with Corso to see your chats and respond to your Desks.")
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    Text("On your computer, open OpenMausBot → Settings → Phone.")
+                    Text("On your computer, open Corso → Settings → Phone & devices.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -156,7 +156,7 @@ struct UnpairedHomeView: View {
                 .padding(.vertical, 14)
                 .background(.ultraThinMaterial)
             }
-            .navigationTitle("OpenMausBot")
+            .navigationTitle("Corso")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
@@ -183,18 +183,18 @@ struct NotificationOnboardingView: View {
 
                 ZStack {
                     RoundedRectangle(cornerRadius: 30, style: .continuous)
-                        .fill(MausPalette.color("green").opacity(0.12))
+                        .fill(DeskPalette.accent.opacity(0.12))
                         .frame(width: 132, height: 132)
                     Image(systemName: "bell.badge.fill")
                         .font(.system(size: 48, weight: .medium))
-                        .foregroundStyle(MausPalette.color("green"))
+                        .foregroundStyle(DeskPalette.accent)
                 }
                 .accessibilityHidden(true)
 
                 VStack(spacing: 10) {
                     Text("Stay in the loop")
                         .font(.largeTitle.bold())
-                    Text("Get alerts while OpenMausBot is open or was recently in the background. Alerts stop after iOS fully suspends or closes the app.")
+                    Text("Get alerts while Corso is open or was recently in the background. Alerts stop after iOS fully suspends or closes the app.")
                         .font(.title3)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)

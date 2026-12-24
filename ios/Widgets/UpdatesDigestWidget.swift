@@ -72,7 +72,7 @@ struct UpdatesDigestView: View {
     private var home: some View {
         switch entry.state {
         case .unpaired:
-            Placeholder(icon: "qrcode", message: "Open MausBot to pair")
+            Placeholder(icon: "qrcode", message: "Open Corso to pair")
         case .quiet:
             Placeholder(icon: "checkmark.circle", message: "All quiet")
         case .fresh, .stale:
@@ -159,10 +159,10 @@ struct UpdatesDigestView: View {
     ) -> some View {
         rowLink(row) {
             HStack(spacing: 8) {
-                MausFaceStill(
+                HouseAvatar(
                     color: row.chat.color,
-                    state: MausState(rawValue: row.face) ?? .idle,
-                    size: faceSize
+                    size: faceSize,
+                    mood: HouseMood(rawValue: row.face) ?? .awake
                 )
                 VStack(alignment: .leading, spacing: 1) {
                     Text(row.chat.name)
@@ -210,14 +210,14 @@ struct UpdatesDigestView: View {
         case .needsYou:
             Image(systemName: "hand.raised.fill")
                 .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(MausPalette.color(row.chat.color))
+                .foregroundStyle(DeskPalette.color(row.chat.color))
         case .working:
             Image(systemName: "circle.dotted")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
         case .toReview:
             Circle()
-                .fill(MausPalette.color(row.chat.color))
+                .fill(DeskPalette.color(row.chat.color))
                 .frame(width: 8, height: 8)
         }
     }
@@ -234,13 +234,13 @@ struct UpdatesDigestView: View {
         case .quiet:
             // No chat to take a colour from, so the face wears the
             // palette's own fallback grey.
-            MausFaceStill(color: "", state: .idle, size: 44)
+            HouseAvatar(color: "", size: 44, mood: .awake)
         case .fresh, .stale:
             ZStack(alignment: .bottom) {
-                MausFaceStill(
+                HouseAvatar(
                     color: faceRow?.chat.color ?? "",
-                    state: faceRow.map { MausState(rawValue: $0.face) ?? .idle } ?? .idle,
-                    size: 44
+                    size: 44,
+                    mood: faceRow.map { HouseMood(rawValue: $0.face) ?? .awake } ?? .awake
                 )
                 if let ask = asks.first {
                     // The count of asks, as a badge on the chin — the
@@ -250,7 +250,7 @@ struct UpdatesDigestView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
-                        .background(Capsule().fill(MausPalette.color(ask.chat.color)))
+                        .background(Capsule().fill(DeskPalette.color(ask.chat.color)))
                 }
             }
             .opacity(isStale ? 0.7 : 1)
@@ -261,16 +261,16 @@ struct UpdatesDigestView: View {
     private var rectangular: some View {
         switch entry.state {
         case .unpaired:
-            Placeholder(icon: "qrcode", message: "Open MausBot to pair")
+            Placeholder(icon: "qrcode", message: "Open Corso to pair")
         case .quiet:
             Placeholder(icon: "checkmark.circle", message: "All quiet")
         case .fresh, .stale:
             if let row = rows.first {
                 HStack(spacing: 8) {
-                    MausFaceStill(
+                    HouseAvatar(
                         color: row.chat.color,
-                        state: MausState(rawValue: row.face) ?? .idle,
-                        size: 20
+                        size: 20,
+                        mood: HouseMood(rawValue: row.face) ?? .awake
                     )
                     VStack(alignment: .leading, spacing: 1) {
                         Text(row.chat.name)
@@ -297,7 +297,7 @@ struct UpdatesDigestView: View {
     private var inline: some View {
         switch entry.state {
         case .unpaired:
-            Text("Open MausBot to pair")
+            Text("Open Corso to pair")
         case .quiet:
             HStack(spacing: 4) {
                 Image(systemName: "checkmark.circle")
@@ -310,7 +310,7 @@ struct UpdatesDigestView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "hand.raised.fill")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(MausPalette.color(ask.chat.color))
+                        .foregroundStyle(DeskPalette.color(ask.chat.color))
                     Text("\(asks.count) need you")
                 }
             } else if rows.isEmpty {
@@ -370,6 +370,6 @@ private struct DigestSection: Identifiable {
     /// The section header's colour: the first ask's own under Needs you —
     /// the sheet tints it the same way — secondary elsewhere.
     var tint: Color {
-        kind == .needsYou ? MausPalette.color(rows[0].chat.color) : .secondary
+        kind == .needsYou ? DeskPalette.color(rows[0].chat.color) : .secondary
     }
 }

@@ -192,7 +192,7 @@ private struct CalendarRunRow: View {
                 Text(verbatim: name)
                     .font(.system(size: 16, weight: .medium))
                     .lineLimit(2)
-                (bot.map { Text(verbatim: $0.name) } ?? Text("Deleted agent"))
+                (bot.map { Text(verbatim: $0.name) } ?? Text("Deleted Desk"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -60,7 +60,7 @@ final class ImageAttachmentLayoutUITests: XCTestCase {
             if Self.mine.contains(name) {
                 XCTAssertGreaterThan(frame.midX, window.midX, "\(name) is on your side")
             } else {
-                XCTAssertLessThan(frame.midX, window.midX, "\(name) is on the bot's side")
+                XCTAssertLessThan(frame.midX, window.midX, "\(name) is on the Desk's side")
             }
             assertChatOnScreen(app, window: window, while: name)
         }

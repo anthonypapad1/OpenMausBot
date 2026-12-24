@@ -18,7 +18,7 @@ struct NeedsYouWidget: Widget {
                 .widgetContainerBackground()
         }
         .configurationDisplayName("Needs You")
-        .description("Bots waiting on your answer, replyable right from the home screen.")
+        .description("Desks waiting on your answer, replyable right from the home screen.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -50,7 +50,7 @@ private struct NeedsYouView: View {
         Group {
             switch entry.state {
             case .unpaired:
-                Placeholder(icon: "qrcode", message: "Open MausBot to pair")
+                Placeholder(icon: "qrcode", message: "Open Corso to pair")
             case .quiet:
                 Placeholder(icon: "checkmark.circle", message: "All quiet")
             case .fresh, .stale:
@@ -70,7 +70,7 @@ private struct NeedsYouView: View {
             }
         }
         // A widget with no ask on it taps into nothing; with one, it
-        // opens that chat — the same openmausbot://chat link the app
+        // opens that chat — the same corso://chat link the app
         // routes from notifications.
         .widgetURL(asks.first.flatMap { WidgetChatLink.url(threadId: $0.chat.threadId) })
     }
@@ -78,10 +78,10 @@ private struct NeedsYouView: View {
     private func smallRow(_ row: WidgetSnapshot.Row) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                MausFaceStill(
+                HouseAvatar(
                     color: row.chat.color,
-                    state: MausState(rawValue: row.face) ?? .idle,
-                    size: 30
+                    size: 30,
+                    mood: HouseMood(rawValue: row.face) ?? .awake
                 )
                 Text(row.chat.name)
                     .font(.system(size: 14, weight: .semibold))
@@ -110,10 +110,10 @@ private struct NeedsYouView: View {
             }
             ForEach(asks.prefix(3), id: \.chat) { row in
                 HStack(spacing: 8) {
-                    MausFaceStill(
+                    HouseAvatar(
                         color: row.chat.color,
-                        state: MausState(rawValue: row.face) ?? .idle,
-                        size: 26
+                        size: 26,
+                        mood: HouseMood(rawValue: row.face) ?? .awake
                     )
                     VStack(alignment: .leading, spacing: 1) {
                         Text(row.chat.name)
@@ -180,7 +180,7 @@ struct AnswerPills: View {
         if #available(iOS 17.0, *) {
             pills
         } else {
-            Text("Open MausBot to answer")
+            Text("Open Corso to answer")
                 .font(.system(size: compact ? 11 : 13, weight: .medium))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -209,7 +209,7 @@ struct AnswerPills: View {
                                 Capsule().fill(
                                     OptionCard.isRefusal(option)
                                         ? Color.secondary.opacity(0.2)
-                                        : MausPalette.color(row.chat.color)
+                                        : DeskPalette.color(row.chat.color)
                                 )
                             )
                     }

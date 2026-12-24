@@ -4,15 +4,13 @@
 <dict>
 	<!-- Upload straight to App Store Connect. Signing is automatic: the
 	     archive step resolves the Apple Distribution certificate and both
-	     App Store profiles itself (app + widget extension). -->
+	     App Store profiles itself (app + both extensions); pass DEVELOPMENT_TEAM on the command line. -->
 	<key>method</key>
 	<string>app-store-connect</string>
 	<key>destination</key>
 	<string>upload</string>
 	<key>signingStyle</key>
 	<string>automatic</string>
-	<key>teamID</key>
-	<string>R2J9MJAU6H</string>
 	<key>uploadSymbols</key>
 	<true/>
 	<key>manageAppVersionAndBuildNumber</key>

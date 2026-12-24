@@ -48,7 +48,7 @@ struct ShareRootView: View {
             .accessibilityLabel(model.phase == .sending ? "Cancel sending" : "Cancel")
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("Send to OpenMausBot")
+                Text("Send to Corso")
                     .font(.headline)
                 Text(headerSubtitle)
                     .font(.caption)
@@ -194,7 +194,7 @@ struct ShareRootView: View {
                 let bots = model.destinations.filter { $0.kind == .bot }
                 let channels = model.destinations.filter { $0.kind == .channel }
                 if !bots.isEmpty {
-                    Section("Bots") { destinationButtons(bots) }
+                    Section("Desks") { destinationButtons(bots) }
                 }
                 if !channels.isEmpty {
                     Section("Channels") { destinationButtons(channels) }
@@ -207,7 +207,7 @@ struct ShareRootView: View {
                         .frame(width: 30)
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 7) {
-                            Text(model.selectedDestination?.name ?? "Choose a bot or channel")
+                            Text(model.selectedDestination?.name ?? "Choose a Desk or channel")
                                 .font(.body.weight(.semibold))
                                 .foregroundStyle(.primary)
                             if model.isRememberedSelection {

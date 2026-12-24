@@ -17,7 +17,7 @@ public struct AgentThoughtChamberView: View, Equatable {
     
     public init(
         reasoning: String,
-        botName: String = "Bot",
+        botName: String = "Desk",
         mascotColor: Color = .purple,
         isStreaming: Bool = false
     ) {

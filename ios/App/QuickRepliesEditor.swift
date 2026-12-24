@@ -128,7 +128,7 @@ private struct QuickReplyForm: View {
                 } header: {
                     Text("Prompt")
                 } footer: {
-                    Text("What gets sent to the bot when you tap the chip.")
+                    Text("What gets sent to the Desk when you tap the chip.")
                 }
                 Section("Icon") {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 14) {

@@ -1,0 +1,60 @@
+# The iPhone app (ios/): core tests, a simulator build, and pictures of the
+# main screens to look at. On its own rather than in ci.yml because almost no
+# change touches the phone and a Mac runner is the slowest one to get.
+name: iPhone app
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "ios/**"
+      - "scripts/check-ios-view-shims.sh"
+      - ".github/workflows/iphone.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Swift tests + simulator build
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: No #available branch in a View extension
+        run: bash scripts/check-ios-view-shims.sh
+      - name: Swift package tests
+        run: swift test --package-path ios
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          cd ios
+          xcodegen generate
+      - name: Build the app and its UI tests
+        # One slice: the runner and its simulators are arm64.
+        run: |
+          set -o pipefail
+          cd ios
+          xcodebuild build-for-testing \
+            -project CorsoPhone.xcodeproj \
+            -scheme CorsoPhone \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/build" \
+            ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
+            || { grep -E 'error:|\*\* ' "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -80; exit 1; }
+      - name: Pictures of the main screens
+        run: bash scripts/iphone-screens.sh "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/CorsoPhone.app" "$RUNNER_TEMP/screens"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: iphone-screens
+          path: ${{ runner.temp }}/screens
+          if-no-files-found: warn
+          retention-days: 14

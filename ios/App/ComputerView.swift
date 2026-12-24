@@ -281,7 +281,7 @@ struct ComputerView: View {
             }
             .buttonStyle(.borderedProminent)
             .disabled(takingControl || handingBack)
-            Text("The bot pauses its computer work until you hand it back.")
+            Text("The Desk pauses its computer work until you hand it back.")
                 .font(.caption)
                 .foregroundStyle(Color.white.opacity(0.6))
                 .multilineTextAlignment(.center)
@@ -399,13 +399,13 @@ struct ComputerView: View {
             notice(
                 systemImage: "lock.display",
                 title: "Computer access is off for this phone",
-                detail: Text("This phone was paired with chat-only access. Pair it again with Full access (openmausbot pair, without --client) to see and control the Local VM.")
+                detail: Text("This phone was paired with chat-only access. Pair it again with full access to see and control the Local VM.")
             )
         case .accessOff:
             notice(
                 systemImage: "lock.display",
                 title: "Computer access is off for this phone",
-                detail: Text("Turn on Allow computer view for this phone in OpenMausBot → Settings → Remote access on your computer.")
+                detail: Text("Turn on Allow computer view for this phone in Corso → Settings → Phone & devices on your computer.")
             )
         case let .unavailable(reason):
             notice(systemImage: "display.trianglebadge.exclamationmark", title: "Can't show the Local VM", detail: Text(verbatim: reason))
@@ -449,7 +449,7 @@ struct ComputerView: View {
             // An idle bot is not being screenshotted at all, so this would
             // otherwise be an indefinite spinner with no explanation.
             if current.busy != true && !fetchingFirstStill {
-                Text("This bot's computer is only captured while it is working.")
+                Text("This Desk's computer is only captured while it is working.")
                     .font(.system(size: 13))
                     .foregroundStyle(Color.white.opacity(0.45))
                     .multilineTextAlignment(.center)

@@ -272,7 +272,7 @@ final class WalkieController: ObservableObject {
         let words = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !words.isEmpty else { return discard() }
         guard let target else {
-            note = String(localized: "Pick an agent to talk to first.")
+            note = String(localized: "Pick a Desk to talk to first.")
             return
         }
         heard = words
@@ -354,7 +354,7 @@ final class WalkieController: ObservableObject {
     /// A short line in the current voice settings, for the voice sheet.
     func sample(agentVoice: String?) {
         replyVoice = agentVoice
-        speak(String(localized: "Hi. This is how your agents will sound in Walkie."))
+        speak(String(localized: "Hi. This is how your Desks will sound in Walkie."))
     }
 
     private func speak(_ text: String) {

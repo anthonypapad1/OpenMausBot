@@ -30,7 +30,7 @@ public enum ActivityDetail: String, CaseIterable, Codable, Sendable {
 
     public var caption: String {
         switch self {
-        case .full: "Every step a bot takes."
+        case .full: "Every step a Desk takes."
         case .reduced: "Steps fold into one line. Failures always show."
         case .hidden: "No activity, only messages."
         }
@@ -47,7 +47,7 @@ public enum IslandIntro: String, CaseIterable, Codable, Sendable {
     public var label: String {
         switch self {
         case .always: "Always"
-        case .oncePerBot: "First time per bot"
+        case .oncePerBot: "First time per Desk"
         case .never: "Never"
         }
     }

@@ -30,7 +30,7 @@ struct BotWidget: Widget {
             BotWidgetView(entry: entry)
                 .widgetContainerBackground()
         }
-        .configurationDisplayName("Bot")
+        .configurationDisplayName("Desk")
         .description("One chat's status at a glance — pick which one on the widget's settings.")
         .supportedFamilies([.systemSmall])
     }
@@ -43,7 +43,7 @@ struct BotWidget: Widget {
 /// the pairing and setup placeholders — but nothing to say.
 @available(iOS 17.0, *)
 struct SelectChatIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Bot"
+    static var title: LocalizedStringResource = "Desk"
     static var description = IntentDescription("Choose the chat this widget watches.")
     static var isDiscoverable = false
 
@@ -146,14 +146,14 @@ enum ChatIdentityStore {
         guard all[entity.id] != entity else { return }
         all[entity.id] = entity
         guard let directory = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: OpenMausSharedConfiguration.appGroupIdentifier
+            forSecurityApplicationGroupIdentifier: CorsoSharedConfiguration.appGroupIdentifier
         ), let data = try? JSONEncoder().encode(Array(all.values)) else { return }
         try? data.write(to: directory.appendingPathComponent(fileName), options: .atomic)
     }
 
     static func saved() -> [String: ChatEntity] {
         guard let directory = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: OpenMausSharedConfiguration.appGroupIdentifier
+            forSecurityApplicationGroupIdentifier: CorsoSharedConfiguration.appGroupIdentifier
         ), let data = try? Data(contentsOf: directory.appendingPathComponent(fileName)) else { return [:] }
         let identities = (try? JSONDecoder().decode([ChatEntity].self, from: data)) ?? []
         return Dictionary(identities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -192,7 +192,7 @@ struct BotTimelineProvider: AppIntentTimelineProvider {
         BotEntry(
             date: Date(),
             state: .quiet(WidgetSnapshot.empty()),
-            entity: ChatEntity(id: "demo", name: "Maus", color: "", face: MausState.idle.rawValue)
+            entity: ChatEntity(id: "demo", name: "Corso", color: "", face: HouseMood.awake.rawValue)
         )
     }
 
@@ -269,13 +269,13 @@ struct BotWidgetView: View {
         Group {
             switch (entry.state, entry.entity) {
             case (.unpaired, _):
-                Placeholder(icon: "qrcode", message: "Open MausBot to pair")
+                Placeholder(icon: "qrcode", message: "Open Corso to pair")
             case (_, nil):
-                Placeholder(icon: "person.crop.circle", message: "Open MausBot first")
+                Placeholder(icon: "person.crop.circle", message: "Open Corso first")
             case (.quiet, let entity?), (.fresh, let entity?), (.stale, let entity?):
                 content(for: entity)
             default:
-                Placeholder(icon: "person.crop.circle", message: "Open MausBot first")
+                Placeholder(icon: "person.crop.circle", message: "Open Corso first")
             }
         }
         // The widget is about one chat; every state it can show opens
@@ -287,10 +287,10 @@ struct BotWidgetView: View {
     private func content(for entity: ChatEntity) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                MausFaceStill(
+                HouseAvatar(
                     color: entry.row?.chat.color ?? entity.color,
-                    state: MausState(rawValue: entry.row?.face ?? entity.face) ?? .idle,
-                    size: 28
+                    size: 28,
+                    mood: HouseMood(rawValue: entry.row?.face ?? entity.face) ?? .awake
                 )
                 Text(entry.row?.chat.name ?? entity.name)
                     .font(.system(size: 14, weight: .semibold))

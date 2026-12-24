@@ -447,8 +447,8 @@ final class LiveCallUITests: XCTestCase {
 
     /// The settings sheet's words on what reaches OpenAI (the shared
     /// disclosure, and the typed-replies switch's description).
-    private static let disclosure = "A Live call sends your voice to OpenAI, along with the chat's recent messages, the bot's answers and the details of any approval it asks for. The OpenAI key stays on your computer."
-    private static let typedRepliesOff = "When this is off, messages you type during a call and the bot's answers to them are not sent to OpenAI."
+    private static let disclosure = "A Live call sends your voice to OpenAI, along with the chat's recent messages, the Desk's answers and the details of any approval it asks for. The OpenAI key stays on your computer."
+    private static let typedRepliesOff = "When this is off, messages you type during a call and the Desk's answers to them are not sent to OpenAI."
     /// Pepper's name under `-live-call-long-name-preview`: 40 characters.
     private static let longName = "Pepper, the Quarterly Planning Assistant"
     /// The newest message in Pepper's Gmail thread (the preview's).

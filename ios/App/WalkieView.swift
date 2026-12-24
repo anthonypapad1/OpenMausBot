@@ -22,7 +22,7 @@ struct WalkieView: View {
     @FocusState private var draftFocused: Bool
 
     private var target: Bot? { session.state.bots.first { $0.id == targetId && $0.hidden != true } }
-    private var targetName: String { target?.name ?? String(localized: "an agent") }
+    private var targetName: String { target?.name ?? String(localized: "a Desk") }
     private var reviewing: Bool { walkie.phase == .review || walkie.phase == .sending }
 
     var body: some View {
@@ -131,9 +131,9 @@ struct WalkieView: View {
 
     private var empty: some View {
         EmptyStateView(
-            "No agents yet",
+            "No Desks yet",
             systemImage: "person.2",
-            description: Text("Bots you make on your computer show up here.")
+            description: Text("Desks you make on your computer show up here.")
         )
         .frame(maxHeight: .infinity)
     }
@@ -263,7 +263,7 @@ struct WalkieView: View {
                 } else {
                     Image(systemName: "mic.fill")
                     Text(verbatim: target.map { String(localized: "Hold to talk to \($0.name)") }
-                        ?? String(localized: "Pick an agent above"))
+                        ?? String(localized: "Pick a Desk above"))
                 }
             }
             .font(.system(size: 17, weight: .semibold))
@@ -361,7 +361,7 @@ struct WalkieAgentRow: View, Equatable {
 
     var body: some View {
         HStack(spacing: 12) {
-            BotAvatarView(bot: agent.bot, size: 34, state: agent.status == .working ? .working : .idle)
+            BotAvatarView(bot: agent.bot, size: 34, mood: agent.status == .working ? .working : .awake)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(verbatim: agent.bot.name)

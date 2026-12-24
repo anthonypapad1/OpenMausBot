@@ -8,7 +8,7 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct OpenMausWidgets: WidgetBundle {
+struct CorsoWidgets: WidgetBundle {
     var body: some Widget {
         BotActivityWidget()
         NeedsYouWidget()
@@ -29,7 +29,7 @@ struct BotActivityWidget: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    OrbitingFace(context: context, size: 68)
+                    RingedHouse(context: context, size: 68)
                         .padding(.leading, 2)
                 }
                 DynamicIslandExpandedRegion(.center) {
@@ -55,13 +55,13 @@ struct BotActivityWidget: Widget {
                     }
                 }
             } compactLeading: {
-                MausFaceStill(color: context.attributes.color, state: MausState(rawValue: context.state.face) ?? .idle, size: 24)
+                HouseAvatar(color: context.attributes.color, size: 24, mood: HouseMood(rawValue: context.state.face) ?? .awake)
             } compactTrailing: {
                 compactTrailing(context)
             } minimal: {
-                MausFaceStill(color: context.attributes.color, state: MausState(rawValue: context.state.face) ?? .idle, size: 22)
+                HouseAvatar(color: context.attributes.color, size: 22, mood: HouseMood(rawValue: context.state.face) ?? .awake)
             }
-            .keylineTint(MausPalette.color(context.attributes.color))
+            .keylineTint(DeskPalette.color(context.attributes.color))
         }
     }
 
@@ -71,13 +71,13 @@ struct BotActivityWidget: Widget {
         case "needsYou":
             Image(systemName: "hand.raised.fill")
                 .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(MausPalette.color(context.attributes.color))
+                .foregroundStyle(DeskPalette.color(context.attributes.color))
         case "working":
             Image(systemName: "circle.dotted")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.8))
         default:
-            Circle().fill(MausPalette.color(context.attributes.color)).frame(width: 8, height: 8)
+            Circle().fill(DeskPalette.color(context.attributes.color)).frame(width: 8, height: 8)
         }
     }
 }
@@ -87,13 +87,13 @@ private struct LockScreenView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            OrbitingFace(context: context, size: 60)
+            RingedHouse(context: context, size: 60)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     if context.state.kind == "needsYou" {
                         Image(systemName: "hand.raised.fill")
                             .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(MausPalette.color(context.attributes.color))
+                            .foregroundStyle(DeskPalette.color(context.attributes.color))
                     }
                     Text(context.state.headline)
                         .font(.system(size: 15, weight: .semibold))
@@ -127,7 +127,7 @@ private struct AnswerButtons: View {
         if #available(iOS 17.0, *) {
             buttons
         } else {
-            Text("Open MausBot to answer")
+            Text("Open Corso to answer")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(.white.opacity(0.7))
         }
@@ -152,7 +152,7 @@ private struct AnswerButtons: View {
                             Capsule().fill(
                                 option.caseInsensitiveCompare("Deny") == .orderedSame
                                     ? Color.white.opacity(0.16)
-                                    : MausPalette.color(context.attributes.color)
+                                    : DeskPalette.color(context.attributes.color)
                             )
                         )
                 }
@@ -162,11 +162,10 @@ private struct AnswerButtons: View {
     }
 }
 
-/// The face with comets around it and a rainbow ring filling up behind it.
-/// The system renders a snapshot, so the comets are a frame — a different
-/// one each update — and the ring is a timer-driven `ProgressView`, which is
-/// the one kind of motion iOS keeps animating in a Live Activity on its own.
-private struct OrbitingFace: View {
+/// The house with a ring filling up around it. The system draws a snapshot,
+/// so the house holds still; the ring is a timer-driven `ProgressView`, the
+/// one kind of motion iOS keeps going in a Live Activity on its own.
+private struct RingedHouse: View {
     let context: ActivityViewContext<BotActivityAttributes>
     let size: CGFloat
 
@@ -174,12 +173,9 @@ private struct OrbitingFace: View {
         ZStack {
             ProgressView(timerInterval: context.state.since...context.state.since.addingTimeInterval(60), countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
                 .progressViewStyle(.circular)
-                .tint(AngularGradient(colors: [
-                    Color(hex: "#A855F7"), Color(hex: "#38BDF8"), Color(hex: "#34D399"),
-                    Color(hex: "#FACC15"), Color(hex: "#FB923C"), Color(hex: "#F43F5E"), Color(hex: "#A855F7"),
-                ], center: .center))
-                .frame(width: size + 4, height: size + 4)
-            MausFaceStill(color: context.attributes.color, state: MausState(rawValue: context.state.face) ?? .idle, size: size, comets: true, at: Date())
+                .tint(DeskPalette.color(context.attributes.color))
+                .frame(width: size + 14, height: size + 14)
+            HouseAvatar(color: context.attributes.color, size: size, mood: HouseMood(rawValue: context.state.face) ?? .awake)
         }
     }
 }

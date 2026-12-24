@@ -3,15 +3,14 @@ import UIKit
 import CompanionCore
 
 /// An agent identity image fetched from the paired computer with the device
-/// bearer token. The mascot is deterministic fallback for missing, stale, or
+/// bearer token. The house is the fallback for missing, stale, or
 /// undecodable attachments, so identity never becomes an empty placeholder.
 struct BotAvatarView: View {
     let bot: Bot
     let size: CGFloat
-    var state: MausState = .idle
-    /// Opt-in, mirroring MausAvatar: an animated face is a 30fps canvas.
+    var mood: HouseMood = .awake
+    /// Opt-in, mirroring HouseAvatar: only a Desk at work moves.
     var animated = false
-    var comets = false
 
     @Environment(\.avatarLoader) private var avatars
     @Environment(\.displayScale) private var displayScale
@@ -88,10 +87,9 @@ struct BotAvatarView: View {
         }
     }
 
-    private var mascot: some View {
-        MausAvatar(
-            color: bot.color, size: size, bodyId: bot.mascotBody,
-            state: state, animated: animated, comets: comets)
+    private var house: some View {
+        HouseAvatar(
+            color: bot.houseColor, size: size, mood: mood, animated: animated)
     }
 
     private var mask: AnyShape {
@@ -203,17 +201,16 @@ extension EnvironmentValues {
 struct ChatAvatarView: View {
     let chat: Chat
     let size: CGFloat
-    var state: MausState = .idle
-    /// Opt-in, mirroring MausAvatar: an animated face is a 30fps canvas.
+    var mood: HouseMood = .awake
+    /// Opt-in, mirroring HouseAvatar: only a Desk at work moves.
     var animated = false
-    var comets = false
 
     var body: some View {
         switch chat {
         case let .bot(bot):
-            BotAvatarView(bot: bot, size: size, state: state, animated: animated, comets: comets)
+            BotAvatarView(bot: bot, size: size, mood: mood, animated: animated)
         case .room:
-            MausAvatar(color: "blue", size: size, state: state, animated: animated, comets: comets)
+            HouseAvatar(color: chat.color, size: size, mood: mood, animated: animated)
         }
     }
 }

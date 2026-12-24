@@ -25,7 +25,7 @@ struct WorkingMonitorWidget: Widget {
                 .widgetContainerBackground()
         }
         .configurationDisplayName("Working")
-        .description("The bots working right now and how long each has been at it — even when the app is closed.")
+        .description("The Desks working right now and how long each has been at it, even when the app is closed.")
         .supportedFamilies([.systemMedium])
     }
 }
@@ -112,9 +112,9 @@ struct WorkingMonitorProvider: TimelineProvider {
         guard
             let store = WidgetSnapshotStore.makeAppGroupStore(),
             let snapshot = store.read(),
-            let connection = OpenMausSharedConnectionStore.loadRegistry()
+            let connection = CorsoSharedConnectionStore.loadRegistry()
                 .connection(id: snapshot.connectionID),
-            let token = try? OpenMausSharedKeychain.token(for: connection.id)
+            let token = try? CorsoSharedKeychain.token(for: connection.id)
         else { return }
         await WidgetSnapshotRefresh.refresh(connection: connection, token: token, store: store)
     }
@@ -138,7 +138,7 @@ struct WorkingMonitorView: View {
         Group {
             switch entry.state {
             case .unpaired:
-                Placeholder(icon: "qrcode", message: "Open MausBot to pair")
+                Placeholder(icon: "qrcode", message: "Open Corso to pair")
             case .quiet:
                 Placeholder(icon: "checkmark.circle", message: "Nothing working")
             case .fresh, .stale:
@@ -181,10 +181,10 @@ struct WorkingMonitorView: View {
     private func rowView(_ row: WidgetSnapshot.Row) -> some View {
         rowLink(row) {
             HStack(spacing: 8) {
-                MausFaceStill(
+                HouseAvatar(
                     color: row.chat.color,
-                    state: MausState(rawValue: row.face) ?? .idle,
-                    size: 22
+                    size: 22,
+                    mood: HouseMood(rawValue: row.face) ?? .awake
                 )
                 VStack(alignment: .leading, spacing: 1) {
                     Text(row.chat.name)

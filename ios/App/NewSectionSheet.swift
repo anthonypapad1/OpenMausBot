@@ -145,7 +145,7 @@ struct NewSectionSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Swipe a section together")
                     .font(.system(size: 24, weight: .bold, design: .rounded))
-                Text("Touch a bot, then glide. Pause briefly on each bot until it clicks.")
+                Text("Touch a Desk, then glide. Pause briefly on each Desk until it clicks.")
                     .font(.system(size: 15))
                     .foregroundStyle(Color.secondary)
             }
@@ -155,7 +155,7 @@ struct NewSectionSheet: View {
             .padding(.bottom, 14)
 
             HStack {
-                Text(selection.selectedIDs.isEmpty ? "Choose bots" : "\(selection.selectedIDs.count) selected")
+                Text(selection.selectedIDs.isEmpty ? "Choose Desks" : "\(selection.selectedIDs.count) selected")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Color.secondary)
                 Spacer()
@@ -178,7 +178,7 @@ struct NewSectionSheet: View {
                 Text(
                     selection.selectedIDs.count == maximumBotsPerSection
                         ? "100 selected — that’s the section limit."
-                        : "Choose up to 100 bots for one section."
+                        : "Choose up to 100 Desks for one section."
                 )
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Color.secondary)
@@ -189,9 +189,9 @@ struct NewSectionSheet: View {
 
             if bots.isEmpty {
                 EmptyStateView(
-                    "No bots yet",
+                    "No Desks yet",
                     systemImage: "square.grid.2x2",
-                    description: Text("Create a bot first, then come back to group it into a section.")
+                    description: Text("Create a Desk first, then come back to group it into a section.")
                 )
                 .frame(maxHeight: .infinity)
             } else {
@@ -201,7 +201,7 @@ struct NewSectionSheet: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
                 if selection.selectedIDs.isEmpty {
-                    Text("Tap bots individually, or hold and swipe through the grid.")
+                    Text("Tap Desks individually, or hold and swipe through the grid.")
                         .font(.system(size: 13))
                         .foregroundStyle(Color.secondary)
                 }
@@ -210,7 +210,7 @@ struct NewSectionSheet: View {
                     step = .name
                     nameFocused = true
                 } label: {
-                    Text("Continue with \(selection.selectedIDs.count) bots")
+                    Text("Continue with \(selection.selectedIDs.count) Desks")
                         .font(.system(size: 17, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .frame(height: 52)
@@ -263,7 +263,7 @@ struct NewSectionSheet: View {
         let selected = selection.contains(bot.id)
         let candidate = selection.candidate?.id == bot.id
         let order = selection.selectedIDs.firstIndex(of: bot.id).map { $0 + 1 }
-        let tint = MausPalette.color(bot.color)
+        let tint = DeskPalette.color(bot.houseColor)
 
         return Button {
             if selection.toggle(bot.id) {
@@ -277,7 +277,7 @@ struct NewSectionSheet: View {
         .buttonStyle(.plain)
         .accessibilityLabel("\(bot.name), \(botContext(bot))")
         .accessibilityValue(selected ? "Selected, number \(order ?? 1)" : "Not selected")
-        .accessibilityHint(selected ? "Double tap to remove this bot" : "Double tap to add this bot")
+        .accessibilityHint(selected ? "Double tap to remove this Desk" : "Double tap to add this Desk")
         .accessibilityAddTraits(selected ? .isSelected : [])
         .animation(reduceMotion ? nil : .snappy(duration: 0.18), value: selected)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.12), value: candidate)
@@ -456,7 +456,7 @@ struct NewSectionSheet: View {
                     nameFocused = false
                     step = .bots
                 } label: {
-                    Label("Back to bots", systemImage: "chevron.left")
+                    Label("Back to Desks", systemImage: "chevron.left")
                         .font(.system(size: 15, weight: .semibold))
                 }
                 .disabled(saving)
@@ -512,7 +512,7 @@ struct NewSectionSheet: View {
 
                 if hasPinnedSelection {
                     Label(
-                        "Pinned bots stay in Pinned until you unpin them.",
+                        "Pinned Desks stay in Pinned until you unpin them.",
                         systemImage: "pin.fill"
                     )
                     .font(.system(size: 13, weight: .medium))
@@ -520,7 +520,7 @@ struct NewSectionSheet: View {
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("\(selection.selectedIDs.count) bot\(selection.selectedIDs.count == 1 ? "" : "s")")
+                    Text("\(selection.selectedIDs.count) Desk\(selection.selectedIDs.count == 1 ? "" : "s")")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(Color.secondary)
                     selectedBotChips
@@ -582,7 +582,7 @@ struct NewSectionSheet: View {
             saving = false
             guard result != nil else {
                 let message = session.actionError
-                    ?? "The section could not be saved. Your bot selection is still here."
+                    ?? "The section could not be saved. Your Desk selection is still here."
                 session.actionError = nil
                 saveError = message
                 return
@@ -628,7 +628,7 @@ struct NewSectionSheet: View {
         } else if bot.pinned == true {
             parts.append("Pinned")
         }
-        parts.append(normalizedSection(bot.section) ?? "Bots")
+        parts.append(normalizedSection(bot.section) ?? "Desks")
         return parts.joined(separator: " · ")
     }
 }

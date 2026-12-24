@@ -22,14 +22,14 @@ struct NewGroupSheet: View {
                     TextField("Group name (optional)", text: $name)
                         .autocorrectionDisabled()
                 }
-                Section("Bots") {
+                Section("Desks") {
                     ForEach(bots) { bot in
                         Button {
                             if members.contains(bot.id) { members.remove(bot.id) } else { members.insert(bot.id) }
                             Haptics.selection()
                         } label: {
                             HStack(spacing: 12) {
-                                BotAvatarView(bot: bot, size: 36, state: .idle, animated: false)
+                                BotAvatarView(bot: bot, size: 36, mood: .awake, animated: false)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(bot.name).font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.primary)
                                     if !bot.title.isEmpty {
@@ -39,7 +39,7 @@ struct NewGroupSheet: View {
                                 Spacer()
                                 Image(systemName: members.contains(bot.id) ? "checkmark.circle.fill" : "circle")
                                     .font(.system(size: 22))
-                                    .foregroundStyle(members.contains(bot.id) ? MausPalette.color(bot.color) : Color.secondary.opacity(0.4))
+                                    .foregroundStyle(members.contains(bot.id) ? DeskPalette.color(bot.houseColor) : Color.secondary.opacity(0.4))
                             }
                         }
                         .buttonStyle(.plain)

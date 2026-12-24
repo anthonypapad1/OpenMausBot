@@ -10,7 +10,7 @@ final class ThreadNavigationUITests: XCTestCase {
         selectThread("preview-icloud", title: "Triage iCloud", in: app)
         app.buttons["Back"].tap()
         app.buttons.containing(.staticText, identifier: "Pepper").firstMatch.tap()
-        recordScreenshot("Bot reopened after choosing iCloud", in: app)
+        recordScreenshot("Desk reopened after choosing iCloud", in: app)
         assertThread("Triage iCloud", in: app)
         app.terminate()
         app.launch()

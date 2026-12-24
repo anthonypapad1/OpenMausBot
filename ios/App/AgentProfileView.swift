@@ -136,7 +136,7 @@ struct AgentProfileView: View {
                         .disabled(busy || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
-            .navigationTitle("Bot settings")
+            .navigationTitle("Desk settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
@@ -216,11 +216,11 @@ struct AgentProfileView: View {
         }
 
         if current.busy == true {
-            Label("Stop this bot before changing its model.", systemImage: "hourglass")
+            Label("Stop this Desk before changing its model.", systemImage: "hourglass")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         } else if selectedInstance?.snapshot.isAvailable != true {
-            Label("Choose an available provider to change this bot's model.", systemImage: "info.circle")
+            Label("Choose an available provider to change this Desk's model.", systemImage: "info.circle")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -235,7 +235,7 @@ struct AgentProfileView: View {
         Section {
             HStack {
                 Spacer()
-                BotAvatarView(bot: current, size: 112, state: .happy, animated: true)
+                BotAvatarView(bot: current, size: 112, mood: .awake, animated: true)
                 Spacer()
             }
             .listRowBackground(Color.clear)
@@ -253,7 +253,7 @@ struct AgentProfileView: View {
             .disabled(busy)
 
             if current.avatarUrl != nil {
-                Button("Use mascot", systemImage: "trash", role: .destructive) {
+                Button("Use the house", systemImage: "trash", role: .destructive) {
                     Task { await clearImage() }
                 }
                 .disabled(busy)
@@ -278,7 +278,7 @@ struct AgentProfileView: View {
         } footer: {
             Text(imageGenerationReady
                  ? "Generation uses the shared image provider configured on your computer. No provider key is sent to or stored on this device."
-                 : "To generate images, configure the shared image provider in OpenMausBot on your computer. Provider keys cannot be added from this device.")
+                 : "To generate images, configure the shared image provider in Corso on your computer. Provider keys cannot be added from this device.")
         }
     }
 
@@ -287,7 +287,7 @@ struct AgentProfileView: View {
             NavigationLink {
                 BotOverviewView(bot: current)
             } label: {
-                Label("What this bot does", systemImage: "list.bullet.rectangle")
+                Label("What this Desk does", systemImage: "list.bullet.rectangle")
             }
             NavigationLink {
                 BotActivityView(bot: current)
@@ -302,9 +302,9 @@ struct AgentProfileView: View {
             TextField("Name", text: $name)
                 .textInputAutocapitalization(.words)
             TextField("Title", text: $title)
-            TextField("What this agent does", text: $description, axis: .vertical)
+            TextField("What this Desk does", text: $description, axis: .vertical)
                 .lineLimit(3...8)
-            Toggle("Agent notifications", isOn: $notifications)
+            Toggle("Desk notifications", isOn: $notifications)
         }
     }
 
@@ -379,10 +379,10 @@ struct AgentProfileView: View {
             if hasWorkspaceDefaultVoice {
                 Text("Workspace default").tag("")
             } else {
-                Text("Choose an agent voice").tag("").disabled(true)
+                Text("Choose a Desk voice").tag("").disabled(true)
             }
             if !voice.isEmpty, !voices.contains(where: { $0.id == voice }) {
-                Text("Current agent voice").tag(voice)
+                Text("Current Desk voice").tag(voice)
             }
             ForEach(voices) { option in
                 VStack(alignment: .leading) {
@@ -400,7 +400,7 @@ struct AgentProfileView: View {
         .disabled(busy || !selectedVoiceCanSpeak)
 
         if !hasWorkspaceDefaultVoice, voice.isEmpty {
-            Label("Pick a voice for this agent before enabling speech.", systemImage: "info.circle")
+            Label("Pick a voice for this Desk before enabling speech.", systemImage: "info.circle")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -418,9 +418,9 @@ struct AgentProfileView: View {
             } else if usesChatterbox {
                 Text("Any OpenAI-compatible server running Chatterbox works, no key needed. Save its address and model id above.")
             } else if usesFishAudio {
-                Text("Add the shared Fish Audio key in OpenMausBot on your computer. The key is never returned to iOS.")
+                Text("Add the shared Fish Audio key in Corso on your computer. The key is never returned to iOS.")
             } else {
-                Text("Add the shared ElevenLabs key in this agent's profile on the computer. The key is never returned to iOS.")
+                Text("Add the shared ElevenLabs key in this Desk's profile on the computer. The key is never returned to iOS.")
             }
         } else if !hasWorkspaceDefaultVoice {
             if usesSystemVoices {
@@ -433,7 +433,7 @@ struct AgentProfileView: View {
                 Text("No workspace default voice is selected. Choose an agent-specific voice above; synthesis still uses the shared ElevenLabs key on your computer.")
             }
         } else {
-            Text("The voice choice belongs to this agent. Workspace default uses the shared voice selected on your computer.")
+            Text("The voice choice belongs to this Desk. Workspace default uses the shared voice selected on your computer.")
         }
     }
 
@@ -652,7 +652,7 @@ struct AgentProfileView: View {
 
     private func previewVoice() async {
         guard selectedVoiceCanSpeak else {
-            session.actionError = "Pick an agent voice or configure a workspace default on your computer first."
+            session.actionError = "Pick a Desk voice or configure a workspace default on your computer first."
             return
         }
         // The preview reconfigures and later deactivates the shared audio
@@ -738,7 +738,7 @@ private struct ProfileFormSnapshot {
 private extension AvatarCrop {
     var label: LocalizedStringKey {
         switch self {
-        case .mascot: "Mascot"
+        case .mascot: "House"
         case .circle: "Circle"
         case .rounded: "Rounded"
         case .square: "Square"

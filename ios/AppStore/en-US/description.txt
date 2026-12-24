@@ -1,29 +1,20 @@
-OpenMausMobile is the private iPhone companion for OpenMausBot on your computer.
+Corso on your phone: see what your Desks are doing and give them the go-ahead, wherever you are.
 
-Keep your AI team moving when you step away from your desk:
+Corso runs on your Mac and helps with the work of your real estate business. This app is the part you carry.
 
-• Answer approvals and questions
-• Securely provide requested API keys with Password AutoFill
-• Follow replies as they stream
-• Send messages to bots and rooms
-• Switch and manage task contexts
-• Search the complete local transcript history
-• Edit messages and move between conversation versions
-• Share transcripts as Markdown or JSON
-• Watch a bot’s computer when you need context
+• See what needs you today: dates coming up, showings, and drafts waiting for a yes
+• Approve or decline before anything is sent
+• Message a Desk by typing or dictating
+• Follow the work as it happens
+• Get to every deal and its next date
+• Send a photo, a link or a document to a Desk from any app
 
-YOUR COMPUTER STAYS IN CHARGE
+YOUR MAC STAYS IN CHARGE
 
-OpenMausMobile connects to the companion service on your own computer. Your bot transcripts remain in OpenMausBot’s local storage; the optional hosted connection transports them to your computer without creating a developer-hosted transcript copy.
+Your deals, messages and files stay on your Mac. The phone shows them; it does not keep a copy anywhere else.
 
-When a bot requests a supported API key, the phone can send it over Secure phone access or Tailscale, encrypted for the paired computer. Apple Passwords is built in, and other enabled Password AutoFill providers work too. The value is never added to chat or retained by OpenMausMobile.
+PAIR ONCE, REMOVE ANY TIME
 
-PAIR ONCE, REVOKE ANY TIME
+Scan the code Corso shows on your Mac. You can remove the phone from the Mac whenever you like.
 
-Pair with a short-lived code from OpenMausBot’s Companion panel. The computer stores only a hash of the phone credential and lets you revoke the device at any time.
-
-USE IT AT HOME OR AWAY
-
-Bonjour finds your computer on a trusted local network. For remote access, use Tailscale on both devices or enable the optional email-verified HTTPS connection in OpenMausBot’s desktop Companion settings.
-
-Requires OpenMausBot running on a Mac, Windows, or Linux computer. Tailscale is optional and is not affiliated with OpenMausBot.
+Requires Corso running on your Mac.

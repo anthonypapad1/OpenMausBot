@@ -36,7 +36,6 @@ struct ChatListView: View {
     /// not something any view observes.
     @State private var previewCache = RosterPreviewCache()
     /// Working bots' faces in comfortable rows: six move at once.
-    @State private var motionBudget = MascotMotionBudget(limit: 6)
     @FocusState private var searchFocused: Bool
 
     /// Space between the header's glass buttons and whatever the list
@@ -111,17 +110,16 @@ struct ChatListView: View {
                     .padding(.top, Self.listTopInset)
                     .padding(.bottom, Self.listBottomMargin)
                 }
-                .environment(\.mascotMotionBudget, motionBudget)
                 .refreshable { await session.refresh() }
                 .accessibilityIdentifier("roster-list")
                 .overlay {
                     if rosterIsEmpty(matches: matches) {
                         EmptyStateView(
-                            query.isEmpty ? "No bots yet" : "Nothing matches",
+                            query.isEmpty ? "No Desks yet" : "Nothing matches",
                             systemImage: query.isEmpty ? "bubble.left.and.bubble.right" : "magnifyingglass",
                             description: Text(
                                 query.isEmpty
-                                    ? "Bots you create on your computer show up here."
+                                    ? "Desks you create on your computer show up here."
                                     : "No thread matches \u{201C}\(query)\u{201D}."
                             )
                         )
@@ -359,7 +357,7 @@ struct ChatListView: View {
             )
 
             if !session.state.botChats.isEmpty {
-                channelsStrip(title: "Bot threads", rooms: session.state.botChats, showsCreate: false)
+                channelsStrip(title: "Desk threads", rooms: session.state.botChats, showsCreate: false)
             }
         case .compact:
             compactRoomsSection(
@@ -370,13 +368,13 @@ struct ChatListView: View {
             )
 
             if !session.state.botChats.isEmpty {
-                compactRoomsSection(title: "Bot threads", rooms: session.state.botChats, showsCreate: false, waiting: waiting)
+                compactRoomsSection(title: "Desk threads", rooms: session.state.botChats, showsCreate: false, waiting: waiting)
             }
         }
 
         let unsectioned = summaries(for: session.state.unsectionedBots, from: allSummaries)
         if !unsectioned.isEmpty {
-            sectionLabel(Text("Bots"))
+            sectionLabel(Text("Desks"))
                 .padding(.top, sectionSpacing)
                 .padding(.bottom, 4)
             botRows(unsectioned, waiting: waiting)
@@ -523,7 +521,7 @@ struct ChatListView: View {
             case let .bot(bot):
                 CompactBotEntry(
                     bot: bot,
-                    face: MausState.forChat(summary.chat, in: session.state),
+                    face: HouseMood.forChat(summary.chat, in: session.state),
                     lastActivity: summary.lastActivity,
                     today: today,
                     hasPendingCard: waiting.contains(bot.id),
@@ -601,7 +599,7 @@ struct ChatListView: View {
                 preview: summary.preview,
                 at: summary.lastActivity,
                 today: today,
-                state: MausState.forChat(summary.chat, in: state),
+                mood: HouseMood.forChat(summary.chat, in: state),
                 waiting: waiting.contains(summary.chat.id),
                 last: index == rows.count - 1
             )
@@ -701,7 +699,7 @@ struct ChatListView: View {
                 Menu {
                     Button("New section", systemImage: "folder.badge.plus", action: openNewSection)
                         .disabled(!hasVisibleBots)
-                    Button("New bot", systemImage: "square.and.pencil", action: createBot)
+                    Button("New Desk", systemImage: "square.and.pencil", action: createBot)
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 20, weight: .medium))
@@ -752,7 +750,7 @@ struct ChatListView: View {
 
     private var newBotButton: some View {
         GlassButton(systemImage: "square.and.pencil", size: 48, weight: .medium, action: createBot)
-            .accessibilityLabel("New bot")
+            .accessibilityLabel("New Desk")
     }
 
     private var hasVisibleBots: Bool {
@@ -903,18 +901,18 @@ struct GroupTile: View, Equatable {
                     Circle().fill(Color.secondary.opacity(0.14))
                     let bots = members
                     if let first = bots.first {
-                        BotAvatarView(bot: first, size: 34, state: .happy, animated: false)
+                        BotAvatarView(bot: first, size: 34, mood: .awake, animated: false)
                             .offset(x: -9, y: -6)
                     }
                     if bots.count > 1 {
-                        BotAvatarView(bot: bots[1], size: 30, state: .happy, animated: false)
+                        BotAvatarView(bot: bots[1], size: 30, mood: .awake, animated: false)
                             .padding(2)
                             .background(Circle().fill(Color(uiColor: .systemBackground)))
                             .offset(x: 11, y: 9)
                     }
                     if room.unread {
                         Circle()
-                            .fill(MausPalette.color("blue"))
+                            .fill(DeskPalette.accent)
                             .frame(width: 10, height: 10)
                             .overlay(Circle().stroke(Color(uiColor: .systemBackground), lineWidth: 2))
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -1021,14 +1019,14 @@ struct ChatRow: View, Equatable {
     /// The day the list drew on (`RosterDay.today`); see
     /// `CompactBotEntry.today`. "9:15 AM" must still become "Yesterday".
     let today: Date
-    var state: MausState = .idle
+    var mood: HouseMood = .awake
     var waiting = false
     var last = false
 
     /// `Chat`'s own `==` compares identity (id and thread) only; a row
     /// draws the whole bot or room, so it compares those.
     static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.preview == rhs.preview && lhs.at == rhs.at && lhs.today == rhs.today && lhs.state == rhs.state
+        lhs.preview == rhs.preview && lhs.at == rhs.at && lhs.today == rhs.today && lhs.mood == rhs.mood
             && lhs.waiting == rhs.waiting && lhs.last == rhs.last && sameContent(lhs.chat, rhs.chat)
     }
 
@@ -1046,7 +1044,7 @@ struct ChatRow: View, Equatable {
             ZStack {
                 if chat.unread && !chat.busy {
                     Circle()
-                        .fill(MausPalette.color(chat.color))
+                        .fill(DeskPalette.color(chat.color))
                         .frame(width: 10, height: 10)
                 }
             }
@@ -1054,7 +1052,7 @@ struct ChatRow: View, Equatable {
             .frame(maxHeight: .infinity)
 
             HStack(alignment: .top, spacing: 14) {
-                ChatAvatarView(chat: chat, size: 52, state: state, animated: state.showsActivity)
+                ChatAvatarView(chat: chat, size: 52, mood: mood, animated: mood.showsActivity)
                     .padding(.top, 12)
 
                 VStack(alignment: .leading, spacing: 4) {
@@ -1107,7 +1105,7 @@ struct ChatRow: View, Equatable {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 4)
-                            .background(Capsule().fill(MausPalette.color(chat.color)))
+                            .background(Capsule().fill(DeskPalette.color(chat.color)))
                             .padding(.top, 4)
                     }
                 }
@@ -1133,7 +1131,7 @@ struct UpdatesPill: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if !updates.isEmpty {
-                    MascotStack(colors: Array(updates.prefix(3).map(\.chat.color)))
+                    HouseStack(colors: Array(updates.prefix(3).map(\.chat.color)))
                 }
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 4) {
@@ -1142,7 +1140,7 @@ struct UpdatesPill: View {
                             case .needsYou:
                                 Image(systemName: "hand.raised.fill")
                                     .font(.system(size: 11, weight: .bold))
-                                    .foregroundStyle(MausPalette.color(first.chat.color))
+                                    .foregroundStyle(DeskPalette.color(first.chat.color))
                                 Text("\(first.chat.name) needs you")
                             case .working:
                                 Text("\(first.chat.name) is working")
@@ -1186,8 +1184,8 @@ struct UpdatesPill: View {
     }
 }
 
-/// Up to three mascots overlapping, the way a group of faces reads at a glance.
-struct MascotStack: View {
+/// Up to three houses overlapping, the way a group of faces reads at a glance.
+struct HouseStack: View {
     let colors: [String]
     var size: CGFloat = 28
     var overlap: CGFloat = 12
@@ -1195,7 +1193,7 @@ struct MascotStack: View {
     var body: some View {
         HStack(spacing: -overlap) {
             ForEach(Array(colors.enumerated()), id: \.offset) { _, color in
-                MausAvatar(color: color, size: size, state: .idle, animated: false)
+                HouseAvatar(color: color, size: size, mood: .awake, animated: false)
                     .padding(2)
                     .background(Circle().fill(Color(uiColor: .systemBackground)))
             }

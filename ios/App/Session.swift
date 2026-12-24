@@ -18,7 +18,7 @@ import UIKit
 /// Stream lifecycle, in Console.app and the Xcode console. A companion that
 /// is silently not connected looks exactly like one with nothing to say, so
 /// the transitions are worth being able to read.
-private let log = Logger(subsystem: "com.openmausbot.companion", category: "stream")
+private let log = Logger(subsystem: "ai.runcorso.app", category: "stream")
 
 private final class CachedAttachmentDownload: NSObject {
     let value: DownloadedFile
@@ -213,7 +213,7 @@ final class Session: ObservableObject {
            let fleet = try? JSONDecoder().decode(Fleet.self, from: data) {
             let preview = Connection(
                 id: "preview-current",
-                name: "Milind’s MacBook Pro",
+                name: "Office Mac",
                 host: "preview.tailnet.ts.net",
                 port: 8810
             )
@@ -461,7 +461,7 @@ final class Session: ObservableObject {
     /// only the first should ever send someone back to the pairing screen.
     private func restore() {
         restorePending = false
-        registry = OpenMausSharedConnectionStore.loadRegistry()
+        registry = CorsoSharedConnectionStore.loadRegistry()
         connections = registry.connections
         // The Share extension can target any saved computer, not only the
         // one active at launch. Move every inactive pre-extension token into
@@ -606,7 +606,7 @@ final class Session: ObservableObject {
                 )
             }
         } saveConnection: {
-            OpenMausSharedConnectionStore.saveRegistry(updatedRegistry)
+            CorsoSharedConnectionStore.saveRegistry(updatedRegistry)
         }
 
         stopActiveRuntime()
@@ -657,7 +657,7 @@ final class Session: ObservableObject {
             _ = try await probe.environment()
         } catch APIError.status(404, _) {
             throw APIError.transport(
-                "\(connection.displayAddress) isn't an OpenMausBot server. Check the address and try again."
+                "\(connection.displayAddress) isn't a Corso server. Check the address and try again."
             )
         }
     }
@@ -868,7 +868,7 @@ final class Session: ObservableObject {
     }
 
     private func persistRegistry() {
-        OpenMausSharedConnectionStore.saveRegistry(registry)
+        CorsoSharedConnectionStore.saveRegistry(registry)
     }
 
     private func persistActiveConnection(_ updated: Connection) {
@@ -1133,7 +1133,7 @@ final class Session: ObservableObject {
             }
             guard state.hydrate(snapshot.fleet, waitingThreads: snapshot.waitingThreads,
                                 ifCursorMatches: expectedCursor) else { continue }
-            log.info("hydrated \(snapshot.fleet.bots.count, privacy: .public) bots, \(snapshot.fleet.groups.count, privacy: .public) rooms")
+            log.info("hydrated \(snapshot.fleet.bots.count, privacy: .public) Desks, \(snapshot.fleet.groups.count, privacy: .public) rooms")
             NotificationCoordinator.shared.setBadge(state.unreadCount)
             // Wording must not delay hydration or the stream's cursor commit.
             let runtime = runtimeGeneration
@@ -1323,7 +1323,7 @@ final class Session: ObservableObject {
                 do {
                     capable = try await client.imageCapableInstanceIDs()
                 } catch APIError.status(code: 404, message: _) {
-                    actionError = "Update OpenMausBot on this computer before sending images."
+                    actionError = "Update Corso on this computer before sending images."
                     return false
                 }
                 guard imageSupported(by: chat, capableInstances: capable) else {
@@ -1481,7 +1481,7 @@ final class Session: ObservableObject {
         case let .bot(bot):
             return "\(bot.name)'s current model doesn't support images. Choose another model or remove the image."
         case .room:
-            return "Every bot that may answer in this channel must use a model that supports images."
+            return "Every Desk that may answer in this channel must use a model that supports images."
         }
     }
 
@@ -1609,7 +1609,7 @@ final class Session: ObservableObject {
     ) throws -> DownloadedFile {
         let manager = FileManager.default
         let root = manager.temporaryDirectory
-            .appendingPathComponent("OpenMausBotFilePreviews", isDirectory: true)
+            .appendingPathComponent("CorsoFilePreviews", isDirectory: true)
         let directory = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try Task.checkCancellation()
         try manager.createDirectory(
@@ -1643,7 +1643,7 @@ final class Session: ObservableObject {
 
     private static func removeStaleFilePreviews() {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("OpenMausBotFilePreviews", isDirectory: true)
+            .appendingPathComponent("CorsoFilePreviews", isDirectory: true)
         try? FileManager.default.removeItem(at: root)
     }
 
@@ -2759,7 +2759,7 @@ final class Session: ObservableObject {
                 notificationChat = .room(room)
                 return
             }
-            guard var selected = bot else { throw APIError.status(code: 404, message: "That agent no longer exists.") }
+            guard var selected = bot else { throw APIError.status(code: 404, message: "That Desk no longer exists.") }
             if target.requiresTaskSwitch(activeThreadId: selected.threadId) {
                 do {
                     selected = try await client.switchTask(botId: selected.id, threadId: target.threadId)
@@ -2809,7 +2809,7 @@ final class Session: ObservableObject {
                 guard requestIsCurrent() else { return nil }
                 bot = state.bot(ref.botId)
             }
-            guard var selected = bot else { throw APIError.status(code: 404, message: "That agent no longer exists.") }
+            guard var selected = bot else { throw APIError.status(code: 404, message: "That Desk no longer exists.") }
             if selected.threadId != ref.threadId {
                 do {
                     selected = try await client.switchTask(botId: selected.id, threadId: ref.threadId)

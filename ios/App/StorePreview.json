@@ -1,107 +1,214 @@
 {
   "bots": [
     {
-      "id": "preview-scout",
-      "threadId": "preview-thread-scout",
-      "name": "Scout",
-      "title": "Researcher",
-      "description": "Finds the facts and brings back sources.",
+      "id": "preview-corso",
+      "threadId": "preview-thread-corso",
+      "name": "Corso",
+      "title": "Runs the office",
+      "description": "Knows every Desk and hands work to the right one.",
       "notifications": true,
-      "color": "cyan",
-      "section": "Launch",
-      "chiefOfStaff": true,
-      "unread": true,
-      "modelSelection": { "instanceId": "preview", "model": "preview" },
-      "createdAt": 1787000000000,
-      "activeLeafId": "scout-approval",
+      "color": "purple",
+      "modelSelection": {
+        "instanceId": "preview",
+        "model": "preview"
+      },
+      "createdAt": 1787027999000,
+      "activeLeafId": "corso-1",
       "tasks": [
-        { "threadId": "preview-thread-scout", "title": "iOS launch research", "createdAt": 1787000000000 }
+        {
+          "threadId": "preview-thread-corso",
+          "title": "This morning",
+          "createdAt": 1787027999000
+        }
       ],
       "messages": [
-        { "id": "scout-user", "role": "user", "kind": "text", "at": 1787028500000, "text": "Compare the final TestFlight checklist with Apple’s requirements." },
-        { "id": "scout-reply", "role": "bot", "kind": "text", "at": 1787028580000, "parentId": "scout-user", "text": "I checked signing, privacy declarations, review notes, and the real-device test pass. One action needs your approval before I continue." },
         {
-          "id": "scout-approval",
+          "id": "corso-0",
+          "role": "user",
+          "kind": "text",
+          "at": 1787028300000,
+          "text": "What needs me today?"
+        },
+        {
+          "id": "corso-1",
+          "role": "bot",
+          "kind": "text",
+          "at": 1787028370000,
+          "text": "Three things: a repair addendum to approve, a showing at 2:00 PM, and a lead from last night who wants to see Birch Lane.",
+          "parentId": "corso-0"
+        }
+      ],
+      "chiefOfStaff": true,
+      "pinned": true,
+      "unread": false
+    },
+    {
+      "id": "preview-deal",
+      "threadId": "preview-thread-deal",
+      "name": "Deal Desk",
+      "title": "Contracts to closing",
+      "description": "Tracks every date, document and person on a deal.",
+      "notifications": true,
+      "color": "blue",
+      "modelSelection": {
+        "instanceId": "preview",
+        "model": "preview"
+      },
+      "createdAt": 1787027998000,
+      "activeLeafId": "deal-ask",
+      "tasks": [
+        {
+          "threadId": "preview-thread-deal",
+          "title": "418 Alder Court",
+          "createdAt": 1787027998000
+        }
+      ],
+      "messages": [
+        {
+          "id": "deal-0",
+          "role": "user",
+          "kind": "text",
+          "at": 1787028500000,
+          "text": "Where are we on 418 Alder Court?"
+        },
+        {
+          "id": "deal-1",
+          "role": "bot",
+          "kind": "text",
+          "at": 1787028570000,
+          "text": "Inspection is done and the loan is approved. The appraisal came in at the contract price. One thing is left: the seller’s agent is waiting for the signed repair addendum. I drafted the note to them.",
+          "parentId": "deal-0"
+        },
+        {
+          "id": "deal-ask",
           "role": "bot",
           "kind": "options",
           "at": 1787028640000,
-          "parentId": "scout-reply",
+          "parentId": "deal-1",
           "card": {
-            "title": "Approval needed",
-            "subtitle": "Upload build 1 to TestFlight for internal testing?",
-            "options": ["Allow", "Deny"],
+            "title": "Ready to send?",
+            "subtitle": "Send the repair addendum for 418 Alder Court to the seller’s agent?",
+            "options": [
+              "Allow",
+              "Deny"
+            ],
             "requestId": "preview-request",
-            "tool": "App Store Connect",
-            "allowKey": "testflight:upload"
+            "tool": "Email",
+            "allowKey": "email:send"
           }
         }
-      ]
+      ],
+      "section": "Deals",
+      "unread": true,
+      "activity": "waiting-on-you"
     },
     {
-      "id": "preview-pixel",
-      "threadId": "preview-thread-pixel",
-      "name": "Pixel",
-      "title": "Designer",
-      "description": "Shapes polished product experiences.",
+      "id": "preview-listing",
+      "threadId": "preview-thread-listing",
+      "name": "Listing Desk",
+      "title": "Listings and showings",
+      "description": "Writes the listing, books the photos, follows up on showings.",
       "notifications": true,
-      "color": "purple",
-      "section": "Launch",
-      "pinned": true,
-      "unread": false,
-      "modelSelection": { "instanceId": "preview", "model": "preview" },
-      "createdAt": 1786900000000,
-      "activeLeafId": "pixel-reply",
-      "tasks": [{ "threadId": "preview-thread-pixel", "title": "App Store screenshots", "createdAt": 1786900000000 }],
+      "color": "cyan",
+      "modelSelection": {
+        "instanceId": "preview",
+        "model": "preview"
+      },
+      "createdAt": 1787027997000,
+      "activeLeafId": "listing-1",
+      "tasks": [
+        {
+          "threadId": "preview-thread-listing",
+          "title": "92 Birch Lane",
+          "createdAt": 1787027997000
+        }
+      ],
       "messages": [
-        { "id": "pixel-user", "role": "user", "kind": "text", "at": 1787028100000, "text": "Prepare the App Store screenshots." },
-        { "id": "pixel-reply", "role": "bot", "kind": "text", "at": 1787028200000, "parentId": "pixel-user", "text": "The iPhone roster and approval flow are ready for the product page." }
-      ]
-    },
-    {
-      "id": "preview-forge",
-      "threadId": "preview-thread-forge",
-      "name": "Forge",
-      "title": "Engineer",
-      "description": "Builds and verifies releases.",
-      "notifications": true,
-      "color": "orange",
-      "section": "Engineering",
-      "unread": false,
+        {
+          "id": "listing-0",
+          "role": "user",
+          "kind": "text",
+          "at": 1787028200000,
+          "text": "Write the listing for 92 Birch Lane."
+        },
+        {
+          "id": "listing-1",
+          "role": "bot",
+          "kind": "text",
+          "at": 1787028270000,
+          "text": "Reading the seller’s notes and the photos now…",
+          "parentId": "listing-0"
+        }
+      ],
+      "section": "Deals",
       "busy": true,
-      "modelSelection": { "instanceId": "preview", "model": "preview" },
-      "createdAt": 1786800000000,
-      "activeLeafId": "forge-reply",
-      "tasks": [{ "threadId": "preview-thread-forge", "title": "Release build", "createdAt": 1786800000000 }],
+      "activity": "working",
+      "unread": false
+    },
+    {
+      "id": "preview-inbox",
+      "threadId": "preview-thread-inbox",
+      "name": "Inbox Desk",
+      "title": "Email and leads",
+      "description": "Reads the inbox and drafts the replies.",
+      "notifications": true,
+      "color": "green",
+      "modelSelection": {
+        "instanceId": "preview",
+        "model": "preview"
+      },
+      "createdAt": 1787027996000,
+      "activeLeafId": "inbox-1",
+      "tasks": [
+        {
+          "threadId": "preview-thread-inbox",
+          "title": "New leads",
+          "createdAt": 1787027996000
+        }
+      ],
       "messages": [
-        { "id": "forge-user", "role": "user", "kind": "text", "at": 1787027800000, "text": "Run the complete release verification." },
-        { "id": "forge-reply", "role": "bot", "kind": "text", "at": 1787027900000, "parentId": "forge-user", "text": "Building the signed archive and checking the privacy manifest…" }
-      ]
+        {
+          "id": "inbox-0",
+          "role": "user",
+          "kind": "text",
+          "at": 1787028100000,
+          "text": "Anything new overnight?"
+        },
+        {
+          "id": "inbox-1",
+          "role": "bot",
+          "kind": "text",
+          "at": 1787028170000,
+          "text": "Two new leads. Both replies are drafted and waiting for you to read.",
+          "parentId": "inbox-0"
+        }
+      ],
+      "unread": false
     }
   ],
   "groups": [
     {
-      "id": "preview-launch-channel",
-      "threadId": "preview-thread-launch-channel",
-      "name": "Launch room",
-      "memberIds": ["preview-scout", "preview-pixel"],
-      "defaultResponder": { "kind": "mentions" },
-      "bulletin": "Coordinate the mobile launch.",
+      "id": "preview-alder",
+      "threadId": "preview-thread-alder",
+      "name": "418 Alder Court",
+      "memberIds": [
+        "preview-deal",
+        "preview-inbox"
+      ],
+      "defaultResponder": {
+        "kind": "mentions"
+      },
+      "bulletin": "Closing on Friday.",
       "unread": false,
-      "createdAt": 1787000001000,
-      "section": "Launch",
-      "tasks": [{ "threadId": "preview-thread-launch-channel", "title": "Launch plan", "createdAt": 1787000001000 }],
-      "messages": []
-    },
-    {
-      "id": "preview-general-channel",
-      "threadId": "preview-thread-general-channel",
-      "name": "General",
-      "memberIds": ["preview-scout", "preview-pixel", "preview-forge"],
-      "defaultResponder": { "kind": "mentions" },
-      "bulletin": "",
-      "unread": false,
-      "createdAt": 1787000002000,
-      "tasks": [{ "threadId": "preview-thread-general-channel", "title": "New task", "createdAt": 1787000002000 }],
+      "createdAt": 1787028001000,
+      "section": "Deals",
+      "tasks": [
+        {
+          "threadId": "preview-thread-alder",
+          "title": "Closing",
+          "createdAt": 1787028001000
+        }
+      ],
       "messages": []
     }
   ]

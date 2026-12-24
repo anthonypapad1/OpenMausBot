@@ -45,8 +45,8 @@ enum CompactRosterMetrics {
 struct CompactBotEntry: View, Equatable {
     /// The bot as the state holds it now.
     let bot: Bot
-    /// Its face (`MausState.forChat`), worked out by the list.
-    let face: MausState
+    /// Its face (`HouseMood.forChat`), worked out by the list.
+    let face: HouseMood
     /// When the bot's current thread last moved, from the roster summary.
     let lastActivity: Double
     /// The day the list drew on (`RosterDay.today`). The stamps say "9:15 AM",
@@ -130,7 +130,7 @@ struct CompactBotEntry: View, Equatable {
         HStack(spacing: 0) {
             Button(action: openRow) {
                 HStack(spacing: 0) {
-                    UnreadDot(visible: row.showsUnreadDot, color: bot.color)
+                    UnreadDot(visible: row.showsUnreadDot, color: bot.houseColor)
                     BotAvatarView(bot: bot, size: faceSize, state: face, animated: false)
                     .accessibilityHidden(true)
                     .padding(.trailing, CompactRosterMetrics.faceSpacing)
@@ -146,7 +146,7 @@ struct CompactBotEntry: View, Equatable {
                             name(bot, row)
                             let line = row.secondLine(stamp: RelativeStamp.list(lastActivity), role: bot.title)
                             if !line.isEmpty {
-                                SecondLine(line: line, color: bot.color, spinnerLabel: spinnerLabel)
+                                SecondLine(line: line, color: bot.houseColor, spinnerLabel: spinnerLabel)
                             }
                         }
                         Spacer(minLength: 0)
@@ -156,7 +156,7 @@ struct CompactBotEntry: View, Equatable {
                         RowStatus(
                             waiting: row.showsWaiting, working: row.showsSpinner,
                             stamp: row.showsTime ? RelativeStamp.list(lastActivity) : "",
-                            color: bot.color, spinnerLabel: spinnerLabel
+                            color: bot.houseColor, spinnerLabel: spinnerLabel
                         )
                     }
                 }
@@ -616,13 +616,13 @@ private struct RoomFaces: View {
     var body: some View {
         ZStack {
             if let first = members.first {
-                BotAvatarView(bot: first, size: size * 0.74, state: .happy, animated: false)
+                BotAvatarView(bot: first, size: size * 0.74, mood: .awake, animated: false)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             } else {
-                MausAvatar(color: "blue", size: size, state: .happy, animated: false)
+                HouseAvatar(color: "desk-indigo", size: size, mood: .awake, animated: false)
             }
             if members.count > 1 {
-                BotAvatarView(bot: members[1], size: size * 0.62, state: .happy, animated: false)
+                BotAvatarView(bot: members[1], size: size * 0.62, mood: .awake, animated: false)
                     .padding(1.5)
                     .background(Circle().fill(Color(uiColor: .systemBackground)))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
@@ -643,7 +643,7 @@ private struct UnreadDot: View {
         ZStack {
             if visible {
                 Circle()
-                    .fill(MausPalette.color(color))
+                    .fill(DeskPalette.color(color))
                     .frame(width: 8, height: 8)
                     .accessibilityLabel("Unread")
             }
@@ -670,7 +670,7 @@ private struct RowStatus: View {
             if waiting {
                 Image(systemName: "hand.raised.fill")
                     .font(.footnote)
-                    .foregroundStyle(MausPalette.color(color))
+                    .foregroundStyle(DeskPalette.color(color))
                     .accessibilityLabel("Waiting on you")
             }
             if working {
