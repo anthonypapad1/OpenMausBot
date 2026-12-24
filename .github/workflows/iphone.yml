@@ -21,9 +21,9 @@ concurrency:
 jobs:
   build:
     name: Swift tests + simulator build
-    # macos-26 (also macos-latest) had no free machine for two runs in a row; this image carries Xcode 26 too.
-    runs-on: macos-15
-    timeout-minutes: 45
+    # Intel: GitHub kept cancelling this job because no Apple silicon Mac was free. This image carries Xcode 26 too.
+    runs-on: macos-15-intel
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use the newest Xcode 26
@@ -41,7 +41,7 @@ jobs:
           cd ios
           xcodegen generate
       - name: Build the app and its UI tests
-        # One slice: the runner and its simulators are arm64.
+        # One slice: the runner's own, which its simulators run.
         run: |
           set -o pipefail
           cd ios
@@ -51,7 +51,7 @@ jobs:
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/build" \
-            ARCHS=arm64 \
+            ARCHS="$(uname -m)" \
             CODE_SIGNING_ALLOWED=NO \
             > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
             || { grep -E 'error:|\*\* ' "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -80; exit 1; }
