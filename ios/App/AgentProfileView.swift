@@ -439,16 +439,21 @@ struct AgentProfileView: View {
     }
 
     private func loadProfile() async {
-        async let status = session.configStatus()
-        async let options = session.voiceOptions()
-        async let catalog = loadModelCatalog()
-        async let environment = session.serverEnvironment()
-        let (loadedConfig, loadedVoices, loadedInstances) = await (status, options, catalog)
+        // Tasks rather than `async let`: with these four, the Swift runtime
+        // aborts as the function returns ("freed pointer was not the last
+        // allocation"), which closed the app when a profile opened.
+        let status = Task { await session.configStatus() }
+        let options = Task { await session.voiceOptions() }
+        let catalog = Task { await loadModelCatalog() }
+        let environment = Task { await session.serverEnvironment() }
+        let loadedConfig = await status.value
+        let loadedVoices = await options.value
+        let loadedInstances = await catalog.value
         config = loadedConfig
         engine = loadedConfig?.voiceProvider ?? .elevenlabs
         chatterboxURL = loadedConfig?.tts?.baseUrl ?? ""
         chatterboxModel = loadedConfig?.tts?.model ?? ""
-        hostIsMac = (await environment)?.platform == "darwin"
+        hostIsMac = (await environment.value)?.platform == "darwin"
         voices = loadedVoices
         instances = loadedInstances
         modelsLoaded = true

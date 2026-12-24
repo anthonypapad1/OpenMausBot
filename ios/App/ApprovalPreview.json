@@ -156,7 +156,7 @@
      "at": 1788100060000,
      "parentId": "mochi-user",
      "card": {
-      "title": "Your bot has a question",
+      "title": "Your Desk has a question",
       "subtitle": "Sending to Dana Reyes (dana@example.com, from your Linear team). What should the subject and body say? Also confirm it should come from your Gmail.",
       "options": [
        "Yes, from your Gmail — I'll give subject and body",

@@ -38,11 +38,13 @@ struct RoutineCalendarView: View {
                         }
                         .padding(.vertical, 8)
                         .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
                     ForEach(dayItems) { item in
                         CalendarRunRow(item: item, bot: session.state.bot(item.run?.botId ?? item.routine?.botId ?? ""))
                             .contentShape(Rectangle())
                             .onTapGesture { open(item) }
+                            .listRowBackground(Color.clear)
                     }
                 }
                 .paperScreen()
@@ -51,6 +53,7 @@ struct RoutineCalendarView: View {
                     if loading && routines.isEmpty && runs.isEmpty { ProgressView() }
                 }
             }
+            .paperScreen()
             .navigationTitle(Text(selected, format: .dateTime.month(.wide).year()))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
