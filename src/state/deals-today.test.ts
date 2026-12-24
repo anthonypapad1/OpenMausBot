@@ -182,3 +182,10 @@ it("sends one more read after one already on its way when a turn ends, so the co
   await flush();
   expect(currentDealsToday().view?.needsYou).toHaveLength(1);
 });
+
+it("gives a team's Member, who isn't given the deal list, a day without deals instead of a page that failed to load", async () => {
+  vi.mocked(api).mockRejectedValue(Object.assign(new Error("forbidden: this session lacks the admin scope"), { status: 403 }));
+  await refreshDealsToday();
+  expect(currentDealsToday()).toMatchObject({ failed: false, view: { needsYou: [], comingUp: [], recentActivity: [] } });
+  expect(currentDealsToday().view?.today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+});

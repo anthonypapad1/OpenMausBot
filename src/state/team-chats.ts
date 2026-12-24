@@ -56,6 +56,19 @@ export function ownChatOf(bot: BotLike, team: TeamChats): string | null {
 }
 
 const making = new Set<string>();
+/** Bots whose own chat was asked for and is not on screen yet: being made, or waiting for the session to say which it is. */
+const onItsWay = new Set<string>();
+function setOnItsWay(botId: string, on: boolean): void {
+  if (onItsWay.has(botId) === on) return;
+  if (on) onItsWay.add(botId); else onItsWay.delete(botId);
+  for (const watcher of watchers) watcher();
+}
+
+/** The person asked for another of this bot's conversations and the one they are leaving is still on screen. On a team the
+ * two can have different readers, so nothing may be written or sent until the one they asked for has come. */
+export const chatOnItsWay = (bot: { id: string; threadId: string; switchingTo?: string }): boolean =>
+  Boolean(current) && (onItsWay.has(bot.id) || (bot.switchingTo !== undefined && bot.switchingTo !== bot.threadId));
+
 /** On a team: opens the person's own conversation with `bot` through `open`, or makes it and opens it, once the session
  * has said which conversations are theirs: before that their own chat is not known from anyone's, and a second one would
  * be made. False anywhere else, and for a bot this person can only view and has no conversation of their own with, so the caller opens the bot
@@ -67,9 +80,11 @@ export function openOwnTeamChat(dispatch: (action: Action) => void, bot: BotLike
     const whenRead = () => {
       if (current && current.opened === undefined) return;
       watchers.delete(whenRead);
+      setOnItsWay(bot.id, false);
       if (current) openOwnTeamChat(dispatch, bot, open);
     };
     watchers.add(whenRead);
+    setOnItsWay(bot.id, true);
     return true;
   }
   const own = ownChatOf(bot, team);
@@ -77,6 +92,7 @@ export function openOwnTeamChat(dispatch: (action: Action) => void, bot: BotLike
   if (bot.yourAccess === "view") return false;
   if (making.has(bot.id)) return true;
   making.add(bot.id);
+  setOnItsWay(bot.id, true);
   void api<{ bot?: Bot; task?: { threadId?: string } }>(`/api/bots/${bot.id}/tasks`, { method: "POST", body: "{}" })
     .then((response) => {
       if (typeof response?.task?.threadId === "string") rememberOwnChat(team.teamId, response.task.threadId);
@@ -85,7 +101,7 @@ export function openOwnTeamChat(dispatch: (action: Action) => void, bot: BotLike
       dispatch({ type: "select", id: bot.id });
     })
     .catch((error: unknown) => dispatch({ type: "error", message: error instanceof Error ? error.message : String(error) }))
-    .finally(() => making.delete(bot.id));
+    .finally(() => { making.delete(bot.id); setOnItsWay(bot.id, false); });
   return true;
 }
 

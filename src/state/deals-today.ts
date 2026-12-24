@@ -8,6 +8,8 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { DealTodayView } from "../../shared/deals";
 import type { RuntimeEvent } from "../../shared/runtime-events";
 import type { TodayReport } from "../../shared/today";
+import { unlessRefused } from "@/lib/admin-scope";
+import { localDay } from "@/lib/notices";
 import { api } from "./api";
 import { onRuntimeEvent } from "@/lib/runtime-event-listeners";
 
@@ -21,7 +23,7 @@ export interface TodayRead<T> {
 
 export type DealsToday = TodayRead<DealTodayView>;
 
-function createRead<T extends { needsYou: unknown[] }>(path: () => string) {
+function createRead<T extends { needsYou: unknown[] }>(path: () => string, read: (request: () => Promise<T>) => Promise<T> = (request) => request()) {
   let value: TodayRead<T> = { view: null, failed: false };
   const listeners = new Set<() => void>();
   const set = (next: TodayRead<T>) => { value = next; for (const listener of listeners) listener(); };
@@ -37,7 +39,7 @@ function createRead<T extends { needsYou: unknown[] }>(path: () => string) {
     if (reading && fresh) return (queued ??= reading.then(() => { queued = null; return refresh(); }));
     if (reading) return reading;
     const seq = ++sent;
-    reading = api<T>(path(), { background: true })
+    reading = read(() => api<T>(path(), { background: true }))
       .then((view) => {
         if (seq < shown || !Array.isArray(view?.needsYou)) return;
         shown = seq;
@@ -50,7 +52,10 @@ function createRead<T extends { needsYou: unknown[] }>(path: () => string) {
   return { get, set, refresh, use: () => useSyncExternalStore(subscribe, get, get) };
 }
 
-const deals = createRead<DealTodayView>(() => "/api/deals/today");
+/** A team's Member is not given the deal list. Their Today still shows their Desks, on a day without deals. */
+const noDeals = (): DealTodayView => ({ today: localDay(Date.now()), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, needsYou: [], comingUp: [], recentActivity: [] });
+
+const deals = createRead<DealTodayView>(() => "/api/deals/today", (request) => unlessRefused("deals-today", request, noDeals()));
 
 /** The start of yesterday on this computer's clock: an agent opening Today in the morning sees last evening's work too. */
 export function teamSince(now: number): number {

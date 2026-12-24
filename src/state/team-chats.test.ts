@@ -10,7 +10,7 @@ vi.mock("./api", () => ({
 }));
 
 import { openBot } from "./thread-navigation";
-import { openOwnTeamChat, ownChatOf, setTeamChats } from "./team-chats";
+import { chatOnItsWay, openOwnTeamChat, ownChatOf, setTeamChats } from "./team-chats";
 
 const MEMBER = { teamId: "team-acme", member: true }, ADMIN = { teamId: "team-acme", member: false };
 const scout = (tasks: Array<Record<string, unknown>>) => ({ id: "scout", threadId: "scout-main", mainThreadId: "scout-main", tasks: [{ threadId: "scout-main", createdAt: 1 }, ...tasks] as never });
@@ -106,4 +106,31 @@ it("makes nothing before the session has said which conversations are theirs: th
   setTeamChats({ teamId: "team-acme", member: false, opened: ["ben-chat", "later"] });
   expect(dispatch, "once").toHaveBeenCalledTimes(1);
   expect(server.calls).toEqual([]);
+});
+
+it("says a bot's chat is on its way while the person's own is made, while the session is read and while the page switches to it", async () => {
+  setTeamChats({ ...MEMBER, opened: [] });
+  const bot = scout([]);
+  server.answer = { bot: { id: "scout", threadId: "ada-chat" }, task: { threadId: "ada-chat", private: true } };
+  expect(chatOnItsWay(bot)).toBe(false);
+  openOwnTeamChat(vi.fn(), bot, () => {});
+  expect(chatOnItsWay(bot), "being made").toBe(true);
+  await settle();
+  expect(chatOnItsWay(bot)).toBe(false);
+
+  server.fail = new Error("Members can't start a conversation here.");
+  openOwnTeamChat(vi.fn(), scout([]), () => {});
+  await settle();
+  expect(chatOnItsWay(bot), "a chat that could not be made is not waited for").toBe(false);
+
+  setTeamChats(MEMBER);
+  openOwnTeamChat(vi.fn(), scout([{ threadId: "ada-chat", private: true, createdAt: 2 }]), () => {});
+  expect(chatOnItsWay(bot), "the session is not read yet").toBe(true);
+  setTeamChats({ ...MEMBER, opened: ["ada-chat"] });
+  expect(chatOnItsWay(bot)).toBe(false);
+
+  expect(chatOnItsWay({ ...bot, switchingTo: "ada-chat" })).toBe(true);
+  expect(chatOnItsWay({ ...bot, switchingTo: "scout-main" }), "already on screen").toBe(false);
+  setTeamChats(null);
+  expect(chatOnItsWay({ ...bot, switchingTo: "ada-chat" }), "off a team every chat is the person's own").toBe(false);
 });
