@@ -161,7 +161,9 @@ export function useChatMoreItems(profile: Bot, phoneHeader = false): { items: Si
       active: state.activityOpen,
       separatorBefore: !usage,
       onSelect: () => dispatch({ type: "toggleActivity" }),
-    } satisfies SidebarMenuItem, {
+    } satisfies SidebarMenuItem]),
+    // A technical view: Advanced mode's, and Simple's only while it is open, so it can be closed again.
+    ...(remoteClient || !(advanced || state.inspectorOpen) ? [] : [{
       key: "inspector",
       label: t("chat.inspector"),
       icon: <Bug size={16} />,

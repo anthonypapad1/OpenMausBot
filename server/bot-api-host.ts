@@ -94,7 +94,7 @@ function callerWords(error: unknown): string {
 const COULD_NOT_ANSWER = "The bot could not answer. Open this thread in the app to see why.";
 const BUSY = "The bot is busy. Try again soon.";
 const CAPPED = "This bot has reached a usage cap its owner set, so it takes no new calls for now.";
-const CANNOT_CONFINE = "This bot's AI can't take Bot API calls. Choose another AI for this bot.";
+const CANNOT_CONFINE = "This Desk's AI can't take Bot API calls. Choose another AI for this Desk.";
 const NO_LONGER_OWNER = "This thread was opened with a key that acted as the bot's owner, and the key no longer does. Start a new thread.";
 const ACTS_AS_OWNER_NEVER = "A key can't act as the owner here.";
 
@@ -229,8 +229,8 @@ export function createBotApiHost(deps: BotApiHostDeps) {
     const release = () => { claim?.(); claim = undefined; };
     try {
       if (!manager.enabled(botId) || !deps.store.bot(botId)) {
-        if (deps.store.bot(botId)) manager.recordRefused(botId, 403, "The Bot API is off for this bot");
-        json(res, 403, { error: "The Bot API is off for this bot" });
+        if (deps.store.bot(botId)) manager.recordRefused(botId, 403, "The Bot API is off for this Desk");
+        json(res, 403, { error: "The Bot API is off for this Desk" });
         return true;
       }
       if (!manager.authorize(botId, bearerSecret(req))) {
@@ -329,7 +329,7 @@ export function createBotApiHost(deps: BotApiHostDeps) {
         // Switching it off is always allowed to whoever manages the key; switching it on only to the owner, where allowed.
         const refused = parsed.data.enabled ? ownerRefusal(auth) : null;
         if (refused) return answer(res, 403, { error: refused });
-        if (!manager.enabled(botId)) return answer(res, 409, { error: "The Bot API is off for this bot" });
+        if (!manager.enabled(botId)) return answer(res, 409, { error: "The Bot API is off for this Desk" });
         if (manager.actsAsOwner(botId) !== parsed.data.enabled) {
           manager.setActsAsOwner(botId, parsed.data.enabled);
           deps.record?.(auth, { category: "bot-api", action: parsed.data.enabled ? "bot-api.acts-as-owner.on" : "bot-api.acts-as-owner.off", target });
@@ -338,7 +338,7 @@ export function createBotApiHost(deps: BotApiHostDeps) {
       }
       if (match[2] === "new-key") {
         if (!included()) return answer(res, 403, { error: BOT_API_UPGRADE, upgrade: true });
-        if (!manager.enabled(botId)) return answer(res, 409, { error: "The Bot API is off for this bot" });
+        if (!manager.enabled(botId)) return answer(res, 409, { error: "The Bot API is off for this Desk" });
         const wasOwner = manager.actsAsOwner(botId);
         const minted = manager.enable(botId, minter(auth));
         deps.record?.(auth, { category: "bot-api", action: "bot-api.new-key", target });
