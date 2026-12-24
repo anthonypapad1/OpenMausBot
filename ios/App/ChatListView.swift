@@ -140,7 +140,7 @@ struct ChatListView: View {
             }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: Chat.self) { ChatView(chat: $0) }
+            .navigationDestination(for: Chat.self) { ChatView(chat: $0).toolbar(.hidden, for: .tabBar) }
             .onValueChange(of: session.notificationChat) { chat in
                 guard let chat else { return }
                 path.append(chat)

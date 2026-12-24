@@ -121,10 +121,10 @@ struct RootView: View {
                 if ProcessInfo.processInfo.arguments.contains("-browser-preview"), let bot = session.state.bots.first {
                     BrowserPreviewNavigation(bot: bot)
                 } else {
-                    ChatListView()
+                    HomeTabs()
                 }
                 #else
-                ChatListView()
+                HomeTabs()
                 #endif
                 }
                     .onAppear {

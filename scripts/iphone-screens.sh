@@ -29,8 +29,9 @@ shot() { # name, then launch arguments
 
 seen=(-companion.onboarding.welcomeSeen YES -companion.onboarding.notificationsSeen YES -companion.prefs.islandIntro never)
 shot 1-welcome
-shot 2-home "${seen[@]}" -store-preview
-shot 3-threads "${seen[@]}" -store-preview -threads-preview
-shot 4-question "${seen[@]}" -store-preview -question-preview
-shot 5-approval "${seen[@]}" -store-preview -approval-preview
+shot 2-today "${seen[@]}" -store-preview -today-preview
+shot 3-desks "${seen[@]}" -store-preview
+shot 4-threads "${seen[@]}" -store-preview -threads-preview
+shot 5-question "${seen[@]}" -store-preview -question-preview
+shot 6-approval "${seen[@]}" -store-preview -approval-preview
 ls "$out"

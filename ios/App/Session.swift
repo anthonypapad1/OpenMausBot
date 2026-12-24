@@ -238,6 +238,11 @@ final class Session: ObservableObject {
                 config.protocolClasses = [ImagePreviewProtocol.self]
                 client = CompanionClient(connection: preview, token: "image-fixture-token", session: URLSession(configuration: config))
             }
+            if arguments.contains("-today-preview") {
+                let config = URLSessionConfiguration.ephemeral
+                config.protocolClasses = [TodayPreviewProtocol.self]
+                client = CompanionClient(connection: preview, token: "today-fixture-token", session: URLSession(configuration: config))
+            }
             if arguments.contains("-voice-preview") {
                 let config = URLSessionConfiguration.ephemeral
                 config.protocolClasses = [VoicePreviewProtocol.self]
