@@ -1,0 +1,218 @@
+{
+  "today": "2026-11-20",
+  "timeZone": "America/Denver",
+  "needsYou": [
+    {
+      "type": "deadline",
+      "dealId": "deal-1d22f613caa2",
+      "address": "1847 Larkspur Ln, Boulder, CO 80304",
+      "side": "buyer",
+      "dealStatus": "under_contract",
+      "deadline": {
+        "id": "ddl-ec23e54a2cec",
+        "dealId": "deal-1d22f613caa2",
+        "label": "Inspection objection",
+        "dueDate": "2026-11-19",
+        "dueTime": "17:00",
+        "status": "open",
+        "kind": "inspection_objection",
+        "updatedAt": 1794929400000
+      },
+      "overdue": true
+    },
+    {
+      "type": "deadline",
+      "dealId": "deal-79bbdf378db6",
+      "address": "622 W Pine St, Fort Collins, CO 80521",
+      "side": "seller",
+      "dealStatus": "under_contract",
+      "deadline": {
+        "id": "ddl-687ac6bfd457",
+        "dealId": "deal-79bbdf378db6",
+        "label": "Title objection",
+        "dueDate": "2026-11-20",
+        "dueTime": "17:00",
+        "status": "open",
+        "kind": "title",
+        "updatedAt": 1794929400000
+      },
+      "overdue": false
+    },
+    {
+      "type": "document",
+      "dealId": "deal-1d22f613caa2",
+      "address": "1847 Larkspur Ln, Boulder, CO 80304",
+      "document": {
+        "id": "doc-a312f12bdcab",
+        "dealId": "deal-1d22f613caa2",
+        "name": "Lead-based paint disclosure",
+        "status": "needs_signature",
+        "required": true,
+        "updatedAt": 1794929400000
+      }
+    }
+  ],
+  "comingUp": [
+    {
+      "dealId": "deal-b43e81d798a0",
+      "address": "1248 Magnolia Blvd, Denver, CO 80220",
+      "side": "seller",
+      "dealStatus": "pre_contract",
+      "deadline": {
+        "id": "ddl-11595981c306",
+        "dealId": "deal-b43e81d798a0",
+        "label": "Listing photos",
+        "dueDate": "2026-11-21",
+        "dueTime": null,
+        "status": "open",
+        "kind": "photos",
+        "updatedAt": 1794929400000
+      },
+      "daysAway": 1
+    },
+    {
+      "dealId": "deal-1d22f613caa2",
+      "address": "1847 Larkspur Ln, Boulder, CO 80304",
+      "side": "buyer",
+      "dealStatus": "under_contract",
+      "deadline": {
+        "id": "ddl-845a61286417",
+        "dealId": "deal-1d22f613caa2",
+        "label": "Appraisal",
+        "dueDate": "2026-11-24",
+        "dueTime": null,
+        "status": "open",
+        "kind": "appraisal",
+        "updatedAt": 1794929400000
+      },
+      "daysAway": 4
+    },
+    {
+      "dealId": "deal-79bbdf378db6",
+      "address": "622 W Pine St, Fort Collins, CO 80521",
+      "side": "seller",
+      "dealStatus": "under_contract",
+      "deadline": {
+        "id": "ddl-a195394a513b",
+        "dealId": "deal-79bbdf378db6",
+        "label": "Inspection resolution",
+        "dueDate": "2026-11-25",
+        "dueTime": "12:00",
+        "status": "open",
+        "kind": "inspection_resolution",
+        "updatedAt": 1794929400000
+      },
+      "daysAway": 5
+    }
+  ],
+  "recentActivity": [
+    {
+      "dealId": "deal-79bbdf378db6",
+      "address": "622 W Pine St, Fort Collins, CO 80521",
+      "activity": {
+        "id": "act-352d3afa63f2",
+        "dealId": "deal-79bbdf378db6",
+        "botId": "44cac9cd-969c-4370-837c-20c271062e7b",
+        "botName": "Deal Desk",
+        "summary": "Asked the title company for the updated commitment.",
+        "at": 1795181400000
+      }
+    },
+    {
+      "dealId": "deal-1d22f613caa2",
+      "address": "1847 Larkspur Ln, Boulder, CO 80304",
+      "activity": {
+        "id": "act-529e5ffcfd8b",
+        "dealId": "deal-1d22f613caa2",
+        "botId": "bot-gone",
+        "botName": "Deal Desk",
+        "summary": "Sent the earnest money receipt to Front Range Lending.",
+        "at": 1795095000000
+      }
+    }
+  ],
+  "timelines": [
+    {
+      "dealId": "deal-1d22f613caa2",
+      "address": "1847 Larkspur Ln, Boulder, CO 80304",
+      "stops": [
+        {
+          "id": "deal-1d22f613caa2:contract",
+          "label": "",
+          "kind": "contract",
+          "date": "2026-11-09",
+          "state": "done"
+        },
+        {
+          "id": "ddl-e379ad42eb87",
+          "label": "Earnest money",
+          "kind": "deadline",
+          "date": "2026-11-12",
+          "state": "done"
+        },
+        {
+          "id": "ddl-ec23e54a2cec",
+          "label": "Inspection objection",
+          "kind": "deadline",
+          "date": "2026-11-19",
+          "state": "overdue"
+        },
+        {
+          "id": "ddl-845a61286417",
+          "label": "Appraisal",
+          "kind": "deadline",
+          "date": "2026-11-24",
+          "state": "ahead"
+        },
+        {
+          "id": "ddl-4592ede760a4",
+          "label": "Loan objection",
+          "kind": "deadline",
+          "date": "2026-12-01",
+          "state": "ahead"
+        },
+        {
+          "id": "deal-1d22f613caa2:closing",
+          "label": "",
+          "kind": "closing",
+          "date": "2026-12-11",
+          "state": "ahead"
+        }
+      ]
+    },
+    {
+      "dealId": "deal-79bbdf378db6",
+      "address": "622 W Pine St, Fort Collins, CO 80521",
+      "stops": [
+        {
+          "id": "deal-79bbdf378db6:contract",
+          "label": "",
+          "kind": "contract",
+          "date": "2026-11-16",
+          "state": "done"
+        },
+        {
+          "id": "ddl-687ac6bfd457",
+          "label": "Title objection",
+          "kind": "deadline",
+          "date": "2026-11-20",
+          "state": "today"
+        },
+        {
+          "id": "ddl-a195394a513b",
+          "label": "Inspection resolution",
+          "kind": "deadline",
+          "date": "2026-11-25",
+          "state": "ahead"
+        },
+        {
+          "id": "deal-79bbdf378db6:closing",
+          "label": "",
+          "kind": "closing",
+          "date": "2026-12-18",
+          "state": "ahead"
+        }
+      ]
+    }
+  ]
+}

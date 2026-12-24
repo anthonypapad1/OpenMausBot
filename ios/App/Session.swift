@@ -647,6 +647,9 @@ final class Session: ObservableObject {
         return BrowserLiveClient(connection: route, token: token)
     }
 
+    /// The client Today reads through, asked for before each read so it follows the route in use.
+    func todayClient() -> CompanionClient? { client }
+
     /// `GET /.well-known/openmausbot/environment` on a server about to be
     /// paired. Nothing there means this address is not a server; the message
     /// names the address, since that is what the person can fix. Any other

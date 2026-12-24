@@ -1,0 +1,106 @@
+{
+  "deals": [
+    {
+      "id": "deal-35e7f4809ad2",
+      "address": "90 Alder Ct, Longmont, CO 80501",
+      "side": "both",
+      "price": 499000,
+      "status": "closed",
+      "contractDate": "2026-09-14",
+      "closingDate": "2026-10-30",
+      "transactionUrl": null,
+      "transactionId": null,
+      "notes": "",
+      "createdAt": 1794929400000,
+      "updatedAt": 1794929400000,
+      "nextDeadline": null
+    },
+    {
+      "id": "deal-1d22f613caa2",
+      "address": "1847 Larkspur Ln, Boulder, CO 80304",
+      "side": "buyer",
+      "price": 875000,
+      "status": "under_contract",
+      "contractDate": "2026-11-09",
+      "closingDate": "2026-12-11",
+      "transactionUrl": "https://ctm.example/deals/88213",
+      "transactionId": "88213",
+      "notes": "Lender prefers email.",
+      "createdAt": 1794929400000,
+      "updatedAt": 1795095000000,
+      "nextDeadline": {
+        "id": "ddl-ec23e54a2cec",
+        "dealId": "deal-1d22f613caa2",
+        "label": "Inspection objection",
+        "dueDate": "2026-11-19",
+        "dueTime": "17:00",
+        "status": "open",
+        "kind": "inspection_objection",
+        "updatedAt": 1794929400000
+      }
+    },
+    {
+      "id": "deal-79bbdf378db6",
+      "address": "622 W Pine St, Fort Collins, CO 80521",
+      "side": "seller",
+      "price": 612500,
+      "status": "under_contract",
+      "contractDate": "2026-11-16",
+      "closingDate": "2026-12-18",
+      "transactionUrl": null,
+      "transactionId": null,
+      "notes": "",
+      "createdAt": 1794929400000,
+      "updatedAt": 1795181400000,
+      "nextDeadline": {
+        "id": "ddl-687ac6bfd457",
+        "dealId": "deal-79bbdf378db6",
+        "label": "Title objection",
+        "dueDate": "2026-11-20",
+        "dueTime": "17:00",
+        "status": "open",
+        "kind": "title",
+        "updatedAt": 1794929400000
+      }
+    },
+    {
+      "id": "deal-b43e81d798a0",
+      "address": "1248 Magnolia Blvd, Denver, CO 80220",
+      "side": "seller",
+      "price": 1240000,
+      "status": "pre_contract",
+      "contractDate": null,
+      "closingDate": null,
+      "transactionUrl": null,
+      "transactionId": null,
+      "notes": "",
+      "createdAt": 1794929400000,
+      "updatedAt": 1794929400000,
+      "nextDeadline": {
+        "id": "ddl-11595981c306",
+        "dealId": "deal-b43e81d798a0",
+        "label": "Listing photos",
+        "dueDate": "2026-11-21",
+        "dueTime": null,
+        "status": "open",
+        "kind": "photos",
+        "updatedAt": 1794929400000
+      }
+    },
+    {
+      "id": "deal-3f6b9caf7fc8",
+      "address": "3300 Osage St Unit 4, Denver, CO 80211",
+      "side": "buyer",
+      "price": null,
+      "status": "cancelled",
+      "contractDate": null,
+      "closingDate": null,
+      "transactionUrl": null,
+      "transactionId": null,
+      "notes": "",
+      "createdAt": 1794929400000,
+      "updatedAt": 1794929400000,
+      "nextDeadline": null
+    }
+  ]
+}
