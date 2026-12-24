@@ -206,7 +206,7 @@ type BotRecord = {
     // Membership changes go through the real dialog and server. A failed
     // mixed-Chief move must preserve every selected bot's original team.
     await manage("Delivery");
-    await click("Move bots to Delivery");
+    await click("Move Desks to Delivery");
     await click("Ben", "checkbox");
     await click("Dana", "checkbox");
     await click("Save");
@@ -216,7 +216,7 @@ type BotRecord = {
     expect(await messages(ben.id)).toEqual(transcript);
     for (const before of beforeBots) expect(identity(await savedBot(before.id))).toEqual(identity(before));
     await manage("Engineering");
-    await click("Move bots to Engineering");
+    await click("Move Desks to Engineering");
     await click("Cleo", "checkbox");
     await click("Dana", "checkbox");
     await click("Save");
@@ -231,12 +231,12 @@ type BotRecord = {
     // are keyboard accessible, and closing the dialog restores its summary.
     await evaluate(`document.querySelector(${JSON.stringify(`${teamSelector("")} summary`)}).focus(); true`);
     await ui("press", "--keys", "Enter");
-    await tabTo("Move bots to General");
+    await tabTo("Move Desks to General");
     await ui("press", "--keys", "Enter");
-    await expect.poll(snapshot).toContain('dialog "Move bots to General"');
+    await expect.poll(snapshot).toContain('dialog "Move Desks to General"');
     await tabTo("Dana");
     await ui("press", "--keys", "Space");
-    await tabTo("Move 1 bot");
+    await tabTo("Move 1 Desk");
     await ui("press", "--keys", "Enter");
     await expect.poll(async () => (await savedBot(dana.id)).section ?? "").toBe("");
     await expect.poll(focused).toBe("Manage General department");
@@ -244,7 +244,7 @@ type BotRecord = {
     expect(await evaluate("(() => { const canvas = document.querySelector('[data-team-canvas]'); return { x: canvas.scrollLeft, y: canvas.scrollTop }; })()"))
       .toEqual({ x: 0, y: 0 });
     await manage("Delivery");
-    await click("Move bots to Delivery");
+    await click("Move Desks to Delivery");
     await click("Dana", "checkbox");
     await click("Save");
     await expect.poll(async () => (await savedBot(dana.id)).section).toBe("Delivery");
@@ -254,7 +254,7 @@ type BotRecord = {
     const cardSelector = `[data-bot-id=${JSON.stringify(ben.id)}]`;
     receipts.cancelledDrop = await drag(cardSelector, { x: 0, y: 0 }, teamSelector("Research"));
     await expect.poll(snapshot).toContain('alertdialog "Move Ben to Research?"');
-    expect(await snapshot()).toContain("This changes the bot's home department and shared instructions, not just its position.");
+    expect(await snapshot()).toContain("This changes the Desk's home department and shared instructions, not just its position.");
     expect((await savedBot(ben.id)).section).toBe("Delivery");
     await click("Cancel");
     await expect.poll(snapshot).not.toContain('alertdialog "Move Ben to Research?"');
@@ -263,14 +263,14 @@ type BotRecord = {
     receipts.dropIntoResearch = await drag(cardSelector, { x: 0, y: 0 }, teamSelector("Research"));
     await expect.poll(snapshot).toContain('alertdialog "Move Ben to Research?"');
     expect((await savedBot(ben.id)).section).toBe("Delivery");
-    await click("Move bot");
+    await click("Move Desk");
     await expect.poll(async () => (await savedBot(ben.id)).section).toBe("Research");
     await expect.poll(() => evaluate(`Boolean(document.querySelector(${JSON.stringify(`${teamSelector("Research")} ${cardSelector}`)}))`)).toBe(true);
     await click("Fit departments to view");
     receipts.dropIntoDelivery = await drag(cardSelector, { x: 0, y: 0 }, teamSelector("Delivery"));
     await expect.poll(snapshot).toContain('alertdialog "Move Ben to Delivery?"');
     expect((await savedBot(ben.id)).section).toBe("Research");
-    await click("Move bot");
+    await click("Move Desk");
     await expect.poll(async () => (await savedBot(ben.id)).section).toBe("Delivery");
     expect(identity(await savedBot(ben.id))).toEqual(identity(beforeBots.find(bot => bot.id === ben.id)!));
     expect(await messages(ben.id)).toEqual(transcript);

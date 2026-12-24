@@ -46,7 +46,7 @@ afterAll(() => waitForExit(child, { signal: "SIGINT", graceMs: 30_000 }));
     return field.getBoundingClientRect().height > 0;
   })()`);
 
-  const startupBox = `document.querySelector('input[aria-label="Also run when MausBot starts"]')`;
+  const startupBox = `document.querySelector('input[aria-label="Also run when Corso starts"]')`;
 
   const title = 'input[placeholder="What should happen?"]';
   const newButton = "[...document.querySelectorAll('main header button')].find(button => button.textContent === 'New')";
@@ -63,7 +63,7 @@ afterAll(() => waitForExit(child, { signal: "SIGINT", graceMs: 30_000 }));
   for (const choice of ["monthly", "yearly", "cron"]) expect(callOptions).not.toContain(choice);
   await click("Routine");
   expect(await evaluate("document.body.innerText")).toContain("Desk’s current setup");
-  expect(await evaluate("document.body.innerText")).toContain("Runs the whole job on the bot's cloud desktop");
+  expect(await evaluate("document.body.innerText")).toContain("Runs the whole job on the Desk's cloud desktop");
   expect(await evaluate("document.body.innerText")).toContain("including a self-hosted VPS");
   expect(await repeatOptions()).toEqual(expect.arrayContaining(["monthly", "yearly", "cron"]));
   // A one-time routine has no schedule to run beside, so it isn't offered.

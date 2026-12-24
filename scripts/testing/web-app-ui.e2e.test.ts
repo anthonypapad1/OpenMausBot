@@ -85,7 +85,13 @@ async function connect(url: string) {
     await request("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
     await request("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await request("Page.navigate", { url });
-    await expect.poll(() => evaluate("document.querySelector('textarea[aria-label^=\"Message\"]') !== null"), { timeout: 20_000 }).toBe(true);
+    // The app opens on Today; a phone reaches a Desk's chat through the Desk list.
+    const openPepper = async () => {
+      await expect.poll(() => evaluate(`(() => { const list = document.querySelector('button[aria-label="Open Desk list"]'); if (list?.getAttribute('aria-expanded') === 'false') list.click(); return document.querySelector('button[aria-label="Open Desk list"]')?.getAttribute('aria-expanded'); })()`), { timeout: 20_000 }).toBe("true");
+      expect(await evaluate(`(() => { const row = document.querySelector('[data-sidebar-bot-row="${bot.id}"]'); row?.click(); return Boolean(row); })()`)).toBe(true);
+      await expect.poll(() => evaluate("document.querySelector('textarea[aria-label^=\"Message\"]') !== null"), { timeout: 20_000 }).toBe(true);
+    };
+    await openPepper();
     // iOS automatically zooms small form text on focus, leaving a standalone
     // window shifted after the keyboard closes. Keep the mention mirror aligned.
     const touchText = await evaluate(`(() => {
@@ -124,6 +130,8 @@ async function connect(url: string) {
     expect(settled.status).toBe("settled");
     await expect.poll(() => evaluate("document.body.textContent.includes('Phone web app fixture message')"), { timeout: 15_000 }).toBe(true);
     await request("Page.reload");
+    await expect.poll(() => evaluate("document.querySelector('[data-today-view]') !== null"), { timeout: 15_000 }).toBe(true);
+    await openPepper();
     await expect.poll(() => evaluate("document.body.textContent.includes('Phone web app fixture message')"), { timeout: 15_000 }).toBe(true);
     const messages = await fetch(`${url}/api/threads/${bot.activeTaskId}/messages?limit=50`).then(r => r.json());
     expect(messages.messages.filter((message: { role: string; text: string }) => message.role === "user" && message.text === "Phone web app fixture message")).toHaveLength(1);

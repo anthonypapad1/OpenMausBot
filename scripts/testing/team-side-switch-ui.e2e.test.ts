@@ -73,11 +73,16 @@ async function openAs(who: keyof typeof tokens, size: readonly [string, string])
       await expect.poll(() => evaluate<boolean>(`(() => { const row = document.querySelector('[data-sidebar-bot-row="${scout}"]'); row?.click(); return Boolean(row); })()`), { timeout: 60_000, interval: 500 }).toBe(true);
       await expect.poll(async () => `${await evaluate<string>("document.querySelector('textarea')?.getAttribute('placeholder') ?? ''")} ${(await audience())?.split(":")[0]}`, { timeout: 30_000 }).toBe(`Message Scout ${on}`);
     },
+    /** The page opens on Today: no conversation is on screen, so there is no message box to type into on either side. */
+    async landed() {
+      await expect.poll(() => evaluate<boolean>("Boolean(document.querySelector('[data-today-view]'))"), { timeout: 60_000, interval: 500 }).toBe(true);
+      expect(await evaluate<number>("document.querySelectorAll('textarea').length"), "no message box before a Desk is opened").toBe(0);
+    },
     async openList() {
       await evaluate(DISMISS);
-      await expect.poll(audience, { timeout: 60_000, interval: 500 }).not.toBeNull();
-      await evaluate(`document.querySelector('button[aria-label="Open bot list"]')?.click(); true`);
-      await expect.poll(() => evaluate<boolean>(`Boolean(document.querySelector('button[aria-label="Open bot list"][aria-expanded="true"]') && document.querySelector('[data-team-side]'))`), { timeout: 30_000 }).toBe(true);
+      await expect.poll(() => evaluate<boolean>("Boolean(document.querySelector('[data-today-view], [data-team-audience]'))"), { timeout: 60_000, interval: 500 }).toBe(true);
+      await evaluate(`document.querySelector('button[aria-label="Open Desk list"]')?.click(); true`);
+      await expect.poll(() => evaluate<boolean>(`Boolean(document.querySelector('button[aria-label="Open Desk list"][aria-expanded="true"]') && document.querySelector('[data-team-side]'))`), { timeout: 30_000 }).toBe(true);
     },
     async choose(next: "me" | "team") {
       await evaluate(`document.querySelector('[data-team-side-option="${next}"]').click(); true`);
@@ -175,7 +180,9 @@ async function openAs(who: keyof typeof tokens, size: readonly [string, string])
 
     await ada.reload();
     await expect.poll(ada.side, { timeout: 60_000, interval: 500 }).toBe("team");
-    await expect.poll(async () => (await ada.audience())?.split(":")[0] ?? null, { timeout: 30_000 }).toBe("team");
+    await ada.landed();
+    await ada.openScout("team");
+    expect(await ada.side(), "opening Scout keeps the side she chose").toBe("team");
     await ada.choose("me");
     expect(await ada.audience()).toBe("me:Private · only you");
     expect(await ada.evaluate<string>("document.querySelector('main').innerText")).toContain(PRIVATE);
@@ -195,6 +202,9 @@ async function openAs(who: keyof typeof tokens, size: readonly [string, string])
       expect((await team.as(tokens.ben, "POST", `/api/bots/${scout}/tasks/${main}`, {})).status).toBe(200);
       expect((await scoutAs("ada")).threadId, "what her page is sent first").toBe(main);
       await ada.reload();
+      await expect.poll(ada.side, { timeout: 60_000, interval: 500 }).toBe("me");
+      await ada.landed();
+      await ada.openScout("me");
       await expect.poll(async () => `${await ada.side()} ${await ada.audience()}`, { timeout: 60_000, interval: 500 }).toBe("me me:Private · only you");
       await new Promise((resolve) => setTimeout(resolve, 1_500));
       expect(`${await ada.side()} ${await ada.audience()}`, "and it stays there").toBe("me me:Private · only you");
@@ -217,6 +227,9 @@ async function openAs(who: keyof typeof tokens, size: readonly [string, string])
     await ada.choose("team");
     expect(await ada.typed(), "a draft typed under Just me is not in the Team message box").toBe("");
     await ada.reload();
+    await expect.poll(ada.side, { timeout: 60_000, interval: 500 }).toBe("team");
+    await ada.landed();
+    await ada.openScout("team");
     await expect.poll(ada.audience, { timeout: 60_000, interval: 500 }).toBe("team:Shared · everyone in Acme can see");
     expect(await ada.typed(), "nor after a reload").toBe("");
     expect(await ada.saved(), "she pressed Team").toBe("team");

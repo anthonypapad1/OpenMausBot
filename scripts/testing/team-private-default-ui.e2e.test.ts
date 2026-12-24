@@ -103,8 +103,8 @@ async function openAs(who: Who, size: readonly [string, string], query = "") {
     },
     async openList() {
       await evaluate(DISMISS);
-      await click('button[aria-label="Open bot list"]');
-      await until(`document.querySelector('button[aria-label="Open bot list"][aria-expanded="true"]')`, 30_000);
+      await click('button[aria-label="Open Desk list"]');
+      await until(`document.querySelector('button[aria-label="Open Desk list"][aria-expanded="true"]')`, 30_000);
     },
     async say(text: string) {
       await evaluate(`(() => { const field = document.querySelector('textarea[placeholder^="Message"]'); field.focus();
@@ -164,17 +164,17 @@ async function openAs(who: Who, size: readonly [string, string], query = "") {
     await fx?.close();
   }, hostTimeout(120_000));
 
-  it("a User's New bot makes a bot only he and the admins can use: under Just me only, and another User neither sees it nor reaches it", async () => {
+  it("a User's New Desk makes a bot only he and the admins can use: under Just me only, and another User neither sees it nor reaches it", async () => {
     const rui = await openAs("rui", DESKTOP);
     await rui.ready();
     const before = new Set((await botsOf("rui")).map((bot) => bot.id));
     await rui.click('button[aria-label="New or share"]');
-    await rui.until(`[...document.querySelectorAll('[role="menu"] [role="menuitem"]')].some((item) => /^new bot$/i.test(item.textContent.trim()))`);
+    await rui.until(`[...document.querySelectorAll('[role="menu"] [role="menuitem"]')].some((item) => /^new desk$/i.test(item.textContent.trim()))`);
     const offered = await rui.evaluate<string[]>(`[...document.querySelectorAll('[role="menu"] [role="menuitem"]')].map((item) => item.textContent.trim())`);
-    expect(offered, "a User is offered New bot").toEqual(expect.arrayContaining(["New bot", "New group chat"]));
+    expect(offered, "a User is offered New Desk").toEqual(expect.arrayContaining(["New Desk", "New group chat"]));
     expect(offered, "and no Templates, which stay an admin's").not.toContain("Templates");
     await rui.shot("00-rui-user-plus-menu-desktop");
-    await rui.evaluate(`[...document.querySelectorAll('[role="menu"] [role="menuitem"]')].find((item) => /^new bot$/i.test(item.textContent.trim())).click(); true`);
+    await rui.evaluate(`[...document.querySelectorAll('[role="menu"] [role="menuitem"]')].find((item) => /^new desk$/i.test(item.textContent.trim())).click(); true`);
     await rui.type("[data-new-bot-name] input", "Quotes");
     await rui.click('[data-new-bot-name] button[type="submit"]');
     await expect.poll(async () => (await botsOf("rui")).filter((bot) => !before.has(bot.id)).length, { timeout: 60_000, interval: 500 }).toBe(1);
@@ -288,7 +288,7 @@ async function openAs(who: Who, size: readonly [string, string], query = "") {
     };
     const closeMenu = async () => { await rui.browser("press", "Escape"); await rui.until("!document.querySelector('[data-bot-menu]')"); };
 
-    expect((await menu(quotes.id)).find(([label]) => label === "Delete"), "shared with everyone: shown, with why").toEqual(["Delete", true, "Only an admin can delete a shared bot. Stop sharing it first."]);
+    expect((await menu(quotes.id)).find(([label]) => label === "Delete"), "shared with everyone: shown, with why").toEqual(["Delete", true, "Only an admin can delete a shared Desk. Stop sharing it first."]);
     await rui.shot("17-rui-menu-shared-bot-delete-is-admins-desktop");
     await closeMenu();
     expect((await menu(scout)).some(([label]) => label === "Delete"), "no Delete on a bot he does not look after").toBe(false);
@@ -359,7 +359,7 @@ async function openAs(who: Who, size: readonly [string, string], query = "") {
         await rui.until(`document.querySelector('[data-new-bot-shared]').dataset.newBotShared === "everyone"`);
       }
       await rui.shot(everyone ? "13-admin-form-everyone-desktop" : "12-admin-form-just-me-desktop");
-      await rui.evaluate(`[...document.querySelectorAll('[role="dialog"][aria-label] button')].find((button) => button.textContent.trim() === "Create bot").click(); true`);
+      await rui.evaluate(`[...document.querySelectorAll('[role="dialog"][aria-label] button')].find((button) => button.textContent.trim() === "Create Desk").click(); true`);
       await expect.poll(async () => (await botsOf("ada")).filter((bot) => !before.has(bot.id)).length, { timeout: 90_000, interval: 500 }).toBe(1);
       await rui.until("!document.querySelector('[data-new-bot-shared]')");
       return (await botsOf("ada")).find((bot) => !before.has(bot.id))!;
@@ -373,7 +373,7 @@ async function openAs(who: Who, size: readonly [string, string], query = "") {
     await rui.close();
   }, hostTimeout(480_000));
 
-  it("/?connect=bots opens Settings → Bot access for an admin, and nothing for a User", async () => {
+  it("/?connect=bots opens Settings → Desk access for an admin, and nothing for a User", async () => {
     for (const [size, name] of [[DESKTOP, "14-admin-bot-access-link-desktop"], [PHONE, "15-admin-bot-access-link-phone"]] as const) {
       const olive = await openAs("olive", size, "?connect=bots");
       await olive.until("document.querySelector('[data-access-overview]')");
@@ -386,8 +386,8 @@ async function openAs(who: Who, size: readonly [string, string], query = "") {
     await marta.ready();
     await new Promise((resolve) => setTimeout(resolve, 3_000));
     expect(await marta.evaluate<string>("location.search")).toBe("");
-    expect(await marta.evaluate<boolean>("Boolean(document.querySelector('[data-access-overview]'))"), "a User is shown no Bot access").toBe(false);
-    expect(await marta.words()).not.toContain("Bot access");
+    expect(await marta.evaluate<boolean>("Boolean(document.querySelector('[data-access-overview]'))"), "a User is shown no Desk access").toBe(false);
+    expect(await marta.words()).not.toContain("Desk access");
     await marta.shot("16-user-bot-access-link-does-nothing-desktop");
     await marta.close();
   }, hostTimeout(420_000));

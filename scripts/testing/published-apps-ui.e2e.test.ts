@@ -116,7 +116,7 @@ async function until<T>(probe: () => Promise<T> | T, what: string, timeoutMs = 3
     await shot("tools-menu-desktop");
     await openPage();
     expect(await cards()).toEqual([]);
-    expect(await evaluate(`document.querySelector('main[aria-label="Published apps"]').textContent`)).toContain("Ask a bot to build a site or app and publish it.");
+    expect(await evaluate(`document.querySelector('main[aria-label="Published apps"]').textContent`)).toContain("Ask a Desk to build a site or app and publish it.");
     await shot("empty-desktop");
 
     // The bot publishes two sites from its own folder with the real helper; the second one asks for a Netlify login.

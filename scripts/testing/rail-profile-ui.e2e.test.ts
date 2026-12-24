@@ -252,6 +252,9 @@ function harness(get: () => { world: HomeWorld; shots: string }) {
     await shown(`profile:${workId()}`);
     if (!(await bots()).length) await page("fetch('/api/bots', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Chief', modelSelection: { instanceId: 'claude', model: 'claude-sonnet-5' } }) })");
     await world.window.loadURL(`${world.localOrigin}/`);
+    // The app opens on Today: open a Desk's chat from the sidebar, as a person would.
+    const openDesk = () => until(() => page<boolean>("(() => { const row = document.querySelector('[data-sidebar-bot-row]'); row?.click(); return Boolean(row); })()"), Boolean, 60_000, "Work's sidebar");
+    await openDesk();
     const composer = "textarea[aria-label^=\"Message\"]";
     await until(() => page<boolean>(`Boolean(document.querySelector('${composer}'))`), Boolean, 60_000, "Work's composer");
     rmSync(gate, { force: true });
@@ -268,6 +271,7 @@ function harness(get: () => { world: HomeWorld; shots: string }) {
     await shown("profile:default", "Scout");
     await click(`[data-rail-place="profile:${workId()}"]`);
     await shown(`profile:${workId()}`);
+    await openDesk();
     await until(() => page<string>("document.body.innerText"), (text) => text.includes("reply to:") && text.includes("Sort the quarterly notes"), 30_000, "the reply, there on return");
     expect(await page<string>("document.body.innerText"), "it finished: never cut short").not.toContain("turn interrupted");
   }, hostTimeout(240_000));

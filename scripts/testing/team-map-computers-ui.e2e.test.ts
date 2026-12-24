@@ -104,7 +104,7 @@ type Receipts = { calls: Array<{ method: string; path: string }>; shots: Record<
     await evaluate("(() => { const box = document.querySelector('textarea[aria-label=\"Message Desks on the map\"]'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, ''); box.dispatchEvent(new Event('input', { bubbles: true })); return true; })()");
     await ui("type", "--name", "Message Desks on the map", "--text", "@Jonah and @Pepper please report in");
     await expect.poll(sendButton).toBe(false);
-    expect(await snapshot()).toContain("Goes to 2 tagged bots");
+    expect(await snapshot()).toContain("Goes to 2 tagged Desks");
     // On Send only the tagged cards acknowledge it, with a border that fades.
     const acknowledged = () => evaluate("[...document.querySelectorAll('[data-sent-highlight]')].map(node => node.closest('article')?.querySelector('[data-bot-id]')?.dataset.botId).sort()");
     await ui("press", "--keys", "Enter");
