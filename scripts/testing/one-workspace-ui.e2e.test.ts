@@ -33,8 +33,9 @@ const PAIR_FORM = "Boolean(document.querySelector('form input') && /pairing code
     }
   };
   const page = <T>(expression: string) => world.window.evaluate<T>(expression);
+  // The workspace opens on Today, which draws once its Desks have loaded; a link into a chat shows the message box instead.
   const onWorkspacePage = (origin: string, name: string) => until(
-    () => page<boolean>(`location.origin === ${JSON.stringify(origin)} && Boolean(document.querySelector('textarea[aria-label^="Message"]'))`),
+    () => page<boolean>(`location.origin === ${JSON.stringify(origin)} && Boolean(document.querySelector('[data-today-view], textarea[aria-label^="Message"]'))`),
     Boolean, 60_000, name,
   );
   const onCloudPage = () => onWorkspacePage(world.cloudOrigin, "My Cloud's page");

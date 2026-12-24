@@ -19,7 +19,7 @@ describe("additive template imports in the real renderer", () => {
   let child: ChildProcess | undefined;
   afterAll(async () => { await waitForExit(child, { signal: "SIGINT", graceMs: 30_000 }); });
 
-  (enabled ? it : it.skip)("adds library and file templates as sections without losing existing chats", async () => {
+  (enabled ? it : it.skip)("adds a ready-made Desk and folder templates as sections without losing existing chats", async () => {
     let stdout = "";
     let stderr = "";
     let info: { ui: string; url: string; botId: string; logPath: string };
@@ -51,46 +51,62 @@ describe("additive template imports in the real renderer", () => {
       { key: "researcher", name: "Lead finder", appearance: { color: "cyan" } },
       { key: "writer", name: "Outreach writer", appearance: { color: "purple" } },
     ] } };
-    // Only the public catalog download is simulated. Import, persistence,
-    // SSE and the entire React sidebar remain real and fixture-local.
+    // Import, persistence, SSE and the entire React sidebar are real and fixture-local. The community catalog answers
+    // here so a request for it is seen: Corso never asks (TeamLibraryPanel's `community`).
     await evaluate(`(() => {
       window.templateFixture = ${JSON.stringify(manifest)};
+      window.catalogRequests = 0;
       const originalFetch = window.fetch.bind(window);
       window.fetch = (input, init) => {
         const path = String(input);
         const reply = value => Promise.resolve(new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } }));
-        if (path === '/api/team-library/catalog') return reply({ format: 'openmaus.catalog', version: 1, repositoryUrl: '', teams: [{ slug: 'sales', name: 'Sales crew', summary: 'Fixture template', category: 'Sales', members: 2, skills: [], requires: { apps: [] } }] });
-        if (path === '/api/team-library/teams/sales') return reply(window.templateFixture);
+        if (path === '/api/team-library/catalog') { window.catalogRequests++; return reply({ format: 'openmaus.catalog', version: 1, repositoryUrl: '', teams: [{ slug: 'sales', name: 'Sales crew', summary: 'Fixture template', category: 'Sales', members: 2, skills: [], requires: { apps: [] } }] }); }
         return originalFetch(input, init);
       };
       return true;
     })()`);
-    for (const source of ["library", "folder"]) {
-      await click("New or share");
-      if (source === "library") {
-        await click("Templates");
-        await expect.poll(snapshot, { timeout: 10_000 }).toContain('button "Add Sales crew"');
-        await click("Add Sales crew");
-        await expect.poll(snapshot, { timeout: 10_000 }).toContain("Outreach writer");
-        await click("Add team");
-      } else {
-        await click("Import…");
-        // A browser chooses a folder through the input's change handler, not the OS picker; a folder holding the legacy team file.
-        await evaluate(`(() => { const input = document.querySelector('[role=dialog] input[type=file]'); const transfer = new DataTransfer(); transfer.items.add(new File([JSON.stringify(window.templateFixture)], 'team.mausteam.json', { type: 'application/json' })); input.files = transfer.files; input.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
-        await expect.poll(snapshot, { timeout: 10_000 }).toContain("Outreach writer");
-        await click("Add");
-      }
-      const section = source === "library" ? "Sales crew" : "Sales crew 2";
-      await expect.poll(snapshot, { timeout: 10_000 }).toContain(`button "${section}"`);
+    // The Desk in charge of every department is put in charge of each new one too (server/department-grants.ts); nothing else changes.
+    const inChargeOfAll = (bot: { managedSections?: string[] }) => ["Existing work", "Personal"].every((name) => bot.managedSections?.includes(name));
+    expect(original.bots.filter(inChargeOfAll)).toHaveLength(1);
+    const originalsUntouched = async (newDepartments: string[]) => {
       const current = await api("/api/bots");
-      expect(current.bots.filter((bot: { section?: string }) => bot.section === section)).toHaveLength(2);
-      for (const bot of original.bots) expect(withoutReadState(current.bots.find((value: { id: string }) => value.id === bot.id))).toEqual(withoutReadState(bot));
+      for (const bot of original.bots) {
+        const expected = inChargeOfAll(bot) ? { ...bot, managedSections: [...bot.managedSections, ...newDepartments] } : bot;
+        expect(withoutReadState(current.bots.find((value: { id: string }) => value.id === bot.id))).toEqual(withoutReadState(expected));
+      }
       expect(withoutReadState(await control("messages", "--bot", info!.botId, "--limit", "10"))).toEqual(withoutReadState(transcript));
       expect(await snapshot()).toContain('button "Existing work"');
       expect(await snapshot()).toContain('button "Personal"');
+      return current;
+    };
+
+    await click("New or share");
+    await click("Templates");
+    await expect.poll(snapshot, { timeout: 10_000 }).toContain('button "Add Minutes, Meeting notes"');
+    expect(await snapshot(), "OpenMausBot's community teams are not offered in Corso").not.toContain('button "Add Sales crew"');
+    expect(await evaluate("window.catalogRequests"), "nor asked for").toBe(0);
+    await click("Add Minutes, Meeting notes");
+    await expect.poll(snapshot, { timeout: 10_000 }).toContain('button "Create Desk"');
+    await click("Create Desk");
+    await expect.poll(async () => (await api("/api/bots")).bots.filter((bot: { name: string }) => bot.name === "Minutes").length, { timeout: 10_000 }).toBe(1);
+    await expect.poll(() => evaluate("Boolean(document.querySelector('[role=dialog]'))"), { timeout: 10_000 }).toBe(false);
+    await originalsUntouched([]);
+
+    const added: string[] = [];
+    for (const section of ["Sales crew", "Sales crew 2"]) {
+      await click("New or share");
+      await click("Import…");
+      // A browser chooses a folder through the input's change handler, not the OS picker; a folder holding the legacy team file.
+      await evaluate(`(() => { const input = document.querySelector('[role=dialog] input[type=file]'); const transfer = new DataTransfer(); transfer.items.add(new File([JSON.stringify(window.templateFixture)], 'team.mausteam.json', { type: 'application/json' })); input.files = transfer.files; input.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+      await expect.poll(snapshot, { timeout: 10_000 }).toContain("Outreach writer");
+      expect(await evaluate("(() => { const add = document.querySelector('[role=dialog] [data-import-add]'); add?.click(); return add?.textContent.trim() ?? null; })()")).toBe("Add");
+      await expect.poll(snapshot, { timeout: 10_000 }).toContain(`button "${section}"`);
+      added.push(section);
+      const current = await originalsUntouched(added);
+      expect(current.bots.filter((bot: { section?: string }) => bot.section === section)).toHaveLength(2);
     }
     const evidence = join(ROOT, ".omb-scratch", "verify-evidence", "template-import-sections.png");
     await ui("screenshot", "--out", evidence);
-    process.stdout.write(`${JSON.stringify({ fixture: info!, screenshot: evidence, libraryAndFolderImports: true, originalConversationUnchanged: true })}\n`);
+    process.stdout.write(`${JSON.stringify({ fixture: info!, screenshot: evidence, readyMadeDeskAndFolderImports: true, originalConversationUnchanged: true })}\n`);
   }, launchTimeout + 120_000);
 });

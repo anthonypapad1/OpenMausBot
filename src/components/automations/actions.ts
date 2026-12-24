@@ -1,5 +1,5 @@
 // What a person can do to an automation, the same from the page, its panel and the chat card.
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import type { Automation } from "@/lib/automations";
 import { copyText } from "@/lib/copy-text";
@@ -15,19 +15,22 @@ export function useAutomationActions() {
   const { state, dispatch } = useStore();
   const showThreads = useShowThreads();
   const [busy, setBusy] = useState<string | null>(null);
+  // `busy` is only seen after a redraw, and a second click can come before it.
+  const working = useRef(false);
   const [error, setError] = useState("");
   /** What the error is about, e.g. "toggle:<id>", so it shows beside the thing that was clicked. */
   const [errorFor, setErrorFor] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
   const attempt = async (key: string, work: () => Promise<unknown>) => {
-    if (busy) return;
+    if (working.current) return;
+    working.current = true;
     setBusy(key);
     setError("");
     setErrorFor(null);
     try { await work(); }
     catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)); setErrorFor(key); }
-    finally { setBusy(null); }
+    finally { working.current = false; setBusy(null); }
   };
 
   const toggle = (automation: Automation) => attempt(`toggle:${automation.id}`, async () => {

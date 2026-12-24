@@ -9,7 +9,9 @@ const enabled = process.env.OMB_UI_E2E === "1";
 
 (enabled ? it : it.skip)("selects the configured Cline model in both picker modes and sends a specialist turn", async () => {
   const tools = await ensureUiBrowser();
-  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, ["cline"]);
+  const fixture = await launchVerificationServer({}, undefined, undefined,
+    // Naming the browser gives the fixture a home short enough for the browser's own socket path.
+    { binaryPath: tools.binary, executablePath: tools.chrome ?? "" }, undefined, ["cline"]);
   let preview: Awaited<ReturnType<typeof mountPreview>> | undefined;
   const env = sessionEnv({ home: fixture.info.dataDir, session: `omb-cline-ui-${new URL(fixture.info.url).port}`, chrome: tools.chrome });
   const browser = (...args: string[]) => agentBrowser(tools.binary, env, args);
@@ -28,13 +30,17 @@ const enabled = process.env.OMB_UI_E2E === "1";
     await browser("open", preview.previewUrl);
     for (const advanced of [false, true]) {
       await evaluate(`localStorage.setItem('omb-advanced-mode', '${advanced ? "1" : "0"}'); location.reload(); true`);
+      // The app opens on Today: open the specialist's chat from the sidebar, as a person would.
+      await expect.poll(() => evaluate(`(() => { const row = document.querySelector('[data-sidebar-bot-row="${bot.id}"]'); row?.click(); return Boolean(row); })()`), { timeout: 15_000 }).toBe(true);
       await expect.poll(() => evaluate("document.querySelector('textarea[aria-label=\"Message Cline specialist\"]') !== null"), { timeout: 15_000 }).toBe(true);
       await evaluate("document.querySelector('button[data-tour=\"model\"]').click(); true");
       await expect.poll(() => evaluate("document.querySelector('[data-model-picker-content]') !== null")).toBe(true);
-      const provider = `[...document.querySelectorAll('[data-model-picker-content] button')].find(button => button.getAttribute('aria-label') === ${JSON.stringify(clineName)} || button.textContent.trim().endsWith(${JSON.stringify(clineName)}))`;
+      // Advanced lists providers to choose from; Simple lists each provider's models under its name.
+      const provider = advanced ? `[...document.querySelectorAll('[data-model-picker-content] button')].find(button => button.getAttribute('aria-label') === ${JSON.stringify(clineName)} || button.textContent.trim().endsWith(${JSON.stringify(clineName)}))`
+        : `[...document.querySelectorAll('[data-simple-provider="cline"]')].find(group => document.getElementById(group.getAttribute('aria-labelledby')).textContent.trim().endsWith(${JSON.stringify(clineName)}))`;
       await expect.poll(() => evaluate(`${provider} !== undefined`), { timeout: 15_000, message: `Cline provider in ${advanced ? "Advanced" : "Simple"} picker` }).toBe(true);
-      await evaluate(`${provider}.click(); true`);
-      const model = "[...document.querySelectorAll('[data-model-picker-content] button')].find(button => button.textContent.includes('Cline default (configured)') && !button.hasAttribute('data-follow-bot-model'))";
+      if (advanced) await evaluate(`${provider}.click(); true`);
+      const model = `[...${advanced ? "document.querySelector('[data-model-picker-content]')" : provider}.querySelectorAll('button')].find(button => button.textContent.includes('Cline default (configured)') && !button.hasAttribute('data-follow-bot-model'))`;
       await expect.poll(() => evaluate(`${model}?.textContent ?? ''`), { timeout: 15_000 }).toContain("Cline default (configured)");
       expect(await evaluate("document.querySelector('[data-model-picker-content]').textContent")).not.toContain("Run this agent with a model already on your machine.");
       await browser("screenshot", `${fixture.info.logPath}.cline-picker-${advanced ? "advanced" : "simple"}.png`);

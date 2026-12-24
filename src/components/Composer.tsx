@@ -1,5 +1,5 @@
 import { directMessageSent, roomMessageSent } from "@/lib/product-events";
-import { TeamAudienceLabel } from "./TeamSideSwitch";
+import { TeamAudienceLabel } from "./TeamSideSwitch"; import { useTeamSide } from "@/state/team-side"; import { chatOnItsWay } from "@/state/team-chats";
 import { useComposerDictation } from "@/lib/use-composer-dictation";
 import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
 import { Mic, Paperclip, Square, X } from "lucide-react";
@@ -132,7 +132,7 @@ export function Composer({
   onNeedsAi?: () => void; // The Desk has no AI: Send opens the way to connect one, and the draft stays.
 }) {
   const bot = profile ? currentTaskBot(profile) : undefined;
-  const locked = setupLocked || Boolean(bot?.awaitingThreadSnapshot);
+  const locked = setupLocked || Boolean(bot?.awaitingThreadSnapshot); useTeamSide(); const leaving = Boolean(!group && bot && chatOnItsWay(bot));
   const state = useStoreSelector((s) => ({ instances: s.instances, config: s.config, queued: s.pendingQueued[group?.threadId ?? bot?.threadId ?? ""] }), sameFields), dispatch = useStoreDispatch(), store = useStoreRef(), bots = useStoreSelector((s) => s.bots, sameDrawnBots);
   const { threads, currentBotId } = useThreadRefs();
   const advanced = useAdvancedMode();
@@ -552,7 +552,7 @@ export function Composer({
     }
   };
   const send = (followUp: FollowUp | undefined = followUpFor(false)) => {
-    if (locked || attachmentPending) return;
+    if (locked || attachmentPending || leaving) return;
     if (onNeedsAi) return onNeedsAi();
     if (
       attachments.some((attachment) => attachment.kind === "image") &&
@@ -928,7 +928,7 @@ export function Composer({
           }}
           // Not disabled during an upload: a disabled element drops keyboard focus for good. send() refuses while one
           // is pending.
-          disabled={blocking || locked}
+          disabled={blocking || locked} readOnly={leaving}
           aria-busy={bot?.awaitingThreadSnapshot || undefined}
           placeholder={composerPlaceholder({
             simple: !advanced, locked: setupLocked, approval: blocking, attaching: attachmentPending, listening: recording,
@@ -982,7 +982,7 @@ export function Composer({
         {callShown && group && !advanced && <GroupCallButton group={group} members={members ?? []} placement="composer" fill={slot.fill} ink={slot.ink} />}
         {hasContent && !locked && (
           <ComposerSendButton compact={simpleDock} waits={busy && !steersNow} label={sendNames.label} title={sendNames.title} look={slot.button}
-            disabled={attachmentPending} onSend={(alternate) => send(followUpFor(alternate))} onChoose={send}
+            disabled={attachmentPending || leaving} onSend={(alternate) => send(followUpFor(alternate))} onChoose={send}
             menu={followUpFor(false) && { choices: followUpChoices(followUpDefault, canSteer), name: busyName, sendKey: sendLabel, alternateKey: alternateSendLabel(sendKey) }} />
           )}
           </div>
