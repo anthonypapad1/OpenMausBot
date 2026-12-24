@@ -75,14 +75,16 @@ Settings > This app says the same. You can also ask it to look, with
 Your deals, bots and settings stay where they are.
 
 **Coming from 1.0 or 1.0.1?** Newer versions keep your work in a new folder, so
-Corso starts with setup again. To bring your work with you:
+Corso opens with only Corso on your team. To bring your work with you:
 
 1. Before you update, open **Settings > Import & export** and choose **Export
    full backup**. Give it a password and keep that password safe.
-2. Update Corso as above and go through setup.
-3. Open **Settings > Import & export** again, choose **Import backup** and pick
-   your file. It replaces what setup made.
-4. Connect your accounts again and turn your schedules back on. Logins aren't in
+2. Update Corso as above.
+3. Open **Settings > Import & export** again. Next to **Import backup**, click
+   **Choose file…**, pick your backup and type its password. Click **Check
+   backup**, type REPLACE, then click **Replace everything**.
+4. Click **Restart and restore**. Corso opens again with your work.
+5. Connect your accounts again and turn your schedules back on. Logins aren't in
    the backup, and schedules come back paused.
 
 Already updated without a backup? Your earlier work is still on your Mac. The

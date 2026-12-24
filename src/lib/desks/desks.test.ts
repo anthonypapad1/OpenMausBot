@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { DESK_BOTS } from "./desks";
+import * as pathDesks from "./path-desks";
 import { READY_BOT_CATEGORIES, READY_BOTS, readyBot, readyBotTemplate } from "@/lib/ready-bots";
 import { parseSkillMd } from "../../../shared/skill-md";
 import type { NewBotDefaults } from "../../../shared/new-bot-defaults";
@@ -45,6 +46,13 @@ describe("Corso's five Desks", () => {
     expect(READY_BOTS.slice(0, 5).map((bot) => bot.id)).toEqual(["deal-desk", "listing-desk", "inbox-desk", "compliance-desk", "marketing-desk"]);
     expect(READY_BOT_CATEGORIES[0]).toBe("realestate");
     expect(READY_BOTS.filter((bot) => bot.category === "realestate")).toEqual(DESK_BOTS);
+  });
+
+  it("suggest things to ask that name no made-up address or unit", () => {
+    const all = JSON.stringify([DESK_BOTS, pathDesks], (key, value) => (Array.isArray(value) && key === "tryAsking" ? value.map((ask) => `ask: ${ask}`) : value));
+    const asks = [...all.matchAll(/"ask: ([^"]+)"/g)].map((match) => match[1]!);
+    expect(asks.length).toBeGreaterThan(20);
+    expect(asks.filter((ask) => /\b\d+[A-Z]?\s+[A-Z]|\b(unit|suite)\s+\d/i.test(ask) && !/\d+ (to|days|deals)/i.test(ask))).toEqual([]);
   });
 
   it("are never called a transaction coordinator", () => {

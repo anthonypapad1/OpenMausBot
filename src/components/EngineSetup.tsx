@@ -4,7 +4,7 @@ import { api, ApiError, type InstanceInfo, useStore } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { useSignInStarted } from "@/lib/connect-ai-events";
 import { t } from "@/lib/i18n";
-import { engineDisplayName } from "@/lib/engine-name";
+import { engineDisplayName, engineSetupName } from "@/lib/engine-name";
 import { copyText } from "@/lib/copy-text";
 import { DEVICE_SIGN_IN_COPY, DeviceSignIn, deviceSignInProvider } from "./DeviceSignIn";
 import { EngineBrowserSignIn } from "./EngineBrowserSignIn";
@@ -197,7 +197,7 @@ function ServerEngineInstall({ instance, mode, command, quiet = false, trouble }
         {busy ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
         {busy
           ? t("engineSetup.serverInstalling")
-          : t(mode === "update" ? "engineSetup.serverUpdate" : "engineSetup.serverInstall", { name: engineDisplayName(instance) })}
+          : t(mode === "update" ? "engineSetup.serverUpdate" : "engineSetup.serverInstall", { name: engineSetupName(instance) })}
       </button>
       {standalone && mode === "install" && !busy && !done && (
         <p className="text-center text-[11px] text-ink-tertiary">
@@ -598,8 +598,8 @@ export function EngineSetup({
   const provider = deviceSignInProvider(instance.driverKind);
   const command = signInOnly ? signInCommand : installCommand;
   const title = signInOnly
-    ? t("engineSetup.signInTitle", { name: engineDisplayName(instance) })
-    : t("engineSetup.setupTitle", { name: engineDisplayName(instance) });
+    ? t("engineSetup.signInTitle", { name: engineSetupName(instance) })
+    : t("engineSetup.setupTitle", { name: engineSetupName(instance) });
   const description = descriptionOverride ?? (signInOnly
     ? engineBrowserSignIn
       ? t("engineSetup.engineBrowser.description", { name: engineDisplayName(instance) })

@@ -67,7 +67,7 @@ export function NewLookNotice({ onClose, back = false }: { onClose: () => void; 
         <p id="new-look-notice-body" className="mt-2 text-[14px] leading-5 text-ink-secondary">{back ? t("advancedBack.body") : t("newLook.body")}</p>
         <div className="mt-5 flex justify-end">
           <button type="button" data-primary="" onClick={close}
-            className="ui-button ui-button-pill min-w-[88px] border-transparent bg-ink text-app hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+            className="ui-button ui-button-primary min-w-[88px]">
             {t("common.done")}
           </button>
         </div>

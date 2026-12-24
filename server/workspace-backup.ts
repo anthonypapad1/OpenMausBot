@@ -59,15 +59,15 @@ const EXCLUDED = new Set([
   "doctor-backups", "doctor-state.json",
 ]);
 const EXCLUSION_NOTES = [
-  "Device pairing, server identity, live leases and runtime files (existing destination identities are preserved).",
-  "Saved credentials, provider and MCP connections, managed provider login homes and browser login profiles are not transferred. Destination connections are preserved; reconnect on a new device.",
-  "Downloaded tools and caches (they can be installed again), and recorded browser step screenshots (export them from a conversation to keep them).",
-  "Installed dependency folders (node_modules) and symbolic links inside conversation work folders; reinstall or recreate them in the project.",
-  "External project folders, CLI login homes, browser session homes, OS keychains, companion devices and other servers.",
-  "VM/container disk layers and remote cloud data; durable files inside this workspace are included.",
-  "Waits bots set up: they end within a week, so ask the bot again after restoring.",
+  "Paired phones and computers aren't included. The ones already paired here stay paired.",
+  "Saved logins, connected AIs and apps, and website sign-ins aren't included. The ones already connected here stay connected.",
+  "Tools Corso downloaded aren't included; it gets them again. Screenshots of browser steps aren't either: export them from the conversation to keep them.",
+  "Inside work folders, installed code packages (node_modules) and links to other folders are left out.",
+  "Folders outside Corso aren't included, nor is anything on your other computers.",
+  "The disks of Desks' private or cloud desktops aren't included. Files they saved in Corso are.",
+  "Anything a Desk was waiting on ends. Ask it again after restoring.",
 ];
-const RESTORE_WARNING = "Restoring pauses routines, webhooks and calendar calls, ends every wait, and does not resume pending delegations, queued chat messages or queued runs. Definitions and historical receipts are retained; review before enabling them again.";
+const RESTORE_WARNING = "Schedules, webhooks and calendar calls come back paused, and unfinished work doesn't pick up again. Look them over, then turn them back on.";
 
 type Entry = { path: string; type: "file" | "directory"; size: number; mode: number; sha256?: string };
 interface Manifest extends WorkspaceBackupPrivateMetadata {
@@ -321,7 +321,7 @@ export async function createWorkspaceBackupSnapshot(dataDir: string, options: Cr
   folder(join(snapshot, "data"));
   const entries: Entry[] = [];
   const foldedPaths = new Map<string, string>();
-  const warnings = ["Stop external editors and managed desktops before exporting; files written outside this server cannot be frozen by the backup gate.", "Conversation text and user files are not redacted and may contain secrets you pasted. Keep the encrypted backup private.", RESTORE_WARNING];
+  const warnings = ["Files another app was changing while the backup was made may be out of date in it.", "Conversations and files are in the backup as they are, including anything private you pasted.", RESTORE_WARNING];
   let bytes = 0;
   let skippedLinks = 0;
   let skippedDependencies = 0;

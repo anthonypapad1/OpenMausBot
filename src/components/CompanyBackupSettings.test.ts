@@ -303,7 +303,7 @@ describe("optional Company cloud backup settings", () => {
     vi.mocked(bridge.list).mockResolvedValueOnce({ backups: [{ ...readyEntry, passwordRequired: false }], usedBytes: 4096, limits: { ownerQuotaBytes: 1024 ** 3, retainedSnapshots: 7 } });
     await ready(); button("Restore this backup").props.onClick!();
     expect(passwords()).toHaveLength(0);
-    expect(button("Validate backup").props.disabled).toBe(false);
+    expect(button("Check backup").props.disabled).toBe(false);
     submit(form()); await flush();
     expect(bridge.prepareRestore).toHaveBeenCalledExactlyOnceWith({ id: READY_ID });
     expect(bridge.restore).not.toHaveBeenCalled();
@@ -312,7 +312,7 @@ describe("optional Company cloud backup settings", () => {
   it("rejects a short legacy password before calling the native preview", async () => {
     await ready(); button("Restore this backup").props.onClick!();
     change(passwords()[0], "short");
-    expect(button("Validate backup").props.disabled).toBe(true);
+    expect(button("Check backup").props.disabled).toBe(true);
     submit(form()); await flush();
     expect(bridge.prepareRestore).not.toHaveBeenCalled();
   });
@@ -326,7 +326,7 @@ describe("optional Company cloud backup settings", () => {
     expect(render().nodes.some(node => node.type === "dialog")).toBe(true);
     expect(render().html).toContain("THIS installation");
     expect(render().html).toContain("personal conversations and files");
-    expect(render().html).toContain("Saved account credentials and connections are not included");
+    expect(render().html).toContain("Saved logins and connected accounts are not included");
     const submitButton = () => render().nodes.find(node => node.type === "button" && node.props.type === "submit")!;
     expect(submitButton().props.disabled).toBe(false);
     const createForm = form(); submit(createForm); submit(createForm); await flush();
@@ -449,15 +449,15 @@ describe("optional Company cloud backup settings", () => {
 
   it("validates the selected backup before exact REPLACE and saves recovery identity before requesting replacement", async () => {
     await ready();
-    expect(button("Replace installation")).toBeUndefined();
+    expect(button("Replace everything")).toBeUndefined();
     await validateRestore();
     expect(bridge.prepareRestore).toHaveBeenCalledExactlyOnceWith({ id: READY_ID, password: PASSWORD });
     expect(bridge.restore).not.toHaveBeenCalled();
-    expect(render().html).toContain("Validated backup"); expect(render().html).toContain("Fixture archive warning");
+    expect(render().html).toContain("What&#x27;s in this backup"); expect(render().html).toContain("Fixture archive warning");
     expect(render().html).not.toContain(PASSWORD);
-    expect(button("Replace installation").props.disabled).toBe(true);
+    expect(button("Replace everything").props.disabled).toBe(true);
     for (const value of ["replace", " REPLACE", "REPLACE "]) {
-      change(confirmation(), value); expect(button("Replace installation").props.disabled).toBe(true);
+      change(confirmation(), value); expect(button("Replace everything").props.disabled).toBe(true);
     }
     vi.mocked(bridge.restore).mockImplementation(async input => {
       expect(storage.get(WORKSPACE_RESTORE_MARKER)).toBe(STAGE_ID);
@@ -465,8 +465,8 @@ describe("optional Company cloud backup settings", () => {
       return { restoreId: STAGE_ID };
     });
     change(confirmation(), "REPLACE");
-    expect(button("Replace installation").props.disabled).toBe(false);
-    const replace = button("Replace installation"); replace.props.onClick!(); replace.props.onClick!(); await flush();
+    expect(button("Replace everything").props.disabled).toBe(false);
+    const replace = button("Replace everything"); replace.props.onClick!(); replace.props.onClick!(); await flush();
     expect(bridge.restore).toHaveBeenCalledOnce();
     expect(storage.get(WORKSPACE_RESTORE_MARKER)).toBe(STAGE_ID);
     expect(render().html).toContain("Fully quit Corso");
@@ -479,7 +479,7 @@ describe("optional Company cloud backup settings", () => {
     vi.mocked(bridge.prepareRestore).mockRejectedValueOnce(new Error("Wrong password; fixture-private-path signed-token"));
     await validateRestore();
     expect(render().html).toContain('role="alert"');
-    expect(render().html).not.toContain("Validated backup"); expect(button("Replace installation")).toBeUndefined();
+    expect(render().html).not.toContain("What&#x27;s in this backup"); expect(button("Replace everything")).toBeUndefined();
     expect(render().html).not.toContain("signed-token");
     expect(bridge.restore).not.toHaveBeenCalled(); expect(storage.has(WORKSPACE_RESTORE_MARKER)).toBe(false);
   });
@@ -487,7 +487,7 @@ describe("optional Company cloud backup settings", () => {
   it("never starts replacement if its recovery marker cannot be persisted", async () => {
     await ready(); await validateRestore();
     vi.mocked(localStorage.setItem).mockImplementation(() => { throw new Error("Fixture storage is unavailable"); });
-    change(confirmation(), "REPLACE"); button("Replace installation").props.onClick!(); await flush();
+    change(confirmation(), "REPLACE"); button("Replace everything").props.onClick!(); await flush();
     expect(bridge.restore).not.toHaveBeenCalled();
     expect(render().html).toContain('role="alert"');
     expect(window.location.reload).not.toHaveBeenCalled();
@@ -496,7 +496,7 @@ describe("optional Company cloud backup settings", () => {
   it("preserves its recovery marker if the replacement response is lost", async () => {
     await ready(); await validateRestore();
     vi.mocked(bridge.restore).mockRejectedValueOnce(new Error("Fixture connection closed"));
-    change(confirmation(), "REPLACE"); button("Replace installation").props.onClick!(); await flush();
+    change(confirmation(), "REPLACE"); button("Replace everything").props.onClick!(); await flush();
     expect(bridge.restore).toHaveBeenCalledOnce();
     expect(storage.get(WORKSPACE_RESTORE_MARKER)).toBe(STAGE_ID);
     expect(render().html).toContain("The replacement could not be confirmed");
@@ -506,7 +506,7 @@ describe("optional Company cloud backup settings", () => {
   it("preserves a different pending recovery marker and refuses another replacement", async () => {
     await ready(); await validateRestore();
     storage.set(WORKSPACE_RESTORE_MARKER, OTHER_ID);
-    change(confirmation(), "REPLACE"); button("Replace installation").props.onClick!(); await flush();
+    change(confirmation(), "REPLACE"); button("Replace everything").props.onClick!(); await flush();
     expect(storage.get(WORKSPACE_RESTORE_MARKER)).toBe(OTHER_ID);
     expect(localStorage.setItem).not.toHaveBeenCalled();
     expect(bridge.restore).not.toHaveBeenCalled();
@@ -569,7 +569,7 @@ describe("optional Company cloud backup settings", () => {
     pushBackup({ busy: false, message: "stale fixture message" });
     resolvePreview({ id: STAGE_ID, summary }); await flush();
     expect(unsubscribeBackup).toHaveBeenCalledOnce();
-    expect(render().html).not.toContain("Validated backup"); expect(render().html).not.toContain("stale fixture message");
+    expect(render().html).not.toContain("What&#x27;s in this backup"); expect(render().html).not.toContain("stale fixture message");
     expect(bridge.restore).not.toHaveBeenCalled(); expect(storage.has(WORKSPACE_RESTORE_MARKER)).toBe(false);
   });
 });
