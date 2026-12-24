@@ -4,7 +4,7 @@ import type { StandaloneRelease } from "../contracts.ts";
 export const CLAUDE_STANDALONE: StandaloneRelease = {
   "name": "Claude",
   "engine": "claude",
-  "version": "2.1.356",
+  "version": "2.1.358",
   "hosts": [
     "registry.npmjs.org"
   ],
@@ -14,25 +14,29 @@ export const CLAUDE_STANDALONE: StandaloneRelease = {
     "DISABLE_AUTOUPDATER": "1"
   },
   "previousPrograms": {
-    "darwin-arm64": [],
-    "darwin-x64": []
+    "darwin-arm64": [
+      "6e3536ff43e92a74117c7cd83fabdcbc48e9cabdc95eec742eb73c231e262f7d"
+    ],
+    "darwin-x64": [
+      "7ea2cced258ba38229d4dc640c134ab3b3b31e93bb848445cc8509f7544873a6"
+    ]
   },
   "assets": {
     "darwin-arm64": {
-      "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.356.tgz",
+      "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-arm64/-/claude-code-darwin-arm64-2.1.358.tgz",
       "archive": "tar.gz",
       "executable": "package/claude",
-      "approxBytes": 160539571,
-      "sha256": "017bae4bffa3fb91a6161e9001b8cecf285f736bc2430224249cdaac7bf9fee5",
-      "executableSha256": "6e3536ff43e92a74117c7cd83fabdcbc48e9cabdc95eec742eb73c231e262f7d"
+      "approxBytes": 160566728,
+      "sha256": "bb345530426aaeb2bf1b40647c33735f4f14af0ba16f0ff03e4e618aa07310ee",
+      "executableSha256": "82c0947e258f28cc8531d6d37fb367f06f2731c9bc06368a54038250c34b8d89"
     },
     "darwin-x64": {
-      "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-x64/-/claude-code-darwin-x64-2.1.356.tgz",
+      "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-darwin-x64/-/claude-code-darwin-x64-2.1.358.tgz",
       "archive": "tar.gz",
       "executable": "package/claude",
-      "approxBytes": 159631727,
-      "sha256": "bc5a4980387361fcae0f76f3303455f11d647cab241e5ac5dbe78fd31506faeb",
-      "executableSha256": "7ea2cced258ba38229d4dc640c134ab3b3b31e93bb848445cc8509f7544873a6"
+      "approxBytes": 159668837,
+      "sha256": "de1fdfaff0585d512ec90570e3e7f8a29f625d16bcf113faf6ce862fbf2f6bb3",
+      "executableSha256": "eecc86ad5372e942031159798bd6a37d2652a57fc750fabde95469ee72310870"
     }
   }
 };
