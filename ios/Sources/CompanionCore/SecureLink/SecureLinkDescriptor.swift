@@ -169,7 +169,7 @@ extension Connection {
 extension PairingInvite {
     /// Whether a link `parse` refused is a pairing link from a newer computer: say `SecureLinkFailure.updateApp`.
     public static func needsNewerApp(_ url: URL) -> Bool {
-        guard url.scheme?.lowercased() == "openmausbot", url.host?.lowercased() == "pair",
+        guard isAppScheme(url.scheme), url.host?.lowercased() == "pair",
               let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
               let value = items.first(where: { $0.name == "e2e" })?.value
         else { return false }

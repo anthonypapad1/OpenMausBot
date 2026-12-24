@@ -81,7 +81,9 @@ struct PairingView: View {
             }
             .fullScreenCover(isPresented: $showingScanner) {
                 PairingScannerSheet { payload in
-                    guard let url = URL(string: payload), let invite = PairingInvite.parse(url) else {
+                    let url = URL(string: payload)
+                    guard let invite = url.flatMap(PairingInvite.parse) else {
+                        if let url, PairingInvite.needsNewerApp(url) { return SecureLinkFailure.updateApp.localizedDescription }
                         return "That isn't a Corso pairing QR code."
                     }
                     accept(invite)

@@ -687,7 +687,9 @@ final class Session: ObservableObject {
             pairingLinkError = nil
             pairingRequested = true
         case .invalidPairing:
-            pairingLinkError = "That pairing invitation is not valid. Start pairing again on your computer."
+            pairingLinkError = PairingInvite.needsNewerApp(url)
+                ? SecureLinkFailure.updateApp.localizedDescription
+                : "That pairing invitation is not valid. Start pairing again on your computer."
             pairingRequested = true
         case let .chat(threadId):
             openChat(threadId: threadId)
@@ -767,6 +769,9 @@ final class Session: ObservableObject {
             Task.detached { try? await client.logout() }
         }
         if wasActive { stopActiveRuntime() }
+        if let token = try? Keychain.token(for: id) {
+            Task { await SecureLinkPool.shared.forget(forgotten, credential: token) }
+        }
         preparedPhoneCredentials = preparedPhoneCredentials.filter { $0.value.connectionID != id }
         Keychain.remove(id)
         registry.remove(id: id)
@@ -971,6 +976,13 @@ final class Session: ObservableObject {
         endLinger()
     }
 
+    /// iOS is about to stop the app. The encrypted connection is closed too,
+    /// and dials again with the next request.
+    private func suspend() {
+        Task { await SecureLinkPool.shared.disconnect() }
+        disconnect()
+    }
+
     private func resetCredentialEntry() {
         credentialEntryResetGeneration &+= 1
     }
@@ -984,7 +996,7 @@ final class Session: ObservableObject {
     /// the island. After that, iOS suspends us anyway; disconnect cleanly so
     /// the cursor is written down at a known point.
     func linger() {
-        guard streamTask != nil, lingerTask == .invalid else { disconnect(); return }
+        guard streamTask != nil, lingerTask == .invalid else { suspend(); return }
         // A previous request can leave a sleeper behind when iOS refuses the
         // background assertion. Never let it outlive the assertion it belongs
         // to or disconnect a later linger window.
@@ -992,14 +1004,14 @@ final class Session: ObservableObject {
         lingerSleep = nil
         let task = UIApplication.shared.beginBackgroundTask(withName: "companion.linger") { [weak self] in
             // time is up before our own timer — the system wants us gone now
-            self?.disconnect()
+            self?.suspend()
         }
-        guard task != .invalid else { disconnect(); return }
+        guard task != .invalid else { suspend(); return }
         lingerTask = task
         lingerSleep = Task { [weak self] in
             try? await Task.sleep(for: .seconds(25))
             guard !Task.isCancelled, let self, self.lingerTask != .invalid else { return }
-            self.disconnect()
+            self.suspend()
         }
     }
 

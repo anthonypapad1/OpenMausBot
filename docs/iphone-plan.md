@@ -5,8 +5,8 @@ Not part of the January launch. The Mac app does the work; the phone shows what 
 | Step | What it gives an agent | State |
 | --- | --- | --- |
 | 1. Corso's app | Desks as houses, chat, approvals, widgets, Share sheet, dictation | In this branch |
-| 2. Today and Deals | What needs you today, each deal and its next date | Being built |
-| 3. Away from home | Encrypted connection to the Mac from anywhere | Phone side being built. It also needs a relay we run |
+| 2. Today and Deals | What needs you today, each deal and its next date | In this branch |
+| 3. Away from home | Encrypted connection to the Mac from anywhere | Phone side built and tested against the real Mac code. Being away from home also needs a relay we run (`SecureLinkDescriptor.relayHostPattern` names the allowed address) |
 | 4. Try it on a real phone | Pair, approve and send on home Wi-Fi | Needs an Apple developer account |
 | 5. Notifications | A buzz when a Desk is waiting | Needs step 4 (Apple's push keys) and the relay |
 | 6. TestFlight, then the App Store | The first agents install it with a link | Needs steps 4 and 5, a privacy page and a support page |

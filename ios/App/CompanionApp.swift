@@ -62,10 +62,12 @@ struct CompanionApp: App {
                     if LiveCallLifecycle.endsCall(on: phase.liveCallPhase) { liveCall.leaveForeground() }
                     switch phase {
                     case .active:
+                        NetworkWatch.shared.start()
                         CorsoSharedInbox.removeDirectories(olderThan: 60 * 60)
                         session.connect()
                         Task { await session.refreshNotificationAuthorization() }
                     case .background:
+                        NetworkWatch.shared.stop()
                         session.linger()
                         widgetSync.flush(session.state, connectionID: session.connection?.id)
                     case .inactive: break
