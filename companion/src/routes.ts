@@ -229,6 +229,15 @@ const ALLOWED: ReadonlyArray<{ method: string; path: RegExp }> = [
   // dropped.
   { method: "POST", path: /^\/api\/presence\/active$/ },
 
+  // Today and the deal list, read-only: a Desk changes a deal, a phone never does. The harness keeps deals to the admin
+  // scope and shows each session only its own asks, so these open nothing a session could not already read. A deal's id is
+  // `deal-` and 12 hex digits.
+  { method: "GET", path: /^\/api\/deals$/ },
+  { method: "GET", path: /^\/api\/deals\/today$/ },
+  { method: "GET", path: /^\/api\/deals\/deal-[0-9a-f]{12}$/ },
+  { method: "GET", path: /^\/api\/today$/ },
+  { method: "GET", path: /^\/api\/needs-you$/ },
+
   // Webhook management stays denied below.
   { method: "GET", path: /^\/api\/routines$/ },
   { method: "POST", path: /^\/api\/routines$/ },
