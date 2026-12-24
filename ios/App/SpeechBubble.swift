@@ -92,10 +92,10 @@ enum BubbleColor {
     static let mine = DeskPalette.accent
     static let mineText = Color.white
 
-    /// What a bot said. Near-black on dark, a soft grey on light.
+    /// What a bot said. Near-black on dark, a warm grey on light.
     static let theirs = Color(uiColor: UIColor { trait in
         trait.userInterfaceStyle == .dark
-            ? UIColor(red: 0.149, green: 0.149, blue: 0.161, alpha: 1)   // #262629
-            : UIColor(red: 0.914, green: 0.914, blue: 0.922, alpha: 1)   // #E9E9EB
+            ? UIColor(red: 0.180, green: 0.173, blue: 0.161, alpha: 1)   // #2E2C29
+            : UIColor(red: 0.894, green: 0.882, blue: 0.847, alpha: 1)   // #E4E1D8
     })
 }

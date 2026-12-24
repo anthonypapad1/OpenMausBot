@@ -53,7 +53,7 @@ struct PairingView: View {
                 .frame(maxWidth: 560)
                 .frame(maxWidth: .infinity)
             }
-            .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+            .background(TodayPalette.paper.ignoresSafeArea())
             .navigationTitle("Connect computer")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -83,7 +83,7 @@ struct PairingView: View {
                 PairingScannerSheet { payload in
                     let url = URL(string: payload)
                     guard let invite = url.flatMap(PairingInvite.parse) else {
-                        if let url, PairingInvite.needsNewerApp(url) { return SecureLinkFailure.updateApp.localizedDescription }
+                        if let url, PairingInvite.needsNewerApp(url) { return LocalizedStringKey(SecureLinkFailure.updateApp.localizedDescription) }
                         return "That isn't a Corso pairing QR code."
                     }
                     accept(invite)
@@ -163,7 +163,7 @@ struct PairingView: View {
             }
         }
         .padding(18)
-        .background(Color(uiColor: .secondarySystemGroupedBackground))
+        .background(TodayPalette.card)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
@@ -383,7 +383,7 @@ struct PairingView: View {
             .disabled(!submission.allowsNavigation)
         }
         .padding(22)
-        .background(Color(uiColor: .secondarySystemGroupedBackground))
+        .background(TodayPalette.card)
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 

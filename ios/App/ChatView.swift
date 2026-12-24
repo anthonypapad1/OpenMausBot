@@ -293,6 +293,7 @@ struct ChatView: View {
         // Re-arm it so a rightward swipe from the left edge pops back to
         // Home, the way the rest of iOS behaves.
         .background(SwipeBackBridge())
+        .paperScreen()
         .navigationDestination(isPresented: $showingComputer) {
             if case let .bot(bot) = current { ComputerView(bot: bot) }
         }
@@ -988,11 +989,13 @@ struct ChatView: View {
                     Button {
                         showingTasks = true
                     } label: {
+                        // The icon alone: with the word, the pill runs under
+                        // the house in the middle of this strip.
                         Label("Threads", systemImage: "square.stack")
-                            .font(.system(size: 14, weight: .medium))
+                            .labelStyle(.iconOnly)
+                            .font(.system(size: 17, weight: .medium))
                             .foregroundStyle(Color.primary)
-                            .padding(.horizontal, 12)
-                            .frame(height: 44)
+                            .frame(width: 44, height: 44)
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)

@@ -21,6 +21,7 @@ struct BrowserPreviewNavigation: View {
             List {
                 NavigationLink("Open browser") { BrowserControlView(bot: bot, client: BrowserPreview.client) }
             }
+            .paperScreen()
             .navigationTitle("Browser fixture")
         }
     }

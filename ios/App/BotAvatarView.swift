@@ -36,7 +36,7 @@ struct BotAvatarView: View {
             // The mascot in the bot's own colours, which is also the fallback
             // whenever there is no usable picture so identity is never an
             // empty placeholder.
-            case .gradientMascot: mascot
+            case .gradientMascot: house
             }
         }
         .frame(width: size, height: size)

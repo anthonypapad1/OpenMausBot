@@ -79,6 +79,7 @@ struct QuickRepliesEditor: View {
                 }
             }
         }
+        .paperScreen()
         .navigationTitle("Quick Replies")
         .toolbar { EditButton() }
         .sheet(item: $editing) { reply in
@@ -120,10 +121,10 @@ private struct QuickReplyForm: View {
         NavigationStack {
             Form {
                 Section("Label") {
-                    TextField("Run tests", text: $reply.title)
+                    TextField("Draft a reply", text: $reply.title)
                 }
                 Section {
-                    TextField("Run all automated tests", text: $reply.prompt, axis: .vertical)
+                    TextField("Draft a reply for me to review. Don't send it.", text: $reply.prompt, axis: .vertical)
                         .lineLimit(2...6)
                 } header: {
                     Text("Prompt")
@@ -154,6 +155,7 @@ private struct QuickReplyForm: View {
                     .padding(.vertical, 4)
                 }
             }
+            .paperScreen()
             .navigationTitle(titled.isEmpty ? Text("New Quick Reply") : Text(verbatim: titled))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

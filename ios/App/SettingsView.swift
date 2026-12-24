@@ -171,6 +171,7 @@ struct SettingsView: View {
                 }
             }
         }
+        .paperScreen()
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .task { await session.refreshNotificationAuthorization() }
@@ -341,6 +342,7 @@ struct ConnectedComputersView: View {
                 Text("Each computer is paired separately. Only the selected computer is active at a time.")
             }
         }
+        .paperScreen()
         .navigationTitle("Computers")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(
@@ -467,6 +469,7 @@ struct ConnectionSecurityView: View {
                 EmptyStateView("No computer connected", systemImage: "laptopcomputer.slash")
             }
         }
+        .paperScreen()
         .navigationTitle("Connection & Security")
         .navigationBarTitleDisplayMode(.inline)
         .alert("Edit address", isPresented: $editingAddress) {

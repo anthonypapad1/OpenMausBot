@@ -79,6 +79,7 @@ struct BotActivityView: View {
                 }
             }
         }
+        .paperScreen()
         .navigationTitle("\(bot.name) activity")
         .overlay { if loading && rows == nil { ProgressView() } }
         .task(id: session.connection?.id) {

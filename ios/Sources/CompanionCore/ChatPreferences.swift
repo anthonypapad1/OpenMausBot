@@ -69,9 +69,9 @@ public struct QuickReply: Codable, Hashable, Identifiable, Sendable {
 
     /// The four the composer shipped with, kept as the reset target.
     public static let defaults: [QuickReply] = [
-        QuickReply(id: "default.diff", title: "Show diff", prompt: "Show latest git diff", icon: "arrow.triangle.pull"),
-        QuickReply(id: "default.tests", title: "Run tests", prompt: "Run all automated tests", icon: "checkmark.seal"),
-        QuickReply(id: "default.explain", title: "Explain steps", prompt: "Explain the changes in detail", icon: "text.bubble"),
+        QuickReply(id: "default.today", title: "What needs me today?", prompt: "What needs my attention today?", icon: "checkmark.seal"),
+        QuickReply(id: "default.week", title: "What's due this week?", prompt: "List every deadline due this week, by deal", icon: "doc.text"),
+        QuickReply(id: "default.reply", title: "Draft a reply", prompt: "Draft a reply for me to review. Don't send it.", icon: "text.bubble"),
         QuickReply(id: "default.next", title: "What's next?", prompt: "What should we do next?", icon: "sparkles"),
     ]
 

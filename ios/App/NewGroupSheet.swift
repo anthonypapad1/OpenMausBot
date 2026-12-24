@@ -46,6 +46,7 @@ struct NewGroupSheet: View {
                     }
                 }
             }
+            .paperScreen()
             .navigationTitle("New group")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

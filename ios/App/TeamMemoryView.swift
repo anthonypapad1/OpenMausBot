@@ -107,6 +107,7 @@ struct TeamMemoryView: View {
                 }
             }
         }
+        .paperScreen()
         .navigationTitle(page.map { "\($0.label) team memory" } ?? "Team memory")
         .overlay { if loading && page == nil { ProgressView() } }
         .task(id: session.connection?.id) {
@@ -126,6 +127,7 @@ struct TeamMemoryView: View {
                         .accessibilityIdentifier("team-memory-detail")
                         .disabled(busyID != nil)
                 }
+                .paperScreen()
                 .navigationTitle(entry.name)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {

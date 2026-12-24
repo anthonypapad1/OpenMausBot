@@ -119,9 +119,7 @@ struct UnpairedHomeView: View {
                         Circle()
                             .fill(DeskPalette.accent.opacity(0.12))
                             .frame(width: 112, height: 112)
-                        Image(systemName: "laptopcomputer.and.iphone")
-                            .font(.system(size: 42, weight: .medium))
-                            .foregroundStyle(DeskPalette.accent)
+                        HouseAvatar(color: "desk-indigo", size: 72, mood: .awake, animated: false)
                     }
                     .accessibilityHidden(true)
 
@@ -156,6 +154,7 @@ struct UnpairedHomeView: View {
                 .padding(.vertical, 14)
                 .background(.ultraThinMaterial)
             }
+            .paperScreen()
             .navigationTitle("Corso")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

@@ -74,6 +74,7 @@ struct ConnectedAppsView: View {
                 connectorSection(card)
             }
         }
+        .paperScreen()
         .navigationTitle("Connected Apps")
         .searchable(text: $query, prompt: "Search apps")
         .toolbar {

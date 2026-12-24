@@ -28,6 +28,7 @@ struct DigestSheet: View {
                     }
                 }
             }
+            .paperScreen()
             .navigationTitle("What I did")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

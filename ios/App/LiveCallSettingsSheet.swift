@@ -87,6 +87,7 @@ struct LiveCallSettingsSheet: View {
                     Text("A Live call sends your voice to OpenAI, along with the chat's recent messages, the Desk's answers and the details of any approval it asks for. The OpenAI key stays on your computer.")
                 }
             }
+            .paperScreen()
             // On the Form, not the stack: an outer identifier replaces the
             // inner ones, and the error inset below keeps its own.
             .accessibilityIdentifier("live-call-settings-sheet")

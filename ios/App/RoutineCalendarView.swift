@@ -45,6 +45,7 @@ struct RoutineCalendarView: View {
                             .onTapGesture { open(item) }
                     }
                 }
+                .paperScreen()
                 .listStyle(.plain)
                 .overlay {
                     if loading && routines.isEmpty && runs.isEmpty { ProgressView() }

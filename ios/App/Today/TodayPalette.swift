@@ -28,3 +28,12 @@ enum TodayPalette {
         )
     }
 }
+
+extension View {
+    /// The warm paper every Corso screen sits on, in place of the system's
+    /// white and of the grey a List or a Form brings with it.
+    func paperScreen() -> some View {
+        scrollContentBackground(.hidden)
+            .background(TodayPalette.paper.ignoresSafeArea())
+    }
+}

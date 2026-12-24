@@ -140,6 +140,11 @@ struct ChatListView: View {
             }
             }
             .toolbar(.hidden, for: .navigationBar)
+            .paperScreen()
+            // An open chat has the whole screen: the tabs would sit on its
+            // message box. Said here as well as on the chat, since the tabs
+            // follow whichever of the two the system asks.
+            .toolbar(path.isEmpty ? .automatic : .hidden, for: .tabBar)
             .navigationDestination(for: Chat.self) { ChatView(chat: $0).toolbar(.hidden, for: .tabBar) }
             .onValueChange(of: session.notificationChat) { chat in
                 guard let chat else { return }
@@ -273,7 +278,7 @@ struct ChatListView: View {
         // Centred on the screen, not between the uneven sides.
         .overlay {
             VStack(spacing: 2) {
-                Text("Threads")
+                Text("Desks")
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Color.primary)
                 Text(headerSubtitle)
@@ -907,14 +912,14 @@ struct GroupTile: View, Equatable {
                     if bots.count > 1 {
                         BotAvatarView(bot: bots[1], size: 30, mood: .awake, animated: false)
                             .padding(2)
-                            .background(Circle().fill(Color(uiColor: .systemBackground)))
+                            .background(Circle().fill(TodayPalette.paper))
                             .offset(x: 11, y: 9)
                     }
                     if room.unread {
                         Circle()
                             .fill(DeskPalette.accent)
                             .frame(width: 10, height: 10)
-                            .overlay(Circle().stroke(Color(uiColor: .systemBackground), lineWidth: 2))
+                            .overlay(Circle().stroke(TodayPalette.paper, lineWidth: 2))
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                             .padding(3)
                     }
@@ -1195,7 +1200,7 @@ struct HouseStack: View {
             ForEach(Array(colors.enumerated()), id: \.offset) { _, color in
                 HouseAvatar(color: color, size: size, mood: .awake, animated: false)
                     .padding(2)
-                    .background(Circle().fill(Color(uiColor: .systemBackground)))
+                    .background(Circle().fill(TodayPalette.paper))
             }
         }
     }

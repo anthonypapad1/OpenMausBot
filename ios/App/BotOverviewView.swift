@@ -95,6 +95,7 @@ struct BotOverviewView: View {
                 }
             }
         }
+        .paperScreen()
         .navigationTitle("What \(bot.name) does")
         .overlay { if loading && overview == nil { ProgressView() } }
         .task(id: session.connection?.id) {

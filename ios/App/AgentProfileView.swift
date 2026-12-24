@@ -136,6 +136,7 @@ struct AgentProfileView: View {
                         .disabled(busy || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
+            .paperScreen()
             .navigationTitle("Desk settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -127,6 +127,7 @@ struct WalkieVoiceSheet: View {
                     }
                 }
             }
+            .paperScreen()
             .navigationTitle("Walkie voice")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

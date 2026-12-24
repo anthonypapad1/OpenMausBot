@@ -167,7 +167,7 @@ final class ChatPreferencesTests: XCTestCase {
 
     func testDefaultsAreTheFourChipsTheComposerAlreadyShows() {
         XCTAssertEqual(QuickReply.defaults.count, 4)
-        XCTAssertEqual(QuickReply.defaults.map(\.title), ["Show diff", "Run tests", "Explain steps", "What's next?"])
+        XCTAssertEqual(QuickReply.defaults.map(\.title), ["What needs me today?", "What's due this week?", "Draft a reply", "What's next?"])
     }
 
     func testQuickRepliesSurviveARoundTrip() {

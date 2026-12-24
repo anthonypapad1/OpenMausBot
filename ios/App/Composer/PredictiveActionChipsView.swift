@@ -1,3 +1,4 @@
+import CompanionCore
 import SwiftUI
 
 public struct ActionChipItem: Identifiable {
@@ -24,12 +25,9 @@ public struct PredictiveActionChipsView: View {
     
     @Environment(\.colorScheme) private var colorScheme
     
-    public static let defaultChips: [ActionChipItem] = [
-        ActionChipItem(title: "Show diff", icon: "arrow.triangle.pull", prompt: "Show latest git diff"),
-        ActionChipItem(title: "Run tests", icon: "checkmark.seal", prompt: "Run all automated tests"),
-        ActionChipItem(title: "Explain steps", icon: "text.bubble", prompt: "Explain the changes in detail"),
-        ActionChipItem(title: "What's next?", icon: "sparkles", prompt: "What should we do next?")
-    ]
+    public static let defaultChips: [ActionChipItem] = QuickReply.defaults.map {
+        ActionChipItem(title: $0.title, icon: $0.icon, prompt: $0.prompt)
+    }
     
     public init(
         chips: [ActionChipItem] = PredictiveActionChipsView.defaultChips,

@@ -131,7 +131,7 @@ struct CompactBotEntry: View, Equatable {
             Button(action: openRow) {
                 HStack(spacing: 0) {
                     UnreadDot(visible: row.showsUnreadDot, color: bot.houseColor)
-                    BotAvatarView(bot: bot, size: faceSize, state: face, animated: false)
+                    BotAvatarView(bot: bot, size: faceSize, mood: face, animated: false)
                     .accessibilityHidden(true)
                     .padding(.trailing, CompactRosterMetrics.faceSpacing)
 
@@ -624,7 +624,7 @@ private struct RoomFaces: View {
             if members.count > 1 {
                 BotAvatarView(bot: members[1], size: size * 0.62, mood: .awake, animated: false)
                     .padding(1.5)
-                    .background(Circle().fill(Color(uiColor: .systemBackground)))
+                    .background(Circle().fill(TodayPalette.paper))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                     .offset(x: 3, y: 3)
             }

@@ -3669,24 +3669,24 @@
         }
       }
     },
-    "Explain steps" : {
+    "What's due this week?" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explicar os passos"
+            "value" : "O que vence esta semana?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "说明步骤"
+            "value" : "本周有哪些截止事项？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "說明步驟"
+            "value" : "本週有哪些截止事項？"
           }
         }
       }
@@ -7041,24 +7041,24 @@
         }
       }
     },
-    "Run all automated tests" : {
+    "Draft a reply for me to review. Don't send it." : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rodar todos os testes automatizados"
+            "value" : "Rascunhe uma resposta para eu revisar. Não envie."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "运行所有自动化测试"
+            "value" : "起草一份回复供我审阅，不要发送。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "執行所有自動化測試"
+            "value" : "草擬一份回覆供我審閱，不要傳送。"
           }
         }
       }
@@ -7129,24 +7129,24 @@
         }
       }
     },
-    "Run tests" : {
+    "Draft a reply" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rodar testes"
+            "value" : "Rascunhar uma resposta"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "运行测试"
+            "value" : "起草回复"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "執行測試"
+            "value" : "草擬回覆"
           }
         }
       }
@@ -7745,24 +7745,24 @@
         }
       }
     },
-    "Show diff" : {
+    "What needs me today?" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar diff"
+            "value" : "O que precisa de mim hoje?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "显示差异"
+            "value" : "今天有什么需要我处理？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "顯示差異"
+            "value" : "今天有什麼需要我處理？"
           }
         }
       }

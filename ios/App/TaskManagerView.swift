@@ -82,6 +82,7 @@ struct TaskManagerView: View {
 
                 threadSections(current: current, tasks: tasks)
             }
+            .paperScreen()
             .safeAreaInset(edge: .top, spacing: 0) {
                 if let errorMessage {
                     Label(errorMessage, systemImage: "exclamationmark.circle")

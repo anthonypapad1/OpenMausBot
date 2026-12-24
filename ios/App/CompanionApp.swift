@@ -28,6 +28,7 @@ struct CompanionApp: App {
                 .environmentObject(session)
                 .environmentObject(liveCall)
                 .environment(\.avatarLoader, AvatarLoader(session: session))
+                .tint(DeskPalette.accent)
                 // One modifier is the whole language seam. SwiftUI resolves a
                 // `LocalizedStringKey` against the environment's locale, so
                 // every `Text("…")`, `Button("…")`, `Section("…")` and
@@ -151,7 +152,7 @@ struct RootView: View {
                 )
             }
         }
-        .background(Color(uiColor: .systemBackground).ignoresSafeArea())
+        .background(TodayPalette.paper.ignoresSafeArea())
         .onValueChange(of: session.pairingInvite) { invite in
             guard invite != nil else { return }
             hasSeenWelcome = true
