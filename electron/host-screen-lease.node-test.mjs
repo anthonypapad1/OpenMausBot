@@ -12,7 +12,7 @@ const refusal = async fetch => {
 test("a busy screen and an organization's policy reach the bot as the server said them", async () => {
   const busy = "Another bot on this computer, Researcher, is using its screen right now, so this call was not performed. It is not a person.";
   assert.equal(await refusal(answer(409, { error: busy, code: "bot" })), busy);
-  assert.equal(await refusal(answer(403, { error: "Acme does not allow bots to use this computer.", code: "managed_policy" })), "Acme does not allow bots to use this computer.");
+  assert.equal(await refusal(answer(403, { error: "Acme does not allow Desks to use this computer.", code: "managed_policy" })), "Acme does not allow Desks to use this computer.");
 });
 
 test("a screen check that fails says so, and never that a person is using the computer", async () => {

@@ -16,8 +16,8 @@ import { redactSecretsInText } from "./redact.ts";
 import type { BotRecord } from "./store.ts";
 
 const MAX_REASON = 500;
-const STALE = "This bot's profile changed after this card was prepared. Ask the bot to review it and propose again.";
-const NO_SUCH_BOT = "That bot no longer exists";
+const STALE = "This Desk's profile changed after this card was prepared. Ask the Desk to review it and propose again.";
+const NO_SUCH_BOT = "That Desk no longer exists";
 const LABELS: Record<Exclude<(typeof PROFILE_REQUEST_FIELDS)[number], "soul" | "cwd">, string> = {
   name: "Name",
   title: "Title",
@@ -29,7 +29,7 @@ const PRIVATE_WORKSPACE = "its private workspace";
 const CHOOSE_ONE = "Choose at least one of name, title, description, soul, cwd, notifications, speakReplies, browserProfile";
 const BROWSER_PROFILE_FIELD = "browserProfile";
 const OWN_BROWSER_PROFILE_REFUSAL = (current: string) =>
-  `A bot can't switch its own browser profile: it is mid-turn, and the profile only changes while it is idle. It uses ${current} now. The person picks another one from the profile menu in this bot's Browser tab.`;
+  `A Desk can't switch its own browser profile: it is mid-turn, and the profile only changes while it is idle. It uses ${current} now. The person picks another one from the profile menu in this Desk's Browser tab.`;
 const toggleText = (value: boolean | undefined): string => (value ? "on" : "off");
 const TEXT_FIELDS = ["name", "title", "description", "soul"] as const;
 

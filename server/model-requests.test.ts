@@ -218,7 +218,7 @@ describe("ModelRequestService", () => {
     expect(() => service.propose({ botId: bot.id, threadId: bot.threadId, selection: { instanceId: "claude", model: "opus" }, reason: "   " }))
       .toThrow("reason is required");
     expect(() => service.propose({ botId: "ghost", threadId: bot.threadId, selection: { instanceId: "claude", model: "opus" }, reason: "asked" }))
-      .toThrow("That bot no longer exists");
+      .toThrow("That Desk no longer exists");
     expect(store.threads.size).toBe(0);
   });
 });
@@ -268,7 +268,7 @@ describe("a bot's model changes below Full access", () => {
     expect(bot.modelSelection).toEqual({ instanceId: "claude", model: "opus" });
 
     const second = service.submit({ botId: bot.id, threadId: bot.threadId, selection: { instanceId: "codex", model: "gpt-fixture" }, reason: "asked" });
-    refusal = "Wait for the approval-level confirmation before changing this bot's model";
+    refusal = "Wait for the approval-level confirmation before changing this Desk's model";
     expect(service.undo({ botId: bot.id, threadId: bot.threadId, requestId: second.requestId }))
       .toMatchObject({ state: "invalid", error: refusal });
     expect(bot.modelSelection).toEqual({ instanceId: "codex", model: "gpt-fixture" });

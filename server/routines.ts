@@ -696,7 +696,7 @@ export class RoutineManager {
       if (run.target === "room-goal") run.goalStatus = "stopped";
       run.attention = undefined;
       run.finishedAt = this.now();
-      run.error = routineId === undefined ? "The assigned bot was deleted" : "The routine was deleted";
+      run.error = routineId === undefined ? "The assigned Desk was deleted" : "The routine was deleted";
       this.emitRun(run);
       interruptRunTurns([run], this.options);
     }
@@ -1412,7 +1412,7 @@ export class RoutineManager {
   private missingTargetMessage(target: RoutineTarget): string {
     return target === "room-goal"
       ? "The assigned room or coordinator no longer exists"
-      : "The assigned bot no longer exists";
+      : "The assigned Desk no longer exists";
   }
 
   private initialOccurrence(schedule: RoutineSchedule, now: number): number | null {
@@ -1457,7 +1457,7 @@ export class RoutineManager {
 
   private applyResultsInput(routine: Routine, value: RoutineInput["resultsThreadId"]) {
     if (routine.target !== "bot") {
-      if (value != null) throw Object.assign(new Error("Results threads are only available for bot routines"), { status: 400 });
+      if (value != null) throw Object.assign(new Error("Results threads are only available for Desk routines"), { status: 400 });
       delete routine.resultsThreadId;
       return;
     }
@@ -1472,7 +1472,7 @@ export class RoutineManager {
       return () => this.options.discardResultsThread?.(routine.botId, destination.threadId);
     }
     if (typeof value !== "string" || !value.trim() || !this.options.isResultsThread?.(routine.botId, value.trim())) {
-      throw Object.assign(new Error("Choose a visible results thread belonging to this bot"), { status: 400 });
+      throw Object.assign(new Error("Choose a visible results thread belonging to this Desk"), { status: 400 });
     }
     routine.resultsThreadId = value.trim();
   }

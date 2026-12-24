@@ -110,7 +110,7 @@ export const newBotDefaultsSchema = z.object({
   skills: z.array(botSkillTemplateSchema).max(100).default([]),
   routines: z.array(botRoutineTemplateSchema).max(100).default([]),
 }).strict().refine(value => Buffer.byteLength(JSON.stringify(value), "utf8") <= 900_000,
-  "Bot defaults must fit within 900 KB");
+  "Desk defaults must fit within 900 KB");
 
 export type NewBotDefaults = z.infer<typeof newBotDefaultsSchema>;
 export type BotDefaultsProfile = NewBotDefaults["profile"];
@@ -123,9 +123,9 @@ function settingsError(error: z.ZodError): Error {
   if (!issue) return userErrorThrown("serverError.botDefaults.invalid");
   if (issue.code === "too_big" && issue.path[0] === "name") return userErrorThrown("serverError.botDefaults.nameLength");
   if (issue.code === "too_big" && issue.path[0] === "section") return userErrorThrown("serverError.botDefaults.sectionLength");
-  if (issue.code === "unrecognized_keys") return new Error(`unsupported bot field: ${issue.keys[0] ?? "unknown"}`);
+  if (issue.code === "unrecognized_keys") return new Error(`unsupported Desk field: ${issue.keys[0] ?? "unknown"}`);
   const field = issue.path.join(".");
-  return new Error(field && issue.message.startsWith(String(issue.path[0])) ? issue.message : `${field || "the bot"} is not valid`);
+  return new Error(field && issue.message.startsWith(String(issue.path[0])) ? issue.message : `${field || "the Desk"} is not valid`);
 }
 
 export function resolveBotCreationDefaults(saved: NewBotDefaults | undefined, body: Record<string, unknown>) {

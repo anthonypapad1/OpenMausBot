@@ -57,7 +57,7 @@ function harness(caps?: Record<string, { driverKind: string; agentsMcp: boolean 
     mcpServerProblem: (name, botId) => {
       const servers: Record<string, { bot?: string }> = { hindsight: {}, linear: {}, "clive-notes": { bot: "Clive" } };
       if (!servers[name]) return "no such server";
-      return !servers[name].bot || servers[name].bot === botId ? null : "that server belongs to another bot";
+      return !servers[name].bot || servers[name].bot === botId ? null : "that server belongs to another Desk";
     },
     validateModel: (selection, current) => {
       if (!({ claude: ["sonnet", "opus"], codex: ["gpt-fixture"] }[selection.instanceId]?.includes(selection.model))) return "Model is not in the current catalog";
@@ -79,7 +79,7 @@ describe("reviewed Chief team setup", () => {
     const before = structuredClone(h.store.bots);
     const request = h.propose([{ action: "update", botId: h.peer.id, fields: { chiefOfStaff: true } }]);
     expect(request.detail).toContain("Chief of Staff: No → Yes");
-    expect(request.detail).toContain("May coordinate and configure bots in this department");
+    expect(request.detail).toContain("May coordinate and configure Desks in this department");
     expect(h.store.bots).toEqual(before);
     expect((await h.resolve(request.requestId, "deny"))?.result.state).toBe("denied");
     expect(h.store.bots).toEqual(before);
@@ -151,7 +151,7 @@ describe("reviewed Chief team setup", () => {
   it("shows what stays owner-owned after creation on create cards, and keeps update cards lean", () => {
     const h = harness();
     const create = h.propose([specialist("Mira", "Work")]);
-    expect(create.detail).toContain("New bots stay owner-owned after creation: the same connected apps as @Clive, the workspace's default access level, a private workspace by default, avatar untouched.");
+    expect(create.detail).toContain("New Desks stay owner-owned after creation: the same connected apps as @Clive, the workspace's default access level, a private workspace by default, avatar untouched.");
     expect(create.detail).toContain("Existing execution permissions are unchanged.");
     const update = h.propose([{ action: "update", botId: h.peer.id, fields: { title: "Research lead" } }]);
     expect(update.detail).not.toContain("owner-owned");
@@ -168,7 +168,7 @@ describe("reviewed Chief team setup", () => {
     expect(() => h.propose([{ ...mira, fields: { ...mira.fields, cwd: join(folder, "missing") } }]))
       .toThrow(`that folder doesn't exist: ${join(folder, "missing")}`);
     expect(() => h.propose([{ action: "update", botId: h.peer.id, fields: { cwd: folder } }]))
-      .toThrow("A working folder can only be chosen when creating a bot; propose_profile changes it later");
+      .toThrow("A working folder can only be chosen when creating a Desk; propose_profile changes it later");
   });
   it("carries a model variant through the plan instead of dropping it", () => {
     const h = harness();
@@ -183,7 +183,7 @@ describe("reviewed Chief team setup", () => {
       { action: "update", botId: h.peer.id, fields: { soul: "Verify sources.", modelSelection: { instanceId: "codex", model: "gpt-fixture" } } },
     ]);
     expect(h.messages).toHaveLength(1);
-    expect(request.title).toBe("Apply setup for 1 bot?");
+    expect(request.title).toBe("Apply setup for 1 Desk?");
     expect(h.messages[0].card?.teamSetupRequest?.operations).toHaveLength(1);
     expect(request.detail).toContain("Every existing thread keeps its current model and permissions");
     expect(h.peer.title).toBe("");
@@ -289,7 +289,7 @@ describe("reviewed Chief team setup", () => {
     const h = harness();
     expect(() => h.service.proposeDeletion({ botId: h.chief.id, threadId: h.chief.threadId, targetBotId: h.chief.id, reason: "remove" })).toThrow(/authorized/);
     const request = h.service.proposeDeletion({ botId: h.chief.id, threadId: h.chief.threadId, targetBotId: h.peer.id, reason: "User asked to remove Ada" });
-    expect(request.detail).toContain("Permanently removes this bot");
+    expect(request.detail).toContain("Permanently removes this Desk");
     expect(h.deleteBot).not.toHaveBeenCalled();
     expect((await h.resolve(request.requestId))?.result.bots).toEqual([{ id: h.peer.id, name: "Ada", action: "deleted" }]);
     await h.resolve(request.requestId); expect(h.deleteBot).toHaveBeenCalledTimes(1);
@@ -356,11 +356,11 @@ describe("reviewed Chief team setup", () => {
     const team = Array.from({ length: 39 }, (_, index) => h.bot(`Worker${index}`));
     const switchModel = (bot: BotRecord) => ({ action: "update", botId: bot.id, fields: { modelSelection: { instanceId: "claude", model: "opus" } } });
     const card = h.propose([h.peer, ...team].map(switchModel));
-    expect(card.title).toBe("Apply setup for 40 bots?");
+    expect(card.title).toBe("Apply setup for 40 Desks?");
     expect((await h.resolve(card.requestId))?.result.state).toBe("applied");
     expect([h.peer, ...team].every((bot) => bot.modelSelection.model === "opus")).toBe(true);
-    expect(() => h.propose([h.peer, ...team, h.bot("Extra")].map(switchModel))).toThrow(/at most 40 bots/);
-    expect(() => h.propose(Array.from({ length: 9 }, (_, index) => specialist(`New${index}`, "Work")))).toThrow(/at most 8 new bots/);
+    expect(() => h.propose([h.peer, ...team, h.bot("Extra")].map(switchModel))).toThrow(/at most 40 Desks/);
+    expect(() => h.propose(Array.from({ length: 9 }, (_, index) => specialist(`New${index}`, "Work")))).toThrow(/at most 8 new Desks/);
   });
 
   it("adds a rule to the end of each bot's instructions without restating them, with a diff and one Undo", async () => {
@@ -385,7 +385,7 @@ describe("reviewed Chief team setup", () => {
   it("refuses an added rule on a new bot, beside replacement instructions, or where re-saving would redact existing text", () => {
     const h = harness();
     expect(() => h.propose([{ action: "update", botId: h.peer.id, fields: { soul: "New.", soulAppend: "More." } }])).toThrow(/either soul or soulAppend/);
-    expect(() => h.propose([{ ...specialist("Mira", "Work"), fields: { ...specialist("Mira", "Work").fields, soul: undefined, soulAppend: "More." } }])).toThrow(/soulAppend only adds to an existing bot/);
+    expect(() => h.propose([{ ...specialist("Mira", "Work"), fields: { ...specialist("Mira", "Work").fields, soul: undefined, soulAppend: "More." } }])).toThrow(/soulAppend only adds to an existing Desk/);
     const outsider = h.bot("Outsider", { section: "Private", soul: `Use key sk-${"b".repeat(24)} for the API.` });
     expect(() => h.propose([{ action: "update", botId: outsider.id, fields: { soulAppend: "More." } }])).toThrow(/Private/);
     h.peer.soul = `Use key sk-${"a".repeat(24)} for the API.`;
@@ -629,9 +629,9 @@ describe("a bot's MCP servers in team setup", () => {
   });
   it("refuses a new bot, an unknown server, another bot's own server, and a busy bot", () => {
     const h = harness();
-    expect(() => h.propose([{ ...specialist("Mira", "Work"), fields: { ...specialist("Mira", "Work").fields, mcpServers: ["hindsight"] } }])).toThrow(/existing bot/);
+    expect(() => h.propose([{ ...specialist("Mira", "Work"), fields: { ...specialist("Mira", "Work").fields, mcpServers: ["hindsight"] } }])).toThrow(/existing Desk/);
     expect(() => h.propose([{ action: "update", botId: h.peer.id, fields: { mcpServers: ["nope"] } }])).toThrow(/no such server/);
-    expect(() => h.propose([{ action: "update", botId: h.peer.id, fields: { mcpServers: ["clive-notes"] } }])).toThrow(/another bot/);
+    expect(() => h.propose([{ action: "update", botId: h.peer.id, fields: { mcpServers: ["clive-notes"] } }])).toThrow(/another Desk/);
     h.peer.busy = true;
     expect(() => h.propose([{ action: "update", botId: h.peer.id, fields: { mcpServers: ["hindsight"] } }])).toThrow(/Stop @Ada/);
     expect(h.messages).toHaveLength(0);
@@ -683,8 +683,8 @@ describe("team setup below Full access", () => {
     const h = harness(); h.autoApply.mockReturnValue("level");
     const response = await h.submit([specialist("Mira", "Work"), specialist("Noor", "Work")]);
     const noor = h.store.bots.find((bot) => bot.name === "Noor")!;
-    h.deletionRefusal.mockImplementation((id) => id === noor.id ? "Hand back control of this bot's computer before deleting it" : null);
-    expect(await undo(h, response.requestId)).toMatchObject({ state: "invalid", error: "Hand back control of this bot's computer before deleting it" });
+    h.deletionRefusal.mockImplementation((id) => id === noor.id ? "Hand back control of this Desk's computer before deleting it" : null);
+    expect(await undo(h, response.requestId)).toMatchObject({ state: "invalid", error: "Hand back control of this Desk's computer before deleting it" });
     expect(h.deleteBot).not.toHaveBeenCalled();
     expect(h.store.bots.filter((bot) => ["Mira", "Noor"].includes(bot.name))).toHaveLength(2);
     h.deletionRefusal.mockImplementation(() => null);
@@ -762,6 +762,6 @@ describe("a Chief making bots, whatever the plan", () => {
 
   it("still holds the workspace's own ceiling", () => {
     const app = full(97);
-    expect(() => app.propose([specialist("Scout"), specialist("Writer")])).toThrow(expect.objectContaining({ status: 409, message: "This setup exceeds the workspace bot limit" }));
+    expect(() => app.propose([specialist("Scout"), specialist("Writer")])).toThrow(expect.objectContaining({ status: 409, message: "This setup exceeds the workspace Desk limit" }));
   });
 });

@@ -191,7 +191,7 @@ export async function inRunningBrowser(binaryPath: string, env: NodeJS.ProcessEn
     if (answer.ok && result?.success === true && result.data && typeof result.data === "object") return result.data;
   } catch {}
   if (!(await runningBrowserSessions(binaryPath, controlEnv, Date.now() + 5_000))?.includes(session)) return null;
-  throw new Error("The browser did not answer. Try again when the bot has finished.");
+  throw new Error("The browser did not answer. Try again when the Desk has finished.");
 }
 
 /** Where agent-browser 0.36/0.37 keeps a running daemon's `<session>.pid` and `<session>.stream` (deleted on exit):
@@ -683,7 +683,7 @@ let unavailableNoted = false;
 export function noteBrowserEngineUnavailable(status: Extract<BrowserEngineStatus, { kind: "unavailable" }>): void {
   if (unavailableNoted) return;
   unavailableNoted = true;
-  console.warn(`${describeBrowserEngine(status)}; bots get no browser tools until it is installed`);
+  console.warn(`${describeBrowserEngine(status)}; Desks get no browser tools until it is installed`);
 }
 
 export function agentBrowserBinaryExists(dataDir = DATA_DIR): boolean {

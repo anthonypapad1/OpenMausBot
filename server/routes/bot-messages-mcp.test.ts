@@ -65,7 +65,7 @@ it("refuses an MCP card's Turn on from a local browser while a bot is busy, and 
   expect(store.bot(clive.id)?.busy).toBe(true);
   const refused = await allow();
   expect(refused.status).toBe(403);
-  expect(String(refused.body.error)).toContain("wait until every bot is idle");
+  expect(String(refused.body.error)).toContain("wait until every Desk is idle");
   expect(apply).not.toHaveBeenCalled();
 
   store.setTaskActivity(clive.id, clive.threadId, "idle");

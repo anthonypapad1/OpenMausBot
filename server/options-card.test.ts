@@ -39,7 +39,7 @@ describe("createOptionsCard", () => {
       bot: { ...watcher(), id: "another-bot" },
       threadId: "thread",
       input: { title: "Title", subtitle: "Subtitle", options: ["A", "B"] },
-    })).toEqual({ ok: false, status: 403, error: "create_options_card is not enabled for this bot." });
+    })).toEqual({ ok: false, status: 403, error: "create_options_card is not enabled for this Desk." });
     expect(appendMessage).not.toHaveBeenCalled();
   });
 

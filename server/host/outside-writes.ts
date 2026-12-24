@@ -32,7 +32,7 @@ export function createOutsideWrites(deps: OutsideWriteDeps) {
 
   function apply(write: Write, threadId: string, botId: string | undefined): string | null {
     if (write.kind === "room-bulletin") return store.group(write.roomId) && store.patchGroup(write.roomId, { bulletin: write.bulletin }) ? null : "The room no longer exists.";
-    if (!botId) return "The bot no longer exists.";
+    if (!botId) return "The Desk no longer exists.";
     const { kind: _kind, ...change } = write;
     return deps.writeMemory(botId, threadId, change);
   }

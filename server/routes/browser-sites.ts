@@ -29,7 +29,7 @@ export function createBrowserSiteRoutes(deps: BrowserSitesRouteDeps): RouteHandl
   return async ({ req, res, url, path, method, json, readBody }) => {
     if (path === "/api/browser-sites" && method === "GET") {
       const which = ref({ profile: url.searchParams.get("profile") ?? undefined, bot: url.searchParams.get("bot") ?? undefined });
-      if (!which) return json(res, 400, { error: "Name one browser profile or one bot." });
+      if (!which) return json(res, 400, { error: "Name one browser profile or one Desk." });
       const target = await deps.target(which, threadOf(url.searchParams.get("threadId")));
       if ("error" in target) return json(res, target.status, { error: target.error });
       res.setHeader("cache-control", "no-store");
@@ -42,7 +42,7 @@ export function createBrowserSiteRoutes(deps: BrowserSitesRouteDeps): RouteHandl
     if (mediaType !== "application/json") return json(res, 415, { error: "content-type must be application/json" });
     const body = await readBody(req, 4096);
     const which = body && typeof body === "object" ? ref(body) : null;
-    if (!which) return json(res, 400, { error: "Name one browser profile or one bot." });
+    if (!which) return json(res, 400, { error: "Name one browser profile or one Desk." });
     if (body.site !== undefined && (typeof body.site !== "string" || !SITE.test(body.site))) return json(res, 400, { error: "site must be a listed site" });
     const target = await deps.target(which, threadOf(body.threadId));
     if ("error" in target) return json(res, target.status, { error: target.error });

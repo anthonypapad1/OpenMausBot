@@ -538,7 +538,7 @@ const support = (run: typeof execCli): AcpSupport => ({
           const running = current?.name ?? currentModelId;
           notice(
             `Cursor did not accept ${turn.model} in this session, so it runs ${running ?? "its default model"}. ` +
-              "Choose another model for this bot to stop seeing this.",
+              "Choose another model for this Desk to stop seeing this.",
           );
           return;
         }

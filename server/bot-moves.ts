@@ -77,7 +77,7 @@ export function createBotMoves(deps: BotMovesDeps) {
      * bot already moved stays moved. Holding it again keeps what the first hold switched off. */
     async hold(botId: string, team: Team): Promise<{ movedTo: Held } | { busy: string } | { refused: string }> {
       const bot = deps.store.bot(botId);
-      if (!bot) return { refused: "This bot is no longer here." };
+      if (!bot) return { refused: "This Desk is no longer here." };
       if (bot.defaultBot) return { refused: `${bot.name} stays here: everyone on a team gets their own.` };
       const held = movedOf(bot);
       if (held?.state === "moved") return held.team.id === team.id ? { movedTo: held } : { refused: botMoveRefusal(bot)! };
@@ -110,7 +110,7 @@ export function createBotMoves(deps: BotMovesDeps) {
     moved(botId: string, team: Team): { movedTo: Held } | { refused: string } {
       const bot = deps.store.bot(botId);
       const held = movedOf(bot);
-      if (!bot || !held || held.team.id !== team.id) return { refused: "This bot is not moving to that team." };
+      if (!bot || !held || held.team.id !== team.id) return { refused: "This Desk is not moving to that team." };
       if (held.state !== "moved") {
         if (team.id === MY_CLOUD_TEAM) leaveRooms(botId); else deps.routines()?.removeForBot(botId);
         cancelWaits(botId);

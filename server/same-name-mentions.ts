@@ -48,7 +48,7 @@ export function roomPostRefusal(
   bot: (id: string) => Member | null | undefined,
 ): { status: 400 | 409; error: string } | null {
   const picked = parseMentionPicks(rawPicks);
-  if (picked === null) return { status: 400, error: "mention_ids must be a list of up to 20 bot ids" };
+  if (picked === null) return { status: 400, error: "mention_ids must be a list of up to 20 Desk ids" };
   const members = room.memberIds.map(bot).filter((member): member is Member => Boolean(member));
   const error = sameNameRefusalForBots(text, members, picked, room.name, "posted");
   return error ? { status: 409, error } : null;

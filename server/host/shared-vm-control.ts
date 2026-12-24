@@ -129,7 +129,7 @@ export function createSharedVmControl(deps: SharedVmControlDeps) {
     },
     /** Deleting a bot a person's hold reaches would leave that hold to panels that may no longer exist. */
     deletionRefusal: (botId: string): string | null =>
-      botSnapshot(botId).held ? "Hand back control of this bot's computer before deleting it" : null,
+      botSnapshot(botId).held ? "Hand back control of this Desk's computer before deleting it" : null,
     /** The key a phone's lease must own to open this conversation's Local VM: the shared desktop's in shared mode. */
     leaseKey: (bot: BotRecord, threadId?: string): string => sharedDesk() ? SHARED_VM_CONTROL_KEY : keyFor(bot, threadId),
     heldOnTarget: (target: LocalVmTarget): boolean => {

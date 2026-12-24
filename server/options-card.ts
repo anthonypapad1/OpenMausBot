@@ -35,7 +35,7 @@ export function createOptionsCard(args: {
   input: unknown;
 }): CreateOptionsCardResult {
   if (args.bot.id !== WATCHER_OPTIONS_CARD_BOT_ID) {
-    return { ok: false, status: 403, error: "create_options_card is not enabled for this bot." };
+    return { ok: false, status: 403, error: "create_options_card is not enabled for this Desk." };
   }
   const parsed = parseOptionsCardInput(args.input);
   if (!parsed.ok) return { ok: false, status: 400, error: parsed.error };

@@ -119,7 +119,7 @@ describe("Company models in the connected Organisation panel", () => {
   });
 
   it("follows a company-models-only policy: personal bots count and the target is never a refused engine", async () => {
-    const refused = { organizationName: "Fixture Company", reason: "Fixture Company allows only company models on this computer. Choose a Company model for this bot." };
+    const refused = { organizationName: "Fixture Company", reason: "Fixture Company allows only company models on this computer. Choose a Company model for this Desk." };
     const router: InstanceInfo = { ...companyClaude, instanceId: "company.fixture.openrouter", driverKind: "openai-compat", displayName: "Company · Fixture Company · OpenRouter", models: { default: "fixture/router", options: [] } };
     fixture.instances = [{ ...workingGrok, policy: refused }, { ...companyClaude, policy: { ...refused, reason: "Fixture Company does not allow the Claude engine on this computer." } }, router];
     fixture.bots = [bot("b2", "Writer", "grok")];

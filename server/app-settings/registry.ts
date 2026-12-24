@@ -159,24 +159,24 @@ export function createSettingsRegistry(deps: RegistryDeps): SettingEntry[] {
     windowPref("appearance.font", "Font", "The app's typeface.", "tool-calls", ["typeface", "typography"], enumOf(WINDOW_PREFS["appearance.font"].options)),
     windowPref("appearance.chatWidth", "Chat width", "How wide the chat column is.", "tool-calls", ["layout", "column", "wide"], enumOf(WINDOW_PREFS["appearance.chatWidth"].options)),
     windowPref("general.sendKey", "Send key", "Which key sends a message in the composer.", "send-key", ["enter", "typing", "keyboard", "shortcut"], enumOf(WINDOW_PREFS["general.sendKey"].options)),
-    windowPref("general.notificationSounds", "Notification sounds", "Play a sound when a bot needs you or finishes.", "notifications", ["sound", "sounds", "mute", "alerts", "notifications"], "true or false"),
+    windowPref("general.notificationSounds", "Notification sounds", "Play a sound when a Desk needs you or finishes.", "notifications", ["sound", "sounds", "mute", "alerts", "notifications"], "true or false"),
     writable({
       id: "general.language", label: "Language", help: "The app's language, as a tag such as en, de or pt-br; empty follows the computer.", where: "language",
       synonyms: ["locale", "translation"], value: z.string().trim().max(16).regex(/^[a-z]{2,3}(-[a-z0-9]{2,8})*$|^$/i, "a language tag such as en or pt-br"), allowed: "a language tag such as en, de, ja, pt-br, zh-tw; empty to follow the computer",
       current: () => cfg().language ?? "", write: config((language: string) => ({ language })),
     }),
     writable({
-      id: "bots.order", label: "Bot order", help: "The order bots are listed in the sidebar and on phones. Send bot ids from list_bots; bots you leave out keep their places.", where: "sidebar",
-      synonyms: ["reorder", "sidebar order", "sort bots", "move bot", "arrange"], value: z.array(z.string().regex(/^[\w-]+$/)).min(1).max(100), allowed: "an array of bot ids in the wanted order",
+      id: "bots.order", label: "Desk order", help: "The order Desks are listed in the sidebar and on phones. Send Desk ids from list_bots; Desks you leave out keep their places.", where: "sidebar",
+      synonyms: ["reorder", "sidebar order", "sort bots", "move bot", "arrange"], value: z.array(z.string().regex(/^[\w-]+$/)).min(1).max(100), allowed: "an array of Desk ids in the wanted order",
       current: () => deps.bots().map((bot) => bot.id), read: () => names(deps.bots().map((bot) => bot.id)), write: (botIds: string[]) => deps.reorderBots(botIds),
     }),
     writable({
-      id: "bots.pinned", label: "Pinned bots", help: "Which bots are pinned to the top of the sidebar. Send every bot id that should be pinned, including ones already pinned; the rest are unpinned.", where: "sidebar",
-      synonyms: ["pin", "pinned", "unpin", "favorite", "favourite", "top", "star"], value: z.array(z.string().regex(/^[\w-]+$/)).max(100), allowed: "an array of the bot ids to pin; an empty array unpins every bot",
+      id: "bots.pinned", label: "Pinned Desks", help: "Which Desks are pinned to the top of the sidebar. Send every Desk id that should be pinned, including ones already pinned; the rest are unpinned.", where: "sidebar",
+      synonyms: ["pin", "pinned", "unpin", "favorite", "favourite", "top", "star"], value: z.array(z.string().regex(/^[\w-]+$/)).max(100), allowed: "an array of the Desk ids to pin; an empty array unpins every Desk",
       current: pinned, read: () => names(pinned()),
       write: async (botIds: string[]) => {
         const unknown = botIds.find((id) => !deps.bots().some((bot) => bot.id === id));
-        if (unknown) return `No bot has the id ${unknown}. Use list_bots for the ids.`;
+        if (unknown) return `No Desk has the id ${unknown}. Use list_bots for the ids.`;
         for (const bot of deps.bots()) {
           if (Boolean(bot.pinned) === botIds.includes(bot.id)) continue;
           const refusal = await deps.pinBot(bot.id, botIds.includes(bot.id));
@@ -186,9 +186,9 @@ export function createSettingsRegistry(deps: RegistryDeps): SettingEntry[] {
       },
     }),
     writable({
-      id: "bots.groups", label: "Sidebar groups", help: "Which bots sit in which sidebar group (department). Send an object of group name to bot ids; a bot in no listed group is ungrouped.", where: "sidebar",
+      id: "bots.groups", label: "Sidebar groups", help: "Which Desks sit in which sidebar group (department). Send an object of group name to Desk ids; a Desk in no listed group is ungrouped.", where: "sidebar",
       synonyms: ["group", "groups", "department", "departments", "section", "sections", "team", "folder"],
-      value: z.record(z.string().trim().min(1).max(60), z.array(z.string().regex(/^[\w-]+$/)).max(100)), allowed: "an object: group name → array of bot ids",
+      value: z.record(z.string().trim().min(1).max(60), z.array(z.string().regex(/^[\w-]+$/)).max(100)), allowed: "an object: group name → array of Desk ids",
       current: groups,
       read: () => {
         const grouped = Object.entries(groups()).map(([section, ids]) => `${section}: ${names(ids) || "(empty)"}`);
@@ -206,7 +206,7 @@ export function createSettingsRegistry(deps: RegistryDeps): SettingEntry[] {
       },
     }),
     writable({
-      id: "threads.maxConcurrentPerBot", label: "Threads per bot", help: "How many conversations one bot may work on at once.", where: "parallel",
+      id: "threads.maxConcurrentPerBot", label: "Threads per Desk", help: "How many conversations one Desk may work on at once.", where: "parallel",
       synonyms: ["concurrent", "parallel", "limit", "limits", "thread limit"], value: z.number().int().min(1).max(MAX_CONCURRENT_BOT_THREADS), allowed: `1 to ${MAX_CONCURRENT_BOT_THREADS}`,
       current: () => cfg().threads?.maxConcurrentPerBot ?? defaultBotThreads(), write: config((maxConcurrentPerBot: number) => ({ threads: { maxConcurrentPerBot } })),
     }),
@@ -217,7 +217,7 @@ export function createSettingsRegistry(deps: RegistryDeps): SettingEntry[] {
       write: config((eventLogRetentionDays: number | null) => ({ threads: { eventLogRetentionDays } })),
     }),
     writable({
-      id: "rooms.turnTimeoutMinutes", label: "Room turn timeout", help: "Minutes a bot's turn in a room may run before it is stopped.", where: "group-turns",
+      id: "rooms.turnTimeoutMinutes", label: "Room turn timeout", help: "Minutes a Desk's turn in a room may run before it is stopped.", where: "group-turns",
       synonyms: ["room", "channel", "timeout", "turn limit"], value: z.number().int().min(MIN_ROOM_TURN_TIMEOUT_MINUTES).max(MAX_ROOM_TURN_TIMEOUT_MINUTES), allowed: `${MIN_ROOM_TURN_TIMEOUT_MINUTES} to ${MAX_ROOM_TURN_TIMEOUT_MINUTES} minutes`,
       current: () => roomTurnTimeoutMinutes(cfg()), write: config((turnTimeoutMinutes: number) => ({ rooms: { turnTimeoutMinutes } })),
     }),
@@ -227,7 +227,7 @@ export function createSettingsRegistry(deps: RegistryDeps): SettingEntry[] {
       current: () => mcpCallTimeoutMinutes(cfg()), write: config((callTimeoutMinutes: number) => ({ mcp: { callTimeoutMinutes } })),
     }),
     writable({
-      id: "bots.defaultModel", label: "Default model for new bots", help: "The engine and model a newly created bot starts on; existing bots keep theirs. Ids come from list_models.", where: "new-bots",
+      id: "bots.defaultModel", label: "Default model for new Desks", help: "The engine and model a newly created Desk starts on; existing Desks keep theirs. Ids come from list_models.", where: "new-bots",
       synonyms: ["default model", "new bots", "model", "engine"], value: z.object({ instanceId: z.string().min(1).max(80), model: z.string().min(1).max(200) }), allowed: "{ instanceId, model } from list_models",
       current: () => cfg().defaultModelSelection, read: () => { const selection = cfg().defaultModelSelection; return selection ? `${selection.instanceId} / ${selection.model}` : ""; },
       write: config((defaultModelSelection: { instanceId: string; model: string }) => ({ defaultModelSelection })),
@@ -270,7 +270,7 @@ export function createSettingsRegistry(deps: RegistryDeps): SettingEntry[] {
     return `${instanceId}: ${name}${url ? ` at ${url}` : ""}${working ? "" : " (not working)"}${removableKind(instanceId, entry) ? "" : " (removed only in Settings)"}`;
   }).join("; ");
   const engines = writable({
-    id: "engines", label: "AI engines", help: "The AI engines bots run on. get lists each one's id; set adds one, with Undo. Removing one deletes its setup and key, so only the person does that, in Settings.", where: "providers",
+    id: "engines", label: "AI engines", help: "The AI engines Desks run on. get lists each one's id; set adds one, with Undo. Removing one deletes its setup and key, so only the person does that, in Settings.", where: "providers",
     synonyms: ["engine", "engines", "ai engine", "add engine", "remove engine", "provider", "providers", "ollama", "lm studio", "lmstudio", "bedrock", "endpoint", "local model"],
     value: engineChange,
     allowed: '{"kind":"ollama" or "lmstudio","url"} for a local server; {"kind":"openai-compat","name","url","keyFrom":"<a keys.* id, e.g. openrouterApiKey>","models"?:[...]}; '
@@ -312,14 +312,14 @@ export function createSettingsRegistry(deps: RegistryDeps): SettingEntry[] {
   const ownerOnly = (id: string, label: string, help: string, where: Where, synonyms: string[], read: () => string): SettingEntry => ({ id, label, help, where, synonyms, tier: "owner-only", read });
   const owner: SettingEntry[] = [
     ownerOnly("cloud.account", "Corso Cloud account", "The account this app is signed in with, and its plan.", "account", ["account", "sign in", "sign out", "plan", "billing", "subscription"], () => "managed in Settings"),
-    ownerOnly("vault.logins", "Vault and logins", "Saved website logins and secrets bots may use.", "vault", ["vault", "password", "passwords", "login", "logins", "1password"], () => "managed in Settings"),
+    ownerOnly("vault.logins", "Vault and logins", "Saved website logins and secrets Desks may use.", "vault", ["vault", "password", "passwords", "login", "logins", "1password"], () => "managed in Settings"),
     ownerOnly("data.backups", "Backups", "Making a backup (it takes a password), restoring or deleting one, and the daily company backup (it takes a typed confirmation).", "backup-export",
       ["backup", "backups", "restore", "export", "import", "schedule"], () => "managed in Settings"),
     ownerOnly("phone.pairing", "Paired devices", "Pairing a phone or computer with a code, removing one, and what each paired device may do.", "pair",
       ["pair", "pairing", "qr", "code", "paired", "revoke", "remove device", "device access"], () => "managed in Settings"),
     ownerOnly("computer.lending", "Lending this computer", "Which folders and apps this computer lends to a Cloud or server; each grant is picked and confirmed in the desktop app's own dialogs.", "your-computers",
       ["lend", "lending", "share computer", "share folders", "pause sharing"], () => "managed in Settings"),
-    ownerOnly("data.keepHere", "Keep bots on this computer", "Whether this computer's bots stay here or move to My Cloud; the desktop app takes it only from the person's own click.", "move",
+    ownerOnly("data.keepHere", "Keep Desks on this computer", "Whether this computer's Desks stay here or move to My Cloud; the desktop app takes it only from the person's own click.", "move",
       ["keep here", "move to cloud", "move back", "bring back"], () => "managed in Settings"),
     ownerOnly("appearance.sidebarPicture", "Sidebar picture", "The picture at the top of the sidebar; it is a file the person picks or removes.", "sidebar-picture",
       ["wallpaper", "background", "banner", "sidebar image", "picture"], () => "managed in Settings"),
@@ -336,16 +336,19 @@ export function createSettingsRegistry(deps: RegistryDeps): SettingEntry[] {
   return [...safe, ...providers, engines, ...botEntries(deps, writable), ...pictureEntries(deps, writable), ...configEntries(deps, writable), ...windowEntries(windowPref), ...secret, ...owner];
 }
 
+/** People say "bot" or "Desk" for the same thing, so a search reads both as one word. */
+const asDesk = (text: string) => text.replace(/\bbot(s?)\b/g, "desk$1");
+
 export function findSettings(entries: readonly SettingEntry[], query: string, limit = 8): SettingEntry[] {
   const words = query.toLowerCase().split(/[^a-z0-9.-]+/).filter((word) => word.length > 1);
   if (!words.length) return [];
-  const phrase = words.join(" ");
+  const phrase = words.join(" "), said = asDesk(phrase);
   const scored = entries.map((entry) => {
-    const label = entry.label.toLowerCase(), id = entry.id.toLowerCase();
-    const synonyms = entry.synonyms.map((synonym) => synonym.toLowerCase());
-    const loose = [entry.help, ...synonyms].join(" ").toLowerCase();
-    const whole = id === phrase || label === phrase || synonyms.includes(phrase) ? 10 : 0;
-    const score = words.reduce((sum, word) => sum + (id === word || label === word ? 6 : label.includes(word) || id.includes(word) ? 3 : loose.includes(word) ? 1 : 0), whole);
+    const label = asDesk(entry.label.toLowerCase()), id = entry.id.toLowerCase();
+    const synonyms = entry.synonyms.map((synonym) => asDesk(synonym.toLowerCase()));
+    const loose = asDesk([entry.help, ...synonyms].join(" ").toLowerCase());
+    const whole = id === phrase || label === said || synonyms.includes(said) ? 10 : 0;
+    const score = words.reduce((sum, word) => sum + (id === word || label === asDesk(word) ? 6 : label.includes(asDesk(word)) || id.includes(word) ? 3 : loose.includes(asDesk(word)) ? 1 : 0), whole);
     return { entry, score };
   }).filter((hit) => hit.score > 0).sort((a, b) => b.score - a.score);
   return scored.slice(0, limit).map((hit) => hit.entry);

@@ -4555,7 +4555,7 @@ describe("harness HTTP API", () => {
 
       const pending = await api("DELETE", `/api/bots/${bot.id}`);
       expect(pending.status).toBe(409);
-      expect(pending.body.error).toMatch(/deletion has started.*bot was kept/i);
+      expect(pending.body.error).toMatch(/deletion has started.*Desk was kept/i);
       expect((await api("GET", "/api/bots?messages=0")).body.bots.some(
         (candidate: { id: string }) => candidate.id === bot.id,
       )).toBe(true);
@@ -4900,11 +4900,11 @@ describe("harness HTTP API", () => {
       expect(ours(partial.body.botIds)).toEqual([first.id, fourth.id, third.id, second.id]);
       expect(await listed()).toEqual([first.id, fourth.id, third.id, second.id]);
 
-      expect(await api("PUT", "/api/bots/order", { botIds: [first.id, first.id] })).toMatchObject({ status: 400, body: { error: "botIds must be a non-empty array of distinct bot ids" } });
+      expect(await api("PUT", "/api/bots/order", { botIds: [first.id, first.id] })).toMatchObject({ status: 400, body: { error: "botIds must be a non-empty array of distinct Desk ids" } });
       expect(await api("PUT", "/api/bots/order", { botIds: [] })).toMatchObject({ status: 400 });
       expect(await api("PUT", "/api/bots/order", { botIds: "nope" })).toMatchObject({ status: 400 });
       expect(await api("PUT", "/api/bots/order", { botIds: [first.id], extra: true })).toMatchObject({ status: 400 });
-      expect(await api("PUT", "/api/bots/order", { botIds: [first.id, "bot-nope"] })).toMatchObject({ status: 400, body: { error: "unknown bot: bot-nope" } });
+      expect(await api("PUT", "/api/bots/order", { botIds: [first.id, "bot-nope"] })).toMatchObject({ status: 400, body: { error: "unknown Desk: bot-nope" } });
       expect(await listed()).toEqual([first.id, fourth.id, third.id, second.id]);
     } finally {
       for (const bot of [first, second, third, fourth]) await api("DELETE", `/api/bots/${bot.id}`);

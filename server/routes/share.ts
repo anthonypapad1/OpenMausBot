@@ -375,13 +375,13 @@ export function createShareToolRoute(deps: Omit<ShareRouteDeps, "bots"> & { bots
           const listed = templates.list();
           if (!listed.length) return reply(200, `${team}'s library has no templates yet.`);
           return reply(200, [`${team}'s templates (import one with share action import_from_team_library and its slug):`,
-            ...listed.map((one) => `- ${one.slug}: ${one.name} (${one.scope === "bot" ? "a bot" : "a department"})${one.tagline ? `, ${one.tagline}` : ""}; added${one.addedBy ? ` by ${one.addedBy}` : ""} ${new Date(one.addedAt).toISOString().slice(0, 10)}`)].join("\n"));
+            ...listed.map((one) => `- ${one.slug}: ${one.name} (${one.scope === "bot" ? "a Desk" : "a department"})${one.tagline ? `, ${one.tagline}` : ""}; added${one.addedBy ? ` by ${one.addedBy}` : ""} ${new Date(one.addedAt).toISOString().slice(0, 10)}`)].join("\n"));
         }
         if (body.action === "add_to_team_library") {
           const record = host.latest(ctx.bot.id, department ? "department" : "bot");
           if (!record) return reply(404, "There is no template to add yet. Call share with action export first.");
           const added = addToLibrary(host, templates, record.id, ctx.actingName);
-          return reply(201, `${added.replaced ? "Replaced" : "Added"} ${added.template.name} in ${team}'s templates${added.replaced ? "; the one it replaced is kept beside it" : ""}. Everyone who can add bots on ${team} finds it in Import.`);
+          return reply(201, `${added.replaced ? "Replaced" : "Added"} ${added.template.name} in ${team}'s templates${added.replaced ? "; the one it replaced is kept beside it" : ""}. Everyone who can add Desks on ${team} finds it in Import.`);
         }
         const slug = typeof body.slug === "string" ? body.slug.trim() : "";
         if (!templates.has(slug)) return reply(404, `${team}'s library has no template ${slug.slice(0, 48) || "with that slug"}. Call share with action list_team_library to see them.`);

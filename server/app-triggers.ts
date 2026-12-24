@@ -397,7 +397,7 @@ export class AppTriggerManager {
     this.assertWritable();
     const entry = this.deleted.find((candidate) => candidate.trigger.id === id && candidate.at >= this.now() - RESTORE_WINDOW_MS);
     if (!entry || this.triggers.some((trigger) => trigger.id === id)) return null;
-    if (this.options.botState(entry.trigger.botId) === "missing") throw new AppTriggerError("The assigned bot no longer exists.", 410);
+    if (this.options.botState(entry.trigger.botId) === "missing") throw new AppTriggerError("The assigned Desk no longer exists.", 410);
     const trigger: StoredTrigger = { ...structuredClone(entry.trigger), remote: { state: "pending" }, updatedAt: this.now() };
     await this.exclusive(async () => {
       try { await this.bind(trigger); await this.applyEnabled(trigger.remote.triggerId); }
@@ -504,7 +504,7 @@ export class AppTriggerManager {
         continue;
       }
       if (this.options.botState(trigger.botId) === "missing") {
-        this.record(trigger, event, "rejected", { reason: "its bot was deleted" });
+        this.record(trigger, event, "rejected", { reason: "its Desk was deleted" });
         continue;
       }
       if (!matchesFilter(trigger.app, trigger.filter, data)) {

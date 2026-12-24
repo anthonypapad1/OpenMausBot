@@ -151,11 +151,11 @@ function cleanInput(
   const description = String(input.description ?? "").trim().slice(0, 20_000);
   if (!name) throw new Error("Give the call a title");
 
-  if (!Array.isArray(input.botIds)) throw new Error("Add at least one bot");
+  if (!Array.isArray(input.botIds)) throw new Error("Add at least one Desk");
   const botIds = [...new Set(input.botIds.map((id) => String(id ?? "").trim()).filter(Boolean))];
-  if (!botIds.length) throw new Error("Add at least one bot");
-  if (botIds.length > MAX_BOTS) throw new Error(`Add no more than ${MAX_BOTS} bots`);
-  if (botIds.some((botId) => !botExists(botId))) throw new Error("One or more bots no longer exist");
+  if (!botIds.length) throw new Error("Add at least one Desk");
+  if (botIds.length > MAX_BOTS) throw new Error(`Add no more than ${MAX_BOTS} Desks`);
+  if (botIds.some((botId) => !botExists(botId))) throw new Error("One or more Desks no longer exist");
 
   const duration = input.durationMinutes ?? 30;
   if (!Number.isInteger(duration) || duration < 5 || duration > 240) {

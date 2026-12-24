@@ -473,7 +473,7 @@ describe("the upkeep loop", () => {
     expect(aboutMeAdded).toEqual([]);
     allowed = false;
     const before = prompts.length;
-    expect((await roomUpkeep.capture({ botId: BOT.id, threadId: "room-thread", turns: [turn] })).note).toBe("this conversation no longer feeds the bot's memory");
+    expect((await roomUpkeep.capture({ botId: BOT.id, threadId: "room-thread", turns: [turn] })).note).toBe("this conversation no longer feeds the Desk's memory");
     expect(prompts).toHaveLength(before);
   });
 

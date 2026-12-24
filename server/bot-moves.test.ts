@@ -59,7 +59,7 @@ describe("My Cloud holding a bot while it moves into a team", () => {
 
   it("waits while the bot is answering, and refuses a bot that is gone", async () => {
     expect(await setup({ busy: true }).moves.hold("scout", ACME)).toEqual({ busy: "Scout" });
-    expect(await setup().moves.hold("nobody", ACME)).toEqual({ refused: "This bot is no longer here." });
+    expect(await setup().moves.hold("nobody", ACME)).toEqual({ refused: "This Desk is no longer here." });
   });
 
   it("lets the bot go on as it was when the move stops: what it switched off comes back on, nothing else", async () => {
@@ -74,7 +74,7 @@ describe("My Cloud holding a bot while it moves into a team", () => {
   it("keeps the bot as the line that opens it in the team once it arrived: archived, its routines gone, never let go of after", async () => {
     const { moves, bots, routines, removed } = setup();
     await moves.hold("scout", ACME);
-    expect(moves.moved("scout", { id: "team-beta", name: "Beta" })).toEqual({ refused: "This bot is not moving to that team." });
+    expect(moves.moved("scout", { id: "team-beta", name: "Beta" })).toEqual({ refused: "This Desk is not moving to that team." });
     expect(moves.moved("scout", ACME)).toMatchObject({ movedTo: { team: ACME, state: "moved" } });
     expect(bots.get("scout")).toMatchObject({ hidden: true, movedTo: { state: "moved" } });
     expect([removed, routines.map((routine) => routine.id)]).toEqual([["scout"], ["pips"]]);
@@ -82,7 +82,7 @@ describe("My Cloud holding a bot while it moves into a team", () => {
     expect(await moves.release("scout")).toEqual({ refused: "Scout lives in Acme now." });
     expect(moves.moved("scout", ACME)).toMatchObject({ movedTo: { state: "moved" } });
     expect(removed, "once").toEqual(["scout"]);
-    expect(moves.moved("pip", ACME)).toEqual({ refused: "This bot is not moving to that team." });
+    expect(moves.moved("pip", ACME)).toEqual({ refused: "This Desk is not moving to that team." });
   });
 
   it("cancels the moving bot's waits, card and all, so none fires for a bot that lives in the team; other bots keep theirs", async () => {

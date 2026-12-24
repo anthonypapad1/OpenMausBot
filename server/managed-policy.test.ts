@@ -39,9 +39,9 @@ describe("organisation desktop policy overlay", () => {
 
   it("refuses non-company instances and disallowed engines with a sentence naming the organisation", () => {
     const { managed } = overlay(policy({ companyModelsOnly: true, allowedEngines: ["claudeAgent", "codex"] }));
-    expect(managed.modelRefusal({ driverKind: "claudeAgent", displayName: "Claude" }, false)).toBe("Fixture Agency allows only company models on this computer. Choose a Company model for this bot.");
+    expect(managed.modelRefusal({ driverKind: "claudeAgent", displayName: "Claude" }, false)).toBe("Fixture Agency allows only company models on this computer. Choose a Company model for this Desk.");
     expect(managed.modelRefusal({ driverKind: "claudeAgent" }, true)).toBeUndefined();
-    expect(managed.modelRefusal({ driverKind: "openai-compat", displayName: "OpenAI-compatible" }, true)).toBe("Fixture Agency does not allow the OpenAI-compatible engine on this computer. Choose another model for this bot.");
+    expect(managed.modelRefusal({ driverKind: "openai-compat", displayName: "OpenAI-compatible" }, true)).toBe("Fixture Agency does not allow the OpenAI-compatible engine on this computer. Choose another model for this Desk.");
     managed.apply(policy({ allowedEngines: ["codex"] }));
     expect(managed.modelRefusal({ driverKind: "claudeAgent", displayName: "Claude" }, false)).toMatch(/does not allow the Claude engine/);
     expect(managed.modelRefusal({ driverKind: "codex" }, false)).toBeUndefined();
@@ -99,8 +99,8 @@ describe("organisation desktop policy overlay", () => {
     expect(computerKindForResource("computer:vps:alias:bot-1")).toBe("vps");
     expect(computerKindForResource("computer:phone")).toBeUndefined();
     const { managed } = overlay(policy({ computers: { thisComputer: false, localVm: true, box: false, vps: true } }));
-    expect(managed.computerRefusal("thisComputer")).toBe("Fixture Agency does not allow bots to use this computer.");
-    expect(managed.computerRefusal("box")).toBe("Fixture Agency does not allow bots to use cloud computers.");
+    expect(managed.computerRefusal("thisComputer")).toBe("Fixture Agency does not allow Desks to use this computer.");
+    expect(managed.computerRefusal("box")).toBe("Fixture Agency does not allow Desks to use cloud computers.");
     expect(managed.computerAllowed("localVm")).toBe(true);
   });
 
@@ -150,7 +150,7 @@ describe("claim-time computer refusal in bindTurnComputer", () => {
     expect(start).toBeGreaterThan(0); expect(guardEnd).toBeGreaterThan(start);
     const { managed } = overlay(policy({ computers: { thisComputer: false, localVm: true, box: true, vps: false } }));
     const bindTurnComputer = bind(managed);
-    await expect(bindTurnComputer({}, "computer:host")).rejects.toThrow("Fixture Agency does not allow bots to use this computer.");
+    await expect(bindTurnComputer({}, "computer:host")).rejects.toThrow("Fixture Agency does not allow Desks to use this computer.");
     await expect(bindTurnComputer({}, "computer:vps:alias:bot")).rejects.toThrow("VPS computers");
     await expect(bindTurnComputer({}, "computer:vm:shared")).resolves.toBe("claimed");
     managed.apply(null);

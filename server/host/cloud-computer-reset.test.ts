@@ -66,7 +66,7 @@ describe("resetting a bot's cloud computer", () => {
 
   it("passes on the refusal while the bot is working", async () => {
     listManagedBoats.mockResolvedValue({ configured: true, available: true, problem: null, instances: [instance("bx_mine", "bot-a")] });
-    deleteManagedBoat.mockRejectedValue(Object.assign(new Error("this cloud computer is in use — stop its bot's work first"), { status: 409 }));
+    deleteManagedBoat.mockRejectedValue(Object.assign(new Error("this cloud computer is in use — stop its Desk's work first"), { status: 409 }));
     await expect(resetBotCloudComputer(cfg, "bot-a", owners, vi.fn())).rejects.toMatchObject({ status: 409 });
   });
 });

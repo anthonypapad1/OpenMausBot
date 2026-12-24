@@ -249,8 +249,8 @@ function callBytes(batch: CaptureBatch): number {
 
 /** A dream's ideas are offered until the next day's dream; older ones are dropped. */
 export const IDEAS_FOR_MS = 24 * 60 * 60_000;
-export const NO_DREAM_ENGINE = "This bot's engine cannot make the background model call a dream uses.";
-export const NO_TEXT_ENGINE = "This bot's engine cannot make the quick background model call upkeep uses, so only expired notes and exact duplicates are tidied.";
+export const NO_DREAM_ENGINE = "This Desk's engine cannot make the background model call a dream uses.";
+export const NO_TEXT_ENGINE = "This Desk's engine cannot make the quick background model call upkeep uses, so only expired notes and exact duplicates are tidied.";
 
 export interface MemoryUpkeep {
   noteTurn(botId: string, threadId: string, turn: CaptureTurn): void;
@@ -426,7 +426,7 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
       else byThread.set(batch.threadId, { ...batch, turns: [...batch.turns] });
     }
     const allowed = (threadId: string) => deps.mayCapture?.(id, threadId) ?? true;
-    const refused: CaptureReport = { at, added: 0, topics: 0, aboutMe: 0, note: "this conversation no longer feeds the bot's memory" };
+    const refused: CaptureReport = { at, added: 0, topics: 0, aboutMe: 0, note: "this conversation no longer feeds the Desk's memory" };
     const conversations = [...byThread.values()].filter((conversation) => allowed(conversation.threadId));
     if (!conversations.length) return refused;
     const engine = deps.engine(id);

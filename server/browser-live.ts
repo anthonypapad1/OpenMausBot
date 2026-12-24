@@ -168,7 +168,7 @@ export function browserStreamPort(value: unknown): number {
 /** A restart closes the tabs of every bot on the profile, so a busy one blocks it, unless the browser no longer answers it anyway
  * or the bot is waiting on the person in this browser (an open sign-in card). */
 export function browserRestartRefusal(interrupted: boolean, busyBots: ReadonlyArray<{ waitingOnBrowser: boolean }>): string | null {
-  return !interrupted && busyBots.some((bot) => !bot.waitingOnBrowser) ? "Stop every bot using this profile before restarting its browser." : null;
+  return !interrupted && busyBots.some((bot) => !bot.waitingOnBrowser) ? "Stop every Desk using this profile before restarting its browser." : null;
 }
 
 type Action = { type: "take" | "release" | "restart" } | { type: "ack"; seq: number }
@@ -640,7 +640,7 @@ export class BrowserLive {
       try { return await this.connect(viewer); }
       catch (error) {
         if (!(error instanceof BrowserBusyError) || !this.current(viewer)) throw error;
-        if (Date.now() >= deadline) throw new BrowserBusyError("The bot is still using this browser. Reconnect when it has finished.");
+        if (Date.now() >= deadline) throw new BrowserBusyError("The Desk is still using this browser. Reconnect when it has finished.");
       }
       viewer.waiting = true;
       this.startEvents(viewer);
@@ -912,7 +912,7 @@ export class BrowserLive {
           this.clock(viewer.session).watched(true);
         }
         return { ok: true, waited: waited === true };
-      } catch { throw this.refusal(viewer, "Another browser view or bot action is using this browser. Try again shortly."); }
+      } catch { throw this.refusal(viewer, "Another browser view or Desk action is using this browser. Try again shortly."); }
       finally { this.control(viewer.session); }
     }
     if (!this.controlling(viewer)) throw this.refusal(viewer, "Browser control changed. Try again.");

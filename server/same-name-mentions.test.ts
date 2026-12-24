@@ -67,7 +67,7 @@ describe("a bot's or another app's room line that tags a name two bots share", (
     const lookup = (id: string) => room.find((bot) => bot.id === id);
     expect(roomPostRefusal(undefined, "@Quill check this", launch, lookup)).toEqual({ status: 409, error: expect.stringContaining(ids) });
     expect(roomPostRefusal([chief.id], "@Quill check this", launch, lookup)).toBeNull();
-    expect(roomPostRefusal("quill-chief", "@Quill check this", launch, lookup)).toEqual({ status: 400, error: "mention_ids must be a list of up to 20 bot ids" });
+    expect(roomPostRefusal("quill-chief", "@Quill check this", launch, lookup)).toEqual({ status: 400, error: "mention_ids must be a list of up to 20 Desk ids" });
     expect(roomPostRefusal(undefined, "@Scout check this", launch, lookup)).toBeNull();
   });
 

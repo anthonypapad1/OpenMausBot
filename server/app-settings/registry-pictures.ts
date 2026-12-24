@@ -21,12 +21,12 @@ const MASCOT_LOOK = { avatarUrl: null, avatarCrop: "mascot", avatarZoom: AVATAR_
 
 export function pictureEntries(deps: Pick<RegistryDeps, "bots" | "patchBot" | "cfg" | "saveConfig">, writable: (spec: WritableSpec) => SettingEntry): SettingEntry[] {
   const bot = (id: string) => deps.bots().find((candidate) => candidate.id === id);
-  const missing = (id: string) => `No bot has the id ${id}. Use list_bots for the ids.`;
+  const missing = (id: string) => `No Desk has the id ${id}. Use list_bots for the ids.`;
   const ownPicture = () => deps.cfg().profile?.avatarUrl ?? "";
   return [
     writable({
-      id: "bots.picture", label: "Bot picture", where: "bot-settings", fromFile: true,
-      help: "A bot's own picture, shown instead of its mascot face wherever the bot appears. Use a picture file you have: one you made or downloaded, or one the person sent in this conversation.",
+      id: "bots.picture", label: "Desk picture", where: "bot-settings", fromFile: true,
+      help: "A Desk's own picture, shown instead of its mascot face wherever the Desk appears. Use a picture file you have: one you made or downloaded, or one the person sent in this conversation.",
       synonyms: ["picture", "avatar", "photo", "image", "profile picture", "icon", "face", "pfp", "bot picture"],
       value: withoutKeys(z.object({ botId: z.string().regex(/^[\w-]{1,120}$/), path }).strict()),
       allowed: `{"botId","path"}: path is ${SOURCE}; an empty path takes the picture off and brings back the mascot face`,

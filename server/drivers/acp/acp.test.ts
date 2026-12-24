@@ -1502,7 +1502,7 @@ describe("ACP turns (fake CLI)", () => {
       expect(await recorder.until((event) => event.type === "turn.completed")).toMatchObject({ ok: false });
       expect(recorder.events.find((event) => event.type === "runtime.error")).toMatchObject({
         message: "Grok has an MCP connection outside the bot's selection. Remove the MCP servers from Grok's own settings, "
-          + "or set Tool selection back to all tools in this bot's settings (Access). No prompt was sent.",
+          + "or set Tool selection back to all tools in this Desk's settings (Access). No prompt was sent.",
       });
       expect(JSON.parse(readFileSync(rpcFile, "utf8"))).not.toContain("session/prompt");
     } finally {

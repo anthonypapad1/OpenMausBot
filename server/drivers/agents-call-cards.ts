@@ -46,7 +46,7 @@ export async function callCardTool(name: string, args: Json, context: ToolCallCo
   const { api, apiResponse } = context.client;
   if (name === "create_options_card") {
     if (context.botId !== WATCHER_OPTIONS_CARD_BOT_ID) {
-      return { text: "create_options_card is not enabled for this bot.", isError: true };
+      return { text: "create_options_card is not enabled for this Desk.", isError: true };
     }
     const parsed = parseOptionsCardInput(args);
     if (!parsed.ok) return { text: parsed.error, isError: true };

@@ -489,7 +489,7 @@ export class WebhookManager {
     const clean = cleanInput({ name: record.name, prompt: record.prompt, botId: record.botId, runOn: record.runOn, delivery: record.delivery,
       groupId: record.groupId ?? null, enabled: held?.enabled ?? false, eventTypes: record.eventTypes, payloadFilter: record.payloadFilter, maxPendingRuns: record.maxPendingRuns ?? null,
       sameConversation: record.sameConversation });
-    if (this.options.botState(clean.botId) === "missing") fail(409, "Its bot is not on this server yet");
+    if (this.options.botState(clean.botId) === "missing") fail(409, "Its Desk is not on this server yet");
     if (clean.groupId) this.assertRoomMember(clean.botId, clean.groupId);
     const definition = { ...clean, ...(record.resultsThreadId ? { resultsThreadId: record.resultsThreadId } : {}) };
     let trigger: StoredWebhookTrigger;
@@ -564,7 +564,7 @@ export class WebhookManager {
     this.assertWritable();
     const entry = this.deleted.find((candidate) => candidate.webhook.id === id && candidate.at >= this.now() - RESTORE_WINDOW_MS);
     if (!entry || this.webhooks.some((candidate) => candidate.id === id || candidate.endpointId === entry.webhook.endpointId)) return null;
-    if (this.options.botState(entry.webhook.botId) === "missing") fail(410, "The assigned bot no longer exists");
+    if (this.options.botState(entry.webhook.botId) === "missing") fail(410, "The assigned Desk no longer exists");
     const trigger: StoredWebhookTrigger = { ...entry.webhook, updatedAt: this.now() };
     this.deleted = this.deleted.filter((candidate) => candidate !== entry);
     this.webhooks.unshift(trigger);

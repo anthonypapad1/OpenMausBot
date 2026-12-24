@@ -105,7 +105,7 @@ export function jobView(input: JobInput): JobView {
   const asking = live.filter((row) => row.status === "running" && input.activityOf(row) === "waiting-on-you");
   const { conversation } = input;
   const lead = scoped.at(-1);
-  const leadName = lead ? nameOf(lead.assignee.botId) : conversation.kind === "room" ? "The room" : "The bot";
+  const leadName = lead ? nameOf(lead.assignee.botId) : conversation.kind === "room" ? "The room" : "The Desk";
 
   let state: JobState;
   let reason: string;

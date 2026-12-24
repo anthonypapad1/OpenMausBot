@@ -35,7 +35,7 @@ export function createBotHoldRoutes(deps: BotHoldRouteDeps): RouteHandler {
   return async ({ req, res, path, method, auth, json, readBody }) => {
     if (path === "/api/turns/stop" && method === "POST") {
       const parsed = stopBody.safeParse(await readBody(req, 64_000).catch(() => null));
-      if (!parsed.success) return void json(res, 400, { error: "Send all: true, or botIds: the bots whose work to stop." });
+      if (!parsed.success) return void json(res, 400, { error: "Send all: true, or botIds: the Desks whose work to stop." });
       const botIds = "all" in parsed.data ? deps.bots() : [...new Set(parsed.data.botIds)];
       const missing = botIds.filter((id) => deps.named("bot", id) === null);
       if (missing.length) return void json(res, 404, { error: `No such Desk: ${missing.join(", ")}.`, missing });
@@ -45,7 +45,7 @@ export function createBotHoldRoutes(deps: BotHoldRouteDeps): RouteHandler {
     if (method === "GET") return void json(res, 200, { ...deps.holds.state(), heldBots: deps.holds.heldBots() });
     if (method !== "POST") return PASS;
     const parsed = body.safeParse(await readBody(req, 4_096).catch(() => null));
-    if (!parsed.success) return void json(res, 400, { error: "Send kind (bot or department) with id, or kind all, and paused (true or false)." });
+    if (!parsed.success) return void json(res, 400, { error: "Send kind (Desk or department) with id, or kind all, and paused (true or false)." });
     const { kind, paused } = parsed.data;
     const id = parsed.data.kind === "all" ? ALL.id : parsed.data.id;
     const name = parsed.data.kind === "all" ? ALL.name : deps.named(parsed.data.kind, id);

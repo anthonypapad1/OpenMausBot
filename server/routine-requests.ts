@@ -651,7 +651,7 @@ function cardCopy(
   const nextRunAt = nextForOperation(operation, manager, now, engines);
   const scheduleTimeZone = definition.schedule.type === "cron" ? definition.schedule.timeZone : timeZone;
   const when = operation.action === "run_now" ? "Now" : scheduleText(definition.schedule, timeZone, engines, language);
-  const destination = definition.runOn === "cloud" ? "Bot’s current model on its cloud desktop" : "Bot’s current model, where it usually works";
+  const destination = definition.runOn === "cloud" ? "Desk’s current model on its cloud desktop" : "Desk’s current model, where it usually works";
   const current = operation.action === "create"
     ? null
     : manager.listRoutines().find((routine) => routine.id === operation.routineId) ?? null;
@@ -685,7 +685,7 @@ function cardCopy(
     detail: [
       `Action: ${actionCopy.detail}`,
       `Name: ${name}`,
-      ...(forBot ? [`For: @${redactSecretsInText(forBot.name)} — each run uses that bot's AI and permissions`] : []),
+      ...(forBot ? [`For: @${redactSecretsInText(forBot.name)} — each run uses that Desk's AI and permissions`] : []),
       `Schedule: ${when}`,
       `Next run: ${nextDescription}`,
       ...(definition.schedule.type === "cron" && nextRunAt !== null && operation.action !== "run_now"
@@ -782,7 +782,7 @@ function verifyManageSnapshot(
   if (!current) throw new RoutineRequestError("That routine no longer exists", 404, { terminal: true });
   if (current.updatedAt !== operation.expectedUpdatedAt) {
     throw new RoutineRequestError(
-      "That routine changed after this confirmation card was prepared. Ask the bot to review it and propose the action again.",
+      "That routine changed after this confirmation card was prepared. Ask the Desk to review it and propose the action again.",
       409,
       { terminal: true },
     );
@@ -857,7 +857,7 @@ function revalidateOperation(operation: RoutineRequestOperation, manager: Routin
     throw new RoutineRequestError("Only a repeating routine can also run when Corso starts. A one-time routine just runs at its time.");
   }
   if (schedule?.type === "once" && schedule.at <= now) {
-    throw new RoutineRequestError("That one-time schedule is now in the past. Ask the bot to propose a new time.", 409, { terminal: true });
+    throw new RoutineRequestError("That one-time schedule is now in the past. Ask the Desk to propose a new time.", 409, { terminal: true });
   }
   if (schedule?.type === "interval") {
     const base = operation.action === "create"

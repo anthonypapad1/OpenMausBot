@@ -5,7 +5,7 @@ import { threadEventLogMaxBytes, type AppConfig } from "./config.ts";
 import { DEFAULT_THREAD_EVENT_LOG_MAX_BYTES, threadLogCapOrDefault } from "./thread-log-rotation.ts";
 
 it("a workspace at its bot limit says the limit and what to do about it", () => {
-  expect(botLimitRefusal(100)).toMatch(/already has 100 bots.*To add another, delete a bot you no longer need, or create the new bots in another workspace\./);
+  expect(botLimitRefusal(100)).toMatch(/already has 100 Desks.*To add another, delete a Desk you no longer need, or create the new Desks in another workspace\./);
 });
 
 it("event logs are trimmed past a default ceiling where no limit is set, and past the person's limit where one is", () => {

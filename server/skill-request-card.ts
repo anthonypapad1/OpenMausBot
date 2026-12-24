@@ -17,7 +17,7 @@ export function skillCardCopy(staged: {
 }): { title: string; subtitle: string; tool: string } {
   const warnings = staged.warnings.length ? `\n\nWarnings:\n- ${staged.warnings.join("\n- ")}` : "";
   const references = (staged.files ?? []).filter((file) => file.path !== "SKILL.md").length;
-  const referenceNote = references ? ` It keeps ${references} reference file${references === 1 ? "" : "s"} the bot reads when needed.` : "";
+  const referenceNote = references ? ` It keeps ${references} reference file${references === 1 ? "" : "s"} the Desk reads when needed.` : "";
   return {
     title: staged.action === "create"
       ? `Enable skill "${staged.name}"?`

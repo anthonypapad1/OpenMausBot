@@ -94,7 +94,7 @@ export class McpRequestService {
     if (args.behavior !== "allow" && args.behavior !== "deny") return { status: 400, body: { error: `Answer with ${card.options.join(" or ")}.` } };
     if (args.behavior === "allow" && !ownerReview) {
       return { status: 403, body: { error: this.options.teamCloud ? "Ask a workspace admin to approve this."
-        : "Approve MCP server changes from the desktop app or a paired Full-access device. In a local browser, wait until every bot is idle." } };
+        : "Approve MCP server changes from the desktop app or a paired Full-access device. In a local browser, wait until every Desk is idle." } };
     }
     const duplicate = Boolean(card.answered || card.dismissed || card.expired);
     let settled = request;

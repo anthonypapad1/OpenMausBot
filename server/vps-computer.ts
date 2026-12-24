@@ -925,7 +925,7 @@ export async function removeManagedVpsComputer(
     const instance = scan.instances.find((candidate) => candidate.name === containerName);
     if (!instance) throw Object.assign(new Error("managed VPS computer not found"), { status: 404 });
     if (instance.inUse) {
-      throw Object.assign(new Error("this VPS computer is in use — stop its bot's work first"), { status: 409 });
+      throw Object.assign(new Error("this VPS computer is in use — stop its Desk's work first"), { status: 409 });
     }
     if (confirmName !== instance.name) {
       throw Object.assign(new Error("confirmation no longer matches this VPS computer — refresh and try again"), { status: 400 });

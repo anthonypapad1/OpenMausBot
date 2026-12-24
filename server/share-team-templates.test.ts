@@ -136,7 +136,7 @@ describe("the share tool and the team's templates", () => {
     expect(await call({ action: "add_to_team_library" }, { actingName: "Olive" })).toMatchObject({ status: 201, body: { text: expect.stringContaining("Added Reporter in Acme's templates") } });
     expect((await call({ action: "list_team_library" })).body.text).toContain("added by Olive");
     expect(await call({ action: "add_to_team_library" })).toMatchObject({ status: 201, body: { text: expect.stringContaining("Replaced") } });
-    expect((await call({ action: "list_team_library" })).body.text).toMatch(/- reporter: Reporter \(a bot\), Weekly reports; added 2023-11-14/);
+    expect((await call({ action: "list_team_library" })).body.text).toMatch(/- reporter: Reporter \(a Desk\), Weekly reports; added 2023-11-14/);
     expect(await call({ action: "list_team_library" }, { actsForAdmin: false })).toMatchObject({ status: 403 });
     expect(await call({ action: "import_from_team_library", slug: "nope" })).toMatchObject({ status: 404 });
     expect(await call({ action: "import_from_team_library", slug: "reporter" }, { actsForAdmin: false })).toMatchObject({ status: 403 });

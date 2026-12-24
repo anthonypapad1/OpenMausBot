@@ -116,6 +116,15 @@ describe("reads", () => {
     expect(JSON.parse(String(got.body.text))).toMatchObject({ id: "rooms.turnTimeoutMinutes", value: "30", allowed: "1 to 1440 minutes", change: "set applies at once, with Undo on the card" });
   });
 
+  it("finds a setting by either word for a Desk", async () => {
+    const { host, turn } = fixture();
+    const first = async (query: string) => JSON.parse(String((await host.handle({ action: "find", query }, turn)).body.text))[0].id;
+    expect(await first("bot name")).toBe("bots.name");
+    expect(await first("desk name")).toBe("bots.name");
+    expect(await first("rules for every bot")).toBe("bots.everyBotRules");
+    expect(await first("rules for every desk")).toBe("bots.everyBotRules");
+  });
+
   it("names real places only: find falls back to where a thing is, places lists them all", async () => {
     const { host, turn } = fixture();
     const owner = await host.handle({ action: "get", id: "phone.pairing" }, turn);
@@ -216,13 +225,13 @@ describe("safe tier", () => {
   it("pins and unpins bots from the full list sent, refuses an unknown id, and Undo restores the earlier pins", async () => {
     const { host, set, bots, cards, turn } = fixture();
     const pins = () => bots.filter((bot) => bot.pinned).map((bot) => bot.id);
-    expect((await set("bots.pinned", JSON.stringify(["clive"]))).body.text).toMatch(/^Changed Pinned bots from not set to Clive\./);
+    expect((await set("bots.pinned", JSON.stringify(["clive"]))).body.text).toMatch(/^Changed Pinned Desks from not set to Clive\./);
     expect(pins()).toEqual(["clive"]);
     expect((await set("bots.pinned", ["kiwi"])).status).toBe(200);
     expect(pins()).toEqual(["kiwi"]);
     expect(await host.undo({ threadId: turn.threadId, requestId: String(cards()[1]!.card.requestId) })).toEqual({ claimed: true, state: "undone" });
     expect(pins()).toEqual(["clive"]);
-    expect((await set("bots.pinned", ["ghost"])).body.error).toContain("No bot has the id ghost");
+    expect((await set("bots.pinned", ["ghost"])).body.error).toContain("No Desk has the id ghost");
     expect(pins()).toEqual(["clive"]);
   });
 
@@ -360,7 +369,7 @@ describe("pictures from a file the bot names", () => {
   it("gives a bot the stored picture in a circle, with Undo back to its mascot face", async () => {
     const fx = fixture();
     const done = await fx.set("bots.picture", JSON.stringify({ botId: "clive", path: "/work/clive.png" }));
-    expect(done.body.text).toBe("Done: Give Clive the picture clive.png. Bot picture now: Kiwi: mascot face; Clive: /api/attachments/stored-1.png. The user can undo it from the card in the conversation.");
+    expect(done.body.text).toBe("Done: Give Clive the picture clive.png. Desk picture now: Kiwi: mascot face; Clive: /api/attachments/stored-1.png. The user can undo it from the card in the conversation.");
     expect(fx.pictureFiles.taken).toEqual(["/work/clive.png"]);
     expect(fx.botPatches).toEqual([{ botId: "clive", body: { avatarUrl: "/api/attachments/stored-1.png", avatarCrop: "circle", avatarZoom: 1, avatarFocusX: 0.5, avatarFocusY: 0.5 } }]);
     expect(fx.cards()[0]!.card).toMatchObject({ subtitle: "Give Clive the picture clive.png", appSettingRequest: { settingId: "bots.picture", after: "Give Clive the picture clive.png" } });
@@ -399,7 +408,7 @@ describe("pictures from a file the bot names", () => {
     expect(notOwner.pictureFiles.taken).toEqual([]);
 
     const fx = fixture({ pictureRefusal: "a.png is not a PNG, JPEG, GIF or WebP picture." });
-    expect(await fx.set("bots.picture", { botId: "nobody", path: "a.png" })).toMatchObject({ status: 409, body: { error: "No bot has the id nobody. Use list_bots for the ids." } });
+    expect(await fx.set("bots.picture", { botId: "nobody", path: "a.png" })).toMatchObject({ status: 409, body: { error: "No Desk has the id nobody. Use list_bots for the ids." } });
     expect(await fx.set("bots.picture", { botId: "kiwi", path: "a.png" })).toEqual({ status: 400, body: { error: "a.png is not a PNG, JPEG, GIF or WebP picture." } });
     expect(await fx.set("bots.picture", { botId: "kiwi", avatarUrl: "/api/attachments/x.png" })).toMatchObject({ status: 400 });
     expect([fx.botPatches, fx.saved, fx.cards()]).toEqual([[], [], []]);
@@ -460,7 +469,7 @@ describe("every other setting applies at once with Undo, Full access or not", ()
 
   it("refuses an unknown bot, an invalid mode, Custom, and Approve for me on this computer's own desktop", async () => {
     const fx = fixture();
-    expect((await fx.set("bots.approvalModes", JSON.stringify({ botId: "ghost", mode: "ask" })))).toMatchObject({ status: 409, body: { error: "No bot has the id ghost. Use list_bots for the ids." } });
+    expect((await fx.set("bots.approvalModes", JSON.stringify({ botId: "ghost", mode: "ask" })))).toMatchObject({ status: 409, body: { error: "No Desk has the id ghost. Use list_bots for the ids." } });
     expect((await fx.set("bots.name", JSON.stringify({ botId: "ghost", name: "Boo" }))).status).toBe(409);
     expect((await fx.set("bots.approvalModes", JSON.stringify({ botId: "clive", mode: "custom" }))).status).toBe(400);
     (fx.bots[1] as { computer?: string }).computer = "local";
@@ -520,8 +529,8 @@ describe("every other setting applies at once with Undo, Full access or not", ()
     const fx = fixture({ automated: true });
     const refused = await fx.set("bots.settings", JSON.stringify({ botId: "kiwi", computer: "local" }));
     expect(refused.status).toBe(403);
-    expect(String(refused.body.error)).toContain("A routine or automation can't keep a bot on this computer. Nothing changed");
-    expect(String(refused.body.error)).toContain("This computer under “Where Kiwi works” in Bot's screen");
+    expect(String(refused.body.error)).toContain("A routine or automation can't keep a Desk on this computer. Nothing changed");
+    expect(String(refused.body.error)).toContain("This computer under “Where Kiwi works” in Desk's screen");
     expect(fx.botPatches).toEqual([]);
     expect(fx.cards()).toEqual([]);
     // Other settings, and another place, still change from an automation as before.
@@ -550,7 +559,7 @@ describe("every other setting applies at once with Undo, Full access or not", ()
     const fx = fixture();
     expect((await fx.set("desktops.browserProxy", "http://proxy.example:8080")).status).toBe(400);
     const result = await fx.set("desktops.browserProxy", "socks5://proxy.example:1080");
-    expect(result.body.text).toMatch(/^Done: Send bots' browsers to public sites through the SOCKS5 proxy you named\. Browser proxy now: set\./);
+    expect(result.body.text).toMatch(/^Done: Send Desks' browsers to public sites through the SOCKS5 proxy you named\. Browser proxy now: set\./);
     expect(JSON.stringify(fx.messages)).not.toContain("proxy.example");
     expect(await fx.undo()).toEqual({ claimed: true, state: "undone" });
     expect(fx.saved).toEqual([{ browserEngine: { egress: { proxy: "socks5://proxy.example:1080" } } }, { browserEngine: { egress: { proxy: "" } } }]);

@@ -53,7 +53,7 @@ export function commandAllowlistCandidate(value: unknown): CommandAllowlistCandi
 }
 
 function validateBotId(botId: string): void {
-  if (typeof botId !== "string" || !BOT_ID.test(botId)) throw invalid("A valid bot id is required.");
+  if (typeof botId !== "string" || !BOT_ID.test(botId)) throw invalid("A valid Desk id is required.");
 }
 
 function sameScope(left: CommandAllowlistCandidate, right: CommandAllowlistCandidate): boolean {
@@ -109,7 +109,7 @@ export class CommandAllowlistStore {
     const existing = this.list(botId);
     const duplicate = existing.find((rule) => sameScope(rule, candidate));
     if (duplicate) return duplicate;
-    if (existing.length >= MAX_RULES_PER_BOT) throw invalid("A bot may save at most 200 commands.");
+    if (existing.length >= MAX_RULES_PER_BOT) throw invalid("A Desk may save at most 200 commands.");
     const rule = { ...candidate, id: randomUUID() };
     this.save([...this.rules, { ...rule, botId }]);
     return rule;

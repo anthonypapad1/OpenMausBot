@@ -110,7 +110,7 @@ export class BrowserRoom {
         return null;
       }
       if (await this.#closeOneSpare(others)) continue;
-      if (Date.now() >= until) return `${others.length === 1 ? "1 browser is" : `${others.length} browsers are`} already open on this computer, the most it runs at once. Wait for another bot to finish with its browser, then try again.`;
+      if (Date.now() >= until) return `${others.length === 1 ? "1 browser is" : `${others.length} browsers are`} already open on this computer, the most it runs at once. Wait for another Desk to finish with its browser, then try again.`;
       await new Promise((resolve) => setTimeout(resolve, Math.min(this.#options.pollMs ?? 500, Math.max(1, until - Date.now()))));
     }
   }
