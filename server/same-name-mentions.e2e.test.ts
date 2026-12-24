@@ -128,7 +128,7 @@ it("still sends a name only one bot has, and refuses picks that are not a list o
   for (const mentions of ["not-a-list", [42], Array.from({ length: 21 }, (_, i) => `bot-${i}`)]) {
     const bad = await say("@Marlowe hello", { mentions });
     expect(bad.status).toBe(400);
-    expect(bad.body.error).toBe("mentions must be a list of up to 20 bot ids");
+    expect(bad.body.error).toBe("mentions must be a list of up to 20 Desk ids");
   }
 }, hostTimeout(120_000));
 

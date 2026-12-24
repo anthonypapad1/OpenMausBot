@@ -727,7 +727,7 @@ const threadStarters = new ThreadStarters(join(DATA_DIR, "thread-starters.json")
 const commandAllowlist = new CommandAllowlistStore(join(DATA_DIR, "command-allowlist.json"));
 // Every value saved in the Vault is scrubbed from whatever a bot or a transcript can read.
 const logins = new VaultStore({ dataDir: DATA_DIR, secretChanged: (item) => mcpServersHost.keyChanged(item) });
-removeRetiredAppFiles(DATA_DIR); const emailService = createEmailService({ dataDir: DATA_DIR, publicOnly: Boolean(CLOUD_HOME), refusal: CLOUD_TEAM ? "Email isn't on a Team Cloud yet: every bot there would read the same mailbox." : null }); addHeldSecretScrubber((text) => emailService.scrub(text));
+removeRetiredAppFiles(DATA_DIR); const emailService = createEmailService({ dataDir: DATA_DIR, publicOnly: Boolean(CLOUD_HOME), refusal: CLOUD_TEAM ? "Email isn't on a Team Cloud yet: every Desk there would read the same mailbox." : null }); addHeldSecretScrubber((text) => emailService.scrub(text));
 const heldSecrets = new HeldSecrets(logins);
 addHeldSecretScrubber((text) => heldSecrets.scrub(text));
 const onePassword = new OnePasswordLogins({
@@ -935,7 +935,7 @@ function cloudThreadRefusal(auth: RequestAuth, threadId: string): string | null 
 function cloudGuestSendRefusal(auth: RequestAuth, threadId: string): string | null {
   if (!CLOUD_PERSONAL || auth.kind !== "session" || cloudOwnerSession(auth)) return null;
   return threadStarters.get(threadId) === actorKey(auth)
-    ? null : "On this Cloud you can only write in conversations you started. Start a new conversation with this bot.";
+    ? null : "On this Cloud you can only write in conversations you started. Start a new conversation with this Desk.";
 }
 
 /** The owner's one key across re-pairing; only an admin session is given it. */
@@ -1180,7 +1180,7 @@ function roomAudienceConflict(memberIds: readonly string[], existing: readonly s
   for (const added of members.filter((bot) => !existing.includes(bot.id))) {
     const other = members.find((bot) => bot.id !== added.id && !sameAudience(bot.visibility, added.visibility));
     if (other) {
-      return `Bots in one room must be visible to the same people. ${added.name} and ${other.name} are not: give them the same visibility first, or use separate rooms.`;
+      return `Desks in one room must be visible to the same people. ${added.name} and ${other.name} are not: give them the same visibility first, or use separate rooms.`;
     }
   }
   return null;
@@ -2872,7 +2872,7 @@ function toolScopeForTurn(botId: string) {
   const bot = store.bot(botId);
   if (!bot) throw Object.assign(new Error("no such Desk"), { status: 404 });
   const parsed = parseToolScope(bot.toolScope);
-  if (!parsed.ok) throw Object.assign(new Error("This bot's tool selection is invalid. Open Access settings and save a valid selection before starting a turn."), { status: 409, code: "tool_scope" });
+  if (!parsed.ok) throw Object.assign(new Error("This Desk's tool selection is invalid. Open Access settings and save a valid selection before starting a turn."), { status: 409, code: "tool_scope" });
   return parsed.scope;
 }
 
@@ -3155,7 +3155,7 @@ function handleDesktopTrustedApprovalMessage(raw: unknown): boolean {
     if (bot?.approvalGrant?.requestId === requestId) {
       clearGrant(bot);
     }
-    confirm(false, "The approval confirmation no longer matches this bot");
+    confirm(false, "The approval confirmation no longer matches this Desk");
     return true;
   }
   if (message.type === "approval-trusted-mode-activate") {
@@ -3199,7 +3199,7 @@ function handleDesktopTrustedApprovalMessage(raw: unknown): boolean {
     if (bot?.approvalGrant?.requestId === requestId) {
       clearGrant(bot);
     }
-    activate(false, "The approval activation no longer matches this bot");
+    activate(false, "The approval activation no longer matches this Desk");
     return true;
   }
   if (message.type === "approval-trusted-mode-finalize") {
@@ -3240,7 +3240,7 @@ function handleDesktopTrustedApprovalMessage(raw: unknown): boolean {
     if (bot?.approvalGrant?.requestId === requestId) {
       clearGrant(bot);
     }
-    finalize(false, "The approval finalization no longer matches this bot");
+    finalize(false, "The approval finalization no longer matches this Desk");
     return true;
   }
   if (message.type !== "approval-trusted-mode-set") return false;
@@ -4512,7 +4512,7 @@ store.onChange((change) => {
 const DEFAULT_PAGE = 50;
 
 function guardedRequestSnapshot(botId: string, threadId: string, sendId: string) {
-  if (!store.taskByThread(botId, threadId)) throw requestConflict("No such conversation for this bot");
+  if (!store.taskByThread(botId, threadId)) throw requestConflict("No such conversation for this Desk");
   const activeLeafId = store.activeLeaf(threadId);
   const messages = guardedRequestPath(store.messagesFor(threadId), activeLeafId, sendId);
   const messageId = messages[0].id;
@@ -5023,7 +5023,7 @@ bus.subscribe((event: RuntimeEvent) => {
     if (event.turnId && store.botByThread(event.threadId)) {
       const reply = event.ok ? store.messagesFor(event.threadId).findLast(message =>
         message.role === "bot" && message.kind === "text" && message.turnId === event.turnId)?.text : undefined;
-      const text = event.ok ? reply || event.stopReason || "The bot finished without a text reply"
+      const text = event.ok ? reply || event.stopReason || "The Desk finished without a text reply"
         : stoppedTurnText(event.threadId, event.turnId, undefined, event.stopReason);
       const stop = event.ok ? undefined : turnStops.read(event.threadId, event.turnId), handoffPath = stop?.handoffPath, failure = stop?.cause ?? stop?.error;
       const outcome: DirectTurnOutcome = { ok: event.ok, text: unansweredApprovals.annotate(event.threadId, event.turnId, text.slice(0, 12_000), event.ok), ...approvalAsk(store.botByThread(event.threadId)?.id, event.threadId, event.turnId),
@@ -5158,7 +5158,7 @@ const cacheKeepWarm = createCacheKeepWarm({
     return bot && on ? workspace.windowMinutes * 60_000 : null;
   },
   ineligible: ({ threadId, botId, instanceId }) => {
-    if (!store.bot(botId)) return "the bot was deleted";
+    if (!store.bot(botId)) return "the Desk was deleted";
     if (!store.taskByThread(botId, threadId) && !store.groupByThread(threadId)) return "the thread was deleted";
     const instance = registry.get(instanceId);
     if (!instance?.adapter.cacheKeepWarm) return "this engine cannot keep its cache warm";
@@ -5718,7 +5718,7 @@ function claimTeamComputerLifecycle(computer: TeamComputerRecord): () => void {
 }
 
 function assertTeamComputerChangeIdle(before: BotRecord, after: BotRecord): void {
-  if (sharedVm.keyMovesWhileHeld(before, after)) throw Object.assign(new Error("Hand back control of this bot's computer before changing where it works"), { status: 409 });
+  if (sharedVm.keyMovesWhileHeld(before, after)) throw Object.assign(new Error("Hand back control of this Desk's computer before changing where it works"), { status: 409 });
   const previous = inheritedTeamComputer(before);
   const next = inheritedTeamComputer(after);
   if (previous?.id === next?.id) return;
@@ -5869,7 +5869,7 @@ function mountBotBoat(
           budgetMs: CLOUD_COMPUTER_START_BUDGET_MS,
           onSeated: () => { slot.pendingReason = CLOUD_COMPUTER_STARTING; }, onRestoring: () => { slot.pendingReason = CLOUD_COMPUTER_RESTORING; }, existingOnly: opts.existingOnly && !boatRecovery.replacedRecently(bot.id), onWaking: () => { slot.pendingReason = CLOUD_COMPUTER_WAKING; }, onRestarting: () => { slot.pendingReason = CLOUD_COMPUTER_RESTARTING; }, onReplacing: () => { slot.pendingReason = CLOUD_COMPUTER_REPLACING; },
         });
-        if (!attached) throw new Error(opts.existingOnly ? "this bot no longer has a cloud computer of its own" : "the cloud computer could not be created or reached");
+        if (!attached) throw new Error(opts.existingOnly ? "this Desk no longer has a cloud computer of its own" : "the cloud computer could not be created or reached");
       } catch (error) {
         slot.cause = error instanceof Error ? error.message : String(error);
         slot.limit = boatRecovery.claimSentence(bot.id, error) ?? cloudLimitText(error);
@@ -5937,7 +5937,7 @@ function providerOperationConflict(provider: RemoteComputerProvider): string | n
     return "stop the active VPS turn before changing the SSH config alias";
   }
   if (managedBoatOwners().some((owner) => owner.inUse)) {
-    return `stop active bot work and computer control before changing ${provider === "box" ? "the Boat account" : "the VPS connection"}`;
+    return `stop active Desk work and computer control before changing ${provider === "box" ? "the Boat account" : "the VPS connection"}`;
   }
   if (boatLifecycleBusyBots.size > 0 || computerPreviews.size > 0) {
     return "wait for cloud computer actions to finish before changing provider settings";
@@ -6020,7 +6020,7 @@ async function selectableComputers(bot: BotRecord) {
       ? "The cloud desktop is not set up or running. Open the Screen panel to set it up."
       : surface === "local" ? `This computer is not available to ${bot.name} yet. Ask the person to ${whereWorksControl(bot.name)}.` : "This computer is not configured or running. Open the Screen panel to set it up.";
     try {
-      if (off) reason = "Computer access is Off in this bot's settings.";
+      if (off) reason = "Computer access is Off in this Desk's settings.";
       else if (toolsLeaveOut && surface !== "browser") reason = toolsLeaveOut;
       else if (surface === "cloud") {
         if (bot.cloudBackend === "vps") {
@@ -6151,7 +6151,7 @@ function claimManagedBoatMutation(instance: boat.ManagedBoatInventoryInstance): 
   }
   const owner = managedBoatOwners().find((candidate) => candidate.botId === ownerBotId);
   if (owner?.inUse) {
-    throw Object.assign(new Error("this cloud computer is in use — stop its bot's work first"), { status: 409 });
+    throw Object.assign(new Error("this cloud computer is in use — stop its Desk's work first"), { status: 409 });
   }
   return claimBotComputerLifecycle(ownerBotId);
 }
@@ -6173,7 +6173,7 @@ function claimManagedVpsMutation(containerName: string): () => void {
   if (!owner) return () => {};
   const ownerState = managedBoatOwners().find((candidate) => candidate.botId === owner.id);
   if (ownerState?.inUse) {
-    throw Object.assign(new Error("this VPS computer is in use — stop its bot's work first"), { status: 409 });
+    throw Object.assign(new Error("this VPS computer is in use — stop its Desk's work first"), { status: 409 });
   }
   return claimBotComputerLifecycle(owner.id);
 }
@@ -6506,7 +6506,7 @@ bus.subscribe((event: RuntimeEvent) => {
           role: "bot",
           kind: "activity",
           tool: {
-            name: `Approve for me: ${providerLabel(event.provider)}'s automatic reviewer is not available${model ? ` for ${model}` : ""}, so this bot asks before each action. Choose a model it supports, or Full access, to stop the prompts.`,
+            name: `Approve for me: ${providerLabel(event.provider)}'s automatic reviewer is not available${model ? ` for ${model}` : ""}, so this Desk asks before each action. Choose a model it supports, or Full access, to stop the prompts.`,
             ok: true,
           },
         });
@@ -7470,7 +7470,7 @@ async function finalScreenFrame(_botId: string, threadId: string): Promise<Frame
 function threadTitleGate(bot: Pick<BotRecord, "modelSelection">): { ok: true; instance: ProviderInstance } | { ok: false; refusal: string } {
   if (hostedModels && !hostedModels.allows(bot.modelSelection)) return { ok: false, refusal: hostedModels.error() };
   const instance = registry.get(bot.modelSelection.instanceId);
-  if (!instance?.generateText) return { ok: false, refusal: "this bot's model can't generate a title — rename the thread instead" };
+  if (!instance?.generateText) return { ok: false, refusal: "this Desk's model can't generate a title — rename the thread instead" };
   const refusal = policyModelRefusal(instance);
   if (refusal) return { ok: false, refusal };
   return { ok: true, instance };
@@ -7544,7 +7544,7 @@ async function beginTurn(
   const bot = store.projectBotForTask(botId, threadId);
   if (!bot) throw Object.assign(new Error("no such task"), { status: 404 });
   if (bot.approvalGrant) {
-    throw Object.assign(new Error("this bot's approval level is still being confirmed — try again"), { status: 409, code: "settling" });
+    throw Object.assign(new Error("this Desk's approval level is still being confirmed — try again"), { status: 409, code: "settling" });
   }
   const answer = turnAnswers(threadId, opts);
   let computerSkipped: string | undefined;
@@ -7562,7 +7562,7 @@ async function beginTurn(
   }
   if (threadBusy(botId, threadId)) throw Object.assign(new Error("this thread is already working — interrupt it first"), { status: 409, code: "thread_busy" });
   if (roomTurnHolds(activeGroupTurnForBot(botId), threadId, opts?.allowRoomTurnElsewhere === true)) {
-    throw Object.assign(new Error("the bot is already working in a channel — wait for it to finish"), { status: 409, code: "thread_busy" });
+    throw Object.assign(new Error("the Desk is already working in a channel — wait for it to finish"), { status: 409, code: "thread_busy" });
   }
   if (botAtThreadCapacity(botId, threadId, Boolean(opts?.coordination || opts?.peerAsk || opts?.commsDepth || opts?.cardContinuation || opts?.computerSelectionContinuation))) {
     throw Object.assign(new Error(botThreadLimitText(cfg, botThreadsHost(cloudPlanTier.starter()))), { status: 409, code: "thread_limit" });
@@ -7625,7 +7625,7 @@ async function beginTurn(
   assertModelVariantSupported({ variant, effort }, instance.adapter.capabilities);
   if (effort && !instance.adapter.capabilities.effortLevels?.includes(effort)) {
     throw Object.assign(
-      new Error(`effort "${effort}" is not offered by this bot's engine — choose another level in settings`),
+      new Error(`effort "${effort}" is not offered by this Desk's engine — choose another level in settings`),
       { status: 409 },
     );
   }
@@ -8228,7 +8228,7 @@ async function beginTurn(
       ) {
         const hint = autoVpsOutdated ? VPS_OUTDATED_HINT : vps.vpsUnavailableHint({ automationSource: opts?.automationSource, autoStartVps: bot.autoStartVps, reachable: autoVpsReachable });
         if (opts?.automationSource) skipComputer(new Error(`${autoVpsProblem}. ${hint}`));
-        else vpsUnavailableNote = ` This bot's VPS computer is unavailable this turn (${autoVpsProblem}), so no computer is mounted. Work that needs no screen can go ahead. If the request needs the VPS desktop, do not claim to have used it: say it is unavailable${hint ? ` and what the person can do: ${hint}` : "."}`;
+        else vpsUnavailableNote = ` This Desk's VPS computer is unavailable this turn (${autoVpsProblem}), so no computer is mounted. Work that needs no screen can go ahead. If the request needs the VPS desktop, do not claim to have used it: say it is unavailable${hint ? ` and what the person can do: ${hint}` : "."}`;
       }
       // One reachability rule: a bot is never told about a peer that coordinate_bots would refuse.
       const sectionPeers = personalReach.peers(store.bots, bot, threadId);
@@ -9077,7 +9077,7 @@ async function deleteBotWithLifecycle(botId: string, revalidate: () => void = ()
             const removed = await boat.deleteManagedBoat(cfg, managedBoatOwners(), instance.boxId, instance.name);
             if (removed.pending) {
               throw Object.assign(
-                new Error("The cloud computer deletion has started but is still finishing. The bot was kept; retry in a moment"),
+                new Error("The cloud computer deletion has started but is still finishing. The Desk was kept; retry in a moment"),
                 { status: 409 },
               );
             }
@@ -9149,7 +9149,7 @@ const driverCapabilitiesFor = (instanceId: string) => {
 const chiefPeerTargetRule = (noun: string) => (proposerBotId: string, targetBotId: string): string | null => {
   const proposer = store.bot(proposerBotId);
   const target = store.bot(targetBotId);
-  if (!target) return "that bot no longer exists";
+  if (!target) return "that Desk no longer exists";
   if (!proposer || !chiefLevel(proposer)) return "only a section's Chief of Staff can change another bot's " + noun;
   if (!canManage(proposer, target)) return departmentRefusal(proposer, target) ?? "that bot is not in a department this Chief manages";
   return null;
@@ -9157,11 +9157,11 @@ const chiefPeerTargetRule = (noun: string) => (proposerBotId: string, targetBotI
 const validateModelProposal = (selection: ModelSelection, current?: BotRecord): string | null => {
   const checked = checkedModelSelection(selection, undefined, true);
   if (!checked.ok) return checked.error; const unusable = registry.get(selection.instanceId)?.models.options.find((option) => option.id === selection.model && (option.orgBlocked || option.needsCliUpdate)); if (unusable) return unusable.orgBlocked ? "This account's organization turned that model off. Propose another one." : `That model needs version ${unusable.needsCliUpdate} of its engine's CLI. Update it, or propose another model.`;
-  if (current?.approvalGrant) return "Wait for the approval-level confirmation before changing this bot's model";
+  if (current?.approvalGrant) return "Wait for the approval-level confirmation before changing this Desk's model";
   if (current) {
     const mode = approvalModeFor(current);
     if (!supportsApprovalMode(selection, mode) || engineSwitchNeedsAsk(mode, current.modelSelection, selection)) {
-      return `@${current.name}'s existing permissions are incompatible with that provider. Change its permissions in bot settings, then propose the model change again.`;
+      return `@${current.name}'s existing permissions are incompatible with that provider. Change its permissions in Desk settings, then propose the model change again.`;
     }
   }
   return null;
@@ -9208,7 +9208,7 @@ const teamSetupRequests = new TeamSetupRequestService({
   driverCapabilities: driverCapabilitiesFor, deletionRefusal: sharedVm.deletionRefusal,
   deleteBot: async (botId, revalidate, request) => {
     const result = await deleteBotWithLifecycle(botId, revalidate, request);
-    if (result.status >= 400) throw new TeamSetupError(result.body.error ?? "The bot could not be deleted", result.status);
+    if (result.status >= 400) throw new TeamSetupError(result.body.error ?? "The Desk could not be deleted", result.status);
   },
 });
 
@@ -14361,7 +14361,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
             if (!freshAccess.ok || sandbox.refused(fresh, opaque) ||
                 (call.kind === "tools" && !evaluateConnectorTools(call.names, fresh.connectorTools, serviceSlugs).allowed) ||
                 (call.kind === "unrecognized" && fresh.connectorTools !== undefined)) {
-              refuseDispatch("This bot's connected-app permissions changed. The call was not run.");
+              refuseDispatch("This Desk's connected-app permissions changed. The call was not run.");
             }
             const reservedDrafts = internalCapability.gmailDrafts ??= new Set();
             const nextDrafts = new Set(reservedDrafts);
@@ -14630,7 +14630,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         if (text === undefined) continue;
         const parsed = parseSkillMd(text);
         if ("error" in parsed) return json(res, 422, { error: parsed.error });
-        const extra = skill.files.length - 1, skippedWarnings = extra > 0 ? [`${extra} supporting file${extra === 1 ? "" : "s"} left out — a skill added while making a bot keeps only SKILL.md; import it from the bot's Skills afterwards for the whole folder`] : [];
+        const extra = skill.files.length - 1, skippedWarnings = extra > 0 ? [`${extra} supporting file${extra === 1 ? "" : "s"} left out — a skill added while making a Desk keeps only SKILL.md; import it from the Desk's Skills afterwards for the whole folder`] : [];
         const template = botSkillTemplateSchema.safeParse({ name: parsed.name, description: parsed.description, source: skill.source, text,
           enabled: false, warnings: [...scanSkillText(text), ...skippedWarnings] });
         if (!template.success) return json(res, 422, { error: template.error.message });

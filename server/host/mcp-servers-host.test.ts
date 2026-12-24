@@ -63,7 +63,7 @@ it("moves servers in one bot's folders to that bot once, says so once, and keeps
   host.boot();
   await host.health.settled();
   expect(told).toEqual([
-    { text: "The Blender, Blender-own and Sketch-suite tools only work for Iris, so they're off for your other bots.", about: "iris" },
+    { text: "The Blender, Blender-own and Sketch-suite tools only work for Iris, so they're off for your other Desks.", about: "iris" },
     { text: "The Broken tool doesn't start, so it's off for now. It comes back on its own once it starts.", about: "iris" },
   ]);
   expect((cfg.mcpServers!.blender as { args: string[] }).args).toEqual([join(data, "workspaces", "iris", "tools", "blender-mcp-2", "server.py")]);
@@ -113,7 +113,7 @@ it("never makes a server the own of a deleted bot whose folder was left behind",
 });
 
 it("says it in one plain line per bot", () => {
-  expect(claimedNotice("Iris", ["blender"])).toBe("The Blender tool only works for Iris, so it's off for your other bots.");
+  expect(claimedNotice("Iris", ["blender"])).toBe("The Blender tool only works for Iris, so it's off for your other Desks.");
 });
 
 it("tests a command server as its bot's turns start it, from that bot's own folder, and any other as any bot's", () => {

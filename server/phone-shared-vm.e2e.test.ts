@@ -699,7 +699,7 @@ describe("a person's hold on the shared Local VM", () => {
     await control(api, witness, { action: "take" });
     const refused = await api("DELETE", `/api/bots/${a.id}`);
     expect(refused.status).toBe(409);
-    expect(refused.body.error).toBe("Hand back control of this bot's computer before deleting it");
+    expect(refused.body.error).toBe("Hand back control of this Desk's computer before deleting it");
     expect((await ok("GET", "/api/bots?messages=0")).bots.some((bot: any) => bot.id === a.id)).toBe(true);
     await control(api, witness, { action: "release" });
     expect((await api("DELETE", `/api/bots/${a.id}`)).status).toBe(200);
@@ -728,7 +728,7 @@ describe("a person's hold on the shared Local VM", () => {
       releaseBoat();
       const refused = await deleting;
       expect(refused.status, JSON.stringify(refused.body)).toBe(409);
-      expect(refused.body.error).toBe("Hand back control of this bot's computer before deleting it");
+      expect(refused.body.error).toBe("Hand back control of this Desk's computer before deleting it");
       expect((await ok("GET", "/api/bots?messages=0")).bots.some((bot: any) => bot.id === a.id)).toBe(true);
       expect([boatRow?.id, boatCalls.includes("DELETE /sandboxes/bx_keptbxat")]).toEqual(["bx_keptbxat", false]);
     } finally {

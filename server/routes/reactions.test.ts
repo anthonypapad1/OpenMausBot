@@ -69,8 +69,8 @@ describe("POST /api/threads/:threadId/messages/:messageId/reactions", () => {
   });
 
   it("refuses a Cloud guest in a conversation they did not start", async () => {
-    const { calls, send } = await fixture({ cloudGuestSendRefusal: () => "On this Cloud you can only write in conversations you started. Start a new conversation with this bot." });
-    expect(await send({ emoji: "👍" })).toEqual({ status: 403, body: { error: "On this Cloud you can only write in conversations you started. Start a new conversation with this bot." } });
+    const { calls, send } = await fixture({ cloudGuestSendRefusal: () => "On this Cloud you can only write in conversations you started. Start a new conversation with this Desk." });
+    expect(await send({ emoji: "👍" })).toEqual({ status: 403, body: { error: "On this Cloud you can only write in conversations you started. Start a new conversation with this Desk." } });
     expect(calls).toEqual([]);
   });
 

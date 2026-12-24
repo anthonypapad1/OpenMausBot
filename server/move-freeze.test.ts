@@ -160,7 +160,7 @@ describe("/api/move/freeze", () => {
     const route = createMoveFreezeRoutes({ freeze: createMoveFreeze({ dataDir: dir }), busy: () => null, restart() {} });
     expect(await ask(route, "POST", undefined, { cloud: "https://garage.example.test", place: "Garage server" })).toEqual({ status: 200, body: { frozen: true } });
     expect(await ask(route, "GET")).toEqual({ status: 200, body: { frozen: true, cloud: "https://garage.example.test", place: "Garage server" } });
-    expect(await ask(route, "POST", "/api/bots/b1/messages")).toEqual({ status: 409, body: { error: "This bot lives on Garage server now.", code: "moved" } });
+    expect(await ask(route, "POST", "/api/bots/b1/messages")).toEqual({ status: 409, body: { error: "This Desk lives on Garage server now.", code: "moved" } });
     const relaunched = createMoveFreeze({ dataDir: dir });
     expect([relaunched.place(), relaunched.refusal()]).toEqual(["Garage server", movedRefusal("Garage server")]);
     expect(relaunched.unfreeze()).toBe(true);
@@ -174,7 +174,7 @@ describe("/api/move/freeze", () => {
     const route = createMoveFreezeRoutes({ freeze, busy: () => null, restart() {}, platform: "darwin" });
     expect(await ask(route, "GET", "/api/bots", {}, "loopback", "phone-1"), "not frozen: the phone uses this computer as ever").toBe("pass");
     freeze.freeze("https://omb-t-1.fly.dev");
-    const moved = { status: 410, body: { error: "This computer's bots moved to My Cloud. Open This Mac in the app on this computer to use it from your phone, or open My Cloud.", code: "home_moved" } };
+    const moved = { status: 410, body: { error: "This computer's Desks moved to My Cloud. Open This Mac in the app on this computer to use it from your phone, or open My Cloud.", code: "home_moved" } };
     for (const [method, path] of [["GET", "/api/bots"], ["GET", "/api/events"], ["POST", "/api/bots/b1/messages"], ["GET", "/api/move/freeze"]]) {
       expect(await ask(route, method!, path, {}, "loopback", "phone-1"), `${method} ${path}`).toEqual(moved);
     }
@@ -183,7 +183,7 @@ describe("/api/move/freeze", () => {
     expect(phoneMovedRefusal(null, "win32")).toMatch(/Open This PC in the app/);
     const garage = createMoveFreezeRoutes({ freeze: createMoveFreeze({ dataDir: dataDir() }), busy: () => null, restart() {}, platform: "darwin" });
     await ask(garage, "POST", undefined, { cloud: "https://garage.example.test", place: "Garage server" });
-    expect(await ask(garage, "GET", "/api/bots", {}, "loopback", "phone-1")).toEqual({ status: 410, body: { error: "This computer's bots moved to Garage server. Open Garage server from your phone instead.", code: "home_moved", place: "Garage server" } });
+    expect(await ask(garage, "GET", "/api/bots", {}, "loopback", "phone-1")).toEqual({ status: 410, body: { error: "This computer's Desks moved to Garage server. Open Garage server from your phone instead.", code: "home_moved", place: "Garage server" } });
   });
 
   it("is only for Corso on this computer, never a paired device", async () => {

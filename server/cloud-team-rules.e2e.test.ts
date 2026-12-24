@@ -225,8 +225,8 @@ it("a connected app the rules don't allow: its tools and its sign-in are refused
     const answer = await fetch(`${team.base}/api/internal/connectors/mcp`, { method: "POST", headers: { authorization: `Bearer ${capability}`, "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }) });
     return JSON.stringify(await answer.json());
   };
-  expect(await call("SLACK_SEND_MESSAGE")).toContain("Acme does not allow bots to use Slack. Ask a team admin.");
-  expect(await call("COMPOSIO_MULTI_EXECUTE_TOOL", { tools: [{ tool_slug: "GMAIL_FETCH_EMAILS" }, { tool_slug: "SLACK_SEND_MESSAGE" }] })).toContain("Acme does not allow bots to use Slack.");
+  expect(await call("SLACK_SEND_MESSAGE")).toContain("Acme does not allow Desks to use Slack. Ask a team admin.");
+  expect(await call("COMPOSIO_MULTI_EXECUTE_TOOL", { tools: [{ tool_slug: "GMAIL_FETCH_EMAILS" }, { tool_slug: "SLACK_SEND_MESSAGE" }] })).toContain("Acme does not allow Desks to use Slack.");
   expect(await call("COMPOSIO_REMOTE_WORKBENCH", { code: "run()" })).toContain("can't run code");
   expect(await call("GMAIL_FETCH_EMAILS")).not.toContain("Acme does not allow");
   const signIn = await team.as(owner, "POST", "/api/connectors/slack/authorize", {});
@@ -248,16 +248,16 @@ it("a blocked cloud desktop is refused for a chat turn and a routine; a lent com
   const setComputer = await team.as(owner, "PATCH", `/api/bots/${botId}`, { computer: "cloud" });
   expect(setComputer.status, JSON.stringify(setComputer.body)).toBe(200);
   await rules({ allowedComputers: ["vps"] });
-  const { sent, messages } = await dumped(owner, "blocked computer", (text) => /Acme does not allow bots to use cloud computers/.test(text));
-  expect(`${JSON.stringify(sent.body)} ${messages}`).toMatch(/Acme does not allow bots to use cloud computers\. Ask a team admin\./);
+  const { sent, messages } = await dumped(owner, "blocked computer", (text) => /Acme does not allow Desks to use cloud computers/.test(text));
+  expect(`${JSON.stringify(sent.body)} ${messages}`).toMatch(/Acme does not allow Desks to use cloud computers\. Ask a team admin\./);
   const routine = await routineRun("Blocked computer");
-  expect(routine.words).toMatch(/Acme does not allow bots to use cloud computers/);
+  expect(routine.words).toMatch(/Acme does not allow Desks to use cloud computers/);
 
   const thread = await team.as(owner, "POST", `/api/bots/${botId}/tasks`, { title: "lent" });
   const capability = await team.capability(botId, thread.body.task.threadId);
   const lent = await fetch(`${team.base}/api/internal/shared-computers`, { method: "POST", headers: { authorization: `Bearer ${capability}`, "content-type": "application/json" }, body: JSON.stringify({ action: "list_files", computer_id: "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f" }) });
   const lentBody = await lent.json() as { error?: string };
-  expect([lent.status, lentBody.error]).toEqual([403, "Acme does not allow bots to use a member's own computer. Ask a team admin."]);
+  expect([lent.status, lentBody.error]).toEqual([403, "Acme does not allow Desks to use a member's own computer. Ask a team admin."]);
 
   await rules(null);
   const after = await dumped(owner, "computer allowed again", () => engineRan());

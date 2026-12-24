@@ -141,7 +141,7 @@ describe("CalendarCallManager", () => {
 
   it("validates participants, schedules, duration, and attachments", () => {
     const calls = manager();
-    expect(() => calls.create(input({ botIds: [] }))).toThrow(/at least one bot/i);
+    expect(() => calls.create(input({ botIds: [] }))).toThrow(/at least one Desk/i);
     expect(() => calls.create(input({ botIds: ["missing"] }))).toThrow(/no longer exist/i);
     expect(() => calls.create(input({ durationMinutes: 4 }))).toThrow(
       "Call duration must be between 5 and 240 minutes",

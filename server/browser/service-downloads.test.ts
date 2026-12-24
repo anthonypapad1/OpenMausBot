@@ -99,7 +99,7 @@ describe("browser download lifetime", () => {
       expect(await service.closeUnused(target.session)).toBe(false);
       if (kind === "capacity") {
         expect(settledBeforeDeadline).toBe(false);
-        expect(refused).toMatchObject({ message: expect.stringContaining("Wait for another bot to finish with its browser") });
+        expect(refused).toMatchObject({ message: expect.stringContaining("Wait for another Desk to finish with its browser") });
       }
       claims.release(owner);
       if (kind === "idle") expect(await service.closeIdle(1)).toEqual([target.key]);

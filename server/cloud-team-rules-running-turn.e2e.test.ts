@@ -172,11 +172,11 @@ it("a connected-app tool is refused from the moment the rule lands, mid-turn, an
   const { launched, words } = await ruleLandsMidTurn({ allowedApps: ["slack"] }, [GMAIL, WAIT, GMAIL], "uses an app", { ready: () => callsBy() === before + 1 });
   expect(Object.keys(launched.mcpConfig?.mcpServers ?? {})).toContain("composio");
   expect(callsBy()).toBe(before + 1);
-  expect(words).toMatch(/Acme does not allow bots to use Gmail\. Ask a team admin\./);
+  expect(words).toMatch(/Acme does not allow Desks to use Gmail\. Ask a team admin\./);
 }, hostTimeout(120_000));
 
 it("a computer it has not claimed yet is refused from the moment the rule lands: the turn stops there, in the rule's words", async () => {
-  const refusal = "Acme does not allow bots to use cloud computers. Ask a team admin.";
+  const refusal = "Acme does not allow Desks to use cloud computers. Ask a team admin.";
   expect((await team.as(owner, "PATCH", `/api/bots/${botId}`, { computer: "cloud" })).status).toBe(200);
   try {
     const { launched, words } = await ruleLandsMidTurn({ allowedComputers: ["vps"] }, [WAIT, { name: "screenshot", server: "computer", input: {} }], "uses a computer", { ended: refusal });

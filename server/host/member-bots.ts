@@ -4,7 +4,7 @@ import { botOwner } from "../../shared/bot-owner.ts";
 import { accessOf, type AccessBot } from "../bot-visibility.ts";
 import type { RequestAuth } from "../request-auth.ts";
 
-export const SHARED_BOT_DELETE_REFUSAL = "Only an admin can delete a bot that is shared. Stop sharing it first, or ask an admin.";
+export const SHARED_BOT_DELETE_REFUSAL = "Only an admin can delete a Desk that is shared. Stop sharing it first, or ask an admin.";
 
 /** Whether anyone but whoever looks after the bot is given it by its sharing. */
 export function sharedBeyondOwner(bot: AccessBot): boolean {

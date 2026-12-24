@@ -88,7 +88,7 @@ export function createBurstHost(deps: BurstHostDeps): BurstManager & { model(bot
     },
     startChild(burst, child, text, done) {
       const bot = store.bot(burst.botId);
-      if (!bot) return Promise.reject(new Error("The bot is no longer here."));
+      if (!bot) return Promise.reject(new Error("The Desk is no longer here."));
       return deps.startTurn(bot.id, text, { threadId: child.threadId, peerAsk: { botId: bot.id, name: bot.name }, origin: deps.origin(burst), allowRoomTurnElsewhere: true,
         onSettled: (result) => { done(outcomeOf(result)); }, onDispatchError: (message) => { done({ ok: false, text: message }); } }).then(() => undefined);
     },
@@ -96,7 +96,7 @@ export function createBurstHost(deps: BurstHostDeps): BurstManager & { model(bot
       if (child.threadId) deps.stop(burst.botId, child.threadId, "The person cancelled this burst.");
     },
     async startMerge(burst, text, done) {
-      if (!store.bot(burst.botId)) throw new Error("The bot is no longer here.");
+      if (!store.bot(burst.botId)) throw new Error("The Desk is no longer here.");
       if (deps.threadBusy(burst.botId, burst.threadId)) return false;
       await deps.startTurn(burst.botId, text(), { threadId: burst.threadId, cardContinuation: true, ...(burst.cardMessageId ? { requestMessageId: burst.cardMessageId } : {}), origin: deps.origin(burst), allowRoomTurnElsewhere: true,
         onSettled: (result) => { done(outcomeOf(result)); }, onDispatchError: (message) => { done({ ok: false, text: message }); } });
@@ -149,7 +149,7 @@ export function burstDefaultModel(input: { own: ModelSelection; catalog(instance
   return input.usable(selection) ? selection : input.own;
 }
 
-export const BURST_ROOM_REFUSAL = "A burst runs from a bot's own chat, not a room. Ask the person to start it there.";
+export const BURST_ROOM_REFUSAL = "A burst runs from a Desk's own chat, not a room. Ask the person to start it there.";
 export const BURST_OUTSIDE_REFUSAL = "This work came in from outside, so it can't open a burst. Finish it here.";
 
 /** Who may open a burst: a person's own request in the bot's own chat, the same rule as opening a thread on yourself. */

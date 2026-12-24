@@ -359,7 +359,7 @@ export class BrowserService {
         await this.#stop(candidate, { kind: "idle", pages: [] });
         continue;
       }
-      if (Date.now() >= until) throw new Error(`${others.length} browsers are already open on this computer, the most it runs at once. Wait for another bot to finish with its browser, then try again.`);
+      if (Date.now() >= until) throw new Error(`${others.length} browsers are already open on this computer, the most it runs at once. Wait for another Desk to finish with its browser, then try again.`);
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
   }

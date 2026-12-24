@@ -373,7 +373,7 @@ export function createChannelRoutes(deps: ChannelRouteDeps): RouteHandler {
         return json(res, 400, { error: "threadId must be a task id" });
       }
       const mentions = parseMentionPicks(body.mentions);
-      if (mentions === null) return json(res, 400, { error: "mentions must be a list of up to 20 bot ids" });
+      if (mentions === null) return json(res, 400, { error: "mentions must be a list of up to 20 Desk ids" });
       const threadId = body.threadId ?? group.threadId;
       const trigger = usageTriggerFor(auth);
       const ownsThread = group.dm
@@ -437,10 +437,10 @@ export function createChannelRoutes(deps: ChannelRouteDeps): RouteHandler {
           // A new pick only (a retry above keeps its receipt): every page bot must still be here and free to answer.
           const pageBotIds = roomPickBots(pick);
           if (!pageBotIds.every((id) => current.memberIds.includes(id) && store.bot(id))) {
-            throw Object.assign(new Error("the bot that made this page is no longer in this room"), { status: 409 });
+            throw Object.assign(new Error("the Desk that made this page is no longer in this room"), { status: 409 });
           }
           if (!current.dm && pageBotIds.some((id) => current.holds?.[id])) {
-            throw Object.assign(new Error("the bot that made this page is on hold in this room; let it answer again first"), { status: 409 });
+            throw Object.assign(new Error("the Desk that made this page is on hold in this room; let it answer again first"), { status: 409 });
           }
           // A program on this machine (a bot's shell, a script) reads the ids it can send again with; a person never sees them.
           const sameName = auth.kind === "loopback" && !browserOrigin

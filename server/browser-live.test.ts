@@ -104,7 +104,7 @@ async function open({ botId = "bot-a", session = "profile-a", owner = "admin-a",
 describe("restarting a browser bots are using", () => {
   it("is refused while a busy bot still works in it, and allowed when it waits on the person there or the browser no longer answers", () => {
     expect(browserRestartRefusal(false, [])).toBeNull();
-    expect(browserRestartRefusal(false, [{ waitingOnBrowser: false }])).toBe("Stop every bot using this profile before restarting its browser.");
+    expect(browserRestartRefusal(false, [{ waitingOnBrowser: false }])).toBe("Stop every Desk using this profile before restarting its browser.");
     expect(browserRestartRefusal(false, [{ waitingOnBrowser: true }])).toBeNull();
     expect(browserRestartRefusal(false, [{ waitingOnBrowser: true }, { waitingOnBrowser: false }])).not.toBeNull();
     expect(browserRestartRefusal(true, [{ waitingOnBrowser: false }])).toBeNull();
@@ -1260,7 +1260,7 @@ describe("opening a view while the bot holds the browser", () => {
     const { res, opening } = start();
     await vi.advanceTimersByTimeAsync(11 * 60_000);
     await opening;
-    expect(res.events("error")).toEqual([{ retryable: false, message: "The bot is still using this browser. Reconnect when it has finished." }]);
+    expect(res.events("error")).toEqual([{ retryable: false, message: "The Desk is still using this browser. Reconnect when it has finished." }]);
     expect(res.writableEnded).toBe(true);
     const delays = execute.mock.calls.length;
     await vi.advanceTimersByTimeAsync(60_000);

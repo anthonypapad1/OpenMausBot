@@ -86,7 +86,7 @@ export function mcpServerServes(server: object & { bot?: string }, botId: string
 export function mcpServerProblemFor(servers: Record<string, unknown> | undefined, name: string, botId: string): string | null {
   const server = servers && Object.hasOwn(servers, name) ? servers[name] : undefined;
   if (!server || typeof server !== "object") return "no such server";
-  return mcpServerServes(server, botId) ? null : "that server belongs to another bot";
+  return mcpServerServes(server, botId) ? null : "that server belongs to another Desk";
 }
 
 /** How many MCP servers one bot can use: the shared ones plus its own. */
@@ -112,7 +112,7 @@ export function mcpServerLimitError(current: Record<string, unknown>, adding: re
   if (total > MAX_MCP_SERVERS_TOTAL) return `You can add at most ${MAX_MCP_SERVERS_TOTAL} MCP servers in all.`;
   if (shared + mostOwn <= MAX_MCP_SERVERS) return null;
   return mostOwn
-    ? `A bot can use at most ${MAX_MCP_SERVERS} MCP servers: the shared ones plus its own.`
+    ? `A Desk can use at most ${MAX_MCP_SERVERS} MCP servers: the shared ones plus its own.`
     : `You can add at most ${MAX_MCP_SERVERS} MCP servers.`;
 }
 
@@ -432,7 +432,7 @@ export type DisabledMcpServerAdd =
   | { ok: true; name: string; server: StoredMcpServer; next: Record<string, unknown> }
   | { ok: false; status: number; error: string };
 
-const BOT_CANNOT_SWITCH = "A bot cannot change the on/off switch. The server is saved off, and only the user can turn it on in MCP server settings.";
+const BOT_CANNOT_SWITCH = "A Desk cannot change the on/off switch. The server is saved off, and only the user can turn it on in MCP server settings.";
 
 /** Never probes or launches; the caller still applies organisation policy before writing. `ownerOf` names the bot the
  * server will belong to (worked out by the caller, never taken from the body), so the per-bot limit counts it there. */

@@ -302,11 +302,11 @@ export class LiveV1 {
     }
     if (action.type === "take") {
       const before = this.#service.heldBy(viewer.session);
-      if (before !== null && before !== viewer.person) throw this.#refusal(viewer, "Another browser view or bot action is using this browser. Try again shortly.");
+      if (before !== null && before !== viewer.person) throw this.#refusal(viewer, "Another browser view or Desk action is using this browser. Try again shortly.");
       const busy = this.#service.profiles().find((profile) => profile.session === viewer.session)?.control.agents ?? 0;
       await core.input({ type: "takeControl" });
       this.#controlAll(viewer.session);
-      if (!core.controlState().controlling) throw this.#refusal(viewer, "Another browser view or bot action is using this browser. Try again shortly.");
+      if (!core.controlState().controlling) throw this.#refusal(viewer, "Another browser view or Desk action is using this browser. Try again shortly.");
       if (!this.#current(viewer)) { this.#close(viewer); throw new BrowserLiveError("This browser view closed.", 409); }
       return { ok: true, waited: busy > 0 };
     }

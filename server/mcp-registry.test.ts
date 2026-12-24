@@ -18,7 +18,7 @@ describe("a team setup plan's MCP server", () => {
     const servers = { hindsight: {}, notes: { bot: "clive" } };
     expect(mcpServerProblemFor(servers, "hindsight", "ada")).toBeNull();
     expect(mcpServerProblemFor(servers, "notes", "clive")).toBeNull();
-    expect(mcpServerProblemFor(servers, "notes", "ada")).toBe("that server belongs to another bot");
+    expect(mcpServerProblemFor(servers, "notes", "ada")).toBe("that server belongs to another Desk");
     expect(mcpServerProblemFor(servers, "constructor", "ada")).toBe("no such server");
     expect(mcpServerProblemFor(undefined, "hindsight", "ada")).toBe("no such server");
   });
@@ -151,7 +151,7 @@ describe("addDisabledMcpServer", () => {
     expect(addDisabledMcpServer(current, { name: "other", command: "npx", enabled: true })).toEqual({
       ok: false,
       status: 400,
-      error: "A bot cannot change the on/off switch. The server is saved off, and only the user can turn it on in MCP server settings.",
+      error: "A Desk cannot change the on/off switch. The server is saved off, and only the user can turn it on in MCP server settings.",
     });
     expect(addDisabledMcpServer(current, { name: "other", command: "npx", enabled: false }).ok).toBe(false);
     expect(current).toEqual({ notes });
@@ -446,7 +446,7 @@ describe("a web connection that is one bot's own", () => {
     const servers: Record<string, unknown> = { theirs: { ...mine(99), bot: "other-bot" } };
     for (let i = 0; i < 19; i++) servers[`m${i}`] = mine(i);
     expect(mcpServerLimitError(servers, [mine(19)])).toBeNull();
-    expect(mcpServerLimitError(servers, [mine(19), mine(20)])).toBe(`A bot can use at most ${MAX_MCP_SERVERS} MCP servers: the shared ones plus its own.`);
+    expect(mcpServerLimitError(servers, [mine(19), mine(20)])).toBe(`A Desk can use at most ${MAX_MCP_SERVERS} MCP servers: the shared ones plus its own.`);
   });
 
   it("an sse connection can be one bot's own too", () => {

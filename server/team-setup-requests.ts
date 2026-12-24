@@ -39,7 +39,7 @@ const planSchema = z.object({
   operations: z.array(z.discriminatedUnion("action", [
     z.object({ action: z.literal("create"), key: z.string().trim().min(1).max(80), fields: fieldsSchema }).strict(),
     z.object({ action: z.literal("update"), botId: z.string().min(1).max(128), fields: fieldsSchema }).strict(),
-  ])).min(1).max(MAX_SETUP_BOTS, `Review at most ${MAX_SETUP_BOTS} bots in one setup`),
+  ])).min(1).max(MAX_SETUP_BOTS, `Review at most ${MAX_SETUP_BOTS} Desks in one setup`),
 }).strict();
 
 function takenKeys(path: readonly PropertyKey[]): string {
@@ -149,7 +149,7 @@ export class TeamSetupRequestService {
     if (targetSection !== undefined) result.section = targetSection;
     if (chiefOfStaff !== undefined) result.chiefOfStaff = chiefOfStaff;
     if (rawCwd !== undefined) {
-      if (current) throw new TeamSetupError("A working folder can only be chosen when creating a bot; propose_profile changes it later");
+      if (current) throw new TeamSetupError("A working folder can only be chosen when creating a Desk; propose_profile changes it later");
       const checked = validateBotCwd(rawCwd);
       if (!checked.ok) throw new TeamSetupError(checked.error);
       result.cwd = checked.cwd ?? "";
@@ -161,7 +161,7 @@ export class TeamSetupRequestService {
       result.modelSelection = selection;
     }
     if (mcpServers !== undefined) {
-      if (!current) throw new TeamSetupError("MCP servers can only be chosen for an existing bot; a new bot starts with the Chief's apps");
+      if (!current) throw new TeamSetupError("MCP servers can only be chosen for an existing Desk; a new Desk starts with the Chief's apps");
       const names = [...new Set(mcpServers)];
       for (const name of names) {
         const problem = mcpServerNameError(name) ?? this.options.mcpServerProblem?.(name, current.id) ?? null;
@@ -185,14 +185,14 @@ export class TeamSetupRequestService {
     const targets = new Set<string>();
     const projected = this.options.store.bots.map((bot) => ({ id: bot.id, name: bot.name, section: section(bot.section), chiefOfStaff: bot.chiefOfStaff, hidden: bot.hidden, createdBy: bot.createdBy, reportsTo: bot.reportsTo }));
     for (const operation of request.operations) {
-      if (targets.has(operation.botId)) throw new TeamSetupError("A bot appears twice in the prepared setup");
+      if (targets.has(operation.botId)) throw new TeamSetupError("A Desk appears twice in the prepared setup");
       targets.add(operation.botId);
       const target = this.options.store.bot(operation.botId);
       if (operation.action === "create") {
-        if (target) throw new TeamSetupError("A proposed bot already exists. Review a new proposal.", 409);
-        if (!operation.fields.name?.trim() || !operation.fields.title?.trim() || !operation.fields.soul?.trim() || !operation.fields.modelSelection) throw new TeamSetupError("Each new bot needs a name, title, soul instructions, and exact model selection");
+        if (target) throw new TeamSetupError("A proposed Desk already exists. Review a new proposal.", 409);
+        if (!operation.fields.name?.trim() || !operation.fields.title?.trim() || !operation.fields.soul?.trim() || !operation.fields.modelSelection) throw new TeamSetupError("Each new Desk needs a name, title, soul instructions, and exact model selection");
       } else {
-        if (!target || target.hidden) throw new TeamSetupError("A target bot is outside this Chief's authorized team", 403);
+        if (!target || target.hidden) throw new TeamSetupError("A target Desk is outside this Chief's authorized team", 403);
         if (!this.options.hasTeamAuthority(chief, target.section)) throw new TeamSetupError(outsideDepartmentReason(chief, target), 403);
         if (teamSetupRevision(target, operation.fields) !== operation.expectedRevision) throw new TeamSetupError(`@${target.name} changed. This setup was cancelled; review a new proposal.`, 409);
         const sourceThreadId = immediate && target.id === chief.id ? request.threadId : undefined;
@@ -210,7 +210,7 @@ export class TeamSetupRequestService {
       if (at < 0) projected.push(next); else projected[at] = next;
     }
     const creating = request.operations.filter((op) => op.action === "create").length;
-    if (this.options.store.bots.length + creating > this.options.maxBots) throw new TeamSetupError("This setup exceeds the workspace bot limit", 409);
+    if (this.options.store.bots.length + creating > this.options.maxBots) throw new TeamSetupError("This setup exceeds the workspace Desk limit", 409);
     for (const name of request.newTeams) if (!request.operations.some((op) => section(op.fields.section) === name)) throw new TeamSetupError(`New team ${JSON.stringify(name)} needs a specialist in this setup`);
     for (const operation of request.operations) {
       const candidate = projected.find((bot) => bot.id === operation.botId)!;
@@ -234,19 +234,19 @@ export class TeamSetupRequestService {
     for (const operation of parsed.data.operations) {
       const key = operation.action === "create" ? `create:${operation.key}` : `update:${operation.botId}`;
       const previous = combined.get(key);
-      if (operation.fields.soul !== undefined && operation.fields.soulAppend !== undefined) throw new TeamSetupError("Use either soul or soulAppend for a bot, not both");
+      if (operation.fields.soul !== undefined && operation.fields.soulAppend !== undefined) throw new TeamSetupError("Use either soul or soulAppend for a Desk, not both");
       // Repeated added rules for one bot all land, in order; any other repeated field keeps its last value.
       const soulAppend = [previous?.fields.soulAppend, operation.fields.soulAppend].filter(Boolean).join("\n\n") || undefined;
       combined.set(key, { ...operation, fields: { ...previous?.fields, ...operation.fields, soulAppend } });
     }
     const entries = [...combined.values()];
-    if (entries.filter((operation) => operation.action === "create").length > MAX_NEW_BOTS) throw new TeamSetupError(`Review at most ${MAX_NEW_BOTS} new bots in one setup`);
+    if (entries.filter((operation) => operation.action === "create").length > MAX_NEW_BOTS) throw new TeamSetupError(`Review at most ${MAX_NEW_BOTS} new Desks in one setup`);
     const operations: TeamSetupOperation[] = entries.map((operation) => {
       const target = operation.action === "update" ? this.options.store.bot(operation.botId) : undefined;
       const { soulAppend, ...requested } = operation.fields;
       if (soulAppend !== undefined) {
-        if (operation.action === "create") throw new TeamSetupError("soulAppend only adds to an existing bot's instructions; give a new bot its full soul");
-        if (requested.soul !== undefined) throw new TeamSetupError("Use either soul or soulAppend for a bot, not both");
+        if (operation.action === "create") throw new TeamSetupError("soulAppend only adds to an existing Desk's instructions; give a new Desk its full soul");
+        if (requested.soul !== undefined) throw new TeamSetupError("Use either soul or soulAppend for a Desk, not both");
         // A bot this Chief may not change is never read here; validate() refuses it.
         if (target && !target.hidden && this.options.hasTeamAuthority(chief, target.section)) {
           // Re-saving runs the whole text through redaction; never let an added rule rewrite what the bot already had.
@@ -276,7 +276,7 @@ export class TeamSetupRequestService {
   private prepareDeletion(args: DeletionArgs) {
     const chief = this.chief(args.botId);
     const target = this.options.store.bot(args.targetBotId);
-    if (!target) throw new TeamSetupError("That bot no longer exists", 404);
+    if (!target) throw new TeamSetupError("That Desk no longer exists", 404);
     if (!args.reason.trim() || args.reason.length > 500) throw new TeamSetupError("A deletion reason of at most 500 characters is required");
     const request: TeamSetupRequest = { version: 1, requestId: newId(), botId: args.botId, threadId: args.threadId,
       reason: redactSecretsInText(args.reason), createdAt: Date.now(), requesterRevision: teamSetupRevision(chief), newTeams: [], operations: [],
@@ -305,7 +305,7 @@ export class TeamSetupRequestService {
     if (!permission.ok) throw new TeamSetupError(permission.error, permission.status);
     const chief = this.chief(request.botId);
     const lines = [`Why: ${request.reason}`];
-    if (request.deletion) lines.push(`Delete @${request.deletion.name} (${request.deletion.botId}).`, "Permanently removes this bot, all its conversations, memory, instructions, skills, and any computer owned only by it. Generated project files and shared department computers remain. Active work or an unavailable provider can block deletion safely.");
+    if (request.deletion) lines.push(`Delete @${request.deletion.name} (${request.deletion.botId}).`, "Permanently removes this Desk, all its conversations, memory, instructions, skills, and any computer owned only by it. Generated project files and shared department computers remain. Active work or an unavailable provider can block deletion safely.");
     if (request.newTeams.length) {
       lines.push(`Create departments: ${request.newTeams.map((name) => JSON.stringify(name)).join(", ")}.`);
       if (!request.operations.some(op => op.botId === chief.id && op.fields.chiefOfStaff === false)) {
@@ -314,10 +314,10 @@ export class TeamSetupRequestService {
     }
     for (const operation of request.operations) {
       const current = this.options.store.bot(operation.botId);
-      lines.push(`\n${operation.action === "create" ? "Create" : "Update"} @${operation.fields.name ?? current?.name} (${operation.action === "create" ? "new bot" : operation.botId})`);
+      lines.push(`\n${operation.action === "create" ? "Create" : "Update"} @${operation.fields.name ?? current?.name} (${operation.action === "create" ? "new Desk" : operation.botId})`);
       for (const [key, value] of Object.entries(operation.fields)) {
         if (key === "chiefOfStaff") {
-          lines.push(`Chief of Staff: ${current?.chiefOfStaff ? "Yes" : "No"} → ${value ? "Yes" : "No"}.${value ? " May coordinate and configure bots in this department." : " Access to additional departments is removed."}`);
+          lines.push(`Chief of Staff: ${current?.chiefOfStaff ? "Yes" : "No"} → ${value ? "Yes" : "No"}.${value ? " May coordinate and configure Desks in this department." : " Access to additional departments is removed."}`);
           continue;
         }
         if (key === "soul") {
@@ -344,13 +344,13 @@ export class TeamSetupRequestService {
     if (!request.deletion) {
       lines.push("\nDefault models apply to groups and new threads. Every existing thread keeps its current model and permissions.");
       if (request.operations.some((operation) => operation.action === "create")) {
-        lines.push(`New bots stay owner-owned after creation: the same connected apps as @${chief.name}, the workspace's default access level, a private workspace by default, avatar untouched.`);
+        lines.push(`New Desks stay owner-owned after creation: the same connected apps as @${chief.name}, the workspace's default access level, a private workspace by default, avatar untouched.`);
       }
       lines.push(touchesMcp(request) ? "Other execution permissions are unchanged." : "Existing execution permissions are unchanged.");
     }
     if (!immediate) lines.push("After this decision the Chief continues once with the result.");
     const title = request.deletion ? `Delete @${request.deletion.name}?`
-      : `Apply setup for ${request.operations.length} ${request.operations.length === 1 ? "bot" : "bots"}?`;
+      : `Apply setup for ${request.operations.length} ${request.operations.length === 1 ? "Desk" : "Desks"}?`;
     const detail = lines.join("\n");
     return {
       title, subtitle: detail, options: request.deletion ? ["Delete Desk", "Cancel"] : ["Apply setup", "Cancel"], requestId: request.requestId,
@@ -466,7 +466,7 @@ export class TeamSetupRequestService {
     });
     const ids = Object.keys(revisions);
     if (changed(ids)) return { ...cannot(UNDO_STALE), stale: true };
-    if (ids.some((id) => this.options.targetBusy(id))) return cannot("Wait for the bots this setup changed to finish their work, then undo.");
+    if (ids.some((id) => this.options.targetBusy(id))) return cannot("Wait for the Desks this setup changed to finish their work, then undo.");
     const refusal = created.map((id) => this.options.deletionRefusal(id)).find((reason) => reason !== null);
     if (refusal) return cannot(refusal);
     try {

@@ -7,8 +7,8 @@ import { redactSecretsInText } from "./redact.ts";
 import type { BotRecord } from "./store.ts";
 
 const MAX_REASON = 500;
-const STALE = "This bot's default model changed after this card was prepared. Ask the bot to review it and propose again.";
-const NO_SUCH_BOT = "That bot no longer exists";
+const STALE = "This Desk's default model changed after this card was prepared. Ask the Desk to review it and propose again.";
+const NO_SUCH_BOT = "That Desk no longer exists";
 
 export interface OptionCardLike {
   title: string;

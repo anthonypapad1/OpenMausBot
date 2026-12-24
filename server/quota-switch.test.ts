@@ -728,13 +728,13 @@ describe("quota switch", () => {
 
     it("says so when the resend could not start", async () => {
       const card = (await failed(QUOTA, { messageId: said("hi") }))!;
-      resend.mockRejectedValueOnce(new Error("this bot has reached its limit of 3 parallel threads"));
+      resend.mockRejectedValueOnce(new Error("this Desk has reached its limit of 3 parallel threads"));
 
       await answer(card, "Codex");
 
       expect(thread().modelSelection.instanceId).toBe("codex");
       expect(notices()).toContainEqual({
-        name: "notice: could not continue on Codex — this bot has reached its limit of 3 parallel threads", ok: false,
+        name: "notice: could not continue on Codex — this Desk has reached its limit of 3 parallel threads", ok: false,
       });
     });
 

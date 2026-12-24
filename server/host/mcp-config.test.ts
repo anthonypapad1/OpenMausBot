@@ -185,7 +185,7 @@ describe("how many MCP servers fit", () => {
     const { cfg, config } = fixture();
     fill(cfg, 2, () => remote(), "shared");
     fill(cfg, 18, () => own("bot-a"), "a");
-    expect(config.add("a18", own("bot-a"))).toEqual({ status: 400, error: "A bot can use at most 20 MCP servers: the shared ones plus its own." });
+    expect(config.add("a18", own("bot-a"))).toEqual({ status: 400, error: "A Desk can use at most 20 MCP servers: the shared ones plus its own." });
     expect(config.add("b0", own("bot-b"))).toMatchObject({ status: 201 });
     fill(cfg, 17, () => own("bot-b"), "b-more");
     expect(Object.keys(cfg.mcpServers ?? {})).toHaveLength(38);
@@ -199,7 +199,7 @@ describe("how many MCP servers fit", () => {
     cfg.mcpServers = {};
     fill(cfg, 1, () => remote(), "s");
     fill(cfg, 19, () => own("bot-a"), "a");
-    expect(config.add("extra", remote())).toEqual({ status: 400, error: "A bot can use at most 20 MCP servers: the shared ones plus its own." });
+    expect(config.add("extra", remote())).toEqual({ status: 400, error: "A Desk can use at most 20 MCP servers: the shared ones plus its own." });
   });
 
   it("holds at most 100 servers in all", () => {
@@ -212,7 +212,7 @@ describe("how many MCP servers fit", () => {
     const { cfg, config } = fixture();
     fill(cfg, 20, () => own("bot-a"), "a");
     fill(cfg, 1, () => own("bot-b"), "b");
-    expect(config.replace("b0", own("bot-a"))).toEqual({ status: 400, error: "A bot can use at most 20 MCP servers: the shared ones plus its own." });
+    expect(config.replace("b0", own("bot-a"))).toEqual({ status: 400, error: "A Desk can use at most 20 MCP servers: the shared ones plus its own." });
     expect(config.replace("a0", own("bot-b"))).toMatchObject({ status: 200 });
     expect(config.replace("a1", { ...own("bot-a"), args: ["--readonly"] } as StoredMcpServer)).toMatchObject({ status: 200 });
   });
@@ -221,7 +221,7 @@ describe("how many MCP servers fit", () => {
     const { cfg, config } = fixture();
     fill(cfg, 15, () => own("bot-a"), "a");
     const servers = Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`p${i}`, remote()]));
-    expect(await config.addMany(async () => ({ servers }))).toEqual({ status: 400, error: "A bot can use at most 20 MCP servers: the shared ones plus its own." });
+    expect(await config.addMany(async () => ({ servers }))).toEqual({ status: 400, error: "A Desk can use at most 20 MCP servers: the shared ones plus its own." });
     const five = Object.fromEntries(Array.from({ length: 5 }, (_, i) => [`p${i}`, remote()]));
     expect(await config.addMany(async () => ({ servers: five }))).toMatchObject({ status: 201 });
   });

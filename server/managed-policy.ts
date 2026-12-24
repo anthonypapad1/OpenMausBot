@@ -101,10 +101,10 @@ export class ManagedDesktopPolicy {
     const policy = this.current();
     if (!policy) return;
     if (policy.team?.requireFresh && !this.fresh()) return `${policy.organizationName} requires up-to-date rules, and this Cloud can't confirm them right now. Try again in a few minutes, or ask a team admin.`;
-    if (policy.companyModelsOnly && !company) return `${policy.organizationName} allows only company models on this computer. Choose a Company model for this bot.`;
+    if (policy.companyModelsOnly && !company) return `${policy.organizationName} allows only company models on this computer. Choose a Company model for this Desk.`;
     if (policy.allowedEngines !== "all" && !policy.allowedEngines.includes(instance.driverKind)) {
-      if (policy.team) return `${policy.organizationName} does not allow the ${instance.displayName ?? instance.driverKind} engine. Choose another model for this bot, or ask a team admin.`;
-      return `${policy.organizationName} does not allow the ${instance.displayName ?? instance.driverKind} engine on this computer. Choose another model for this bot.`;
+      if (policy.team) return `${policy.organizationName} does not allow the ${instance.displayName ?? instance.driverKind} engine. Choose another model for this Desk, or ask a team admin.`;
+      return `${policy.organizationName} does not allow the ${instance.displayName ?? instance.driverKind} engine on this computer. Choose another model for this Desk.`;
     }
   }
 
@@ -135,8 +135,8 @@ export class ManagedDesktopPolicy {
   computerRefusal(kind: ComputerKind): string | undefined {
     const policy = this.current();
     if (!policy || policy.computers[kind]) return;
-    if (policy.team) return `${policy.organizationName} does not allow bots to use ${teamComputerLabels[kind]}. ${ASK_ADMIN}`;
-    return `${policy.organizationName} does not allow bots to use ${computerLabels[kind]}.`;
+    if (policy.team) return `${policy.organizationName} does not allow Desks to use ${teamComputerLabels[kind]}. ${ASK_ADMIN}`;
+    return `${policy.organizationName} does not allow Desks to use ${computerLabels[kind]}.`;
   }
 
   remoteAccessRefusal(): string | undefined {
@@ -153,7 +153,7 @@ export class ManagedDesktopPolicy {
   appRefusal(slug: string): string | undefined {
     const policy = this.current();
     if (!policy || this.appAllowed(slug)) return;
-    return `${policy.organizationName} does not allow bots to use ${appLabel(slug)}. ${ASK_ADMIN}`;
+    return `${policy.organizationName} does not allow Desks to use ${appLabel(slug)}. ${ASK_ADMIN}`;
   }
   /** Apps a turn wants to connect: the first one refused. */
   appsConnectRefusal(slugs: readonly string[]): string | undefined {
@@ -165,7 +165,7 @@ export class ManagedDesktopPolicy {
     const policy = this.current(), apps = policy?.apps;
     if (!policy || !apps || apps.allowAll) return;
     for (const { slug } of calls) {
-      if (slug === "COMPOSIO_PROXY_EXECUTE") return `${policy.organizationName} allows only the apps it has approved, so bots can't run code against them. ${ASK_ADMIN}`;
+      if (slug === "COMPOSIO_PROXY_EXECUTE") return `${policy.organizationName} allows only the apps it has approved, so Desks can't run code against them. ${ASK_ADMIN}`;
       const app = serviceSlugForCandidates(slug, [...apps.allowlist, ...connected]) ?? serviceSlugFor(slug) ?? slug;
       const refusal = this.appRefusal(app);
       if (refusal) return refusal;

@@ -778,7 +778,7 @@ export async function sleepManagedBoat(
   assertBoatNotDeleting(boxId);
   const instance = await revalidateManagedBoat(cfg, owners, boxId);
   if (instance.inUse) {
-    throw Object.assign(new Error("this cloud computer is in use — stop its bot's work first"), { status: 409 });
+    throw Object.assign(new Error("this cloud computer is in use — stop its Desk's work first"), { status: 409 });
   }
   if (!SLEEPING_BOAT_STATES.has(instance.state) && !READY.has(instance.state)) {
     throw Object.assign(new Error(`this cloud computer cannot sleep while it is ${instance.state}`), { status: 409 });
@@ -815,7 +815,7 @@ export async function deleteManagedBoat(
   }
   const instance = await revalidateManagedBoat(cfg, owners, boxId);
   if (instance.inUse) {
-    throw Object.assign(new Error("this cloud computer is in use — stop its bot's work first"), { status: 409 });
+    throw Object.assign(new Error("this cloud computer is in use — stop its Desk's work first"), { status: 409 });
   }
   if (confirmName !== instance.name) {
     throw Object.assign(new Error("cloud computer confirmation no longer matches — refresh and try again"), { status: 409 });

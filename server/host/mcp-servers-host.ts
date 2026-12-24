@@ -53,8 +53,8 @@ export const startCheckTimeout = (command: string): number | undefined => (PACKA
 export function claimedNotice(botName: string, names: readonly string[]): string {
   const tools = names.toSorted().map(toolLabel);
   return tools.length === 1
-    ? `The ${tools[0]} tool only works for ${botName}, so it's off for your other bots.`
-    : `The ${nameList(tools)} tools only work for ${botName}, so they're off for your other bots.`;
+    ? `The ${tools[0]} tool only works for ${botName}, so it's off for your other Desks.`
+    : `The ${nameList(tools)} tools only work for ${botName}, so they're off for your other Desks.`;
 }
 
 /** The enabled command servers this computer starts, by name, with the bot each is for. */

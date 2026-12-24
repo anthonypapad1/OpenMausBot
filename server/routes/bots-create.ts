@@ -73,11 +73,11 @@ export function keptBotIds(body: Record<string, unknown>, store: Pick<Store, "bo
   // an address reads such an id as a bot elsewhere, so no bot here may carry one. In any case, as this route compares
   // ids case-insensitively too.
   if (id.toLowerCase().startsWith(LINK_PREFIX)) {
-    return { error: `id must not begin with "${LINK_PREFIX}": that is how a bot in another place is addressed here` };
+    return { error: `id must not begin with "${LINK_PREFIX}": that is how a Desk in another place is addressed here` };
   }
-  if (store.bot(id) || store.botByThread(id) || store.groupByThread(id)) return { error: "a bot with this id already exists here" };
+  if (store.bot(id) || store.botByThread(id) || store.groupByThread(id)) return { error: "a Desk with this id already exists here" };
   const folded = id.toLowerCase();
-  if (store.bots.some(bot => bot.id.toLowerCase() === folded)) return { error: "a bot with this id already exists here" };
+  if (store.bots.some(bot => bot.id.toLowerCase() === folded)) return { error: "a Desk with this id already exists here" };
   if (threadId !== undefined && (threadId === id || store.bot(threadId) || store.botByThread(threadId) || store.groupByThread(threadId))) {
     return { error: "this conversation id is already used here" };
   }
@@ -125,7 +125,7 @@ export function createBotCreateRoutes(deps: BotCreateRouteDeps): RouteHandler {
       const template = resolveBotCreationDefaults(cfg.newBotDefaults, body);
       const settings = template.profile;
       if (body.preset !== undefined && (typeof body.preset !== "string" || !/^[\w-]{1,64}$/.test(body.preset))) {
-        return json(res, 400, { error: "preset must be a preset id from New bot" });
+        return json(res, 400, { error: "preset must be a preset id from New Desk" });
       }
       const resolvedPreset = typeof body.preset === "string" ? presetStore.resolve(body.preset) : null;
       const preset = resolvedPreset && presetOffered(resolvedPreset.row, orgInstallStatuses()) ? resolvedPreset : null;
@@ -206,7 +206,7 @@ export function createBotCreateRoutes(deps: BotCreateRouteDeps): RouteHandler {
       const created = body.visibility === undefined ? null : parseVisibility(body.visibility);
       if (created && !created.ok) return json(res, 400, { error: created.error });
       // Checked again beside the synchronous write: an await above let another request take the same id.
-      if (kept.id && "error" in keptBotIds(kept, store)) return json(res, 409, { error: "a bot with this id already exists here" });
+      if (kept.id && "error" in keptBotIds(kept, store)) return json(res, 409, { error: "a Desk with this id already exists here" });
       // A bot moved in from another computer keeps its own look; a new one named no look starts in a fresh one.
       const look = kept.id || settings.color || settings.mascotBody ? undefined : freshLook(store.bots);
       const bot = store.createBot({ ...profile.patch, soul: settings.soul, section, modelSelection: selection,
@@ -272,12 +272,12 @@ export function createBotCreateRoutes(deps: BotCreateRouteDeps): RouteHandler {
           store.patchBot(bot.id, { managedSections: settings.managedSections ?? [] });
           deps.chiefChanged?.(store.setChiefOfStaff(bot.id) ?? []);
         } catch {
-          warnings.push("Bot created; review its Chief of Staff setting before delegating work.");
+          warnings.push("Desk created; review its Chief of Staff setting before delegating work.");
         }
       }
       for (const routine of createdRoutines) if (routine.enabled) {
         try { routines!.update(routine.id, { enabled: true }); }
-        catch { warnings.push(`Bot created; routine ${routine.id} could not be activated.`); }
+        catch { warnings.push(`Desk created; routine ${routine.id} could not be activated.`); }
       }
       deps.personaliseSetupCard?.(bot);
       return json(res, 201, {

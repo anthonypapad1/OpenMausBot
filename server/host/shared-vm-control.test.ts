@@ -394,7 +394,7 @@ describe("what a hold on the shared desktop reaches", () => {
   ] as Array<{ row: string; bots: NonNullable<Fixture["bots"]>; pinned?: boolean; take?: string; refused: boolean }>)("refuses deleting $row only while a hold reaches it", ({ bots, pinned, take, refused }) => {
     const { control, vm } = fixture({ bots, tasks: pinned ? { t: ["ada", "vm"] } : {} });
     if (take) control.take(take);
-    expect(vm.deletionRefusal("ada")).toBe(refused ? "Hand back control of this bot's computer before deleting it" : null);
+    expect(vm.deletionRefusal("ada")).toBe(refused ? "Hand back control of this Desk's computer before deleting it" : null);
   });
 
   it("an allowed deletion leaves a hold on the shared desktop taken through another bot", () => {

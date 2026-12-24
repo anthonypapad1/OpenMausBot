@@ -56,7 +56,7 @@ describe("Watcher options-card tool", () => {
     const result = await callTool("create_options_card", {
       title: "Title", subtitle: "Subtitle", options: ["A", "B"],
     }, context({ botId: "another-bot", client: { api, apiResponse: async () => ({ ok: true, status: 200, body: {} }) } }));
-    expect(result).toEqual({ text: "create_options_card is not enabled for this bot.", isError: true });
+    expect(result).toEqual({ text: "create_options_card is not enabled for this Desk.", isError: true });
     expect(api).not.toHaveBeenCalled();
   });
 

@@ -323,9 +323,9 @@ describe("the legacy options card", () => {
   it("keeps its own refusals, in a room too", () => {
     const fake = fakeStore([THREAD]);
     expect(createAgentCard({ store: fake.store, bot: SCOUT, threadId: THREAD, input }))
-      .toEqual({ ok: false, status: 403, error: "create_options_card is not enabled for this bot." });
+      .toEqual({ ok: false, status: 403, error: "create_options_card is not enabled for this Desk." });
     expect(createAgentCard({ store: fake.store, bot: SCOUT, threadId: THREAD, input: null }))
-      .toEqual({ ok: false, status: 403, error: "create_options_card is not enabled for this bot." });
+      .toEqual({ ok: false, status: 403, error: "create_options_card is not enabled for this Desk." });
     expect(fake.appendMessage).not.toHaveBeenCalled();
   });
 });

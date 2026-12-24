@@ -7,7 +7,7 @@ type Line = { id: string; role: string; kind: string; text?: string; from?: unkn
 
 const bot = (id: string, name: string) => ({ id, name, color: "blue" }) as unknown as BotRecord;
 const ada = bot("bot-a", "Ada"), chief = bot("chief", "Chief"), bea = bot("bot-b", "Bea");
-const IN_USE = () => Object.assign(new Error("this cloud computer is in use — stop its bot's work first"), { status: 409 });
+const IN_USE = () => Object.assign(new Error("this cloud computer is in use — stop its Desk's work first"), { status: 409 });
 
 function setup(options: { refusal?: (from: BotRecord, target: BotRecord) => string | null; reset?: () => Promise<any>; computer?: () => Promise<string | null> } = {}) {
   const lines = new Map<string, Line[]>();

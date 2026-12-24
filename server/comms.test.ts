@@ -947,7 +947,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
       const asker = await named("Asker", { modelSelection: DELEGATOR });
 
       expect((await startRoutine(asker.id, "hey @Helper please pick this up")).status).toBe(201);
-      const NO_TEXT = "The bot finished without a text reply";
+      const NO_TEXT = "The Desk finished without a text reply";
       let askerBot: any;
       await waitUntil(async () => {
         askerBot = await bot(asker.id);

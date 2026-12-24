@@ -137,7 +137,7 @@ export function createBurstManager(deps: BurstManagerDeps) {
     let threadId = child.threadId;
     if (!threadId) {
       const opened = deps.openThread(burst, child);
-      if (!opened) { failStart(burst, child, "The bot is no longer here."); return; }
+      if (!opened) { failStart(burst, child, "The Desk is no longer here."); return; }
       threadId = opened;
       store.setThread(burst.id, child.seq, threadId);
     }

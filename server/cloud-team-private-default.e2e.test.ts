@@ -260,7 +260,7 @@ describe("a team bot is its maker's until they share it", () => {
     expect((await inbox("marta")).some((row) => row.text === "Rui shared Short-lived with you.")).toBe(true);
     expect((await botOf("marta", own.id))?.yourAccess).toBe("edit");
     const whileShared = await as("rui", "DELETE", `/api/bots/${own.id}`);
-    expect([whileShared.status, whileShared.body.error]).toEqual([403, "Only an admin can delete a bot that is shared. Stop sharing it first, or ask an admin."]);
+    expect([whileShared.status, whileShared.body.error]).toEqual([403, "Only an admin can delete a Desk that is shared. Stop sharing it first, or ask an admin."]);
     expect((await as("marta", "DELETE", `/api/bots/${own.id}`)).status, "someone it is shared with, even to edit").toBe(403);
     expect((await botOf("rui", own.id))?.name).toBe("Short-lived");
 
@@ -326,7 +326,7 @@ describe("the team's bot limit", () => {
     expect(adminToo.status, `${all} bots: ${JSON.stringify(adminToo.body)}`).toBe(409);
     const refused = await as("rui", "POST", "/api/bots", { name: "One more" });
     expect([refused.status, refused.body.error]).toEqual([409, adminToo.body.error]);
-    expect(refused.body.error).toMatch(/already has 100 bots.*delete a bot you no longer need/);
+    expect(refused.body.error).toMatch(/already has 100 Desks.*delete a Desk you no longer need/);
   }, hostTimeout(240_000));
 });
 

@@ -304,7 +304,7 @@ describe("ProfileRequestService", () => {
     store.patchBot(bot.id, { description: "changed elsewhere" });
     const stale = service.resolve({ botId: bot.id, threadId: bot.threadId, requestId: b.requestId, behavior: "allow" });
     expect(stale).toMatchObject({ claimed: true, state: "invalid", status: 409 });
-    expect((stale as { error: string }).error).toBe("This bot's profile changed after this card was prepared. Ask the bot to review it and propose again.");
+    expect((stale as { error: string }).error).toBe("This Desk's profile changed after this card was prepared. Ask the Desk to review it and propose again.");
     const dead = store.messagesFor(bot.threadId).at(-1)!.card!;
     expect(dead.held).toContain("changed after this card");
     expect(dead.expired).toBe(true);

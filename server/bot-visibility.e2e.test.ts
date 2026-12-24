@@ -534,14 +534,14 @@ posixOnly("per-bot visibility on a shared workspace", () => {
 
     const mixed = await api("POST", "/api/groups", { memberIds: [ids.pub, ids.hr], name: "Another mix" }, BOSS);
     expect(mixed.status).toBe(400);
-    expect(mixed.body.error).toMatch(/Bots in one room must be visible to the same people\. .+ and .+ are not/);
+    expect(mixed.body.error).toMatch(/Desks in one room must be visible to the same people\. .+ and .+ are not/);
     const added = await api("PATCH", `/api/groups/${ids.roomPub}`, { memberIds: [ids.pub, ids.board] }, BOSS);
     expect(added.status).toBe(400);
-    expect(added.body.error).toMatch(/Bots in one room must be visible to the same people/);
+    expect(added.body.error).toMatch(/Desks in one room must be visible to the same people/);
     const later = Date.now() + 86_400_000;
     const call = await api("POST", "/api/calendar-calls", { name: "Comp committee", botIds: [ids.pub, ids.hr], schedule: { type: "once", at: later }, durationMinutes: 10 }, BOSS);
     expect(call.status).toBe(400);
-    expect(call.body.error).toMatch(/Bots in one room must be visible to the same people/);
+    expect(call.body.error).toMatch(/Desks in one room must be visible to the same people/);
     const solo = await api("POST", "/api/calendar-calls", { name: "Helpdesk standup", botIds: [ids.pub], schedule: { type: "once", at: later }, durationMinutes: 10 }, BOSS);
     expect(solo.status, JSON.stringify(solo.body)).toBe(201);
     const moved = await api("PATCH", `/api/calendar-calls/${solo.body.call.id}`, { botIds: [ids.pub, ids.hr] }, BOSS);

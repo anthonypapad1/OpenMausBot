@@ -59,5 +59,5 @@ export const HOST_FAULT_WHY: Readonly<Record<HostFault, string>> = {
   disk_full: "this server's disk is full",
   tool_server: "one of its tool servers is not running or not signed in",
   signed_out: "its AI is signed out",
-  bot_memory: "it used more memory than this computer allows for one bot",
+  bot_memory: "it used more memory than this computer allows for one Desk",
 };

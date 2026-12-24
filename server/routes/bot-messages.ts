@@ -211,7 +211,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       const followUp = parseFollowUp(body.followUp);
       if (followUp === null) return json(res, 400, { error: "followUp must be steer, queue or restart" });
       const mentions = parseMentionPicks(body.mentions);
-      if (mentions === null) return json(res, 400, { error: "mentions must be a list of up to 20 bot ids" });
+      if (mentions === null) return json(res, 400, { error: "mentions must be a list of up to 20 Desk ids" });
       if (followUp && (guarded || pressed || fromAnApp)) return json(res, 400, { error: "only a typed message can choose how it meets the running turn" });
       // A distinct route, so an older server answers 404 instead of ignoring the safety preconditions.
       const guardedBody = guarded ? guardedSendSchema.safeParse(body) : null;
