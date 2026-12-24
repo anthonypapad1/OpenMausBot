@@ -56,6 +56,10 @@ public struct Connection: Codable, Hashable, Identifiable, Sendable {
     /// (`client`) without asking. Absent on server connections saved by
     /// builds that did not record them, which the app treated as chat-only.
     public var serverScopes: [String]?
+    /// The computer's pinned key and its encrypted routes. While present,
+    /// every request travels inside a `SecureLink` and never over the plain
+    /// routes above.
+    public var secureLink: SecureLinkPin?
 
     public init(
         id: String = UUID().uuidString,
@@ -211,6 +215,7 @@ public struct Connection: Codable, Hashable, Identifiable, Sendable {
     /// pinned TLS is what it needs before it could claim otherwise. See
     /// `docs/ios-companion.md`.
     public var baseURL: URL? {
+        if let secureLink { return secureLink.baseURL }
         if let activeEndpoint {
             guard allowsEndpoint(activeEndpoint) else { return nil }
             return activeEndpoint.baseURL
@@ -290,6 +295,11 @@ public struct PairingInvite: Equatable, Sendable {
         if let secretKey = values["secretKey"] {
             guard let normalized = PhoneSecretCrypto.normalizedPublicKey(secretKey) else { return nil }
             connection.secretPublicKey = normalized
+        }
+        if let encoded = values["e2e"] {
+            // The computer keys a pairing session by the token; a six-digit code can't open one.
+            guard values["token"] != nil, let descriptor = try? SecureLinkDescriptor.parse(encoded) else { return nil }
+            connection.pinSecureLink(descriptor)
         }
         connection.establishRoutePolicyFromInvite(everyLocalRoute: true)
         return PairingInvite(connection: connection, credential: credential)
@@ -637,7 +647,7 @@ public struct CompanionClient: Sendable {
 
     public let connection: Connection
     private let token: String?
-    private let session: URLSession
+    let session: URLSession
     private let requestTimeout: TimeInterval
 
     public init(
@@ -648,7 +658,7 @@ public struct CompanionClient: Sendable {
     ) {
         self.connection = connection
         self.token = token
-        self.session = session
+        self.session = token.flatMap { SecureLinkPool.shared.session(for: connection, credential: $0) } ?? session
         self.requestTimeout = min(max(requestTimeout, 1), 150)
     }
 
@@ -723,7 +733,7 @@ public struct CompanionClient: Sendable {
         do {
             return try await session.data(for: request)
         } catch {
-            throw APIError.transport(error.localizedDescription)
+            throw SecureLinkFailure.apiError(error) ?? .transport(error.localizedDescription)
         }
     }
 
@@ -749,7 +759,8 @@ public struct CompanionClient: Sendable {
         pairRequestId: String? = nil,
         session: URLSession = .shared
     ) async throws -> PairResponse {
-        let client = CompanionClient(connection: connection, token: nil, session: session)
+        let link = SecureLinkPool.shared.session(for: connection, credential: credential)
+        let client = CompanionClient(connection: connection, token: nil, session: link ?? session)
         // A six-digit credential is an older desktop or manual entry. Keep
         // its field name for compatibility; new QR credentials use the
         // explicit field and are never persisted by the app.
@@ -820,6 +831,14 @@ public struct CompanionClient: Sendable {
         pairRequestId: String = UUID().uuidString,
         session: URLSession = .shared
     ) async throws -> PairingOutcome {
+        if connection.secureLink != nil {
+            return try await pairThroughSecureLink(
+                connection: connection,
+                credential: credential,
+                deviceName: deviceName,
+                pairRequestId: pairRequestId
+            )
+        }
         let pairingEndpoints = connection.pairingEndpoints
         let candidates = pairingEndpoints.map(connection.dialing)
         let unreachable = PairingRouteError(
@@ -2054,6 +2073,9 @@ public struct CompanionClient: Sendable {
         return URLSession(configuration: configuration)
     }()
 
+    /// Where a long-lived stream runs: inside the secure link when the connection holds one.
+    var liveSession: URLSession { connection.secureLink == nil ? Self.streaming : session }
+
     /// A quick answer from this route before the event stream is opened on
     /// it, for a phone with more than one route to try. The stream's own
     /// 90-second timeout also covers connecting, so a home-network address
@@ -2064,7 +2086,12 @@ public struct CompanionClient: Sendable {
     public func probeRoute(timeout: TimeInterval = 10, session probeSession: URLSession? = nil) async throws {
         var request = try makeRequest("GET", "/api/health")
         request.timeoutInterval = timeout
-        let (_, response) = try await (probeSession ?? session).data(for: request)
+        let response: URLResponse
+        do {
+            (_, response) = try await (probeSession ?? session).data(for: request)
+        } catch {
+            throw SecureLinkFailure.apiError(error) ?? error
+        }
         if let http = response as? HTTPURLResponse {
             let failure = APIError.status(code: http.statusCode, message: nil)
             if ConnectionAdvice.shouldTryAnotherRoute(after: failure) { throw failure }
@@ -2101,6 +2128,6 @@ public struct CompanionClient: Sendable {
         // first quiet gap and reconnect, forever, looking like a flaky network
         // rather than a number in the wrong place.
         streamRequest.timeoutInterval = 90
-        return eventStream(request: streamRequest, session: streamingSession ?? Self.streaming)
+        return eventStream(request: streamRequest, session: streamingSession ?? liveSession)
     }
 }

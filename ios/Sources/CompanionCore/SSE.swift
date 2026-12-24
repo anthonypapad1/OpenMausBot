@@ -183,7 +183,7 @@ public func eventStream(
                 }
                 continuation.finish()
             } catch {
-                continuation.finish(throwing: error)
+                continuation.finish(throwing: SecureLinkFailure.apiError(error) ?? error)
             }
         }
         continuation.onTermination = { _ in task.cancel() }

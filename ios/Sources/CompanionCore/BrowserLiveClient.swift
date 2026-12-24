@@ -165,7 +165,7 @@ public struct BrowserLiveClient: Sendable {
 
     public init(connection: Connection, token: String?, session: URLSession? = nil) {
         client = CompanionClient(connection: connection, token: token, session: session ?? .shared)
-        self.session = session ?? CompanionClient.streaming
+        self.session = connection.secureLink == nil ? session ?? CompanionClient.streaming : client.session
     }
 
     /// The frame stream. Runs until the server ends it or the consuming task
@@ -228,7 +228,7 @@ public struct BrowserLiveClient: Sendable {
                     }
                     continuation.finish()
                 } catch {
-                    continuation.finish(throwing: error)
+                    continuation.finish(throwing: SecureLinkFailure.apiError(error) ?? error)
                 }
             }
             continuation.onTermination = { _ in task.cancel() }

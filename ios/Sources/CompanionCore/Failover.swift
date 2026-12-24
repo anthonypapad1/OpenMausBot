@@ -501,6 +501,7 @@ extension Connection {
         let cleanedName = metadata.serverName.trimmingCharacters(in: .whitespacesAndNewlines)
             .filter { (!$0.isASCII && !$0.isNewline) || $0.asciiValue.map { $0 >= 32 && $0 != 127 } == true }
         if !cleanedName.isEmpty { name = String(cleanedName.prefix(80)) }
+        if let descriptor = metadata.secureLink { secureLink?.update(descriptor, endpoints: metadata.endpoints) }
 
         if let advertisedHosts = metadata.hosts {
             hosts = Array(advertisedHostsAllowedByRoutePolicy(advertisedHosts).prefix(8))
