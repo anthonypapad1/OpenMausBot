@@ -21,10 +21,16 @@ concurrency:
 jobs:
   build:
     name: Swift tests + simulator build
-    runs-on: macos-26
+    # The label with the most machines: jobs on macos-26 were dropped after 15 minutes without one.
+    runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Use the newest Xcode 26
+        run: |
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
       - name: No #available branch in a View extension
         run: bash scripts/check-ios-view-shims.sh
       - name: Swift package tests
