@@ -5,9 +5,7 @@ things in its chat. Every request spoken on it carries the call's id, and a call
 that went live leaves one "call" row when it ends, which the desktop draws as a
 record of what the bot did. This recipe checks both against the fake GPT-Live
 (`server/testing/fake-openai-live.ts`) and the fake engine in a disposable
-workspace. Nothing here touches audio, a real OpenAI key or a phone. The design
-is "The call id and the call row" in
-`docs/superpowers/specs/2026-09-25-live-call-bar-design.md`.
+workspace. Nothing here touches audio, a real OpenAI key or a phone.
 
 ## Sub-features
 
@@ -184,7 +182,7 @@ same route for the bot's answers. `FishRelay` (`server/live-fish.ts`) turns the
 reports into the GPT-Live sideband events `LiveCallController` already reads
 and the controller's appends into commands the client hands the agent: the
 answer to a pending `delegate` call as its tool result, anything later as a
-user message prefixed `[OpenMausBot]`. Every report is a strict, bounded zod
+user message prefixed `[Corso]`. Every report is a strict, bounded zod
 shape; a wrong token or session answers `404`; the route needs the admin scope.
 The `delegate` tool's arguments are ignored: the request is what the client
 heard, as on GPT-Live.

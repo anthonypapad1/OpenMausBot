@@ -1,19 +1,23 @@
-# Contributing to OpenMausBot
+# Contributing to Corso
 
-Thanks for wanting to help — community PRs have already shipped in this repo, and more are welcome.
-This file tells you how to get a working dev setup, what the codebase expects from a change, and what
-makes a PR easy to merge. Read it once before opening anything; it's short on purpose.
+This file covers a working dev setup, what the code expects from a change, and what makes a pull request easy to merge.
+
+Corso is built by a small team, and GitHub issues are off for now. Questions and ideas are welcome at
+[runcorso.ai/support](https://runcorso.ai/support). For a security problem, follow [SECURITY.md](SECURITY.md).
+
+Corso is built on [OpenMausBot](https://github.com/milind-soni/OpenMausBot), so the code keeps names such as `openmausbot`,
+`OMB_` and `maus`. A fix that has nothing to do with real estate often belongs there too.
 
 ## Ground rules
 
 - **Small, focused PRs.** One concern per PR. A PR that ports a platform *and* adds a feature *and*
-  refactors will be asked to split. Big changes: open an issue first and agree on the approach.
+  refactors will be asked to split. Big changes: agree on the approach with us first.
 - **Match the altitude.** This codebase is deliberately small and direct — plain Node, no frameworks
   on the server, one store, one event bus. Don't introduce a dependency where thirty lines of code
   will do. New runtime dependencies need a reason in the PR description.
 - **Keep it green.** `pnpm typecheck && pnpm test` must pass. Server changes need tests (see below).
 - **UI changes follow [`DESIGN.md`](DESIGN.md).** Tokens, type, spacing, components, words and
-  states. Before/after screenshots in Midnight and Daylight go in the PR body; video for anything animated.
+  states. Before/after screenshots in light and dark go in the PR body; video for anything animated.
 
 ## Dev setup
 
@@ -23,7 +27,7 @@ and logged in. macOS is the primary release platform and Ubuntu 24.04 x64 is the
 the harness server itself is portable Node and the test suite runs on macOS, Linux, and Windows.
 
 ```sh
-git clone https://github.com/milind-soni/OpenMausBot && cd OpenMausBot
+git clone https://github.com/runcorso/corso && cd corso
 pnpm install
 
 pnpm dev:server    # harness server → 127.0.0.1:8799
@@ -50,24 +54,6 @@ host's desktop package build requires. To stage only the current development tar
 launching Electron, run `node scripts/prepare-cloudflared.mjs --current`.
 
 For Ubuntu installation and real desktop checks, see [`docs/linux-desktop.md`](docs/linux-desktop.md).
-
-## Ubuntu release checklist
-
-Ubuntu release packages must come from the manual **Package Ubuntu** workflow on an exact release commit or tag,
-not from a developer workstation. The Ubuntu 24.04 runner builds and verifies both formats, launches the unpacked
-app and AppImage, routes `click` and `type_text` through the overlay-free bundled Cua runtime on Xorg, runs the
-fail-closed Wayland CUA smoke,
-and produces one release artifact containing:
-
-- the versioned `.deb` and AppImage;
-- stable `OpenMausBot-amd64.deb` and `OpenMausBot.AppImage` copies used by the latest-download links;
-- `SHA256SUMS-ubuntu-x64.txt` covering both versioned and stable names.
-
-Before publishing, confirm that `package.json` has the release version and dispatch the workflow against the same
-commit used for the other platforms. Attach all five Ubuntu files to the matching release in the separate
-[OpenMausBot releases](https://github.com/milind-soni/OpenMausBot/releases). Then verify the checksum
-file and install the `.deb` plus launch the AppImage in a clean Ubuntu 24.04 x86_64 GNOME environment. Never combine
-packages built from different commits under one version.
 
 ## Repo map
 
@@ -102,7 +88,7 @@ House rules for tests:
 
 - **No sleeps.** Wait on the event that proves the behavior (see `server/testing/events.ts`'s
   `recordEvents(...).until(...)`). A test that needs a timeout to pass is wrong.
-- **Never touch the real `~/.openmausbot`.** The setup file points `HOME` at a temp dir; keep it
+- **Never touch the real data folder.** The setup file points `HOME` at a temp dir; keep it
   that way.
 - Fake CLI shebang scripts must be launched through `spawnCli`/`execCli`, which resolve them through
   Node on Windows. Only gate a test when the behavior itself is genuinely platform-specific.
@@ -336,22 +322,6 @@ with everything.
 API keys are write-only: they land in `~/.openmausbot/config.json` via `PUT /api/config` and the API
 only ever reports `configured` booleans. Keep it that way — no logging keys, no echoing them in
 responses or events, no baking them into argv where another local process could read them.
-
-## Downstream forks and release ownership
-
-Changes prepared in a downstream fork should keep provenance in the pull request, not add
-fork-specific branding or ownership claims to the upstream source tree. Record the exact upstream
-commit used as the comparison base, the head branch, and the checks run after the final rebase.
-
-Fork maintainers own the binaries and update channels they publish. Before distributing a fork,
-review the application name and identifiers, signing configuration, update metadata, and every
-`electron-builder` publish target. Never upload fork artifacts or update metadata to the official
-OpenMausBot release repository, and never change the upstream publish target in a feature PR unless
-that release migration was explicitly agreed with the maintainer.
-
-An upstream PR should contain only the portable product change. Keep local build paths, account
-names, credentials, private endpoints, machine-specific configuration, and fork-only release notes
-out of its commits and screenshots.
 
 ## Contribution licensing
 

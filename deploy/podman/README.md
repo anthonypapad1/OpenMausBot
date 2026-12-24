@@ -5,13 +5,13 @@ back, one command is enough: `install.sh` here
 ([Podman (rootless, as a service)](../../docs/self-hosting.md#podman-rootless-as-a-service)).
 The recipe below builds from a checkout and adds Caddy and per-bot desktops.
 
-Run the OpenMausBot server, Caddy, and per-bot Linux desktops with one Podman
+Run the Corso server, Caddy, and per-bot Linux desktops with one Podman
 engine. Docker Engine, Docker Desktop, and Docker Compose are not required;
 `podman-compose` provides the Compose commands. The existing
 [`deploy/docker-compose.yml`](../docker-compose.yml) remains an independent option.
 
 ```text
-Browser -> loopback Caddy :8080 -> OpenMausBot :8799
+Browser -> loopback Caddy :8080 -> Corso :8799
                                     |
                              rootless Podman socket
                                     |
@@ -80,8 +80,7 @@ In **App Settings -> Local VM**, prepare the managed image, select **Per bot**,
 and set the maximum number of desktops. Give each bot **Local VM** as its computer,
 then create its desktop. The first image preparation needs a large download.
 Each desktop gets 4 GiB / 2 CPUs unless `localVm.memoryGb` and `localVm.cpus` say otherwise; allow capacity for the server
-and build as well as all concurrent desktops. See the
-[Local VM guide](../../apps/docs/content/docs/computers/local-vm.mdx).
+and build as well as all concurrent desktops.
 
 The server's `maus` user (1001) and each desktop's `cua` user (1000) map to the same
 rootless host user through separate `keep-id` namespaces. The server mounts the

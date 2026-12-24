@@ -40,9 +40,4 @@ describe("docs/analytics.md", () => {
     const sent = feedbackRequest({ message: "Hi", email: "dana@example.com", image: new Uint8Array(1) }, { version: "1.0.4", os: "macOS 15.2", arch: "arm64" });
     expect(listed.sort()).toEqual(Object.keys(sent!).sort());
   });
-
-  it("is the page the docs site shows", () => {
-    const site = read("apps/docs/content/docs/security/analytics.mdx");
-    expect(site.slice(site.indexOf("\n---\n", 3) + "\n---\n".length)).toBe(docs.slice(docs.indexOf("\n") + 1));
-  });
 });

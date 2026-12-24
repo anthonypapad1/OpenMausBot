@@ -1,8 +1,8 @@
 # Maintainer review is required on the brand, the cloud seam and
 # the licensing files. Enforced when the ruleset requires code-owner review.
-/server/brand.ts                @milind-soni
-/server/tunnel.ts               @milind-soni
-/cloudflare/control-plane/      @milind-soni
-/LICENSE                        @milind-soni
-/LICENSING.md                   @milind-soni
-/.github/                       @milind-soni
+/server/brand.ts                @anthonypapad1
+/server/tunnel.ts               @anthonypapad1
+/cloudflare/control-plane/      @anthonypapad1
+/LICENSE                        @anthonypapad1
+/LICENSING.md                   @anthonypapad1
+/.github/                       @anthonypapad1
