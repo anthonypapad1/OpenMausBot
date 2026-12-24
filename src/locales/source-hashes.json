@@ -4041,7 +4041,17 @@
       "geminiServer.key": "88774da5d424f1506de2317bc38d40fcefa789e724144d2211dbb9fb458161f9",
       "geminiServer.add": "070389bd52afbe45232b87d9f18f07bad2904c0b2c227c037e3078c71522167f",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
-      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca"
+      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     },
     "es": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -10368,7 +10378,17 @@
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
-      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca"
+      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     },
     "fr": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -14177,7 +14197,17 @@
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
-      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca"
+      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     },
     "hi": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -17840,7 +17870,17 @@
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
-      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca"
+      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     },
     "ja": {
       "connectedWorkspaces.localTitle": "7d6deafeab011d734c3fdd1bfd6f69544fbb746a004019269bdb48544b01164b",
@@ -25700,7 +25740,17 @@
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
-      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca"
+      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     },
     "pt-br": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -36944,7 +36994,17 @@
       "insights.other": "f97e9da0e3b879f0a9df979ae260a5f7e1371edb127c1862d4f861981166cdc1",
       "insights.breakdown": "3ffe201a20342a4c5f1eaa13c43325221a2d52f9703bedabd926c5912f33f32b",
       "insights.byHour": "f620a58f87d848e19eaa504399e8e75436f753c003c85dd07726339b0231b3d1",
-      "insights.share": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223"
+      "insights.share": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     },
     "zh": {
       "hostedMcp.otherAppsSetup": "b1dbc7573965f26789d835d7476b43d982daa02816580baf60e11da042e0d071",
@@ -46985,7 +47045,17 @@
       "imageGen.higgsfield.connected": "f3146eef44d2ad584d3db6fd79e0c9025226f34078c3390f576162a2fe80baed",
       "imageGen.higgsfield.notConnected": "b9b16664fbbfb13d7f3872057cd0caacf4eb602c1a8e63d3c6369cc515bac9a5",
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
-      "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6"
+      "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     },
     "zh-tw": {
       "connectedWorkspaces.localTitle": "7d6deafeab011d734c3fdd1bfd6f69544fbb746a004019269bdb48544b01164b",
@@ -57124,7 +57194,17 @@
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
-      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca"
+      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     },
     "uk": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -61164,7 +61244,17 @@
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
-      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca"
+      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     },
     "vi": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -66996,7 +67086,17 @@
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
-      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca"
+      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     },
     "tr": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -72828,7 +72928,17 @@
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
-      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca"
+      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     },
     "pl": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -79857,7 +79967,17 @@
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
-      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca"
+      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     },
     "ru": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -86939,7 +87059,17 @@
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
-      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca"
+      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     },
     "it": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -93834,7 +93964,17 @@
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
-      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca"
+      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     },
     "ko": {
       "voice.gemini.keyPlaceholder": "8c87ba2043a4a89d63c90cae8a6dafd5cbd193652e923b97988e381a74773e10",
@@ -101388,7 +101528,17 @@
       "imageGen.higgsfield.help": "74a1e6afcea672bbbb6fb6a489dc54217d8cde7edb3c4cbe6d6e87c5ab6e58c2",
       "imageGen.higgsfield.open": "2faa63295b1de460549c95f7cb7c4bb1279fb44582049e332574fd88f30ed6e6",
       "inbox.settled.title": "7804f7a79a9eee323b6e89d3f8287c7d36076f4d76291646295f435b0dec736e",
-      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca"
+      "inbox.settled.read": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca",
+      "settings.privacy.help.title": "3b92f5f6bca7263f2c082d8e7c6b1b8019dd2513ce831c5abc34747c14abc5f2",
+      "settings.privacy.help.hint": "32eb6b159846270911311b21e69cbbe22099126290d7a3ec2d87afa9805345d8",
+      "settings.privacy.notes.title": "e7081a850278bc7a6347ef28d02be73462eeb712f1649027aa3fa216e6399fe2",
+      "settings.privacy.notes.hint": "86f9f6b271ca5f80b96246fede6b8760def61fd43ef8397fa61f29c8439c8734",
+      "settings.privacy.shared.title": "496c672e1a6359c8cec828e8ddeca7980d21373b6085dfec5b0d19c8d57c6653",
+      "settings.privacy.shared.hint": "2aa851f1c12393329ef422aeb5586b6e4907a8267ce315a313e979d33627a78d",
+      "settings.privacy.off": "3ae6ef3760d2377b074e970ef26568dd5da87b163c44556bfe4bf4ce58b96b2c",
+      "settings.privacy.deleting": "d4a7a1880068c08e48fb7cb68cb2eb00a1d82dd2f981dc075cfe8bb90c6da2e5",
+      "settings.privacy.test": "fb5140eac9cdfa7b0bdf4107eb081bb0d687360bb9f408a0a1f870bb1b461533",
+      "settings.privacy.browser": "e2c2d813eb0c226f5e5731749588f55384869b39ba081cf4ed190e775da71481"
     }
   }
 }

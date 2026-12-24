@@ -16,18 +16,18 @@ const HARD_CAP = 2000;
 const LISTED_FROM = 1000;
 
 const LINES: Record<string, number> = {
-  "server/index.ts": 15385,
-  "src/state/store.tsx": 3288,
-  "electron/main.mjs": 3124,
+  "server/index.ts": 15355,
+  "src/state/store.tsx": 3287,
+  "electron/main.mjs": 3122,
   "server/store.ts": 2265,
   "src/components/Sidebar.tsx": 1674,
-  "server/drivers/claude.ts": 2069,
+  "server/drivers/claude.ts": 2058,
   "server/drivers/acp/core.ts": 1654,
   "server/drivers/codex.ts": 1584,
   "server/routines.ts": 1553,
   "src/components/ComputerPanel.tsx": 1782,
   "src/components/RoutineCalendarPage.tsx": 1622,
-  "server/config.ts": 1243,
+  "server/config.ts": 1221,
   "src/components/ChatView.tsx": 1261,
   "server/routine-requests.ts": 1468,
   "src/components/LocalComputerSection.tsx": 1437,
@@ -42,7 +42,7 @@ const LINES: Record<string, number> = {
   "server/container-computer.ts": 1175,
   "src/components/ModelPicker.tsx": 1039,
   "src/components/PhoneSetupFlow.tsx": 1088,
-  "server/cli.ts": 1053,
+  "server/cli.ts": 1046,
   "src/components/AttachmentPreview.tsx": 1034,
   "server/meetings/meetbot.ts": 1047,
   "electron/data-dir-lease.node-test.mjs": 846, // the data-folder lease's own tests: many platform cases (Windows probes in data-dir-lease-windows.node-test.mjs)

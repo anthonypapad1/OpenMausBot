@@ -53,11 +53,11 @@ mind later in **System Settings > Privacy & Security**.
 | Permission | When it asks | Why |
 | --- | --- | --- |
 | **Keychain** ("Corso wants to use your confidential information stored in 'Corso Safe Storage'…") | Usually the first time you open a new beta version | Corso keeps your passwords and keys locked in your Mac's keychain. Enter your Mac password and click **Always Allow**. |
-| **Notifications** | When a bot first has news for you | So Deal Desk can tell you a deadline is close or a document came in. |
+| **Notifications** | When a Desk first has news for you | So Deal Desk can tell you a deadline is close or a document came in. |
 | **Microphone** and **Speech Recognition** | When you click the microphone to dictate | To type what you say. Your voice is turned into text on your Mac. |
-| **Accessibility** and **Screen Recording** | When you let a bot use apps on this Mac | So a bot can see the screen and click and type for you, for example in CTM eContracts. You turn these on in System Settings; Corso shows you where. |
+| **Accessibility** and **Screen Recording** | When you let a Desk use apps on this Mac | So a Desk can see the screen and click and type for you, for example in CTM eContracts. You turn these on in System Settings; Corso shows you where. |
 | **Local Network** | When you connect your phone or another computer | So Corso can find your own devices on your Wi-Fi. |
-| **Downloads folder** | Only if you move bots over from another app | To pick up the file that app saved. |
+| **Downloads folder** | Only if you move Desks over from another app | To pick up the file that app saved. |
 
 ## 5. Getting a new version
 
@@ -72,7 +72,7 @@ Settings > This app says the same. You can also ask it to look, with
    when asked.
 4. Open Corso. You may need to do step 3 above again.
 
-Your deals, bots and settings stay where they are.
+Your deals, Desks and settings stay where they are.
 
 **Coming from 1.0 or 1.0.1?** Newer versions keep your work in a new folder, so
 Corso starts with setup again. To bring your work with you:
@@ -96,7 +96,7 @@ differently, so the Mac asks once per new version. Corso waits on its loading
 screen until you answer, so if it seems stuck on "Opening your workspace…", look
 for that window behind it.
 
-If you'd given Corso **Accessibility** or **Screen Recording** and a bot can no
+If you'd given Corso **Accessibility** or **Screen Recording** and a Desk can no
 longer use your Mac after the update, open **System Settings > Privacy &
 Security**, find that permission, select Corso, click the **–** button to remove
 it, then turn it back on when Corso asks.
@@ -126,7 +126,12 @@ certificate in the keychain, `pnpm package:mac` makes the signed build from
    The build needs Node 24 (`node -v`) and Xcode's command line tools
    (`xcode-select --install`) for the dictation helper.
 2. If this beta should be distinguishable from the last one, bump `version`
-   in `package.json` and commit that through a PR.
+   in `package.json` through a PR. Run these too, and commit what they change:
+   ```bash
+   node scripts/record-data-format.mjs
+   node scripts/generate-locale.mjs --record-hashes   # slow in a partial clone
+   node scripts/pin-ai-builds.mjs                     # again right before building
+   ```
 3. Build both Apple silicon and Intel:
    ```bash
    pnpm package:mac:beta -c.directories.output="$HOME/corso-release"
@@ -144,7 +149,7 @@ certificate in the keychain, `pnpm package:mac` makes the signed build from
    - `Corso-<version>-x64.dmg`: Intel Macs
    - `mac-arm64/Corso.app`: the app itself, for a quick check
 4. Smoke-test: `open ~/corso-release/mac-arm64/Corso.app`, check the
-   window comes up, then quit. This uses your real `~/.corso` bot data; to keep
+   window comes up, then quit. This uses your real `~/.corso` data; to keep
    it out of the way, run
    `OMB_DATA_DIR=$(mktemp -d) ~/corso-release/mac-arm64/Corso.app/Contents/MacOS/Corso`
    instead. A local build doesn't carry the download quarantine flag, so to
