@@ -70,7 +70,7 @@
    "id": "preview-pip",
    "threadId": "preview-thread-pip",
    "name": "Pip",
-   "title": "Email Milind",
+   "title": "Email Dana",
    "description": "Preview bot.",
    "notifications": true,
    "color": "orange",
@@ -84,7 +84,7 @@
    "tasks": [
     {
      "threadId": "preview-thread-pip",
-     "title": "Email Milind",
+     "title": "Email Dana",
      "createdAt": 1788900000000
     }
    ],
@@ -94,7 +94,7 @@
      "role": "user",
      "kind": "text",
      "at": 1789000000000,
-     "text": "Can you send an email to Milind?"
+     "text": "Can you send an email to Dana?"
     },
     {
      "id": "pip-q",

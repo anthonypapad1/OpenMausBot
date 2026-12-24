@@ -92,7 +92,7 @@
      "parentId": "kiwi-reply",
      "card": {
       "title": "Send on your behalf?",
-      "subtitle": "Linear · Create linear comment\n{\"issueId\":\"2f04bc73-5d4f-4c0f-a159-29183e854eef\",\"body\":\"**In flight** — open PR [#2295](https://github.com/milind-soni/OpenMausBot/pull/2295) \\\"fix(sidebar): a search no longer leaves every bot's thread list open\\\" (branch `fix/sidebar-search-collapse`) covers this. Filed 2026-10-04, PR found on the 2026-10-05 Discord sweep.\\n\\nNote the PR title only addresses the *collapse* half. @ronakdesigns … [arguments truncated]\n\nLinear · Create linear comment\n{\"issueId\":\"1c2755f-4b38-4017-a353-ef034b5c1ed6\",\"body\":\"**Adjacent request from Discord**, 2026-10-05 — not counted as a new reporter on this issue, because it is a different ask.\\n\\n@jihoonH in #general (https://discord.com/channels/1496552238640926740/1496552239071261322/1556629731963576881):\\n\\n> is there any reason why the mobile app is just a companion for desktop and not a standalone app?\"}",
+      "subtitle": "Linear · Create linear comment\n{\"issueId\":\"2f04bc73-5d4f-4c0f-a159-29183e854eef\",\"body\":\"**In flight** — open PR [#2295](https://example.com/pull/2295) \\\"fix(sidebar): a search no longer leaves every bot's thread list open\\\" (branch `fix/sidebar-search-collapse`) covers this. Filed 2026-10-04, PR found on the 2026-10-05 Discord sweep.\\n\\nNote the PR title only addresses the *collapse* half. @tester … [arguments truncated]\n\nLinear · Create linear comment\n{\"issueId\":\"1c2755f-4b38-4017-a353-ef034b5c1ed6\",\"body\":\"**Adjacent request from Discord**, 2026-10-05 — not counted as a new reporter on this issue, because it is a different ask.\\n\\n@reader in #general (https://example.com/thread):\\n\\n> is there any reason why the mobile app is just a companion for desktop and not a standalone app?\"}",
       "options": [
        "Allow",
        "Deny"
@@ -137,7 +137,7 @@
    "tasks": [
     {
      "threadId": "preview-thread-mochi",
-     "title": "Email Milind",
+     "title": "Email Dana",
      "createdAt": 1788000000000
     }
    ],
@@ -147,7 +147,7 @@
      "role": "user",
      "kind": "text",
      "at": 1788100000000,
-     "text": "Can you send an email to Milind?"
+     "text": "Can you send an email to Dana?"
     },
     {
      "id": "mochi-question",
@@ -157,7 +157,7 @@
      "parentId": "mochi-user",
      "card": {
       "title": "Your bot has a question",
-      "subtitle": "Sending to Milind Soni (milind@example.com, from your Linear team). What should the subject and body say? Also confirm it should come from your Gmail.",
+      "subtitle": "Sending to Dana Reyes (dana@example.com, from your Linear team). What should the subject and body say? Also confirm it should come from your Gmail.",
       "options": [
        "Yes, from your Gmail — I'll give subject and body",
        "Use a different address"
