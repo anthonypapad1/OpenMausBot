@@ -70,10 +70,12 @@ export function WorkspaceBackupSummaryView({ summary }: { summary: WorkspaceBack
       <dt className="text-ink-secondary">{t("backup.threads")}</dt><dd className="text-ink">{summary.threads}</dd>
       <dt className="text-ink-secondary">{t("backup.messages")}</dt><dd className="text-ink">{summary.messages}</dd>
       <dt className="text-ink-secondary">{t("backup.files")}</dt><dd className="text-ink">{summary.files}</dd>
-      <dt className="text-ink-secondary">{t("backup.bytes")}</dt><dd className="text-ink">{summary.bytes.toLocaleString(intlLocale())}</dd>
+      <dt className="text-ink-secondary">{t("backup.bytes")}</dt><dd className="text-ink">{(summary.bytes / 1e6).toLocaleString(intlLocale(), { style: "unit", unit: "megabyte", maximumFractionDigits: 1 })}</dd>
     </dl>
-    {summary.warnings.length > 0 && <ul className="mt-3 list-disc space-y-1 pl-4 text-[12px] text-warning">{summary.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>}
-    {summary.exclusions.length > 0 && <div className="mt-3 text-[12px] text-ink-secondary"><p className="font-medium">{t("backup.exclusions")}</p><ul className="mt-1 list-disc space-y-1 pl-4">{summary.exclusions.map((exclusion, index) => <li key={index}>{exclusion}</li>)}</ul></div>}
+    {(summary.warnings.length > 0 || summary.exclusions.length > 0) && <details className="mt-3 text-[12px] text-ink-secondary">
+      <summary className="cursor-pointer">{t("backup.exclusions")}</summary>
+      <ul className="mt-1 list-disc space-y-1 pl-4">{[...summary.warnings, ...summary.exclusions].map((note, index) => <li key={index}>{note}</li>)}</ul>
+    </details>}
   </div>;
 }
 

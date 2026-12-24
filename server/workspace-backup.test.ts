@@ -124,8 +124,8 @@ describe("encrypted full workspace backups", () => {
     writeFileSync(join(source, "waits.json"), JSON.stringify({ version: 1, waits: [{ id: "from-the-backup" }] }));
     writeFileSync(join(source, "notes.md"), "kept");
     const exported = await createWorkspaceBackup(source, { password: PASSWORD });
-    expect(exported.summary.exclusions).toContain("Waits bots set up: they end within a week, so ask the bot again after restoring.");
-    expect(exported.summary.warnings.some((warning) => warning.startsWith("Restoring pauses routines, webhooks and calendar calls, ends every wait,"))).toBe(true);
+    expect(exported.summary.exclusions).toContain("Anything a Desk was waiting on ends. Ask it again after restoring.");
+    expect(exported.summary.warnings.some((warning) => warning.startsWith("Schedules, webhooks and calendar calls come back paused,"))).toBe(true);
     const target = directory();
     const here = JSON.stringify({ version: 1, waits: [{ id: "made-before-the-restore" }] });
     writeFileSync(join(target, "waits.json"), here);

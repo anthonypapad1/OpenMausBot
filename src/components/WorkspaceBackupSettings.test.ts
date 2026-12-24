@@ -59,13 +59,13 @@ describe("Settings full backups", () => {
     html = render().html;
     expect(html).toContain('type="file" accept=".ombbackup"');
     expect(html.match(/type="password"/g)).toHaveLength(3);
-    expect(html).toContain("the disks of remote desktops");
-    expect(html).toContain("Saved account credentials and connections are not included");
-    expect(html).toContain("existing credentials on the destination stay unchanged");
-    expect(html).toContain("not automatically redacted");
-    expect(html).not.toContain("Replace installation");
+    expect(html).toContain("so you connect them again on a new computer");
+    expect(html).toContain("Saved logins and connected accounts are not included");
+    expect(html).toContain("already connected there stay as they are");
+    expect(html).toContain("including anything private you pasted");
+    expect(html).not.toContain("Replace everything");
     const preview = renderToStaticMarkup(createElement(WorkspaceBackupSummaryView, { summary }));
-    for (const text of ["Validated backup", "0.1.71", "Desks", "Threads", "Messages", "Fixture warning", "External CLI sign-ins"]) expect(preview).toContain(text);
+    for (const text of ["What&#x27;s in this backup", "0.1.71", "Desks", "Threads", "Messages", "Fixture warning", "External CLI sign-ins"]) expect(preview).toContain(text);
   });
 
   it("exports encrypted state by POST and downloads without putting the password in a URL or storage", async () => {
@@ -116,7 +116,7 @@ describe("Settings full backups", () => {
     expect(fixture.api.mock.calls[1]).toEqual(["/api/workspace-backup/upload", { method: "POST", headers: { "content-type": "application/octet-stream" }, body: file }]);
     expect(JSON.parse(fixture.api.mock.calls[2][1].body)).toEqual({ id: "upload-id", password: "correct horse battery" });
     view = render();
-    const replace = () => render().nodes.find((node) => node.type === "button" && node.props.children === "Replace installation")!;
+    const replace = () => render().nodes.find((node) => node.type === "button" && node.props.children === "Replace everything")!;
     expect(replace().props.disabled).toBe(true);
     const confirm = view.nodes.filter((node) => node.type === "input" && !node.props.type)[0];
     change(confirm, "replace"); expect(replace().props.disabled).toBe(true);
@@ -136,7 +136,7 @@ describe("Settings full backups", () => {
     fixture.api.mockResolvedValueOnce({ id: "upload" }).mockRejectedValueOnce(new Error("Wrong password"));
     submit(formOf("backup-import")); await flush();
     const html = render().html;
-    expect(html).toContain('role="alert"'); expect(html).toContain("Wrong password"); expect(html).not.toContain("Replace installation");
+    expect(html).toContain('role="alert"'); expect(html).toContain("Wrong password"); expect(html).not.toContain("Replace everything");
   });
 
   it("reuploads the selected file if its upload or validated stage expires", async () => {
@@ -152,12 +152,12 @@ describe("Settings full backups", () => {
     await validate();
     change(render().nodes.find((node) => node.type === "input" && !node.props.type)!, "REPLACE");
     fixture.api.mockRejectedValueOnce(expired);
-    render().nodes.find((node) => node.type === "button" && node.props.children === "Replace installation")!.props.onClick!(); await flush();
-    expect(render().html).not.toContain("Validated backup");
+    render().nodes.find((node) => node.type === "button" && node.props.children === "Replace everything")!.props.onClick!(); await flush();
+    expect(render().html).not.toContain("What&#x27;s in this backup");
     fixture.api.mockResolvedValueOnce({ id: "upload-final" }).mockResolvedValueOnce({ id: "stage-final", summary });
     await validate();
     expect(fixture.api.mock.calls.filter(([path]) => path.endsWith("/upload"))).toHaveLength(3);
-    expect(render().html).toContain("Validated backup");
+    expect(render().html).toContain("What&#x27;s in this backup");
   });
 
   it("does not restore client state before restart, then replaces only the initiating browser's allowlist", async () => {
