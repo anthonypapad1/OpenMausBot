@@ -1,31 +1,63 @@
 <div align="center">
 
-<img src="build/icon-1024.png" alt="" width="112">
+<img src="build/icon-1024.png" alt="" width="104">
 
 # Corso
 
 **Your real estate business, fully staffed.**
 
-[runcorso.ai](https://runcorso.ai) &nbsp;·&nbsp; [Download](https://runcorso.ai/download)
+[Website](https://runcorso.ai) &nbsp;·&nbsp; [Download](https://runcorso.ai/download) &nbsp;·&nbsp; [Help](https://runcorso.ai/docs)
+
+<br>
+
+<img src="docs/images/today.jpg" alt="Corso's Today page. Seven Desks, drawn as little houses, stand in a row above a list of what needs the agent: an overdue inspection objection, a title objection due today and a question from the Marketing Desk." width="900">
+
+<sub>The deals in this picture are made up.</sub>
 
 </div>
 
-Corso gives a real estate agent a team of Desks. Each Desk is an AI worker with its own job, its own memory and
-the apps you connect to it. You talk to them in chat, watch what they do, and choose what needs your OK first.
+## What it is
 
-- **Deal Desk** keeps every file moving: dates, documents and who owes what.
-- **Listing Desk** gets a property to market.
-- **Inbox Desk** reads the mail, drafts the replies and tells you what needs you.
-- **Compliance Desk** checks the file before your broker does.
+Corso gives a real estate agent a team of Desks. Each Desk is an AI worker with its own job, its own memory and the
+apps you connect to it. You talk to them in chat, watch them work, and decide what needs your OK first.
 
-Corso works with Claude, ChatGPT, Gemini and other AIs. Your chats and files
-are kept on your own computer; a Desk sends the AI and apps you chose only what a task needs.
+| Desk | What it does |
+|---|---|
+| **Deal Desk** | Keeps every file moving: dates, documents and who owes what |
+| **Listing Desk** | Gets a property ready for market and keeps the seller up to date |
+| **Marketing Desk** | Writes the posts, stories and captions for your listings |
+| **Inbox Desk** | Reads the mail, drafts the replies and tells you what needs you |
+| **Compliance Desk** | Checks the file before your broker does |
+
+Need something else? Make your own Desk and tell it what the job is.
+
+## A day with Corso
+
+- **Start on Today.** One page shows what is overdue, what is due and what your Desks finished.
+- **Ask in plain words.** "What's still missing on Larkspur?" goes to the Desk that knows.
+- **Stay in charge.** You choose what a Desk may do alone and what it has to ask about first.
+- **Use the AI you have.** Corso works with Claude, ChatGPT, Gemini and others.
 
 ## Get Corso
 
-Download it from [runcorso.ai/download](https://runcorso.ai/download).
+Download it free from **[runcorso.ai/download](https://runcorso.ai/download)**. You need a Mac with Apple silicon (M1 or
+newer), macOS 12 or later, and an AI account such as Claude or ChatGPT. Setup takes about five minutes.
+The [help center](https://runcorso.ai/docs) has a page for each Desk.
+
+## Your data
+
+- Your chats and files are kept on your own computer.
+- A Desk sends the AI and the apps you chose only what a task needs.
+- After a plain notice, Corso can share which parts of the app get used and short crash reports. It never shares messages,
+  files, names or addresses. You can turn it off, or see everything that was sent, in **Settings → Privacy**.
+  [The full list](docs/analytics.md) is public.
+
+Found a security problem? [Tell us privately](SECURITY.md).
 
 ## Run it from source
+
+You need macOS, Windows or Ubuntu 24.04 x64, **Node 24+**, **pnpm**, and one AI command-line tool that is signed in, such as
+[`claude`](https://claude.com/claude-code) or [`codex`](https://github.com/openai/codex).
 
 ```sh
 git clone https://github.com/runcorso/corso && cd corso
@@ -36,26 +68,8 @@ pnpm dev           # app → http://127.0.0.1:5199
 pnpm dev:desktop   # desktop window; keep the two commands above running
 ```
 
-Requirements: **macOS, Windows, or Ubuntu 24.04 x64**, **Node 24+**, **pnpm**, and at least one agent CLI — [`claude`](https://claude.com/claude-code),
-[`codex`](https://github.com/openai/codex), or [`grok`](https://x.ai/cli) — installed and logged in. They appear
-in the model picker automatically.
-
-Package the desktop application:
-
-```sh
-pnpm package:mac      # macOS: DMG + ZIP; requires Swift/Xcode tools
-pnpm package:win      # Windows: installer + ZIP
-pnpm package:linux    # Ubuntu x64: .deb + AppImage + verified CUA runtime
-```
-
-[CONTRIBUTING.md](CONTRIBUTING.md) covers the checks a change has to pass, and [docs/](docs/) covers each part in depth.
-Many of those pages, and some names inside the code, still say OpenMausBot, the project Corso is built on.
-
-## Privacy
-
-After a plain notice, Corso can share which parts of the app get used and short crash reports, never messages, files,
-names or addresses. Turn it off, or see everything that was sent, in Settings → Privacy;
-[`docs/analytics.md`](docs/analytics.md) lists all of it.
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the checks a change has to pass, and [docs/](docs/README.md) is the engineering
+guide to each part.
 
 ## Credits and license
 

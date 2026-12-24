@@ -256,7 +256,7 @@ linux:
   executableName: openmausbot
   synopsis: Your real estate business, fully staffed
   description: Desks that run the work of a real estate business, on your own computer.
-  maintainer: Milind Soni <46266943+milind-soni@users.noreply.github.com>
+  maintainer: Corso <noreply@runcorso.ai>
   vendor: Corso
   syncDesktopName: true
   # The reviewed x64 CLI runtime is staged before packaging and remains

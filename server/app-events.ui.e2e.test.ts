@@ -12,7 +12,7 @@ import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.
 import { startBrokerFake, type BrokerFake } from "./testing/broker-fake.ts";
 
 const { OMB_UI_CHROMIUM: chromiumPath, OMB_UI_PLAYWRIGHT_CORE: playwrightPath, OMB_UI_DIST: dist } = process.env;
-const shots = process.env.OMB_UI_SHOTS ?? join(process.cwd(), "docs", "screenshots", "automations-app-events");
+const shots = process.env.OMB_UI_SHOTS ?? join(process.cwd(), "docs", "verification", "evidence", "automations-app-events");
 const ready = Boolean(chromiumPath && playwrightPath && dist);
 
 let broker: BrokerFake;
