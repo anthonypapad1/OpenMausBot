@@ -3654,7 +3654,9 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       const { pid } = seen();
       await removeTempDir(gate);
       const { turnId } = await instance.adapter.sendTurn({ threadId: "t-stop", text: "two", resumeCursor: "codex-thread-1" });
-      await expect.poll(() => methods("turn/start")).toHaveLength(2);
+      // Its first call follows the reply to turn/start: a stop before that reply has no turn to interrupt and only ends the process.
+      await recorder.until((event) => event.type === "item.started" && event.turnId === turnId);
+      expect(methods("turn/start")).toHaveLength(2);
       expect(instance.adapter.enginePid?.("t-stop")).toBe(pid);
       await instance.adapter.interruptTurn("t-stop");
       await expect(recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId)).resolves.toMatchObject({ ok: false, stopReason: "interrupted" });
