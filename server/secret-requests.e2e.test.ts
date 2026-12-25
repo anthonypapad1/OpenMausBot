@@ -5,7 +5,7 @@
 // private files; the ref secret only in the MCP server settings it was saved into.
 import { randomBytes } from "node:crypto";
 import { type ChildProcess, spawn } from "node:child_process";
-import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { createInterface } from "node:readline";
@@ -14,6 +14,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { cloudHomeConfiguration, cloudPairingSignature } from "./cloud-home.ts";
 import { cloudHomeChildEnvironments, spawnWithSecrets } from "./cloud-home-start.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { filesHolding } from "./testing/files-holding.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
@@ -131,21 +132,6 @@ afterAll(async () => {
   if (home) await removeTempDir(home);
 });
 
-/** Every file under `root` that holds `needle`, as a path from `root`; links are not followed. */
-function filesHolding(root: string, needle: string): string[] {
-  const found: string[] = [];
-  const walk = (folder: string) => {
-    for (const name of readdirSync(folder)) {
-      const path = join(folder, name);
-      const info = lstatSync(path);
-      if (info.isDirectory()) walk(path);
-      else if (info.isFile() && readFileSync(path).includes(needle)) found.push(relative(root, path));
-    }
-  };
-  walk(root);
-  return found;
-}
-
 it("keeps a file secret and a ref secret out of every record, and the bot uses each once", async () => {
   const bot = (await api("POST", "/api/bots", { name: "Ledger", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot;
   const tools = await proxyFor(async () => {
@@ -205,7 +191,7 @@ it("keeps a file secret and a ref secret out of every record, and the bot uses e
   expect((await tools.call("memory_update", { action: "append", text: `Stripe test key: ${FILE_CANARY}` })).isError).toBe(false);
 
   // Only the secret files hold one value, and nothing plain holds the other: the Vault keeps both sealed.
-  expect(filesHolding(home, FILE_CANARY).sort()).toEqual([relative(home, cardFile), relative(home, secretFile)].sort());
+  expect(filesHolding(home, FILE_CANARY)).toEqual([relative(home, cardFile), relative(home, secretFile)].sort());
   expect(filesHolding(home, REF_CANARY)).toEqual([]);
   for (const where of [...said, log]) {
     expect(where).not.toContain(FILE_CANARY);

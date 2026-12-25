@@ -2,14 +2,15 @@
 // both ways of connecting end to end, the bot's turn gets the postiz tools and calls one, the token and the key reach
 // Postiz and nothing else (no answer, transcript, prompt, log or data file), a draft asks nobody, a refused key or address is said plainly,
 // a revoked credential shows as such, and disconnecting takes the tools away.
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { launchVerificationServer, runControlOmb, type VerificationServer } from "../scripts/control-omb.ts";
 import { CONFIG_BACKUP_PREFIX } from "./config-backup.ts";
 import { FAKE_POSTIZ_KEY, startFakePostiz, type FakePostiz } from "./testing/fake-postiz.ts";
+import { filesHolding } from "./testing/files-holding.ts";
 import { remoteMount } from "./testing/remote-mount.ts";
 
 type Dump = { prompt?: string; systemPrompt: string | null; mcpConfig: { mcpServers: Record<string, { args?: string[]; env?: Record<string, string>; alwaysLoad?: boolean }> } };
@@ -51,19 +52,8 @@ async function turn(botId: string, calls: unknown[]): Promise<Dump> {
 /** Files under the data folder that hold this text, the fake engine's own capture of its launch files aside.
  * The dated copies of the settings file count as the settings file itself: config.json holds every credential
  * of the install, so a copy of it beside it holds nothing that config.json does not hold. */
-function filesHolding(secret: string): string[] {
-  const found: string[] = [];
-  const walk = (dir: string) => {
-    for (const name of readdirSync(dir)) {
-      const path = join(dir, name);
-      const stat = statSync(path);
-      if (stat.isDirectory()) walk(path);
-      else if (stat.isFile() && stat.size < 20_000_000 && path !== fixture.fixtureDumpPath && !name.startsWith(CONFIG_BACKUP_PREFIX) && readFileSync(path).includes(secret)) found.push(relative(fixture.info.dataDir, path));
-    }
-  };
-  walk(fixture.info.dataDir);
-  return found.sort();
-}
+const holding = (secret: string) => filesHolding(fixture.info.dataDir, secret, ({ path, name, size }) =>
+  size >= 20_000_000 || path === fixture.fixtureDumpPath || name.startsWith(CONFIG_BACKUP_PREFIX));
 
 const draft = { socialPost: [{ integrationId: "int_linkedin", date: "2026-11-02T09:00:00.000Z", type: "draft", shortLink: false, isPremium: false, settings: [],
   postsAndComments: [{ content: "<p>We launched.</p>" }] }] };
@@ -117,7 +107,7 @@ it("signs in with Postiz Cloud, gives the bot the postiz tools behind a hidden t
   expect(messages).toContain("post_1");
   expect(messages).not.toContain(token);
   expect(`${mounted.prompt ?? ""}${mounted.systemPrompt ?? ""}`).not.toContain(token);
-  expect(filesHolding(token)).toEqual(["mcp-oauth.json"]);
+  expect(holding(token)).toEqual(["mcp-oauth.json"]);
 
   // Postiz revokes the app: the next check says to sign in again.
   cloud.revoke(token);
@@ -127,7 +117,7 @@ it("signs in with Postiz Cloud, gives the bot the postiz tools behind a hidden t
   expect((await api("GET", "/api/mcp/servers")).body.servers).toEqual([]);
   const after = await turn(bot.id, []);
   expect(Object.keys(after.mcpConfig.mcpServers)).not.toContain("postiz");
-  expect(filesHolding(token)).toEqual([]);
+  expect(holding(token)).toEqual([]);
   expect(readFileSync(fixture.info.logPath, "utf8")).not.toContain(token);
   for (const answer of answers) expect(answer).not.toContain(token);
 }, 120_000);
@@ -167,7 +157,7 @@ it("connects a person's own Postiz with an API key, refuses a wrong key or addre
   expect(messages).not.toContain(FAKE_POSTIZ_KEY);
   expect(`${mounted.prompt ?? ""}${mounted.systemPrompt ?? ""}`).not.toContain(FAKE_POSTIZ_KEY);
   // Off the desktop the key is the server's own config; nothing else keeps it.
-  expect(filesHolding(FAKE_POSTIZ_KEY)).toEqual(["config.json"]);
+  expect(holding(FAKE_POSTIZ_KEY)).toEqual(["config.json"]);
 
   own.revoke(FAKE_POSTIZ_KEY);
   expect((await api("POST", "/api/postiz/check")).body).toMatchObject({ state: "key-refused", how: "key" });
@@ -177,7 +167,7 @@ it("connects a person's own Postiz with an API key, refuses a wrong key or addre
   expect((await api("GET", "/api/mcp/servers")).body.servers).toEqual([]);
   const after = await turn(bot.id, []);
   expect(Object.keys(after.mcpConfig.mcpServers)).not.toContain("postiz");
-  expect(filesHolding(FAKE_POSTIZ_KEY)).toEqual([]);
+  expect(holding(FAKE_POSTIZ_KEY)).toEqual([]);
   expect(readFileSync(fixture.info.logPath, "utf8")).not.toContain(FAKE_POSTIZ_KEY);
   for (const answer of answers) expect(answer).not.toContain(FAKE_POSTIZ_KEY);
 }, 120_000);
