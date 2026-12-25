@@ -1,0 +1,65 @@
+{
+  "since": 1795102200000,
+  "until": 1795188600000,
+  "tiles": [],
+  "minutesSaved": 0,
+  "routines": {
+    "ok": 1,
+    "failed": 1
+  },
+  "needsYou": [
+    {
+      "kind": "signed-out",
+      "id": "c2e44f58-fda6-44a6-b738-bbdf8ff8a80b",
+      "at": 1795188300000,
+      "instanceId": "claude",
+      "botIds": [
+        "9b74504b-cfe7-4337-a373-68842cedee5e"
+      ],
+      "threadId": "aa2c2838-e7d5-4529-9850-e55a1d1b3564"
+    },
+    {
+      "kind": "question",
+      "id": "38c48028-7796-455e-ac4a-c9a35ad95b9e",
+      "at": 1795188000000,
+      "botId": "f2c11ca0-4f5d-4752-8f89-4b7a8824ed03",
+      "threadId": "6cb7d856-85d8-4288-bd35-663836f31912",
+      "text": "Use the twilight photo for the Magnolia listing?"
+    }
+  ],
+  "lines": [
+    {
+      "id": "c2e44f58-fda6-44a6-b738-bbdf8ff8a80b",
+      "at": 1795188300000,
+      "botId": "9b74504b-cfe7-4337-a373-68842cedee5e",
+      "threadId": "aa2c2838-e7d5-4529-9850-e55a1d1b3564",
+      "title": "",
+      "ok": false,
+      "error": "Invalid API key · Please run /login",
+      "outcomes": {}
+    },
+    {
+      "id": "run-1",
+      "at": 1795183600000,
+      "botId": "9b74504b-cfe7-4337-a373-68842cedee5e",
+      "routineId": "r1",
+      "title": "Morning inbox sweep",
+      "ok": true,
+      "startedBy": "schedule",
+      "outcomes": {}
+    },
+    {
+      "id": "run-2",
+      "at": 1795183600000,
+      "botId": "f2c11ca0-4f5d-4752-8f89-4b7a8824ed03",
+      "routineId": "r2",
+      "title": "Open house posts",
+      "ok": false,
+      "error": "The connection dropped",
+      "startedBy": "schedule",
+      "outcomes": {}
+    }
+  ],
+  "moreLines": 0,
+  "routineCount": 2
+}
