@@ -140,19 +140,28 @@ public enum Markdown {
         parseLines(splitLines(source)).blocks
     }
 
-    // Normalise the line endings before splitting, because
-    // `CharacterSet.newlines` contains \r and \n *separately* and
-    // `components(separatedBy:)` breaks on each of them: "a\r\nb" comes
-    // back as ["a", "", "b"], one phantom empty line per CRLF. That empty
-    // line is not cosmetic — it calls `flushParagraph`, so a paragraph
-    // written across several lines arrives as one paragraph per line, and
-    // a fenced block gains a blank line between every line of code. Tool
-    // output and pasted text reach chat bubbles with CRLF intact, so this
-    // is a path real messages take.
+    // Each "\n", "\r\n" or lone "\r" ends one line. Tool output and pasted
+    // text reach chat bubbles with CRLF intact, and counting its two halves
+    // separately would add an empty line that splits paragraphs and spreads
+    // out code. Split by bytes, not with Foundation's string search: that one
+    // disagrees between OS versions about a break before a combining mark,
+    // and the same line then split differently in a whole reply and in the
+    // part of it that had just arrived.
     private static func splitLines(_ source: String) -> [String] {
-        source.replacingOccurrences(of: "\r\n", with: "\n")
-            .replacingOccurrences(of: "\r", with: "\n")
-            .components(separatedBy: "\n")
+        var lines: [String] = []
+        let utf8 = source.utf8
+        var start = utf8.startIndex
+        var index = start
+        while index < utf8.endIndex {
+            let byte = utf8[index]
+            let next = utf8.index(after: index)
+            guard byte == 0x0A || byte == 0x0D else { index = next; continue }
+            lines.append(String(decoding: utf8[start..<index], as: UTF8.self))
+            start = byte == 0x0D && next < utf8.endIndex && utf8[next] == 0x0A ? utf8.index(after: next) : next
+            index = start
+        }
+        lines.append(String(decoding: utf8[start...], as: UTF8.self))
+        return lines
     }
 
     struct LineParse {
@@ -167,8 +176,7 @@ public enum Markdown {
     /// its line break. The line itself must be complete, because the parser
     /// may already have peeked at it (a table looks one line ahead), and its
     /// break must contain "\n": a lone "\r" at the end of a key could still
-    /// turn out to be the start of "\r\n", or, before a combining mark, not a
-    /// break at all. Nil when no line qualifies or the bytes do not line up
+    /// turn out to be the start of "\r\n". Nil when no line qualifies or the bytes do not line up
     /// with the split lines, which never costs more than a full parse.
     private static func settledPoint(
         _ parse: LineParse,

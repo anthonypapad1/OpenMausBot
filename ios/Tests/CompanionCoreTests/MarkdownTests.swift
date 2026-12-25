@@ -321,6 +321,16 @@ final class MarkdownTests: XCTestCase {
         XCTAssertNotNil(Markdown.blockCache.object(forKey: reply as NSString))
     }
 
+    /// Foundation's string search answers this differently on macOS 15 and 26.
+    func testABreakBeforeACombiningMarkStillEndsTheLine() {
+        for lineBreak in ["\n", "\r\n", "\r"] {
+            XCTAssertEqual(
+                Markdown.blocksFromScratch("one\(lineBreak)\(lineBreak)\u{301}two"),
+                [.paragraph("one"), .paragraph("\u{301}two")]
+            )
+        }
+    }
+
     /// Feeds `reply` to the streaming parse in `step`-scalar deltas and
     /// checks every intermediate result. Returns how many updates resumed
     /// from a settled prefix.
@@ -369,7 +379,7 @@ final class MarkdownTests: XCTestCase {
         ("headings", "# One\n## Two\n### Three\n#hashtag\n####### seven\nplain\n# After plain\n\n## Last"),
         ("CRLF", "Line one\r\nline two\r\n\r\n- a\r\n- b\r\n\r\n```\r\ncode\r\n\r\nmore\r\n```\r\n\r\n| A | B |\r\n| --- | --- |\r\n| 1 | 2 |\r\n\r\nend\r\n"),
         ("lone CR", "Old Mac\rline\r\rnext para\r\r- item\r\r```\rcode\r```\r\rend"),
-        ("unicode", "Café 🐭 naïve\n\n👩‍💻 typing e\u{301} and 🇺🇸🇬🇧\n\n- 日本語の箇条書き\n- emoji 🧑🏽‍🚀 item\n\n| 名前 | 状態 |\n| --- | --- |\n| ねずみ | ✅ |\n\n\u{301}starts with a mark\n\nCR then mark\r\u{301}stays on the line\n\nlast 🐭"),
+        ("unicode", "Café 🐭 naïve\n\n👩‍💻 typing e\u{301} and 🇺🇸🇬🇧\n\n- 日本語の箇条書き\n- emoji 🧑🏽‍🚀 item\n\n| 名前 | 状態 |\n| --- | --- |\n| ねずみ | ✅ |\n\n\u{301}starts with a mark\n\nCR then mark\r\u{301}starts the next line\n\nlast 🐭"),
         ("indent and tabs", "    indented code-looking\n    | A | B |\n    | --- | --- |\n\n\t| A | B |\n\t| --- | --- |\n\n  | A | B |\n  | --- | --- |\n  | 1 | 2 |\n\nend"),
     ]
 

@@ -35,12 +35,17 @@ jobs:
         run: bash scripts/check-ios-view-shims.sh
       - name: Swift package tests
         run: swift test --package-path ios
+      # After a failed test too: a Mac is hard to get, so one run reports everything.
       - name: Generate the Xcode project
+        id: project
+        if: ${{ !cancelled() }}
         run: |
           brew install xcodegen
           cd ios
           xcodegen generate
       - name: Build the app and its UI tests
+        id: app
+        if: ${{ !cancelled() && steps.project.outcome == 'success' }}
         # One slice: the runner's own, which its simulators run.
         run: |
           set -o pipefail
@@ -56,6 +61,7 @@ jobs:
             > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
             || { grep -E 'error:|\*\* ' "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -80; exit 1; }
       - name: Pictures of the main screens
+        if: ${{ !cancelled() && steps.app.outcome == 'success' }}
         run: bash scripts/iphone-screens.sh "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/CorsoPhone.app" "$RUNNER_TEMP/screens"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
