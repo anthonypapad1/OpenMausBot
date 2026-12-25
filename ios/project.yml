@@ -116,7 +116,9 @@ targets:
         # This cannot be an INFOPLIST_KEY_* build setting. Those are only
         # read when Xcode generates the Info.plist itself, and this target
         # supplies one, so they are silently ignored.
-        UILaunchScreen: {}
+        # The paper every screen sits on, so opening the app does not flash white. As TodayPalette.paper.
+        UILaunchScreen:
+          UIColorName: LaunchPaper
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

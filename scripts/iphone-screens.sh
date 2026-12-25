@@ -34,8 +34,13 @@ shot() { # name, then launch arguments
   say "$name"
   sim 180 launch --terminate-running-process "$device" ai.runcorso.app \
     -AppleLanguages "(en)" -AppleLocale en_US "$@" >/dev/null
-  sleep 15
-  sim 180 io "$device" screenshot "$out/$name.png" >/dev/null
+  # An empty launch screen makes a file of about 90 KB, and any real screen over 200 KB.
+  for _ in 1 2 3 4; do
+    sleep 15
+    sim 180 io "$device" screenshot "$out/$name.png" >/dev/null
+    if [ "$(stat -f %z "$out/$name.png")" -gt 130000 ]; then return; fi
+  done
+  echo "::warning::$name is still empty after a minute"
 }
 
 seen=(-companion.onboarding.welcomeSeen YES -companion.onboarding.notificationsSeen YES -companion.prefs.islandIntro never)
