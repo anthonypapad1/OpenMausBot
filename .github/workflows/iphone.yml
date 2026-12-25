@@ -62,6 +62,7 @@ jobs:
             || { grep -E 'error:|\*\* ' "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -80; exit 1; }
       - name: Pictures of the main screens
         if: ${{ !cancelled() && steps.app.outcome == 'success' }}
+        timeout-minutes: 30
         run: bash scripts/iphone-screens.sh "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/CorsoPhone.app" "$RUNNER_TEMP/screens"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()

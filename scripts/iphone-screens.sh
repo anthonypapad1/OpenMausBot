@@ -6,24 +6,36 @@ set -euo pipefail
 app=$1 out=$2
 mkdir -p "$out"
 
+# A stuck simulator otherwise holds the Mac until the job's own limit, without a word about where.
+say() { echo "$(date +%T) $*"; }
+sim() { # seconds allowed, then simctl's arguments
+  local limit=$1 status=0; shift
+  perl -e 'alarm shift; exec @ARGV' "$limit" xcrun simctl "$@" || status=$?
+  [ "$status" -eq 0 ] || echo "::error::simctl $1 failed or took over $limit s (exit $status)" >&2
+  return "$status"
+}
+
 device=$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
 phones = [d for r, ds in json.load(sys.stdin)["devices"].items() if "iOS" in r for d in ds if d["name"].startswith("iPhone")]
 phones.sort(key=lambda d: ("Pro Max" in d["name"], "Pro" in d["name"], d["name"]))
 print(phones[-1]["udid"])')
-xcrun simctl boot "$device"
-xcrun simctl bootstatus "$device" -b >/dev/null
-xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
-xcrun simctl install "$device" "$app"
+say "starting $device"
+sim 120 boot "$device"
+sim 600 bootstatus "$device" -b
+say "started"
+sim 60 status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+sim 180 install "$device" "$app"
 
 shot() { # name, then launch arguments
   local name=$1; shift
   for look in light dark; do
-    xcrun simctl ui "$device" appearance "$look"
-    xcrun simctl launch --terminate-running-process "$device" ai.runcorso.app \
+    say "$name $look"
+    sim 60 ui "$device" appearance "$look"
+    sim 120 launch --terminate-running-process "$device" ai.runcorso.app \
       -AppleLanguages "(en)" -AppleLocale en_US "$@" >/dev/null
     sleep 6
-    xcrun simctl io "$device" screenshot "$out/$name-$look.png" >/dev/null 2>&1
+    sim 60 io "$device" screenshot "$out/$name-$look.png" >/dev/null
   done
 }
 
