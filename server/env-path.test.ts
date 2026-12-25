@@ -268,9 +268,10 @@ describe("augmentedPath", () => {
     const shell = join(homedir(), "fake-login-shell");
     const rcOnlyBin = join(homedir(), "rc-only", "bin");
     const jobStatus = join(homedir(), "late-job.status");
+    const answered = join(homedir(), "late-job.go");
     writeFileSync(
       shell,
-      `#!/bin/sh\nprintf '__OMB_PATH__%s__OMB_END__' '${rcOnlyBin}'\n(head -c 800000 /dev/zero; echo $? > '${jobStatus}') &\n`,
+      `#!/bin/sh\nprintf '__OMB_PATH__%s__OMB_END__' '${rcOnlyBin}'\n(until [ -e '${answered}' ]; do sleep 0.05; done; head -c 800000 /dev/zero; echo $? > '${jobStatus}') &\n`,
     );
     chmodSync(shell, 0o755);
 
@@ -282,6 +283,8 @@ describe("augmentedPath", () => {
 
       augmentedPath();
       await vi.waitFor(() => expect(augmentedPath().split(delimiter)).toContain(rcOnlyBin));
+      // Only now, or on a busy machine the job could finish writing before the shell's exit was even noticed.
+      writeFileSync(answered, "");
       // A write nobody reads any more ends the job by SIGPIPE (141) on macOS and can fail with an error (1) on Linux;
       // 0 would mean it was all read.
       await vi.waitFor(() => expect(existsSync(jobStatus) && readFileSync(jobStatus, "utf8").trim()).toMatch(/^[1-9]\d*$/), {
