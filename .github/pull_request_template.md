@@ -1,6 +1,6 @@
 <!--
 Please read CONTRIBUTING.md first — it's short. One concern per PR;
-big changes should have an issue agreeing on the approach before code.
+agree on the approach for a big change before writing it.
 -->
 
 ## What changed

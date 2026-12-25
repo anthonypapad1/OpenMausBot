@@ -1,7 +1,7 @@
-# OpenMausBot MCP server
+# Corso MCP server
 
-The OpenMausBot desktop app includes a local stdio MCP server. It lets another MCP client coordinate your
-OpenMausBot team while the desktop app and its harness are running.
+The Corso desktop app includes a local stdio MCP server. It lets another MCP client coordinate your
+Corso team while the desktop app and its harness are running.
 
 ## What it can do
 
@@ -32,14 +32,14 @@ The same operations are also commands of their own, for scripts and CI:
 
 ## From a source checkout
 
-Start OpenMausBot, then configure the MCP client to run:
+Start Corso, then configure the MCP client to run:
 
 ```json
 {
   "mcpServers": {
     "openmausbot": {
       "command": "pnpm",
-      "args": ["--dir", "/absolute/path/to/OpenMausBot", "mcp"]
+      "args": ["--dir", "/absolute/path/to/Corso", "mcp"]
     }
   }
 }
@@ -52,7 +52,7 @@ loopback without one. A hosted or shared server with service loopback trust
 session for almost every tool, reads included. To authorize an external MCP
 client:
 
-1. In OpenMausBot, open **Settings → Phone & devices**, press **Pair** and
+1. In Corso, open **Settings → Phone & devices**, press **Pair** and
    reveal the one-time pairing code (keep the access at everything for tools
    that change settings).
 2. Exchange it locally (remove spaces from the displayed code):
@@ -100,15 +100,15 @@ macOS example:
 
 On Windows, use the installed `Corso.exe` as `command`, the adjacent
 `resources\\server\\mcp-server.js` as the argument, and the same `ELECTRON_RUN_AS_NODE=1` environment value.
-The usual per-user install is under `%LOCALAPPDATA%\\Programs\\OpenMausBot`.
+The usual per-user install is under `%LOCALAPPDATA%\\Programs\\Corso`.
 
 On Ubuntu `.deb` installs, the executable is normally `/opt/Corso/openmausbot` and the script is
 `/opt/Corso/resources/server/mcp-server.js`. Use the same environment value.
 
 ## Connection discovery
 
-With no configuration, the MCP process probes OpenMausBot's three desktop ports (`8799`, `18799`, and `28799`)
-and accepts only a health response that identifies itself as OpenMausBot. This handles the desktop's normal
+With no configuration, the MCP process probes Corso's three desktop ports (`8799`, `18799`, and `28799`)
+and accepts only a health response that identifies itself as Corso. This handles the desktop's normal
 fallback when another local process already owns port 8799.
 
 Set `OMB_PORT` to force one local port, or `OPENMAUSBOT_URL` to use an explicit HTTP(S) origin. Plain HTTP is

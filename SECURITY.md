@@ -2,14 +2,14 @@
 
 ## Reporting a vulnerability
 
-Please **do not open a public issue** for security problems.
-
-- **Email** **soni.mil2001@gmail.com** with the details.
-- **Or, if it is enabled on this repository,** use GitHub's private vulnerability reporting:
-  <https://github.com/milind-soni/OpenMausBot/security/advisories/new>. The report stays visible
-  only to you and the maintainers until a fix is published.
+Please **do not post security problems in public**. Use GitHub's private form:
+<https://github.com/runcorso/corso/security/advisories/new>. Only you and the maintainers can see the report until a fix
+is published.
 
 You'll get a response as soon as possible, normally within a few days.
+
+If the problem is also in [OpenMausBot](https://github.com/milind-soni/OpenMausBot), the project Corso is built on, we
+will tell its maintainers too.
 
 ## Scope notes for researchers
 
@@ -46,7 +46,7 @@ You'll get a response as soon as possible, normally within a few days.
   access**. Full access is a standing user decision to approve provider permission requests; it must
   never answer questions or silently broaden product-level confirmations such as credentials,
   routines, skills, or peer communication.
-- The announcements file (`announcements/announcements.json`, downloaded from `main`; `docs/announcements.md`) is
+- The announcements file (`announcements/announcements.json`, downloaded from `corso/rebrand`; `docs/announcements.md`) is
   untrusted input to every install. A card that renders markup, runs anything, navigates the app's own window, opens a
   non-https address, loads a picture from outside the repository's `announcements/` folder, or makes the download carry
   anything identifying the install or the person is a vulnerability.
