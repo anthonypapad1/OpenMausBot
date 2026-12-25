@@ -252,6 +252,7 @@ struct UnpairedView: View {
                 }
                 Button("Pair again", action: onPairAgain)
                     .buttonStyle(.borderedProminent)
+                    .tint(TodayPalette.accentFill)
                     .controlSize(.large)
                 if let onChooseAnother {
                     Button("Use another computer", action: onChooseAnother)

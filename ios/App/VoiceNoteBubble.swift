@@ -244,7 +244,7 @@ struct VoiceNoteBubble: View {
             } label: {
                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DeskPalette.onFill)
                     .frame(width: 28, height: 28)
                     .background(Circle().fill(tint))
             }

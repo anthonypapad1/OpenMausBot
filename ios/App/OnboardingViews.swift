@@ -67,6 +67,7 @@ struct CompanionWelcomeView: View {
                         .frame(maxWidth: .infinity)
                 }
                     .buttonStyle(.borderedProminent)
+                    .tint(TodayPalette.accentFill)
                     .controlSize(.large)
                 Button("Not now", action: onSkip)
                     .foregroundStyle(.secondary)
@@ -149,6 +150,7 @@ struct UnpairedHomeView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(TodayPalette.accentFill)
                 .controlSize(.large)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 14)
@@ -231,6 +233,7 @@ struct NotificationOnboardingView: View {
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(TodayPalette.accentFill)
                 .controlSize(.large)
                 .disabled(enabling)
 

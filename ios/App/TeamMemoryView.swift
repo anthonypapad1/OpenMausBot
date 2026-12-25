@@ -38,6 +38,7 @@ struct TeamMemoryView: View {
                                     Task { await answer(entry, remember: true) }
                                 } label: { Label("Remember", systemImage: "checkmark") }
                                 .buttonStyle(.borderedProminent)
+                                .tint(TodayPalette.accentFill)
                                 Button("Skip") {
                                     Task { await answer(entry, remember: false) }
                                 }
@@ -92,6 +93,7 @@ struct TeamMemoryView: View {
                     HStack {
                         Button("Add") { Task { await add() } }
                             .buttonStyle(.borderedProminent)
+                            .tint(TodayPalette.accentFill)
                             .disabled(page == nil || busyID != nil || draftName.trimmingCharacters(in: .whitespaces).isEmpty || draftDetail.trimmingCharacters(in: .whitespaces).isEmpty)
                         Button("Cancel") { adding = false }
                             .buttonStyle(.bordered)

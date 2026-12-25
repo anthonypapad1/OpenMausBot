@@ -22,28 +22,30 @@ phones.sort(key=lambda d: ("Pro Max" in d["name"], "Pro" in d["name"], d["name"]
 print(phones[-1]["udid"])')
 say "starting $device"
 sim 120 boot "$device"
-sim 600 bootstatus "$device" -b
+sim 600 bootstatus "$device" -b >/dev/null
 say "started"
-sim 60 status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+sim 120 status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 sim 180 install "$device" "$app"
 
 shot() { # name, then launch arguments
-  local name=$1; shift
-  for look in light dark; do
-    say "$name $look"
-    sim 60 ui "$device" appearance "$look"
-    sim 120 launch --terminate-running-process "$device" ai.runcorso.app \
-      -AppleLanguages "(en)" -AppleLocale en_US "$@" >/dev/null
-    sleep 6
-    sim 60 io "$device" screenshot "$out/$name-$look.png" >/dev/null
-  done
+  local name=$1-$look; shift
+  # GitHub's Intel Macs need over a minute for each one: keep what there is rather than run out of time.
+  if [ "$SECONDS" -gt 1500 ]; then echo "::warning::no time left for $name"; return; fi
+  say "$name"
+  sim 180 launch --terminate-running-process "$device" ai.runcorso.app \
+    -AppleLanguages "(en)" -AppleLocale en_US "$@" >/dev/null
+  sleep 15
+  sim 180 io "$device" screenshot "$out/$name.png" >/dev/null
 }
 
 seen=(-companion.onboarding.welcomeSeen YES -companion.onboarding.notificationsSeen YES -companion.prefs.islandIntro never)
-shot 1-welcome
-shot 2-today "${seen[@]}" -store-preview -today-preview
-shot 3-desks "${seen[@]}" -store-preview
-shot 4-threads "${seen[@]}" -store-preview -threads-preview
-shot 5-question "${seen[@]}" -store-preview -question-preview
-shot 6-approval "${seen[@]}" -store-preview -approval-preview
+for look in light dark; do
+  sim 120 ui "$device" appearance "$look"
+  shot 1-welcome
+  shot 2-today "${seen[@]}" -store-preview -today-preview
+  shot 3-desks "${seen[@]}" -store-preview
+  shot 4-threads "${seen[@]}" -store-preview -threads-preview
+  shot 5-question "${seen[@]}" -store-preview -question-preview
+  shot 6-approval "${seen[@]}" -store-preview -approval-preview
+done
 ls "$out"

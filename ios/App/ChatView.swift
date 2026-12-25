@@ -2808,6 +2808,7 @@ struct CredentialRequestCardView: View {
                 )
             }
             .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(canSubmit ? DeskPalette.onFill : .secondary)
             .frame(maxWidth: .infinity, minHeight: 42)
         }
         .buttonStyle(.borderedProminent)

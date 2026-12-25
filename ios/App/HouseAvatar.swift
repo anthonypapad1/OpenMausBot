@@ -26,8 +26,11 @@ enum DeskPalette {
         "coral": ("#CD361E", "#E5634E"),
     ]
 
-    /// Corso's own colour, for what belongs to no single Desk.
+    /// Corso's own colour, for what belongs to no single Desk. AppShared/Colors.xcassets holds the same two values.
     static let accent = color("desk-indigo")
+
+    /// Words and symbols on a filled Desk colour: those are light in dark mode, where white on them is hard to read.
+    static let onFill = Color(light: "#FFFFFF", dark: "#1F1E1C")
 
     static func color(_ name: String) -> Color {
         let shade = hex[name] ?? ("#7B766B", "#A39D90")
@@ -209,7 +212,7 @@ struct ProfileAvatar: View {
             .overlay {
                 Text(initial)
                     .font(.system(size: size * 0.45, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DeskPalette.onFill)
             }
     }
 

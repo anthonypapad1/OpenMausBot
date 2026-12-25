@@ -1107,7 +1107,7 @@ struct ChatRow: View, Equatable {
                     if waiting {
                         Label("Waiting on you", systemImage: "hand.raised.fill")
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(DeskPalette.onFill)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 4)
                             .background(Capsule().fill(DeskPalette.color(chat.color)))

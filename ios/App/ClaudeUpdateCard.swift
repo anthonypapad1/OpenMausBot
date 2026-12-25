@@ -39,7 +39,7 @@ struct ClaudeUpdateCard: View {
                     Button(action: update) {
                         Text("Update Claude for me")
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(DeskPalette.onFill)
                             .frame(maxWidth: .infinity)
                             .frame(height: 40)
                             .background(Capsule().fill(tint))

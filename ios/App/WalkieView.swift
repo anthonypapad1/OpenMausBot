@@ -267,7 +267,7 @@ struct WalkieView: View {
                 }
             }
             .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(listening ? .white : DeskPalette.onFill)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .padding(.horizontal, 20)
@@ -335,7 +335,7 @@ struct WalkieView: View {
                     Text(verbatim: String(localized: "Send to \(targetName)"))
                 }
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(DeskPalette.onFill)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)

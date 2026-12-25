@@ -23,7 +23,7 @@ jobs:
     name: Swift tests + simulator build
     # Intel: GitHub kept cancelling this job because no Apple silicon Mac was free. This image carries Xcode 26 too.
     runs-on: macos-15-intel
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use the newest Xcode 26
@@ -40,7 +40,7 @@ jobs:
         id: project
         if: ${{ !cancelled() }}
         run: |
-          brew install xcodegen
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
           cd ios
           xcodegen generate
       - name: Build the app and its UI tests
@@ -62,7 +62,7 @@ jobs:
             || { grep -E 'error:|\*\* ' "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -80; exit 1; }
       - name: Pictures of the main screens
         if: ${{ !cancelled() && steps.app.outcome == 'success' }}
-        timeout-minutes: 30
+        timeout-minutes: 40
         run: bash scripts/iphone-screens.sh "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/CorsoPhone.app" "$RUNNER_TEMP/screens"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()

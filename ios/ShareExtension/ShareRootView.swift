@@ -326,6 +326,8 @@ struct ShareRootView: View {
             .padding(.vertical, 13)
         }
         .buttonStyle(.borderedProminent)
+        // As TodayPalette.accentFill: dark enough for the white label in dark mode too.
+        .tint(Color(red: 0x3B / 255, green: 0x4F / 255, blue: 0xD2 / 255))
         .buttonBorderShape(.roundedRectangle(radius: 14))
         .disabled(!model.canSend && model.queuedReceipt == nil)
         .padding(16)

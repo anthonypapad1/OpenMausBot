@@ -253,7 +253,7 @@ struct QuestionCardView: View {
         } label: {
             Text(questions.count > 1 ? "Submit answers" : "Submit answer")
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(complete ? DeskPalette.onFill : .white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 40)
                 .background(Capsule().fill(complete ? tint : Color.secondary.opacity(0.35)))

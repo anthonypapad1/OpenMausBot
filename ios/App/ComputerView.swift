@@ -189,6 +189,7 @@ struct ComputerView: View {
                         }
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(TodayPalette.accentFill)
                     .disabled(openingDesktop)
                     Text("Interactive VNC session. Access must be enabled for this device in the Mac's Phone settings.")
                         .font(.caption)
@@ -280,6 +281,7 @@ struct ComputerView: View {
                 }
             }
             .buttonStyle(.borderedProminent)
+            .tint(TodayPalette.accentFill)
             .disabled(takingControl || handingBack)
             Text("The Desk pauses its computer work until you hand it back.")
                 .font(.caption)

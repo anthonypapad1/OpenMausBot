@@ -131,6 +131,7 @@ struct PairingView: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
+            .tint(TodayPalette.accentFill)
             .controlSize(.large)
 
             Text("On your computer, open Settings → Phone & devices → Set up a phone.")
@@ -325,6 +326,7 @@ struct PairingView: View {
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(TodayPalette.accentFill)
                 .controlSize(.large)
                 .disabled(pairing)
             } else {
@@ -366,6 +368,7 @@ struct PairingView: View {
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(TodayPalette.accentFill)
                     .controlSize(.large)
                     .disabled(!Self.codeLooksComplete(code) || pairing)
                 }

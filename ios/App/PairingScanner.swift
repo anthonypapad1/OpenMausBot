@@ -38,6 +38,7 @@ struct PairingScannerSheet: View {
                             UIApplication.shared.open(url)
                         }
                         .buttonStyle(.borderedProminent)
+                        .tint(TodayPalette.accentFill)
                     }
                 } else if !DataScannerViewController.isSupported || !DataScannerViewController.isAvailable {
                     EmptyStateView(

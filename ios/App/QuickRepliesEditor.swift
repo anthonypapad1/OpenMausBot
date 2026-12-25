@@ -141,7 +141,7 @@ private struct QuickReplyForm: View {
                                 Image(systemName: icon)
                                     .font(.system(size: 16, weight: .semibold))
                                     .frame(width: 38, height: 34)
-                                    .foregroundStyle(reply.icon == icon ? Color.white : Color.accentColor)
+                                    .foregroundStyle(reply.icon == icon ? DeskPalette.onFill : Color.accentColor)
                                     .background(
                                         RoundedRectangle(cornerRadius: 9, style: .continuous)
                                             .fill(reply.icon == icon ? Color.accentColor : Color.secondary.opacity(0.12))

@@ -126,7 +126,7 @@ struct NeedsYouIsland: View {
                                     } label: {
                                         Label("Open chat to review", systemImage: "doc.text.magnifyingglass")
                                             .font(.system(size: 14, weight: .semibold))
-                                            .foregroundStyle(.white)
+                                            .foregroundStyle(DeskPalette.onFill)
                                             .frame(maxWidth: .infinity)
                                             .frame(height: 40)
                                             .background(Capsule().fill(DeskPalette.color(shown.chat.color)))

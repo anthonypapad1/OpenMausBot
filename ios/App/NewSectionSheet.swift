@@ -216,6 +216,7 @@ struct NewSectionSheet: View {
                         .frame(height: 52)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(TodayPalette.accentFill)
                 .buttonBorderShape(.capsule)
                 .disabled(selection.selectedIDs.isEmpty)
             }
@@ -334,7 +335,7 @@ struct NewSectionSheet: View {
     private func orderBadge(_ order: Int, tint: Color) -> some View {
         Text("\(order)")
             .font(.system(size: 11, weight: .bold, design: .rounded))
-            .foregroundStyle(Color.white)
+            .foregroundStyle(DeskPalette.onFill)
             .frame(minWidth: 21, minHeight: 21)
             .background(tint, in: Circle())
             .overlay(Circle().stroke(Color(uiColor: .systemBackground), lineWidth: 2))
@@ -539,6 +540,7 @@ struct NewSectionSheet: View {
                 .frame(height: 52)
             }
             .buttonStyle(.borderedProminent)
+            .tint(TodayPalette.accentFill)
             .buttonBorderShape(.capsule)
             .disabled(!canSave)
             .padding(.horizontal, 16)

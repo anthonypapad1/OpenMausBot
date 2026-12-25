@@ -467,6 +467,7 @@ struct BrowserControlView: View {
                     Label("Hand back", systemImage: "hand.raised")
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(TodayPalette.accentFill)
             } else if model.streamEnded {
                 Button {
                     model.retry(client: session.browserLiveClient())
@@ -475,6 +476,7 @@ struct BrowserControlView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(TodayPalette.accentFill)
             } else {
                 Button {
                     Task { await model.takeControl() }
@@ -483,6 +485,7 @@ struct BrowserControlView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(TodayPalette.accentFill)
                 .disabled(!model.status.connected || model.changingControl)
             }
         }
