@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Corso's paper, graphite and indigo, in light and dark. Marks are solid shapes beside words and never colour text.
 enum TodayPalette {
+    /// AppShared/Colors.xcassets repeats these two as LaunchPaper, for the moment before the app draws.
     static let paper = pair(0xF2F1EC, 0x1F1E1C)
     static let card = pair(0xFAF9F6, 0x272623)
     static let hairline = pair(0xCBC6BA, 0x45423D)

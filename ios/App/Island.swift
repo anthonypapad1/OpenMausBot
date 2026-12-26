@@ -146,7 +146,7 @@ struct NeedsYouIsland: View {
                                             } label: {
                                                 Text(option)
                                                     .font(.system(size: 15, weight: .semibold))
-                                                    .foregroundStyle(.white)
+                                                    .foregroundStyle(CardStyle.isRefusal(option) ? .white : DeskPalette.onFill)
                                                     .frame(maxWidth: .infinity)
                                                     .frame(height: 40)
                                                     .background(
@@ -163,6 +163,8 @@ struct NeedsYouIsland: View {
                             .padding(.bottom, 18)
                         }
                     }
+                    // The island is black in light mode too, so its Desk colours are always the dark mode ones.
+                    .environment(\.colorScheme, .dark)
                 }
             }
         }
